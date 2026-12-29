@@ -523,9 +523,9 @@ class Grown:
                     e = np.array([np.cos(a), 0, np.sin(a)]); j = int(r.choice(near_)) if 'fork' in g and len(near_ := np.flatnonzero(np.abs(X[:stem, 1] - y) < .14)) else int(np.argmin(np.abs(X[:stem, 1] - y))); b = X[j].copy(); drop = g['drop'] * u ** .5
                     way = lambda t: b + e * l * t + np.array([0, l * (-drop * np.sin(min(1., t * 1.25) * np.pi / 2) + .34 * max(0., t - .62) ** 1.3 + (1 - u) ** 3 * .9 * t), 0]); last = j
                     for t in (.4, .75, 1.): n = walk(X, par, D, L, n, last, way(t), .25, g['crook'], .2); last = n - 1
-                    P.append(way(1.)); k = max(2, int(round(l / g['gap'])))
+                    P.append(way(1.)); k = max(g.get('least', 2), int(round(l / g['gap'])))
                     for t in (np.arange(k) + .55) / k:
-                        for q in (-1, 1): fan = (.12 + .36 * l * (1.02 - t)) * r.uniform(.25, 1.0) * min(1., .4 + t * 2); Q.append(way(t) + side_(e) * q * fan + e * fan * .45 + np.array([0, -.10 - .22 * fan + r.normal() * .05, 0])); S.append(g['clump']); B.append(i)
+                        for q in (-1, 1): fan = (.12 + .36 * l * (1.02 - t)) * r.uniform(.25, 1.0) * min(1., .4 + t * 2) * g.get('narrow', 1.); Q.append(way(t) + side_(e) * q * fan + e * fan * .45 + np.array([0, -.10 - .22 * fan + r.normal() * .05, 0])); S.append(g['clump']); B.append(i)
             elif g['tiers'] == 'flame':                                              # a cypress: every bough turns up at once and lies against the stem
                 stem = n; lump = r.random(4) * 6; N = g['boughs']
                 for i in range(N):
@@ -1023,6 +1023,8 @@ olive = dict(shoot=olive_shoot, leaves=olive_leaves, cell=384, bark='olive', woo
 # airy: from a few paces one looks between the cushions, so the built tree lets more light in than its pictures from afar.
 cypress = dict(airy=.6, shoot=cypress_shoot, leaves=cypress_leaves, cell=384, bark='spruce', wood=(.120, .095, .075), twig=(.050, .040, .026), tile=.9, size=.64, sprays=3300, tilt=(.15, .95), light=.40, even=(.92, .92), crook=.030, way=.30, rise=70, firm=.4, flare=.25, belly=.40, tiers='flame', gap=.42, ragged=.24, clump=.20, twigs=3.2, holes=.02, flat=1.6, weep=-1.5, outward=.16, turn=.50, limbs=5200)
 thirsty = dict(tiers='whorls', cone=.95, drop=-.9, gap=.42, side=.18, short=.38, miss=.12, ragged=.88, clump=.12, flat=2.6, twigs=6.2, holes=.06, sprays=2800, size=.215, tips=.85, weep=-.75, outward=.22, limbs=5200, wood=(.066, .053, .042), twig=(.040, .036, .022))
+# The same tree as the wind and the drought have left it at Markopoulo: single boughs that turn up like a hand, each one thin plume, and sky between them down to the stem.
+starved = dict(thirsty, narrow=.27, least=5, gap=.13, clump=.075, drop=-1.25, weep=-1.15, outward=.55, side=.30, short=.34, miss=.06, sprays=2700, size=.155, tips=.95, cone=.80, flat=3.2)
 stone = dict(shoot=pine_shoot, leaves=stone_leaves, bark='pine_bark', wood=(.150, .104, .076), twig=(.095, .066, .046), tile=1.3, size=.78, sprays=3000, tilt=(.85, .35), light=.34, even=(.92, .92), crook=.060, way=.24, rise=36, firm=.45, flare=.24, belly=.12, skirt=-.10, square=2.4, taper=.0, ragged=.20, bough=1.62, clumps=12, clump=.44, twigs=6.0, holes=.05, flat=.46, turn=.52)
 roman = dict(stone, leaves=roman_leaves, wood=(.053, .042, .0445), sprays=5200, size=.67, flat=.40, square=2.5, skirt=.02, belly=.06, ragged=.10, holes=.04, clumps=16, clump=.42, twigs=11.0, bough=1.45, turn=.46, rise=48, firm=.55, tilt=(1.1, .25), outward=.42, limbs=11000, base=5000)
 pinea = dict(roman, sheet='pinea', cell=384, shoot=tuft_shoot, leaves=pinea_leaves, umbrella=(.80, .80, .0, .22), pads=(9600, .86, .16), boughs=74, bough=1.06, size=.56, clumps=7, clump=.40, twigs=4.2, ragged=.10, holes=.04, light=.62, wood=(.120, .076, .056), limbs=12000)
@@ -1107,9 +1109,9 @@ SPECIES = {
     'cypress6': dict(cypress, sheet='cupressus', leaves=cupressus_leaves, even=(1.75, 1.75), shoot=cord_shoot, wood=(.062, .050, .040), point=.15, gap=.28, taper=.80, height=16.5, width=5.4, bole=1.4, low=1.3, lead=.98, trunk=.22, boughs=120, lean=(-.2, .1), seed=349, ragged=.36, size=.235, clump=.20, limbs=3000, over=(3.0, 'beech', (.0170, .0195, .0085)), spire=.70, thin=.23, plumes=(1400, 24, .85, .26, .38, .035), line=[(0, .60), (.05, .86), (.11, 1), (.22, .95), (.36, .74), (.52, .58), (.70, .46), (.84, .37), (.93, .29), (.98, .17), (1, .06)], skirt_=2.2, hull=(.66, .20, 2.5, .20)),
     # Markopoulo: the row behind the judges' house gets no water. Narrow spikes that go up and out one above the other, sky between them,
     # a bare foot. The second one has two leaders, the third is hardly more than a pole with tufts.
-    'cypress8': dict(cypress, height=10.4, width=4.0, bole=.7, low=.4, lead=.985, trunk=.060, boughs=86, lean=(.25, -.15), seed=917, **dict(thirsty, drop=-.6, weep=-1.1, gap=.34, side=.15, sprays=3700, miss=.07)),
-    'cypress9': dict(cypress, height=9.8, width=3.7, bole=.9, low=.5, lead=.74, fork=.46, trunk=.055, boughs=74, lean=(-.3, .2), seed=923, **dict(thirsty, sprays=3100)),
-    'cypress10': dict(cypress, height=10.8, width=2.9, bole=1.0, low=.6, lead=.99, trunk=.055, boughs=64, lean=(.25, -.15), seed=931, **dict(thirsty, cone=.88, sprays=2000, miss=.18)),
+    'cypress8': dict(cypress, height=10.4, width=4.0, bole=.7, low=.4, lead=.985, trunk=.060, boughs=64, lean=(.25, -.15), seed=917, **dict(starved, sprays=3300, miss=.04)),
+    'cypress9': dict(cypress, height=9.8, width=3.7, bole=.9, low=.5, lead=.74, fork=.46, trunk=.055, boughs=60, lean=(-.3, .2), seed=923, **dict(starved)),
+    'cypress10': dict(cypress, height=10.8, width=2.9, bole=1.0, low=.6, lead=.99, trunk=.055, boughs=50, lean=(.25, -.15), seed=931, **dict(starved, sprays=1700, miss=.10)),
     # La Baule: the old one that shows over the bank, a tall cone with two leaders and a broad young one, both dense to the ground.
     'monterey0': dict(broad, boughs=36, height=18.0, width=16.5, bole=2.2, low=2.8, lead=.56, trunk=.62, lean=(1.8, -.9), seed=521, rise=16, firm=.5, bough=2.35, clumps=9, heart=0, ragged=.40, holes=.03, thrust=1.05, rough=.85, tilt_=.27, tufts=(54000, .44, .34, .16), pads=(9000, .34, .2), thin=.10, storeys=((.22, .80, 5, .95), (.33, 1.0, 7, 1.0), (.44, .92, 7, 1.0), (.55, 1.0, 6, .95), (.65, .74, 6, .90), (.75, .70, 5, .82), (.84, .44, 4, .74), (.92, .30, 3, .62), (.98, .06, 1, .55))),
     'monterey1': dict(monterey, leaves=monterey_leaves, shoot=feather_shoot, even=(1.3, 1.3), weep=-1.0, tilt=(.35, .80), height=17.0, width=11.5, bole=.9, low=.6, lead=.62, fork=.50, trunk=.50, boughs=135, lean=(-.8, .5), seed=523, cone=.46, belly=.30, drop=-.55, gap=.46, clump=.56, twigs=9.0, holes=.03, side=.34, short=.26, miss=.03, ragged=.34, flat=.55, size=.60, sprays=27000, stop=.925, thin=.25),
@@ -1202,7 +1204,10 @@ def dress(g, tree, art):
             j = tree.par[j]
             if j < 0 or tree.load[j] > 7: break
             if k % 2: q = unit(r.normal(size=3)); q = unit(q - tree.D[j] * (q @ tree.D[j])); at.append(tree.X[j]); axis.append(unit(tree.D[j] * .65 + q * .8 + [0, .15, 0])); bough.append(b); size.append(.92)
-    at, axis, bough, size = map(np.array, (at, axis, bough, size)); first = np.arange(len(at)) < len(tree.tip); outer = lambda p: np.clip((np.linalg.norm((p - tree.centre) / [g['width'] / 2, g['height'] * .6, g['width'] / 2], axis=1) - .52) / .34, 0, 1)
+    at, axis, bough, size = map(np.array, (at, axis, bough, size)); first = np.arange(len(at)) < len(tree.tip)
+    # Counted like this the highest boughs come last and lose their leaves first. The trees that stand in the game were grown so; one that has to be green to its point says `tips`.
+    if 'tips' in g: first = size == 1.
+    outer = lambda p: np.clip((np.linalg.norm((p - tree.centre) / [g['width'] / 2, g['height'] * .6, g['width'] / 2], axis=1) - .52) / .34, 0, 1)
     # The thinnest twigs are not built, so a tuft all alone would hang in the air.
     from scipy.spatial import cKDTree
     near_ = cKDTree(at); company = np.array([len(q) for q in near_.query_ball_point(at, 1.0)]) >= 7; at, axis, bough, size, first = at[company], axis[company], bough[company], size[company], first[company]
