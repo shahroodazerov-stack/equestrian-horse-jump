@@ -242,8 +242,9 @@ export function headwear(sc:T.Object3D,all:Guest[],course:Course|undefined,low:b
  const make=cloth(course,low,live,figures?{stage:seen.stage!,neckTable:{value:necks()}}:{neckTable:{value:necks()}},kit)
  const add=(g:T.InstancedBufferGeometry,m:T.Material,name:string)=>{const mesh=new T.Mesh(g,m);mesh.name=name;mesh.matrixAutoUpdate=false;mesh.receiveShadow=true;sc.add(mesh);return mesh}
  // On the cards: where the picture has its head, by the same table and the same turn as the card itself.
- // Who is still a card stands thirty metres off, where a hat is a dozen pixels wide. A side of the ring that is not in the picture is not drawn.
- const sides:number[][]=[[],[],[],[]],rowOf:[number,number][]=[];worn.forEach(({guest:p},i)=>{const s=n<240?0:abs(p.x)>.62*abs(p.z)?p.x<0?0:1:p.z<0?2:3;rowOf.push([s,sides[s].length]);sides[s].push(i)})
+ // Who is still a card stands thirty metres off, where a hat is a dozen pixels wide. A side of the ring that is not in the picture is not drawn. Where all of them
+ // together are few triangles, one draw call for the whole ring is the cheaper way.
+ const few=n*(kit.far.index?.count??kit.far.attributes.position.count)/3<60000,sides:number[][]=[[],[],[],[]],rowOf:[number,number][]=[];worn.forEach(({guest:p},i)=>{const s=few?0:abs(p.x)>.62*abs(p.z)?p.x<0?0:1:p.z<0?2:3;rowOf.push([s,sides[s].length]);sides[s].push(i)})
  const slots=sides.map(l=>new T.InstancedBufferAttribute(new Float32Array(l.length).fill(-1),1).setUsage(T.DynamicDrawUsage)),far=sides.map((l,s)=>{
   const g=s?kit.far.clone():kit.far,near_=new T.Box3();for(const i of l)near_.expandByPoint(at_.fromArray(place,i*4));near_.expandByScalar(2.4)
   for(const [k,v] of [['place',place],['trait',trait],['cell',cell],['dyeA',dyeA],['dyeB',dyeB],['hold',hold]] as const)g.setAttribute(k,new T.InstancedBufferAttribute(Float32Array.from(l.flatMap(i=>[...v.subarray(i*4,i*4+4)])),4))
