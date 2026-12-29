@@ -348,18 +348,19 @@ def bunch_shoot(r):
 
 
 def sprig_shoot(r):
-    """The same trees looked at again beside photographs 101 and 2171: no tuft is round. A handful of pointed sprigs, long and short, stand up out of
-    one place, each feathered down to its foot and ragged at its rim, and between two of them it is dark."""
-    s = Shoot(r); m = 6
+    """The same trees looked at again beside photographs 101 and 2171: no tuft is round. Two dozen small pointed sprigs, long and short, stand up out of
+    three places one above the other, each feathered down to its foot and ragged at its rim, and between two of them it is dark."""
+    s = Shoot(r); m = 24
     for i in range(m):
-        a = np.clip((i / (m - 1) - .5) * 1.5 + r.normal() * .14, -.85, .85); low = r.random() ** .8 * .22; L = r.uniform(.36, .66) * (1 - .38 * abs(a)); d = unit([np.sin(a), np.cos(a), .18 + r.normal() * .26]); main = s.twig([np.sin(a) * .14 + r.normal() * .05, .02 + low, -.24 + .44 * r.random()], d, L, .005, .13, 8)
-        for j in range(1, 9):
-            e = unit(main[min(8, j + 1)] - main[j - 1]); side = unit(np.cross(e, [0, 0, 1.]) + 1e-6); up = unit(np.cross(side, e))
+        t = i % 3; a = np.clip((i // 3 / 7 - .5) * 1.4 + r.normal() * .13, -.78, .78); L = r.uniform(.20, .36) * (1 - .34 * abs(a)); d = unit([np.sin(a), np.cos(a), .18 + r.normal() * .30])
+        main = s.twig([np.sin(a) * (.12 + .12 * t) + r.normal() * .035, .03 + .21 * t * np.cos(a) + r.random() * .10, -.24 + .44 * r.random()], d, L, .004, .15, 6)
+        for j in range(1, 7):
+            e = unit(main[min(6, j + 1)] - main[j - 1]); side = unit(np.cross(e, [0, 0, 1.]) + 1e-6); up = unit(np.cross(side, e))
             for q in (-1, 1, r.normal() * .7, r.normal() * .5):
-                if r.random() < .06: continue
-                b = np.radians(r.uniform(18, 48)); v = unit(e * np.cos(b) + side * q * np.sin(b) + up * r.normal() * .45); w = s.twig(main[j], v, L * (.34 - .030 * j) * r.uniform(.45, 1.35), .002, .14, 2)
-                for z in (1, 2): s.leaf(w[z - 1], v + [r.normal() * .22, r.normal() * .22, 0], [r.normal() * .5, r.normal() * .5, 1], .078 * r.uniform(.7, 1.3))
-        s.leaf(main[-1], e, [0, 0, 1], .066)
+                if r.random() < .08: continue
+                b = np.radians(r.uniform(18, 48)); v = unit(e * np.cos(b) + side * q * np.sin(b) + up * r.normal() * .45); w = s.twig(main[j], v, L * (.34 - .036 * j) * r.uniform(.45, 1.35), .0016, .14, 2)
+                for z in (1, 2): s.leaf(w[z - 1], v + [r.normal() * .22, r.normal() * .22, 0], [r.normal() * .5, r.normal() * .5, 1], .054 * r.uniform(.7, 1.3))
+        s.leaf(main[-1], e, [0, 0, 1], .046)
     return s
 
 
