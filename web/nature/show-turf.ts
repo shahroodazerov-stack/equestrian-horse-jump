@@ -61,7 +61,7 @@ const plots:Record<string,Turf>={
  // Watered every night and cut every morning: a light, yellow green, and the only ring where one counts the stripes from the saddle.
  mexico:    row([.098,.168,.036],[.146,.188,.050],.17,.33,.22,.24,.05,.48),
  // Kikuyu of western Sydney in September, mown by a tractor: olive, dry at the tips. It lies round the sand, not under it.
- sydney:    row([.104,.150,.052],[.170,.182,.082],.34,.05,.10,.40,.04,.20),
+ sydney:    row([.102,.140,.030],[.166,.172,.048],.34,.05,.10,.40,.04,.20),
  barcelona: row([.099,.154,.061],[.161,.178,.088],.28,.18,.34,.18,.12,.55),
 }
 // Seen in daylight the greens were a shade too emerald: photographs of show rings are more olive.
