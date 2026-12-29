@@ -8,6 +8,7 @@ import type {Stage,Wall} from './real/stage'
 import {black} from './real/tiers'
 import {bank,middle,cheek,clay,dark,deck,dim,pale,rail,wall} from './shanghai-bowl'
 import {lintel,long,podium,post_,strip,type Boards} from './shanghai-boards'
+import {tower} from './shanghai-tower'
 import {paint,settle} from './surfaces'
 
 const {PI,sin,cos,max,round,hypot,floor}=Math
@@ -43,15 +44,7 @@ export function corners(s:Stage,q:Boards,panes:Glass,rooms:Glass):Wall[]{
  for(const [x,k] of [[-6.3,-1],[5.3,1]] as const){const Q=[B(x,0,0),B(x,0,-9),B(x,14.3,-9),B(x,14.3,0)];b.quad(cheek(),...(k>0?[Q[0],Q[1],Q[2],Q[3]]:[Q[1],Q[0],Q[3],Q[2]]) as [P3,P3,P3,P3]);b.quad(cheek(),...(k>0?[Q[1],Q[0],Q[3],Q[2]]:[Q[0],Q[1],Q[2],Q[3]]) as [P3,P3,P3,P3])}
  for(const [x0,x1,y0,y1] of [[-4.4,4.4,12.72,12.92],[-4.4,4.4,7.8,8],[-4.4,-4.2,8,12.72],[4.2,4.4,8,12.72]])plane(paint('steel',0x1c1e22),B,x0,x1,y0,y1,.2);ledge(B,-6.2,3.5,6,1.8)
  paper(B,-4.6,2.2,5.12,5.88,1.84,q.one('strip1',700,98,strip(1)));b.bar(cheek(),B(-1.6,0,-.4),B(-1.6,4.7,-.4),.5,.5)
- // ---- the two round towers: floors of glass between bands, each pane flat
- const tower=(x:number,z:number,r:number,y0:number,floors:readonly number[],from:number,to:number)=>{
-  const n=max(6,round(r*(to-from)/(low?3:1.7))),p=(a:number,k=r):[number,number]=>[x+k*sin(a),z+k*cos(a)],chord=(t:number):[number,number]=>{const [fx,fz]=p(from),[gx,gz]=p(to);return [fx+(gx-fx)*t,fz+(gz-fz)*t]}
-  for(let i=0;i<n;i++){const a=from+(to-from)*i/n,c=from+(to-from)*(i+1)/n,[ax,az]=p(a),[cx,cz]=p(c),m=(a+c)/2,w=hypot(cx-ax,cz-az)
-   let y=y0;for(const h of floors){const [gx,gz]=p(m,r*cos((c-a)/2)-.09);clear(panes,gx,y+h/2+.18,gz+middle,w,h-.36,m);{const up=y>y0+.1,k=.93+.12*((i*7)%5)/5,l=up?.65:.8,o=up?.85:.8;b.hue=[k,k,k];b.quad(paint('glass',0x2a363c),[ax,y-l,az],[cx,y-l,cz],[cx,y+o,cz],[ax,y+o,az]);b.hue=undefined}b.bar(rail(),[ax,y+.1,az],[ax,y+h,az],.07,.12,false);if(!low&&(i*5+round(y))%4)b.bar(rail(),[ax,y+h*.72,az],[cx,y+h*.72,cz],.05,.07,false);
-    // Inside: a floor, a ceiling, a wall far back. Somebody stands at the glass.
-    const [bx,bz]=chord((i)/n),[ex,ez]=chord((i+1)/n);if(q.evening){const up=y>y0+.1,g=(up?[1.75,1.7,.5,1.6]:[.55,.95,.7,.62])[floor(4*i/n)],o=.03,B:P3=[bx+(ax-bx)*o,y+.86,bz+(az-bz)*o+middle],E:P3=[ex+(cx-ex)*o,y+.86,ez+(cz-ez)*o+middle];q.glow.wall(B,E,h-1.2,g,{room:20,dark:0,foot:.78,tone:[.235,.25,.245]});if(i%2)q.glow.lamps([(ax+bx)/2,y+h-.26,(az+bz)/2+middle],[(cx+ex)/2,y+h-.26,(cz+ez)/2+middle],1.2)}b.quad(paint('timber',0x6a5b4c),[ax,y+.12,az],[cx,y+.12,cz],[ex,y+.12,ez],[bx,y+.12,bz]);b.quad(paint('render',0x6f6b66),[cx,y+h-.2,cz],[ax,y+h-.2,az],[bx,y+h-.2,bz],[ex,y+h-.2,ez]);b.quad(paint('render',[0x5d5e5c,0x4c4e50,0x303235,0x585653][floor(4*i/n)]),[bx,y,bz],[ex,y,ez],[ex,y+h,ez],[bx,y+h,bz]);if(!low&&i%3===1){const [qx,qz]=p(m,r*.62);b.slab(paint('render',0x9a948a),qx,y+.55,qz,.7,.8,.7,'b');b.slab(paint('fibre',0x3a3f47),qx+.9,y+.6,qz+.2,.5,.95,.5,'b')}if(!low&&q.evening)for(let w=0;w<2;w++){const v=(i*5+w*3+round(y))%7;if(v>4)continue;const [hx,hz]=p(m+(w-.5)*.09,r*(.80-.05*v)),D=paint('canvas',[0x1b1d22,0x23262d,0x2b2622,0x3a3d42,0x1a1f2c][v]);if(v<3)b.turn(D,hx,hz,[[.15,y+.12],[.17,y+.95],[.23,y+1.35],[.21,y+1.50],[.08,y+1.56],[.11,y+1.68],[.09,y+1.82],[.02,y+1.86]],6);else b.slab(D,hx,y+.55,hz,1.5,.86,.7,'b')}y+=h}
-   b.quad(paint('render',0x55595d),[ax,y-.2,az],[cx,y-.2,cz],[cx,y+.7,cz],[ax,y+.7,az])}
- }
+ // ---- the two round towers
  // The far one, after photo 605: an open terrace with the glass set back behind it, over it a broad band of pale panels, then one high
  // storey of glass up to the roof.
  {const x=30,z=-58.5,from=-1.9,to=1.15,n=low?6:9,p=(a:number,k:number,y:number):P3=>[x+k*sin(a),y,z+k*cos(a)],y0=5.3,y1=8.75,y2=10.1,y3=14.2,t=bank(s,0,middle,0,31,'Terrace of the glass tower')
@@ -72,7 +65,7 @@ export function corners(s:Stage,q:Boards,panes:Glass,rooms:Glass):Wall[]{
   const K=corner(30,-60.1,-.38);plane(paint('render',0x3a3c3e),K,-4.3,4.3,y0,y1);plane(paint('timber',0x54402e),K,-2.6,.9,y0,y0+1.1,.5);plane(paint('render',0x8d877c),K,-2.8,1.1,y0+1.75,y0+2.5,.06);plane(dark(),K,2,3,y0,y0+2.2,.03)
   t.end()}
  // The one beside the way in (505, camera solved from the gaps in the roof): two storeys of glass over an open ground floor, dark glass between them.
- {const x=-31,z=43,k=9.5,n=low?8:18;tower(x,z,k,5,[4.55,4.2],.7,4.0)
+ {const x=-31,z=43,k=9.5,n=low?8:18;tower(s,q,b,panes,x,z,k,5,[4.55,4.2],.7,4.0)
   for(let i=0;i<n;i++){const a=.7+3.3*i/n,c=.7+3.3*(i+1)/n,p=(q:number,l:number):P3=>[x+l*sin(q),4.2,z+l*cos(q)];b.tri(dim(),p(c,k),p(a,k),[x,4.2,z],[1,0,0])}
   for(const q of [1.25,2.0,2.75,3.5]){const l=k-1.0;b.pipe(paint('concrete',0xa4a9ad),[[x+l*sin(q),0,z+l*cos(q)],[x+l*sin(q),4.2,z+l*cos(q)]],.28,low?6:12)}
   // The ground floor is white and lit, with two doors in it.

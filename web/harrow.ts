@@ -72,7 +72,7 @@ export const soil:Record<string,number[]>={
  sydney:[203,168,150],
  miami:[250,230,210],
  mexico:[227,180,148],
- alula:[209,201,185]
+ alula:[212,206,194]
 }
 // How the sand of a ring lies, as photographs of it show. `loose` 0 is the firm, combed felt of a hall with smooth places
 // between the prints, 1 sand that is crumbled all over like a ploughed bed. `crumbs`: how many dark bits lie in it, 0 to 1.
