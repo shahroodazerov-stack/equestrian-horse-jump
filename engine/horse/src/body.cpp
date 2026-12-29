@@ -38,6 +38,8 @@ constexpr f32 kStraight = 1.f, kSpent = 1.08f;  // so long is a leg that pushes 
 constexpr f32 kNods = 1.7f;      // rad/s at which he brings his nose back at the most
 constexpr f32 kHeadUp = .95f;    // of what his trunk hangs down in front as he lands, so much he lifts his neck
 constexpr f32 kStrains = 2.5f;   // times what a muscle holds: more than that he does not plan. The rest of what is too much the muscles cut off themselves
+// Down a hill his forefeet have to reach lower than the hind ones: he goes with bent legs, and puts them down closer under him.
+constexpr f32 kCrouches = .5f, kShortens = .6f;  // m for each metre a metre
 constexpr f32 kLongest = 1.04f;  // of a leg, in heights at which it stands. Quite straight it has 1.11
 constexpr f32 kHurry = 1.1f;     // strides a second when he has to catch himself
 constexpr f32 kRisen = .42f;       // m that his hind legs have lifted him when the last of them leaves the ground
@@ -308,7 +310,7 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
   Swing swing = mind.orbit.at(b.phase);
   const Frame face = facing(o.yaw);
   const Vec3 flow = face.on * o.wish.speed + face.right * o.drift;
-  const f32 tip = atan2(o.wish.speed * o.turn, kGravity) + o.lean, stands = a.height - habit.low - habit.lower * v + swing.up;
+  const f32 tip = atan2(o.wish.speed * o.turn, kGravity) + o.lean, falls = pace.gait == Gait::Halt ? 0.f : max(-o.slope, 0.f), stands = a.height - habit.low - habit.lower * v + swing.up - kCrouches * falls;
   if (leaps) swing = {}, swing.pitch = asin(clamp(rotate(s.q, {0, 0, -1}).y, -1.f, 1.f));  // what the feet make of it
   const Quat aims = Quat::around({0, 1, 0}, -o.yaw) * Quat::around({0, 0, -1}, tip) * Quat::around({1, 0, 0}, swing.pitch + atan2(o.slope, 1));
   if (o.led) b.x = o.x, b.z = o.z;
@@ -406,18 +408,21 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
       // A foot that stands for long has to stand where he will be by then, or he falls away from it.
       const f32 stays = mine ? lasts : pace.stays[k] * T, under = mine ? leap.stands[k] : pace.under[k];
       const f32 long_ = halts ? .3f : pace.gait == Gait::Walk || pace.gait == Gait::Back ? .5f * pace.stays[k] * T : 0.f;
-      Vec3 at = w.centre + goes * left + then.on * under + then.right * (sideOf(k) * pace.track - habit.outside * tan(tip) * tall) + flow * (halts ? 0.f : .5f * stays) + face.on * (max(habit.catches, habit.catchesSlow * long_) * dot(off, face.on)) + face.right * (max(habit.catchesAside, 1.1f * long_) * dot(off, face.right)) + face.on * (habit.dipFoot * b.dips - habit.lagFoot * b.lags) - face.right * (habit.rollFoot * b.rolls);
+      Vec3 at = w.centre + goes * left + then.on * (under - kShortens * falls) + then.right * (sideOf(k) * pace.track - habit.outside * tan(tip) * tall) + flow * (halts ? 0.f : .5f * stays) + face.on * (max(habit.catches, habit.catchesSlow * long_) * dot(off, face.on)) + face.right * (max(habit.catchesAside, 1.1f * long_) * dot(off, face.right)) + face.on * (habit.dipFoot * b.dips - habit.lagFoot * b.lags) - face.right * (habit.rollFoot * b.rolls);
       at += face.on * (feels * next[k].placeOn) + face.right * (feels * next[k].placeAside);
       if (mine) at = w.centre + goes * left + face.on * (under + .5f * stays * dot(goes, face.on)) + face.right * (sideOf(k) * pace.track + (.5f * stays * (leap.part == Air::Fly ? jump.landAside : 1.f) + .05f * jump.aside) * dot(goes, face.right));
       at.y = g.at(at.x, at.z).height;
       if (!mine && !halts) {
-        // No farther than the leg goes, or it comes down stretched and drags the hoof over the ground.
-        const Vec3 hip = w.p[l.first] + goes * left - Vec3{0, .5f * goes.y * left, 0};
+        // No farther than the leg goes, or it comes down stretched and drags the hoof over the ground. What the hill takes him
+        // up or down goes on, what the stride does is over halfway.
+        const Vec3 hip = w.p[l.first] + goes * left - Vec3{0, .5f * (goes.y - o.slope * o.wish.speed) * left, 0};
         const f32 longest = kLongest * l.stands, high = hip.y - at.y, far_ = sqrt(max(longest * longest - high * high, 0.f)), is = dot(at - hip, face.on);
         at += face.on * (clamp(is, -far_, far_) - is);
       }
       h.to = at;
     }
+    // The hoof lies as the hill does.
+    const f32 lies = -asin(clamp(dot(turf[k].normal, face.on), -.6f, .6f));
     // Where his joints belong now, and where at the end of the tick: that is how fast they should go.
     f32* wish = want + l.dof;
     for (u32 i = 0; i < l.count; i++) wish[i] = b.want[l.dof + i];
@@ -429,7 +434,7 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
       const f32 later = n ? dt : 0.f;
       if (h.bears) {
         // Once it stands it stays where it is, and where it does not touch it reaches for the ground.
-        if (drawn || above > .01f) to = {h.at.x, turf[k].height - (drawn ? 0.f : .02f + .5f * later), h.at.z}, toTilt = 0;
+        if (drawn || above > .01f) to = {h.at.x, turf[k].height - (drawn ? 0.f : .02f + .5f * later), h.at.z}, toTilt = lies;
       } else {
         const f32 air = flies(later), done = h.early && stand >= 0 ? 0.f : stand >= 0 || air < 0 ? 1.f : air;
         const f32 part = clamp((done - h.from) / max(1 - h.from, .05f), 0.f, 1.f), q = gently(part);
@@ -445,7 +450,7 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
           to.y += max((.5f * kGravity * rest - goes.y - kGravity * later) * rest, 0.f) * smoothstep(0.f, 1.f, part);
         }
         fold = arch(clamp(part / .92f, 0.f, 1.f)) * min(pace.lift[k] / .22f, 1.6f);
-        toTilt = h.tilt * (1 - gently(min(part / .7f, 1.f))) - habit.toes * fold * (fore ? 1.05f : .85f);
+        toTilt = h.tilt * (1 - gently(min(part / .7f, 1.f))) - habit.toes * fold * (fore ? 1.05f : .85f) + lies * gently(min(part / .7f, 1.f));
         if ((leaps && leap.part == Air::Fly) || (clears && !fore)) tucks = smoothstep(.02f, .16f, h.since) * smoothstep(jump.opened, jump.opens, (!clears ? wait : stand >= 0 && !h.early ? 0.f : fract(pace.lands[k] - b.phase + 1) * T) - later);
         // Late, it feels for the ground. Tipped over, the hoof reaches lower than the middle of its sole.
         if (stand >= 0 && !h.early && h.trip <= 0) to.y -= .03f + .6f * (min(stand * pace.stays[k] * T, .06f) + later);
