@@ -53,14 +53,14 @@ function benches(k:Work,f:Face,p:Bench){
 }
 // ---------------------------------------------------------------- the ground
 function ground(k:Work,s:Stage){
- const {b,low}=k,tar=paint('render',0x69655f),sand=paint('render',0xc4ae8c)
+ const {b,low}=k,tar=paint('fibre',0x69655f),sand=paint('render',0xc4ae8c)
  // The road behind the clock house bends to the tents, and one goes past the bleachers in the south.
  slabs(b,tar,[[-46,78],[34,77],[48,71],[56,63],[60,64],[50,77],[36,82.5],[-46,84]],.022,{w:6,d:4,yaw:.03,tone:(i,j)=>grey(.90+.18*lot([i,j,2]))})
  slabs(b,tar,[[-44,-84],[-10,-93],[24,-97],[42,-104],[56,-100],[54,-88],[62,-60],[64,30],[58,63],[54,62],[59.5,28],[59.5,-55],[50,-86],[46,-94],[26,-91.5],[-8,-87.5],[-44,-79]],.024,{w:7,d:5,tone:(i,j)=>grey(.88+.2*lot([i,j,3]))})
  // Where the public walks nothing grows any more. Bark was strewn on the wet corners.
  slabs(b,sand,[[-46.2,-64],[-41.9,-64],[-41.9,45],[-39.9,59],[-46.2,20]],.016,{w:3.2,d:3.2,yaw:.4,tone:(i,j)=>grey(.72+.30*lot([i,j,4]))});
  // The lane of the horses: turf that is trodden to the earth where every one of them walks, under the road and on to where they wait.
- mound(aside(s),turfed('skane',{as:'falsterbo',bare:0x7a6549,wild:.26,scar:[-35.9,76,1.15,21]}),{x0:-46,x1:-27,z0:59.4,z1:101,nx:low?10:26,nz:low?16:48,h:(x,z)=>.0125+.0065*(.5+.5*sin(x*.9+z*.37)*sin(z*.71-x*.3)),name:'Turf of the lane'})
+ mound(aside(s),turfed('skane',{as:'falsterbo',bare:0x7a6549,wild:.26,dim:.80,scar:[-35.9,76,1.15,21]}),{x0:-46,x1:-27,z0:59.4,z1:101,nx:low?10:44,nz:low?16:78,/* hooves carry it out on the road: its edge is ragged there */h:(x,z)=>.0125+.0065*(.5+.5*sin(x*.9+z*.37)*sin(z*.71-x*.3))+.020*max(0,1-abs(z-78.1)/1.5)*lot([round(x*3),round(z*3),307]),name:'Turf of the lane'})
  slabs(b,sand,[[46.2,-24],[47.2,-24],[47.2,18],[42.8,38],[40,58],[33,66],[31,61],[37.8,52.4],[42,37],[45,18]],.017,{w:2.8,d:2.8,yaw:.2,tone:(i,j)=>grey(.72+.28*lot([i,j,6]))});slabs(b,sand,[[57,66],[62,64],[84,64],[84,76],[52,76]],.02,{w:4,d:3,yaw:.1,tone:(i,j)=>[.92+.2*lot([i,j,7]),.80,.68]})
  // Two rings of sand behind it, one for those who are next.
  for(const [x0,x1,z0,z1,n] of [[4,88,88,136,8],[-82,-47,87,156,9]] as const){slabs(b,paint('render',0xccb491),[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],.02,{w:7,d:6,yaw:.5,tone:(i,j)=>grey(.93+.10*lot([i,j,n]))});timberRail(k,[[x0,z1],[x0,z0],[x1,z0],[x1,z1]],3.2)}
