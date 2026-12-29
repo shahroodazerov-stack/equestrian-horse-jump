@@ -32,6 +32,8 @@ const holds:Record<Guest['sheet'],number[]>={seated:[28,29,30],standing:[16,17],
 // Hair in daylight. Four in ten keep their own.
 const [black,dark,brown,chestnut,fair,blond,grey]=[0x1a1412,0x2c1f18,0x46301f,0x6a4526,0x8d6a42,0xa8875a,0x77736e]
 const manes=[dark,brown,brown,chestnut,fair,blond,dark,black],darks=[black,black,dark,dark,brown],greys=[0x5c5752,grey,0x918c84],northern=[brown,chestnut,fair,brown,dark,blond,fair,chestnut]
+// A fishing vest, a pattern of diamonds and a mop of curls are what one remembers, and in a hall nobody goes fishing.
+const loud=new Set<ScanName>(['m05','m13','m04'])
 // White curls over the face of a boy were a wig: only these have the years for it.
 const elder=new Set<ScanName>(['b04','b07','m03','m05','m07','m13','m14','m20','f08','f09','f14','f15','w02','w04'])
 export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],has:(g:Guest)=>boolean,pairOf:(who:number)=>readonly number[]|undefined,workers:Guest[]=[]){
@@ -40,7 +42,7 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
  // In Shanghai and Tokyo most of them are at home there, whatever the card says. The library has few such faces, so not all.
  const asian=(place.who?.a??0)>.5?.6*(place.who?.a??0):0
  // The further from the weather of the day, the seldomer, and hardly anybody wears a jacket and a tie on a hot stand. Nobody is left out where nobody would be left.
- const fits=(n:ScanName)=>{const o=folk[n]!,off=cool<o.from?o.from-cool:cool>o.to?cool-o.to:0;return (off?off<.35?.35:0:1)*(o.smart?(cool<.5&&sun?.14:.45)+1.2*smart:1.05-.6*smart)*(n==='f06'?gulf?2:0:1)}
+ const fits=(n:ScanName)=>{const o=folk[n]!,off=cool<o.from?o.from-cool:cool>o.to?cool-o.to:0;return (off?off<.35?.35:0:1)*(o.smart?(cool<.5&&sun?.14:.45)+1.2*smart:1.05-.6*smart)*(n==='f06'?gulf?2:0:1)*(loud.has(n)?roof?.22:.6:1)}
  const pools=new Map<string,{n:ScanName,w:number}[]>(),pool=(of:One['of'],face:string)=>{const k=of+face;let p=pools.get(k);if(!p){const all=names.filter(n=>folk[n]!.of===of),own=all.filter(n=>(folk[n]!.face??'')===face);p=(own.length?own:all).map(n=>({n,w:fits(n)})).filter(o=>o.w>0);if(p.length<(face?2:4))p=(own.length>1||!face?own:all).map(n=>({n,w:.2+fits(n)}));if(!p.length)p=all.map(n=>({n,w:1}));pools.set(k,p)}return p}
  const cell=2.2,given=new Map<string,{x:number,y:number,z:number,n:ScanName,top:number}[]>(),key=(x:number,z:number)=>floor(x/cell)+','+floor(z/cell)
  // Fair hair is dyed where hardly anybody has it, and at any show there is a good share of grey.
