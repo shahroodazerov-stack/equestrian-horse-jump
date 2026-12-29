@@ -22,6 +22,7 @@ import {chair} from './bits'
 import {masts} from './masts'
 import {peaks,pavilion} from './pavilion'
 import {tivoli} from './tivoli'
+import {ways} from './ways'
 import {works,type At} from './works'
 import type {Plant} from '../../groves'
 import {shells} from './seats'
@@ -209,7 +210,7 @@ function tower(s:Stage){
  b.slab(paint('render',0xc4ccd2),0,3.1,2.7,5.2,6.2,1.6,'b');b.slab(glass,0,3.4,3.52,3.6,2.4,.06,'k');{const f=print.face('soers',512,80,words('SOERS  AACHEN','#dfe3e5','#22303c','700',.64));print.board(0,5.55,3.52,4.8,.75,f)}
  b.slab(glass,.2,y0-1.6,2.56,.9,.7,.1,'k');b.pipe(P.zinc(),[[0,y0+5.1,0],[0,y0+11.4,0]],.07,8)
  // Its pennant.
- {const f=print.face('pennant',240,120,(c,w,h)=>{c.fillStyle='#f2c500';c.fillRect(0,0,w,h/2);c.fillStyle='#17181a';c.fillRect(0,h/2,w,h/2)}),q=(x:number,v:number):P3=>[x,y0+v+.06*sin(x*2.6),.14*sin(x*2.1)];for(let i=0;i<5;i++)for(const e of [0,1]){const a=.08+i*.55,c=a+.55;e?print.quad(q(c,9.7),q(a,9.7),q(a,11.2),q(c,11.2),f,[(i+1)/5,i/5]):print.quad(q(a,9.7),q(c,9.7),q(c,11.2),q(a,11.2),f,[i/5,(i+1)/5])}}
+ k.fly?.({at:[.08,y0+11.2,0],w:2.75,h:1.5,team:'town of Aachen',dir:.1,force:.8,art:c=>{c.fillStyle='#f2c500';c.fillRect(0,0,60,20);c.fillStyle='#17181a';c.fillRect(0,20,60,20)}})
  for(const x of [-3.2,2.4])b.pipe(P.zinc(),[[x,y0+5,1],[x,y0+7.4,1]],.02,5);b.slab(P.zinc(),-2,y0+5.5,-2,1.6,.9,1.2,'b')
  end()
 }
@@ -377,7 +378,7 @@ export function* build(s:Stage):Generator<undefined,Built,undefined>{
  masts(s.root,[[-76,-66],[78,-49],[-66,83],[91,80]].map(([x,z],i)=>({x,z,h:39,pole:'tube' as const,foot:1.25,neck:.72,colour:0xe3e8ea,bands:[[.012,.50,0x8fb4d6],[.525,.545,0x8fb4d6],[.565,.58,0x9dbedb],[.60,.61,0xabc7df]] as const,aim:[x>0?14:-14,z>0?16:-18] as [number,number],lamps:{cols:6,rows:7,gap:[.72,.78] as [number,number],size:.52},dead:i===2?[17]:[],uneven:.4})),{lit:true,low:s.low,...(s.night?{}:{level:.45,spread:.22})});yield
  const wet=waters(s),things=gardens(s,wet);yield
  things.push(...atWork(s,things));yield
- return {screens,things,step:wet.step}
+ const go=ways(s,'aachen');return {screens,things,step:q=>{wet.step?.(q);go(q)}}
 }
 void yawAt
 // The trees along the road beyond the bow and the grown hedges round the pitch of the railwaymen's club, from the

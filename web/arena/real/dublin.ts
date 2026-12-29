@@ -28,6 +28,7 @@ import {masts} from './masts'
 import {peaks,pavilion,railing} from './pavilion'
 import {shells} from './seats'
 import {deep as rise,spot,track} from './spot'
+import {ways} from './ways'
 import type {Built,Stage} from './stage'
 import {stamp,works,type At,type Works} from './works'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor,sqrt}=Math
@@ -335,7 +336,7 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
  masts(s.root,[[-38.4,23.5,31],[-39.6,-108,31]].map(([x,z,h])=>({x,z,h,pole:'tube' as const,foot:.46,neck:.24,colour:0xaab0b1,aim:[6,-42] as [number,number],lamps:{cols:4,rows:3,gap:[.8,.8] as [number,number],size:.52},dead:[],uneven:.4})),{lit:s.night,low:s.low});yield
  const things=lawn(s);yield
  things.push(...atWork(s,things));yield
- return {screens,things}
+ const go=ways(s,'dublin');return {screens,things,step:go}
 }
 type Land=NonNullable<Setting['land']>
 const tree=(x:number,z:number,h:number,i:number,w=.62):Plant=>({kind:'olive',x,y:0,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:.84+.18*abs(sin(i*4.1)),name:['maple1+','oak2+','maple2+','oak1+','oak0+'][(i*7)%5]})

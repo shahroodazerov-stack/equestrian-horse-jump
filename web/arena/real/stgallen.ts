@@ -29,6 +29,7 @@ import {pavilion,peaks,railing} from './pavilion'
 import {shells} from './seats'
 import {deep as rise,spot,track} from './spot'
 import type {Built,Stage} from './stage'
+import {ways} from './ways'
 import {works,type At} from './works'
 import {vehicles,type Car} from './vehicles'
 import {group} from '../../mesh'
@@ -133,10 +134,8 @@ function hill(s:Stage,screens:NonNullable<Built['screens']>){
  // The flags: one of a country and one of the show in turn on every pole, all blown the same way.
  {const cloth=(x:number,y:number,z:number,c:number,w:number,h:number)=>{const m=paint('canvas',c),n=low?3:7,q=(t:number,v:number):P3=>[x+.86*w*t,y-v*h-.16*t*t+.05*sin(t*7+z),z-.5*w*t+.14*sin(t*6.4+x)*t];for(let i=0;i<n;i++)b.leaf(m,q(i/n,1),q((i+1)/n,1),q((i+1)/n,0),q(i/n,0))}
   // Navy, a country, red, a country, close as fence posts: one sees more flag than sky between the tents and the roof across the road.
-  const field=(name:string,ground:string,t:string)=>print.face(name,232,160,(c,w,h)=>{c.fillStyle=ground;c.fillRect(0,0,w,h);c.fillStyle='#f3f1ec';c.textBaseline='middle';c.textAlign='center';c.font=`700 ${h*.19}px "Archivo Variable",Archivo,sans-serif`;c.fillText(t,w/2,h*.60,w*.86);c.fillRect(w*.09,h*.76,w*.82,h*.035);c.beginPath();c.arc(w/2,h*.28,h*.13,0,7);c.fill();c.fillStyle=ground;c.beginPath();c.arc(w/2,h*.33,h*.10,PI,0);c.fill()})
-  const own_=[field('flag-red','#fa424c','ST. GALLEN'),field('flag-navy','#3c66bf','STEINACHBANK')]
-  const show_=(t:readonly number[],x:number,y:number,z:number,w:number,h:number)=>{const n=low?3:7,q=(a:number,v:number):P3=>[x+.86*w*a,y-v*h-.16*a*a+.05*sin(a*7+z),z-.5*w*a+.14*sin(a*6.4+x)*a],u=(a:number)=>t[0]+(t[2]-t[0])*a;for(let i=0;i<n;i++){const a=i/n,e=(i+1)/n;print.quad(q(a,1),q(e,1),q(e,0),q(a,0),[u(a),t[1],u(e),t[3]]);print.quad(q(e,1),q(a,1),q(a,0),q(e,0),[u(e),t[1],u(a),t[3]])}}
-  const n=low?30:46;for(let i=0;i<n;i++){const t=from+4+(L-8)*i/(n-1),p=on(t,25.0+.3*sin(i*2)),h=8.8+.25*lot([i,1,1],2);if(i%3===1)flying(k,teams[(i-1)/3%teams.length],p[0],p[1],p[2],h,[.86,-.5],2.6);else{b.pipe(P.zinc(),[[p[0],p[1],p[2]],[p[0],p[1]+h,p[2]]],.035,low?4:6,.022);show_(own_[i%3?0:1],p[0]+.05,p[1]+h-.08,p[2],2.5,1.65)}}
+  const field=(ground:string,t:string)=>(c:CanvasRenderingContext2D)=>{c.fillStyle=ground;c.fillRect(0,0,60,40);c.fillStyle='#f3f1ec';c.textBaseline='middle';c.textAlign='center';c.font='700 7.8px "Archivo Variable",Archivo,sans-serif';c.fillText(t,30,24,52);c.fillRect(5.4,30.4,49.2,1.4);c.beginPath();c.arc(30,11.2,5.2,0,7);c.fill();c.fillStyle=ground;c.beginPath();c.arc(30,13.2,4,PI,0);c.fill()},own_=[field('#d8242f','ST. GALLEN'),field('#2b56b0','STEINACHBANK')]
+  const n=low?30:46;for(let i=0;i<n;i++){const t=from+4+(L-8)*i/(n-1),p=on(t,25.0+.3*sin(i*2)),h=8.8+.25*lot([i,1,1],2);if(i%3===1)flying(k,teams[(i-1)/3%teams.length],p[0],p[1],p[2],h,[.86,-.5],2.6);else{b.pipe(P.zinc(),[[p[0],p[1],p[2]],[p[0],p[1]+h,p[2]]],.035,low?4:6,.022);k.fly?.({at:[p[0]+.05,p[1]+h-.08,p[2]],w:2.5,h:1.65,team:i%3?'gallen-red':'gallen-navy',dir:-.53+.16*(lot([i,2,9],3)-.5),force:.80+.16*lot([i,6,9],2),art:own_[i%3?0:1]})}}
   // A second row, over the low bank behind the long tent on the other side. In the lee of the wood they hang more than they fly, most of them the red of the show.
   const mark=(ground:string)=>(c:CanvasRenderingContext2D)=>{c.fillStyle=ground;c.fillRect(0,0,60,40);c.fillStyle='#f0eee9';c.beginPath();c.arc(30,16,6.4,0,7);c.fill();c.fillRect(17,27,26,1.7);c.fillRect(21,31,18,1.3);c.fillStyle=ground;c.beginPath();c.arc(30,18.4,4.6,PI,0);c.fill()},nations=teams.filter(t=>t!=='SUI')
   for(let i=0;i<29;i++){const x=-49+i*3.15+2.3*(lot([i,3,1],3)-.5),z=86.5+.5*sin(i*2),h=12.4+.9*lot([i,4,1],2),w=.35+1.2*lot([i,7,1],3),force=.24+.26*lot([i,11,3],5),kind=lot([i,5,8],4);b.pipe(P.white(),[[x,0,z],[x+.05*sin(i*5),h+1.3,z]],.062,low?4:7,.038);if(kind>.93)continue
@@ -276,7 +275,7 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
  beyond(s);yield
  const things=dress(s);yield
  things.push(...atWork(s,things));yield
- return {screens,things}
+ const go=ways(s,'stgallen');return {screens,things,step:go}
 }
 type Land=NonNullable<Setting['land']>
 const tree=(x:number,z:number,h:number,i:number,w=.76,name?:string,y=0):Plant=>({kind:'olive',x,y,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:1.0+.24*abs(sin(i*4.1)),name:name??['oak1+','maple1+','oak2+','maple2+','oak0+','maple1+'][(i*7)%6]})

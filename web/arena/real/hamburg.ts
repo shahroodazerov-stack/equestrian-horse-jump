@@ -27,6 +27,7 @@ import {shells} from './seats'
 import {deep as rise,spot,track} from './spot'
 import {trays,waters} from './water'
 import type {Built,Stage} from './stage'
+import {ways} from './ways'
 import {works,type At,type Works} from './works'
 import {vehicles,type Car} from './vehicles'
 import {group} from '../../mesh'
@@ -245,17 +246,12 @@ function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  for(const [i,[x,z,y,yaw,w,h]] of ([[-44.6,68.6,2.0,PI-.62,7.6,4.6],[66.6,-12,2.0,-PI/2,7.0,4.0]] as const).entries()){const f=new Face(b,x,y,z,yaw);screens.push({x:f.at(0,0,.2)[0],y:y+2.0+h/2,z:f.at(0,0,.2)[2],yaw,w,h});f.box(P.dark(),-w/2-.2,w/2+.2,1.8,2.2+h,-.45,.12,'');for(const u of [-w/2+.3,w/2-.3])f.box(P.zinc(),u-.12,u+.12,-y,2+h,-.75,-.45,'tb');const n=print.face('board'+i,512,120,words(i?'HANSEN KAFFEE':'DERBY-PARK','#17324f','#eef1f2','700',.5));f.box(paint('canvas',0x17324f),-w/2-.2,w/2+.2,-1.6,1.75,-.1,.1,'k');print.quad(f.at(-w/2,-.1,.12),f.at(w/2,-.1,.12),f.at(w/2,1.6,.12),f.at(-w/2,1.6,.12),n)}
  {const f=new Face(b,-58.6,1.0,54.4,PI-.98),Z=P.zinc();f.box(paint('canvas',0x17324f),-4.4,4.4,0,2.3,-2.6,0,'b');for(let i=0;i<3;i++){const u=-2.9+i*2.9;f.box(paint('steel',0xf0f1ed),u-1.35,u+1.35,2.4,4.9,-2.5,-.1,'b');f.sheet(paint('glass',0x37454b),u-1.1,3.1,u+1.1,4.5,-.07);f.box(P.dark(),u-1.4,u+1.4,4.9,5.02,-2.55,.25,'')}fence(b,f.at(-4.4,2.35,.4),f.at(4.4,2.35,.4),1.0,'tube',low);flight(b,f.at(5.4,0,-3.6),f.at(5.4,2.35,.2),1.1,low);void Z}
  // Tall flags that bend at the top, in the colours of those who pay: white, navy, a light blue.
- const name=(c:number)=>print.face('sail'+c.toString(16),64,496,(g,w,h)=>{const light=c>0xe00000;g.fillStyle='#'+c.toString(16).padStart(6,'0');g.fillRect(0,0,w,h);g.fillStyle=light?'#1d3c63':'#f2f2ee';g.save();g.translate(w*.52,h*.97);g.rotate(-PI/2);g.textBaseline='middle';g.font=`700 ${w*.50}px "Archivo Variable",Archivo,sans-serif`;g.fillText(light?'DERBY-PARK':c===0x1d3c63?'Hansen & Sohn':'Lüders Licht',0,0,h*.80);g.restore();if(light){g.fillStyle='#6fb2d2';g.fillRect(0,0,w,h*.06)}})
+ const name=(c:number)=>(g:CanvasRenderingContext2D)=>{const light=c>0xe00000;g.fillStyle='#'+c.toString(16).padStart(6,'0');g.fillRect(0,0,60,40);if(light){g.fillStyle='#6fb2d2';g.fillRect(56.4,0,3.6,40)}g.fillStyle=light?'#1d3c63':'#f2f2ee';g.save();g.translate(3,21);g.scale(1,5.2);g.textBaseline='middle';g.font='700 4.1px "Archivo Variable",Archivo,sans-serif';g.fillText(light?'DERBY-PARK':c===0x1d3c63?'Hansen & Sohn':'Lüders Licht',0,0,48);g.restore()}
  const tall=(x:number,z:number,c:number,h=9.4,y=0)=>{
   // The wind has them all on one side, no two at the same angle: from the ring one sees most of the cloth.
-  const a=.80+.42*sin(z*2.7+x),X=(d:number)=>x+d*cos(a),Z=(d:number,o=0)=>z+d*sin(a)+o,out=(t:number)=>.08+.92*min(1,.35+(t-y)/h*1.1),g_=(t:number)=>.05*sin(t*.7+z),m=paint('canvas',c),n=low?4:9,[u0,v0,u1,v1]=name(c)
-  b.pipe(P.white(),Array.from({length:7},(_,i)=>{const t=i/6,d=.05*t+.55*max(0,t-.78)*4;return [X(d),y+h*t-max(0,t-.8)*.8,Z(d)]}),.035,5,.015)
-  for(let i=0;i<n;i++){
-   const v=y+h*.22+h*.74*i/n,w=y+h*.22+h*.74*(i+1)/n,at=(d:number,t:number,s=0):P3=>[X(d)-s*sin(a),t,Z(d,g_(t)*min(1,d*4))+s*cos(a)]
-   b.leaf(m,at(.04,v),at(out(v),v-.12),at(out(w),w-.12),at(.04,w))
-   // The name runs up the cloth and is printed through: it reads right from both sides.
-   for(const s of [-1,1]){const o=.012*s,y0=v0+(v1-v0)*i/n,y1=v0+(v1-v0)*(i+1)/n,l=s>0?u0:u1,r=s>0?u1:u0,q:P3[]=[at(.05,v,o),at(out(v)-.02,v-.12,o),at(out(w)-.02,w-.12,o),at(.05,w,o)],t:[number,number][]=[[l,y0],[r,y0],[r,y1],[l,y1]];print.poly(s>0?q:[...q].reverse(),s>0?t:[...t].reverse())}
-  }
+  const a=.80+.42*sin(z*2.7+x),X=(d:number)=>x+d*cos(a),Z=(d:number)=>z+d*sin(a)
+  b.pipe(P.white(),Array.from({length:7},(_,i)=>{const t=i/6,d=.55*max(0,t-.86)*4;return [X(d),y+h*t-max(0,t-.86)*.8,Z(d)]}),.035,5,.015)
+  k.fly?.({at:[X(.04),y+h*.955,Z(.04)],w:1.0,h:h*.74,team:'sail '+c.toString(16),tall:true,dir:a,force:.86,art:name(c)})
  }
  for(const [i,z] of [-55,-43,-30,-18,4,16,29].entries())tall(46.2+.5*sin(i*3),z,[0xf2f2ee,0x1d3c63,0xf2f2ee,0x6fb2d2,0xf2f2ee,0x1d3c63,0xf2f2ee][i],[9.6,8.2,10.4,8.6,9.8,8.2,9.4][i]);for(const [x,z,c] of [[-26,64.6,0xf2f2ee],[-36,64.4,0x1d3c63],[37.6,-83,0xf2f2ee],[43.6,-74,0x6fb2d2]] as const)tall(x,z,c,8.8)
  // The flags of the countries over the small tents behind the far rail, and one white mast in the middle of the stand.
@@ -278,7 +274,7 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
  tent(s);yield
  const wet=waters(s),things=meadow(s,wet);yield
  things.push(...atWork(s,things));yield
- return {screens,things,step:wet.step}
+ const go=ways(s,'hamburg');return {screens,things,step:q=>{wet.step?.(q);go(q)}}
 }
 type Land=NonNullable<Setting['land']>
 const tree=(x:number,z:number,h:number,i:number,w=.72,name?:string):Plant=>({kind:'olive',x,y:0,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:.86+.62*abs(sin(i*4.1)),name:name??['oak1+','maple1+','oak2+','maple2+','oak0+','maple1+'][(i*7)%6]})
