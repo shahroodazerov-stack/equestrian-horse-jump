@@ -78,6 +78,12 @@ function stone(o:Look){
     if(at_.z<-465.){
      float age_=smoothstep(.42,.80,wide_.b*.5+texture2D(worn_,at_.xz/210.).b*.5);
      rock=mix(vec3(.136,.104,.074)*mix(.70,1.35,old_*2.-.5),vec3(.122,.092,.064)*mix(.45,1.62,age_)*mix(1.,r.b*r.b*2.2,.55)*mix(1.,lit_.x*lit_.x*2.1,.8),smoothstep(.2,.7,rise_.y));lean_=mix(lean_,looseN*.9,.7);foot=0.;
+     // Seen from the ring it was one smooth sheet with folds. In the photograph it is broken stone: ledges that crop out for thirty or forty
+     // metres and end again, dark blocks as large as a lorry below them, pale runs of rubble between.
+     vec3 q1=texture2D(worn_,vec2(along_/118.,at_.y/29.+.2*wide_.b)).rgb,q2=texture2D(worn_,vec2(along_/41.+.3,at_.y/19.)).rgb,q3=texture2D(worn_,vec2(along_/330.+.6,at_.y/52.)).rgb;
+     float ledge_=smoothstep(.50,.66,q1.b*.6+q3.b*.4),block_=smoothstep(.44,.70,q2.b);
+     rock*=mix(.52,1.26,ledge_)*mix(.66,1.22,block_)*mix(vec3(1.),vec3(1.07,1.,.92),ledge_);
+     lean_+=(k>.5?t1:t2)*((q1.g*2.-1.)*.8+(q2.g*2.-1.)*.9)+up*((q1.r*2.-1.)*1.1+(q2.r*2.-1.)*.8);
     }
     // What stands for the range beyond the canyon has the air of its true distance before it.
     rock=mix(rock,vec3(.205,.180,.165),.55*smoothstep(980.,992.,-at_.x)*step(-196.,at_.z));

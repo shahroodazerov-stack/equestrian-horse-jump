@@ -34,6 +34,8 @@ SCRUB = dict(athens=(.50, .62, .52))
 # Sand and sandstone come out of the same pictures pink and green, most of the sand burnt out. Only how light they are is worth keeping: the
 # lightness at the fifth, fiftieth and ninety-fifth hundredth, and the colour from dark rock to sand, measured on photographs from the ring.
 DESERT = dict(alula=((.11, .17, .25), (1.30, .92, .66), (1.25, .97, .66)))
+# Blocks of sandstone that stand on a floor of sand: the survey rounds them into dunes, but from orbit one sees where each of them ends.
+BLOCKS = ('alula',)
 HALF, PAD, ROWS, SS = 6112, 16, 512, 2      # half a turn, its margins, height, samples
 CIRC = 40075016.7
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
@@ -233,6 +235,39 @@ def masks(sat, frame, H, hf, tall, bare=1.):
     return [gaussian_filter(m, .8).astype('f4') for m in (wood, rock, scrub)]
 
 
+def blocks(H, hf, sat, sf, times=3, seed=5):
+    """A survey with a sample every thirty metres makes a dune of a rock forty metres wide. The picture from orbit has its outline and the
+    joints it is cut by, so the rock rises there as a wall, as high as the survey has the ground around its middle."""
+    from scipy.ndimage import binary_opening, distance_transform_edt, maximum_filter
+    st = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); r = np.random.default_rng(seed)
+    n = H.shape[0] * times; g = hf[3] / times; f = np.array([times * hf[0] + (times - 1) / 2, times * hf[1] + (times - 1) / 2, 1 / g, g])
+    fine = zoom(H, times, order=1, grid_mode=True, mode='nearest').astype('f4'); fine = gaussian_filter(fine, 1.2)
+    y, x = np.mgrid[0:n, 0:n].astype('f4'); e = (x - f[0]) * g; m = -(y - f[1]) * g; at = [sf[1] - m * sf[2], sf[0] + e * sf[2]]; del x, y
+    # Rock is darker and redder than sand. Fields are dark as well, but green.
+    R, G_, B_ = sat.transpose(2, 0, 1); Y = .3 * R + .6 * G_ + .1 * B_; warm = R / np.maximum(G_, 1e-3); rock = st(1.16, 1.34, gaussian_filter(warm, .6)) * st(.62, .50, Y) * st(.10, .03, gaussian_filter((warm < 1.04).astype('f4'), 14))   # no block among fields and palms
+    crack = np.clip((gaussian_filter(Y, 3.2) - gaussian_filter(Y, .5)) / np.maximum(gaussian_filter(Y, 3.2), .02), 0, .4)
+    here = map_coordinates(rock, at, order=1, mode='constant'); cut = map_coordinates(crack, at, order=1, mode='constant'); wide = 1 - st(8000., 8800., np.maximum(np.abs(e), np.abs(m)))
+    noise = lambda k: (lambda a: a / a.std())(gaussian_filter(r.normal(size=(n, n)).astype('f4'), k))
+    n0 = noise(1.3); inside = here + .10 * n0 + .10 * noise(3.) > .5; inside = binary_opening(inside, iterations=1)
+    w = gaussian_filter(1 - here, 24) + 1e-3; floor = gaussian_filter(fine * (1 - here), 24) / w; del w; rise = np.maximum(fine - floor, 0); most = gaussian_filter(maximum_filter(rise, 21), 6.)
+    # Bare fields and the road have the colour of rock, but nothing rises there.
+    inside &= most > 3.4 + .8 * noise(12.)
+    d = distance_transform_edt(inside).astype('f4') * g; out = distance_transform_edt(~inside).astype('f4') * g
+    top = gaussian_filter(maximum_filter(rise, 7), 3.); top = np.maximum(top, np.minimum(26., 4. + .55 * gaussian_filter(maximum_filter(np.minimum(d, 40.), 9), 3.)))
+    # Two families of joints, never evenly spaced: the long one runs a little east of north, as on the picture, the other across it.
+    c_ = math.cos(.33); s_ = math.sin(.33); u = e * c_ - m * s_; v = e * s_ + m * c_
+    def joints(p, q, near, along, half):
+        z = r.normal(size=(2048, 512)).astype('f4'); k = map_coordinates(z, [(p / near) % 2048, (q / along) % 512], order=3, mode='grid-wrap').astype('f4'); return st(half, 0., np.abs(k))
+    joint = np.maximum(joints(u + 7. * noise(6.), v, 34., 240., .30) * st(-.9, .3, noise(14.)), .85 * joints(v + 9. * noise(6.), u, 52., 90., .20) * st(-.3, .7, noise(11.)))
+    wall = .50 * st(0., 6.5, d) + .30 * st(5., 15., d) + .20 * st(12., 46., d); h = top * wall * (1 + .10 * noise(5.)); h *= 1 - np.clip(.55 * joint + 1.9 * cut, 0, .82)
+    # Beds of seven metres, each set back a little from the one below.
+    q = h / 7.2 + .18 * noise(7.); b = np.floor(q); h = .45 * h + .55 * np.maximum(0, 7.2 * (b + st(.22, .78, q - b))) * (h > .3)
+    h = np.where(inside, h + .7 * n0 * st(3., 12., d), 0.); scree = top * .16 * np.exp(-out / 11.) * ~inside
+    solid = wide * inside; new = np.where(inside, np.maximum(floor + h, floor), np.minimum(fine, floor + .35 * rise) + scree); new = fine * (1 - wide) + wide * new
+    ys, xs = np.mgrid[0:sat.shape[0], 0:sat.shape[1]].astype('f4'); E = (xs - sf[0]) * sf[3]; M = -(ys - sf[1]) * sf[3]
+    return new.astype('f4').copy(), f, map_coordinates(solid.astype('f4'), [f[1] - M * f[2], f[0] + E * f[2]], order=1, mode='constant').astype('f4')
+
+
 def render(tiles, out, name):
     lat, lon, eye, north = PLACES[name]; N, nf = mosaic(tiles, 'dem', 13, lat, lon, 13000); F, ff = mosaic(tiles, 'dem', 11, lat, lon, 75000)
     N = gaussian_filter(N, .9); F = gaussian_filter(F, .6); site = LANDS.get(name) or SITES.get(name, {}); snow = site.get('snow', (0., 0.)); sea = name in OPEN or site.get('coast', False); start = site.get('near', 690.) if site else 190.; open_ = site.get('clear', 0); open_ = float(site.get('band', 0) if isinstance(open_, list) else open_)   # a list is a box of the survey, band says the same for the horizon
@@ -258,7 +293,10 @@ def render(tiles, out, name):
         y, x = np.mgrid[0:img.shape[0], 0:img.shape[1]].astype('f4'); e = (x - f[0]) * f[3]; n = -(y - f[1]) * f[3]; gy, gx = np.gradient(gaussian_filter(H, 1.), hf[3]); r = hf[1] - n * hf[2]; c = hf[0] + e * hf[2]
         nx = -map_coordinates(gx, [r, c], order=1, mode='nearest'); ny = map_coordinates(gy, [r, c], order=1, mode='nearest'); l = 1 / np.sqrt(1 + nx ** 2 + ny ** 2); t = (nx * .29 - ny * .41 + .86) * l / .86
         return (img / np.clip(t * .8 + .2, .30, 1.4)[..., None] ** .8 * 1.25 * TONE.get(name, (1, 1, 1))).transpose(2, 0, 1).astype('f4').copy()
-    S0, S1, S2 = flat(*s[0], N, nf), flat(*s[1], F, ff), flat(*s[2], F, ff); tall = dict(calgary=2150, monaco=1500).get(name, 5000)
+    S0, S1, S2 = flat(*s[0], N, nf), flat(*s[1], F, ff), flat(*s[2], F, ff); hewn = None
+    if name in BLOCKS:
+        k = int(12700 * nf[2]); c, r = int(nf[0]) - k, int(nf[1]) - k; N = N[r:r + 2 * k, c:c + 2 * k]; nf = np.array([nf[0] - c, nf[1] - r, nf[2], nf[3]]); N, nf, hewn = blocks(N, nf, *s[0])
+    tall = dict(calgary=2150, monaco=1500).get(name, 5000)
     if name in SPRING:
         def grown(S):
             Y = .3 * S[0] + .6 * S[1] + .1 * S[2]; t = np.clip(((S[0] - S[1]) / np.maximum(Y, 1e-3) + .03) / .15, 0, 1); t = t * t * (3 - 2 * t) * SPRING[name] * (1 - np.clip((Y - .34) / .12, 0, 1))
@@ -268,6 +306,7 @@ def render(tiles, out, name):
         k = lake(S0.shape[1:], (*s[0][1][:2], 1 / s[0][1][3])); S0 = S0 * (1 - k) + k * np.array([.020, .046, .050], 'f4')[:, None, None]; S0 = S0.astype('f4').copy()
     if name in ('flathead', 'asama'): tall = 1900
     m0 = masks(S0, s[0][1], N, nf, tall, dict(monaco=.62).get(name, 1.))
+    if hewn is not None: m0 = [m0[0] * 0, (.45 * hewn).astype('f4'), m0[2] * 0]
     if lakes: m0 = [(m * (1 - k)).astype('f4') for m in m0]
     m1 = masks(S1, s[1][1], F, ff, tall, dict(monaco=.62).get(name, 1.))
     shade = 1 - np.clip((gaussian_filter(N, 14 if name == 'monaco' else 7) - N) / 60, -.12, .5); shade = shade.astype('f4')
