@@ -79,7 +79,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  const last=!!c.night&&!!spotFor(c)?.dusk
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
   uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},span:{value:new T.Vector2(e0*rad,e1*rad)},
-   sun:{value:sun.clone().normalize()},key:{value:last?new T.Vector3(1.5,1.45,1.4):c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):rig.dusk?/* the masts do not reach the hills */new T.Vector3(.20,.19,.22):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:last?rig.sky*2.65:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(last?.2:c.circuit?.hour==='evening'?1.4:c.night?1:summer[stops[site].place??'']??1)}},
+   sun:{value:sun.clone().normalize()},key:{value:last?new T.Vector3(1.5,1.45,1.4):c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):rig.dusk?/* the masts do not reach the hills */new T.Vector3(.20,.19,.22):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:last?rig.sky*2.65:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(last?.2:c.night&&spotFor(c)?.glow?/* the plate is bright where the sun went down, and the woods against it are not */.06:c.circuit?.hour==='evening'?1.4:c.night?1:summer[stops[site].place??'']??1)}},
   // Where a park is drawn farther out than this ring of hills, the hills stay behind it.
   vertexShader:`varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);${free||behind.has(stops[site].place??'')?'gl_Position.z=gl_Position.w*.99998;':''}}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
@@ -133,7 +133,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      float crowd=.5+.5*sin(a*.21+1.)*sin(a*.083+2.);crowd*=.5+.5*sin(a*1.7+3.*sin(a*.6));float p=${c.circuit?.site===6?'/* Monaco climbs its mountain: rows of lamps up to the last terrace. */.62*mix(crowd,1.,.35)*exp(-max(0.,el-4.)*.34)*smoothstep(420.,900.,far_)':'.34*crowd*exp(-max(0.,el-.4)*.42)*smoothstep(700.,1500.,far_)'}*smoothstep(-.5,-.1,el);
      vec2 at_=(o-vec2(r2-.5,fract(r1*7.)-.5)*.6)*vec2(.11,.09);float px=length(vec2(length(gx),length(gy)))/flat_*57.3;float s=max(.006,px*.55);
      towns=step(1.-p,r1)*exp(-dot(at_,at_)/(s*s))*mix(vec3(1.5,.86,.36),vec3(1.1,1.1,1.),step(.8,r2))*(.4+.9*r2)*min(1.,.011/s)${last?'*.4':''};}`:''}
-    vec3 sum_=lit*through+veil*(1.-through)+towns;${rig.dusk?`// Under a mauve sky the far slopes are slate, not blue.\n    sum_=mix(sum_,dot(sum_,vec3(.2126,.7152,.0722))*vec3(1.06,.97,1.10),${shrub?.18:.62})*${shrub?.44:.80};`:''}
+    vec3 sum_=lit*through+veil*(1.-through)+towns;${rig.dusk?`// Under a mauve sky the far slopes are slate, not blue.\n    sum_=mix(sum_,dot(sum_,vec3(.2126,.7152,.0722))*vec3(1.06,.97,1.10),${shrub?.18:.62})*${shrub?.56:.80};`:''}
     gl_FragColor=vec4(sum_,c.a);
     #include <colorspace_fragment>
    }`})
