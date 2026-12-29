@@ -152,7 +152,7 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
  // Lit rooms behind the last row, the studio of the television between the stage and the gate, and what glows in the passage.
  for(const [X0,W0,X1,W1,y,h,from,gain] of glowing)led.strip([at(X0,W0),at(X1,W1)],{y,h,row:6,metres:20.8,from,gain})
  // Boards along its drapes. Those with arrows before the curtain open for the horse, web/arena/bercy-way.ts.
- led.strip([[gate.x0+.80,66.4],[gate.x0+.80,61.6]],{y:.75,h:.96,row:0,from:.2,gain:.5});led.strip([[gate.x1-.80,63.2],[gate.x1-.80,68]],{y:.75,h:.96,row:0,from:.2,gain:.5})
+ led.strip([[gate.x0+.92,66.4],[gate.x0+.92,61.6]],{y:.75,h:.96,row:0,from:.2,gain:.5});led.strip([[gate.x1-.92,63.2],[gate.x1-.92,68]],{y:.75,h:.96,row:0,from:.2,gain:.5})
  const mesh=led.build();s.sc.add(mesh)
  const {burning,lamps}=lights()
  lit(s.sc,burning)
