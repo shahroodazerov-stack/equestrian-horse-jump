@@ -37,6 +37,9 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  // The towns round it where a photograph shows them clearer and lighter than the rule has it, as streets and roofs throw a high sun up
  // at the walls: how much of the usual air lies before those on the horizon, their light by day, and that of the houses this side of it.
  distant?:{air:number,light:number,near:number},
+ // What share of the sky's light, in each colour, falls by day on the walls of its town. A front that looks away from the sun has other houses
+ // before it and half a sky over it, and the light that the ring counts with is that of an open field.
+ umbra?:readonly [number,number,number],
  // Its class under lamps is ridden before it is dark: few windows are lit, no street lamp yet, and one still sees every house.
  dusk?:boolean,
  // `sown`: what grows where the map has a tree, if the place knows better.

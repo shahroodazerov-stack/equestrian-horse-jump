@@ -63,7 +63,7 @@ const raised:Record<string,readonly [number,number,number]>={monaco:[177,52,1.25
 const tone:Record<string,number>={monaco:.60,athens:.80}
 // How many times thicker the air stands before the hills by day than `murk` says. Over the harbour of Monaco on a summer day the mountain
 // behind the town is 100, 121, 153 in the light and 65, 86, 116 in the shade (0179 of the show's gallery).
-const summer:Record<string,number>={monaco:4,aachen:3.2,athens:1.9}
+const summer:Record<string,number>={monaco:2.5,aachen:3.2,athens:1.9}
 // Air that carries dust and salt from the strait is grey and a little yellow, not blue: how much of the blue is left in it.
 const dusty:Record<string,number>={vejer:.28}
 // Where the plate is lighter at the horizon than the sky over the hills, the haze before them came out white. How much of its light is left.

@@ -17,7 +17,7 @@ const plain=-5,render=2,leaf=9
 const aloft=[-1000,-1000,-1000,-1000]
 const flat=(P:number[][],n:number[])=>{const [a,b,c]=P,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];return (u[1]*w[2]-u[2]*w[1])*n[0]+(u[2]*w[0]-u[0]*w[2])*n[1]+(u[0]*w[1]-u[1]*w[0])*n[2]<0?[...P].reverse():P}
 const face=(put:Put,P:number[][],n:number[],col:T.Color,layer=render,kind=plain)=>{const Q=flat(P,n);put(Q,n,abs(n[1])>.7?Q.map(p=>[p[0],p[2]]):Q.map(p=>[p[0]*abs(n[2])+p[2]*abs(n[0]),p[1]]),1,1,kind,layer,col,[])}
-const dyes=[[.030,.17,.50],[.80,.53,.05],[.70,.67,.60],[.62,.20,.05],[.04,.19,.11],[.46,.38,.26]] as const
+const dyes=[[.030,.17,.50],[.80,.53,.05],[.70,.67,.60],[.62,.20,.05],[.04,.19,.11],[.46,.38,.26],[.60,.27,.27]] as const
 const tone=(c:T.Color,k:number)=>c.clone().multiplyScalar(k)
 const green=(k:number)=>new T.Color(.040,.072,.022).multiplyScalar(k)
 
@@ -71,7 +71,7 @@ export function frontage(put:Put,f:Front){
   else band(in0,in1,v+tall-.06,v+tall+.04,lip-.04,tone(metal,.9))
   if(solid&&near&&kin===front.long)band(in0,in1,v+tall,v+tall+.05,lip,metal)
   // Awnings, where somebody was at home while the sun was on them: one here, three in a row there. Wound up they are a white tube.
-  if(choice<6.5&&choice>.5){
+  if((choice<6.5||awn>6.5)&&choice>.5){
    const row=lot(seed*17,c,floor(k/2+q(5)*.4))<some*1.35,dye=new T.Color(...dyes[choice-1])
    for(const [i,g0,g1] of (kin===front.long?[[0,.05,.48],[1,.53,.96]]:[[0,.04,.96]]) as readonly (readonly [number,number,number])[]){
     const p0=in0+(in1-in0)*g0,p1=in0+(in1-in0)*g1,r=(j:number)=>lot(seed*13,c,k,i,j);if(p1-p0<.8)continue
