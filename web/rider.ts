@@ -14,6 +14,7 @@ import {lowRim} from './costume/helmet'
 import {harness} from './costume/strap'
 import {lies} from './costume/lie'
 import {softShade} from './costume/soft-shade'
+import {underCollar} from './costume/under-collar'
 import {neckwear} from './costume/neckwear'
 import {readFolds,sleeves,type Folds} from './costume/sleeve'
 import {around,stopwatch} from './costume/watch'
@@ -90,7 +91,7 @@ export function loadRider(which:number){
   boneAll(which,name=>parts.get(name)?.geometry)
   if(hard)unhook(hard,fit,model.length)
   capped([...new Set([...parts.values()].map(q=>q.geometry))].filter(g=>g.attributes.skinIndex),bones,fit)
-  pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit);neckwear(parts.get('linen')!.geometry,parts.get('hard')!.geometry,parts.get('skin')!.geometry,['wool','collar'].map(n=>parts.get(n)!.geometry),fit,which%2?'tie':which===2?'stock':'band',which===3?-1:1);softShade(parts.get('linen')!.geometry);const beside=lowRim(parts.get('shell')!.geometry,parts.get('hard')!.geometry,which);harness(parts.get('hide')!.geometry,parts.get('hard')!.geometry,which%2>0,beside)
+  pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit);neckwear(parts.get('linen')!.geometry,parts.get('hard')!.geometry,parts.get('skin')!.geometry,['wool','collar'].map(n=>parts.get(n)!.geometry),fit,which%2?'tie':which===2?'stock':'band',which===3?-1:1);underCollar(parts.get('linen')!.geometry,parts.get('collar')!.geometry,fit);softShade(parts.get('linen')!.geometry);const beside=lowRim(parts.get('shell')!.geometry,parts.get('hard')!.geometry,which);harness(parts.get('hide')!.geometry,parts.get('hard')!.geometry,which%2>0,beside)
   pressCheeks(parts.get('skin')!.geometry,parts.get('strand')?.geometry,parts.get('hide')!.geometry,parts.get('hard')?.geometry,fit.face)
   })
   assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:keptSuit('suit '+which,()=>{const suit=sew(parts);shared(suit,bones.indexOf('TailL'),bones.indexOf('TailR'));pressed(suit);lies(suit);return suit}),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,groom:readGroom(hair),cut}
