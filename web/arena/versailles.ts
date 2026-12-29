@@ -196,7 +196,7 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
    for(let i=0;i<(low?5:14);i++)f.box(paint('steel',0x2f7f86),W-1.5,W-.4,.1+V*(i+1)/15-.05,.1+V*(i+1)/15,-1.2-.27*i-.27,-1.2-.27*i,'');for(const u of [W-1.52,W-.4])B.bar(paint('steel',0x2f7f86),f.at(u,.1,-1.1),f.at(u,V,-5.1),.05,.22)
    B.pipe(paint('steel',0xb9bdbd),[f.at(-W-.4,0,-7),f.at(-W-.4,h+4.6,-7)],.03,5);for(const v of [2.4,3.2,4.0])B.bar(paint('steel',0xb9bdbd),f.at(-W-.75,h+v,-7),f.at(-W-.05,h+v,-7),.02,.02)
    k.shades.push((X,Y,Z)=>{const dx=X-f.x,dz=Z-f.z,C=cos(f.yaw),S=sin(f.yaw),u=C*dx-S*dz,o=S*dx+C*dz;return abs(u)<W-.02&&o<-.13&&o>-D+.04&&Y>.05&&Y<h-.02?.16+.62*Math.exp(o/2.2):undefined})
-   cloth.quad(f.at(-W-.05,2.92,.14),f.at(W+.05,2.92,.14),f.at(W+.05,V+.10,.14),f.at(-W-.05,V+.10,.14),'wall',2)
+   for(const [p,q,u] of [[-W-.05,3.13,2],[3.13,W+.05,8.45]] as const)cloth.quad(f.at(p,2.92,.14),f.at(q,2.92,.14),f.at(q,V+.10,.14),f.at(p,V+.10,.14),'wall',u) // Two runs, so that the name does not end at a post.
    const n=low?8:18,G=R+.1,line:[number,number][]=[[0,0],[2*W+.3,0]];for(let i=0;i<=n;i++){const t=1-2*i/n;line.push([W+.15+(W+.15)*t,.12+G*(1-abs(t)**2.25)])}const o=f.at(-W-.15,h-.12,.26),d=f.way(1,0);cloth.plane(o,[d[0],d[2]],2*W+.3,G+.14,'gable',line)
   }
   // Hired tents: portals every five metres, cloth welded from lengths and lapped at the posts, some of it older than the rest. The one at the corner
@@ -204,7 +204,10 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
   const tent=(x:number,z:number,yaw:number,wide:number,long:number,eave:number,sides:Tent['sides'],near=false)=>{const at=new Face(b,x,0,z,yaw).at(0,0,-long/2);pavilion(w.k,{x:at[0],z:at[2],yaw:yaw-PI/2,ground:rise(x,z),long,wide,eave,rise:wide*.2,sides,tones:[0xf1f1ec,0xe9e9e2,0xf4f3ee],folds:near?.9:0,welds:near,inner:0x8f908b,under:false})}
   tent(-46.2,73.4,.03,9.5,25,3.4,['white','open',['white','open','white','window','white'],['white','open']],true);tent(58.6,91,.62,6,9,2.7,['white','white',['open','white'],['open']]);tent(-20,120,PI/2,20,24,4,['white','white','window','white']);tent(26,121,PI/2,18,14,3.6,['white','white','window','white'])
   w.end('Tents')
-  {const k=new Face(b,-60.5,rise(-60,88),84,PI*.93);k.box(paint('sheet',0x7a1f1d),-3.2,3.2,0,2.6,-6,0,'b');k.box(paint('canvas',0xc4312b),-3.4,3.4,2.75,2.85,0,3.6);for(const u of [-3.2,3.2])k.box(frame,u-.04,u+.04,0,2.75,3.4,3.48,'b')}
+  {const k=new Face(b,-60.5,rise(-60,88),84,PI*.93);{// A steel box as ships carry them: rails and posts round sheets that are folded every hand and a half, a hatch cut into its long side.
+    const red=paint('sheet',0x8a2622),edge=paint('steel',0x6d1a18);k.box(red,-3.12,3.12,.1,2.5,-5.94,-.06,'b');for(const u of [-3.2,3.06])for(const o of [-6,-.14])k.box(edge,u,u+.14,0,2.6,o,o+.14,'');for(const v of [0,2.48])for(const o of [-6,-.12])k.box(edge,-3.2,3.2,v,v+.12,o,o+.12,'');for(const v of [0,2.48])for(const u of [-3.2,3.08])k.box(edge,u,u+.12,v,v+.12,-6,0,'')
+    if(!low){for(let i=0;i<22;i++)for(const [o0,o1] of [[-.06,-.022],[-5.978,-5.94]] as const)k.box(red,-3.02+.277*i,-2.90+.277*i,.12,2.48,o0,o1,'tb');for(let i=0;i<20;i++)for(const [u0,u1] of [[-3.158,-3.12],[3.12,3.158]] as const)k.box(red,u0,u1,.12,2.48,-5.8+.29*i,-5.68+.29*i,'tb')}
+    k.box(paint('render',0x23201e),-1.9,1.9,1.0,2.15,-.03,.0,'k');k.box(paint('zinc',0xb4b8b9),-2.0,2.0,.93,1.0,-.03,.32,'')}k.box(paint('canvas',0xc4312b),-3.4,3.4,2.75,2.85,0,3.6);for(const u of [-3.2,3.2])k.box(frame,u-.04,u+.04,0,2.75,3.4,3.48,'b')}
  }
  // ---- along the rail: photographers on stools, loudspeakers, the crew that rakes and carries, a camera on wheels
  {
