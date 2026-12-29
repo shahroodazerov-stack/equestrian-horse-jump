@@ -82,8 +82,8 @@ export function litLikeLawn(m:T.Material,leaf:boolean,bare=leaf?'':'earth_'){
    if(lawnDry>0.){
     // Where on the lawn: the same for the ground and for the blade that stands on it, or a rug lies round the horse.
     vec2 at_=((vec4(-vViewPosition,0.)*viewMatrix).xyz+cameraPosition).xz+vec2(400.,400.);float reach_=length(vViewPosition),near_=1.-smoothstep(60.,170.,reach_);
-    float wide_=.55*lawnLump_(at_/5.7)+.45*lawnLump_(at_/2.1+17.),worn_=lawnLump_(at_/11.+80.),bare_=smoothstep(.655,.79,.60*lawnLump_(at_/vec2(1.5,.95)+5.)+.40*lawnLump_(at_/.37+31.)+.26*(worn_-.5));
-    reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.80,.86,.80),vec3(1.17,1.10,.98),smoothstep(.25,.75,wide_)),lawnDry)*mix(vec3(1.),vec3(.70,.52,.60),lawnDry*bare_*mix(.50,1.,near_));
+    float wide_=.55*lawnLump_(at_/5.7)+.45*lawnLump_(at_/2.1+17.),worn_=lawnLump_(at_/11.+80.),/* scuffs with a torn edge, a hoof wide to a horse long */torn_=.46*lawnLump_(at_/vec2(1.35,.80)+5.)+.32*lawnLump_(at_/.43+31.)+.22*lawnLump_(at_/.17+11.)+.30*(worn_-.5),bare_=smoothstep(.675,.745,torn_);
+    reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.80,.86,.80),vec3(1.17,1.10,.98),smoothstep(.25,.75,wide_)),lawnDry)*mix(vec3(1.),vec3(.60,.52,.62),lawnDry*bare_*mix(.50,1.,near_))*mix(vec3(1.),vec3(1.10,1.03,.94),lawnDry*(1.-bare_)*smoothstep(.56,.67,torn_));
    }
    #if NUM_DIR_LIGHTS > 0
     vec2 look_=-inverseTransformDirection(geometryViewDir,viewMatrix).xz,sun_=inverseTransformDirection(directionalLights[0].direction,viewMatrix).xz;

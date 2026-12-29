@@ -330,7 +330,7 @@ function* whole(asked:Stage){
  const derby=yard(s,183,open);derbyStand(derby.k);market(derby.k);derby.end();yield
  const far=yard(s,184,open);farEnd(far.k,s);corner(far.k,s);far.end();yield
  const clock=yard(s,185,open);clockHouse(clock.k,s);clock.end();yield
- const way=yard(s,194,open);gateHouse(way.k);gate(way.k);const wind=flags(s,way.k,poles(),{wind:-.9,force:1.05,own:cloths(s.site)});way.end();yield
+ const way=yard(s,194,open);gateHouse(way.k);gate(way.k);const wind=flags(s,way.k,poles(),{wind:-.9,force:.70,own:cloths(s.site)});way.end();yield
  const guest=yard(s,186,open);guests(guest.k,s);guest.end();yield
  const by=yard(s,187,open);gateStand(by.k,s);by.end();yield
  for(const i of [0,1]){const v=yard(s,188+i,open);village(v.k,i);if(!i)for(const [x,z,yaw,c,q] of [[-68,18,.2,0xe7e6e0,0x1c2b45],[-98,42,.0,0x2b2f36,0x2b2f36]] as const)truck(v.k,x,0,z,yaw,{c,cab:q,horses:c>0x800000});v.end();yield}
