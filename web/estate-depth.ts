@@ -91,7 +91,7 @@ export function frontage(put:Put,f:Front){
 }
 
 // What stands on a flat roof. `ring` gives the outline drawn in by so many metres, `box` puts a box on [x,z].
-export type Roof={ring:(d:number)=>number[][],lid:(p:number[][],H:number,layer:number,col:T.Color)=>void,box:(x:number,z:number,w:number,d:number,y0:number,y1:number,col:T.Color,layer:number,kind:number)=>void,within:(x:number,z:number)=>boolean,at:(a:number,e:number)=>number[],lo:number[],hi:number[],area:number,y:number,h:number,seed:number,tint:T.Color,trim:T.Color,near:boolean,tower:boolean,layer:number}
+export type Roof={ring:(d:number)=>number[][],lid:(p:number[][],H:number,layer:number,col:T.Color)=>void,box:(x:number,z:number,w:number,d:number,y0:number,y1:number,col:T.Color,layer:number,kind:number)=>void,cabin:(x:number,z:number,w:number,d:number,y0:number,y1:number,col:T.Color,layer:number)=>void,within:(x:number,z:number)=>boolean,at:(a:number,e:number)=>number[],lo:number[],hi:number[],area:number,y:number,h:number,seed:number,tint:T.Color,trim:T.Color,near:boolean,tower:boolean,layer:number}
 export function roofline(put:Put,r:Roof){
  const {ring,y,h,seed,tint,trim,near}=r,long=r.hi[0]-r.lo[0],wide=r.hi[1]-r.lo[1],q=(...k:number[])=>lot(seed*23,...k),metal=new T.Color(.50,.50,.51),o=ring(0),n=o.length
  const side=(p:number[][],i:number)=>{const j=(i+1)%p.length,dx=p[j][0]-p[i][0],dz=p[j][1]-p[i][1],l=hypot(dx,dz)||1;return {l,N:[dz/l,0,-dx/l],at:(t:number,v:number,out=0)=>[p[i][0]+dx*t+dz/l*out,y+h+v,p[i][1]+dz*t-dx/l*out]}}
@@ -124,7 +124,7 @@ export function roofline(put:Put,r:Roof){
   if(cloth<.5){const sag=.10,Q=[e.at(t0,H+.13,.25),e.at(t1,H+.13-sag,.25),e.at(t1,H+.16,-2.5),e.at(t0,H+.16+sag,-2.5)],col=cloth<.3?new T.Color(.62,.60,.55):new T.Color(.44,.40,.32);face(put,Q,[0,1,0],col);face(put,Q,[0,-1,0],tone(col,.6))}}
  // Lift, stairs and plant, chimneys in a row, and aerials.
  const spot=(i:number,j:number)=>{const [x,z]=r.at(r.lo[0]+long*(.18+.64*q(i,j)),r.lo[1]+wide*(.28+.44*q(i+1,j)));return r.within(x,z)?[x,z] as const:undefined}
- const lift=r.area>150?spot(30,0):undefined;if(lift)r.box(lift[0],lift[1],3+2.4*q(32),2.6+1.6*q(33),y+top-.3,y+top+1.9+1.3*q(34),tone(tint,.80),r.layer,-3)
+ const lift=r.area>150?spot(30,0):undefined;if(lift)r.cabin(lift[0],lift[1],3+2.4*q(32),2.6+1.6*q(33),y+top-.3,y+top+1.9+1.3*q(34),tone(tint,.80),r.layer)
  for(let k=0,m=floor(1+3.4*q(35));k<m;k++){const p=spot(36,k);if(p)r.box(p[0],p[1],.5+.5*q(38,k),.5+.3*q(39,k),y+top-.3,y+top+.8+.9*q(40,k),k%3?tone(tint,.72):new T.Color(.20,.085,.045),render,-3)}
  if(near)for(let k=0,m=floor(3*q(41));k<m;k++){const p=spot(42,k);if(p)r.box(p[0],p[1],1.1,.8,y+top-.2,y+top+.95,new T.Color(.36,.37,.37),6,plain)}
  for(let k=0,m=near?1+floor(2.6*q(44)):r.tower?1:0;k<m;k++){const p=spot(45,k);if(!p)continue;const H=2.2+3.2*q(47,k)+(r.tower&&k===0?3:0),g=.03+(near?0:.03);r.box(p[0],p[1],g*2,g*2,y+top-.2,y+top+H,metal,render,plain)

@@ -1,6 +1,7 @@
 // The stand at Horsley Park: fifteen rows of white moulded seats on concrete along the right side, a wall of split blocks before
 // them with two flights of steps, and over the middle a bowed roof of white sheet on seven frames of steel tube.
 import type {P3} from './body'
+import {wheelie} from './real/bins'
 import type {Stage} from './real/stage'
 import {foldedSeats,mouldedSeats,Tiers,type Place} from './real/tiers'
 import {paint} from './surfaces'
@@ -34,7 +35,7 @@ export function stand(s:Stage,q:Signs):void{
   const l=edges[i]+(i?.66:.25),e=edges[i+1]-(i<edges.length-2?.66:.25),n=floor((e-l+.03)/.52),mid=(l+e)/2
   for(let j=0;j<rows;j++){const y=foot+j*rise,z=z0-j*tread;let left=0,here=false
    for(let k=0;k<n;k++){const x=mid+(k-(n-1)/2)*.52,shade=abs(x)<19,full=shade?.62-.018*abs(j-7)-.2*hash(i,3):.2-.012*j+.1*hash(i,5);if(--left<0){left=floor(t.r()*(shade?3.6:2.6));here=t.r()<full}
-    const c=[0xe3dfd6,0xdcd7cd,0xe8e5de,0xd6d2c9][floor(hash(k*7+i,j)*4)],[wx,,wz]=t.world([x,y,z-.27]);if(here)t.person(x,y,z-.43,true);if(!here||!low)list.push([wx,y,wz,-PI/2,c,here?.62:.95])}}
+    const c=[0xe0e1e1,0xd9dadb,0xe6e6e4,0xd4d6d8][floor(hash(k*7+i,j)*4)],[wx,,wz]=t.world([x,y,z-.27]);if(here)t.person(x,y,z-.43,true);if(!here||!low)list.push([wx,y,wz,-PI/2,c,here?.62:.95])}}
  }
  low?mouldedSeats(s.root,list,low):foldedSeats(s.root,list,low,52,seat())
  // ---- the wall before the first row, block by block, and the two ways up to it
@@ -63,7 +64,7 @@ export function stand(s:Stage,q:Signs):void{
  // Two rows of lamps in tubes under the sheet, burning when it is dark.
  if(s.night||s.evening)for(const f of [.3,.7])for(let i=0;i<6;i++){const [z,y]=bow(f),x=(frames[i]+frames[i+1])/2;b.slab(paint('fibre',0xf4f6ee),x,y-.24,z,1.5,.05,.12)}
  // Bins, a folded table, an umbrella someone forgot; and the cloth of the ground on the wall by the steps.
- for(const [x,c] of [[-23.5,0x2c5b3c],[1.9,0x2c5b3c],[2.6,0xb9372f],[22.4,0x2c5b3c]] as const){b.slab(paint('fibre',c),x,.55,.62,.56,1,.62,'b');b.slab(paint('fibre',0x24282a),x,1.08,.6,.6,.07,.68,'')}
+ for(const [i,[x,lid]] of ([[-23.5,0xa32a24],[1.9,0xa32a24],[2.62,0xd9ab22],[22.4,0xa32a24]] as const).entries())wheelie(b,low,x,.05,.62+.05*i%.12,.16-.11*i,0x24382c,lid,[.02,.16,.03,.02][i])
  const hang=(x:number,w:number,k:string)=>q.hang((u,y)=>t.world([x-w/2+w*u,head-.06+y,.07+.03*sin(u*9)]),.98,k,low);hang(-31,4.9,'navy');hang(26.5,4.9,'park')
  t.end((_x,y,z,_nx,ny)=>abs(_x)<19&&z<-2.4&&z>-14.9&&y<6.6?(ny>.5?.42:.5):1)
 }
