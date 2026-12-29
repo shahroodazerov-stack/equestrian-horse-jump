@@ -74,7 +74,7 @@ function filling(k:Craft,site:number,p:Piece,w:number,F:number){
 // Blue canvas over a low frame, with water in it that a horse sees and does not touch.
 function tray(k:Craft,w:number,deep:number,site:number){
  const b=painted(site===7?0x2f8fae:0x1552c8,{wear:.35,rough:.5}),x=w-.02,z=.10+deep/2
- k.box(b,0,.012,z,2*x,.024,deep,{b:0});k.raw(painted(site===7?0x347f95:0x2f86ee,{rough:site===7?.34:.08,wear:site===7?.03:0}),[-x+.05,.034,z+deep/2-.05,x-.05,.034,z+deep/2-.05,x-.05,.034,z-deep/2+.05,-x+.05,.034,z-deep/2+.05],[0,1,0,0,1,0,0,1,0,0,1,0],[0,1,2,0,2,3])
+ k.box(b,0,.012,z,2*x,.024,deep,{b:0});k.raw(painted(site===7?0x2f8297:0x2a78d2,{rough:.02,wear:0}),[-x+.05,.034,z+deep/2-.05,x-.05,.034,z+deep/2-.05,x-.05,.034,z-deep/2+.05,-x+.05,.034,z-deep/2+.05],[0,1,0,0,1,0,0,1,0,0,1,0],[0,1,2,0,2,3])
  for(const s of [-1,1]){k.box(b,0,.03,z+s*(deep/2-.025),2*x,.06,.05);k.box(b,s*(x-.025),.03,z,.05,.06,deep-.1)}
 }
 // House ferns in black pots, as the florist lends them out by the hundred. Two pots grow into each other, and nobody

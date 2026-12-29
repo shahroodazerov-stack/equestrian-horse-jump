@@ -78,7 +78,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
  b.into(hall);settle(hall,{cell:low?0:46})
  hall.traverse(m=>{m.castShadow=false})
  yield
- pond(s,b)
+ pond(s,b,{rows,high:high-.75})
  yield
  const works=yard(s,8),G:Put[]=[],feet=atWork(works.k,G);works.end();gear(s,G)
  yield
@@ -116,7 +116,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
   show:{
    lamps:lights_.lamps,ground:1.5,ring:[25,44],
    key:{from:[9,42,6],power:3.1,colour:0xfffef9,shadow:.80,ring:[27.6,35.2,60.2]},
-   fill:{sky:0x33363c,ground:0x979a90,power:.62},mirror:.10,exposure:1.12,fog:{colour:0x14161a,density:.0022},black:.016
+   fill:{sky:0x33363c,ground:0x979a90,power:.62},mirror:.10,exposure:1.12,most:1.8,fog:{colour:0x14161a,density:.0022},black:.016
   }
  }
 }}
@@ -248,14 +248,14 @@ function lights(b:Body,low:boolean,tube:(a:P3,c:P3)=>void){
  // The tubes of the hall, in long broken rows from wall to wall.
  if(!low)for(let z=-48;z<72;z+=9.6)for(let x=room.x0+3;x<border-2;x+=1.9)if(r()<.62)tube([x,chord-.2,z],[x+1.5,chord-.2,z])
  if(!low)for(const x of [-34.6,-20.8,-7.2,7.4,21.6])for(let z=-52;z<72;z+=1.9)if(r()<.86)tube([x,chord-.42,z],[x,chord-.42,z+1.5])
- const red:[number,number,number]=[1,.125,.05]
+ const red:[number,number,number]=[1,.10,.055]
  const wash=(at:P3,aim:P3,power:number,tint=red,show=true,beam=40,field=70)=>{if(show)burning.push({at,aim,size:.16,colour:[1,.22,.08],halo:2.6,power:.8});lampCase(b,t,at,aim,.26);lamps.push({at,aim,power,beam,field,spill:field<60?0:.004,tint,size:.4})}
  // One row of lamps for the seats below and above the gangway, one with narrow beams for the last rows. Both are cut
  // off over the heads there: the curtain behind the flags and the pale wall stay without red.
- for(let i=0;i<8;i++)wash([27.4,high-.9,-20.8+i*10.1],[38.2,2.6,-20.8+i*10.1+(i%3-1)*.9],5.6,red,true,46,66)
- for(let i=0;i<10;i++)wash([27.6,high-.9,-22.4+i*8.3],[50.4,5.8,-22+i*8.2],8.6,red,i%2>0,20,30)
- for(const x of [-15,-5,5,15])wash([x,high-.9,-37.2],[x*1.05,2.8,-45],8.5)
- for(const x of [-15,-4.5,6])wash([x,high-.9,59],[x,2.4,66],4.6)
+ for(let i=0;i<8;i++)wash([27.4,high-.9,-20.8+i*10.1],[38.2,2.6,-20.8+i*10.1+(i%3-1)*.9],3.4,red,true,46,66)
+ for(let i=0;i<10;i++)wash([27.6,high-.9,-22.4+i*8.3],[50.4,5.8,-22+i*8.2],5.2,red,i%2>0,20,30)
+ for(const x of [-15,-5,5,15])wash([x,high-.9,-37.2],[x*1.05,2.8,-45],5.2)
+ for(const x of [-15,-4.5,6])wash([x,high-.9,59],[x,2.4,66],3)
  // Over the tables it is dim and warm, a pink wash that leaves the white cloths white enough to eat by.
  for(let i=0;i<8;i++)wash([-33.5,high-.6,-26+i*10.6],[-42,3.6,-26+i*10.6],1.25,[1,.52,.44],false)
  // Loudspeakers in long curved rows.
