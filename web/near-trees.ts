@@ -50,21 +50,24 @@ const model=(name:string)=>{if(!models.has(name))models.set(name,read(name).catc
 // A crown rocks in its own time, and a gust that crosses the land leans it over
 // and wakes its leaves. The pictures in forest.ts move the same way.
 export const rocked=windShader+`
- float rocking(float q,vec4 shape,float t,float gust){return q*q*(sin(t*(.9+.3*shape.z)+shape.z*9.)+.4*sin(t*2.3+shape.z*31.))*(.0030+.0072*gust)*shape.x;}
- vec3 leaning(float q,vec4 shape,float t,float gust){return vec3(breath.x,0.,breath.y)*q*q*shape.x*.017*gust*(1.+.22*sin(t*1.7+shape.z*17.));}
- uniform vec4 grown;vec3 blown(float q,vec4 shape,vec2 at){return grown.x<.001?vec3(0.):vec3(breath.x,0.,breath.y)*pow(max(0.,q),1.5)*shape.x*grown.x*(.7+.6*shape.z)*smoothstep(grown.z,25.,at.y-grown.y);}
+ float rocking(float q,vec4 shape,float t,float gust){return q*q*(sin(t*(.9+.3*fract(shape.z))+fract(shape.z)*9.)+.4*sin(t*2.3+fract(shape.z)*31.))*(.0030+.0072*gust)*shape.x;}
+ vec3 leaning(float q,vec4 shape,float t,float gust){return vec3(breath.x,0.,breath.y)*q*q*shape.x*.017*gust*(1.+.22*sin(t*1.7+fract(shape.z)*17.));}
+ uniform vec4 grown;vec3 blown(float q,vec4 shape,vec2 at){return grown.x<.001?vec3(0.):vec3(breath.x,0.,breath.y)*pow(max(0.,q),1.5)*shape.x*grown.x*(.7+.6*fract(shape.z))*smoothstep(grown.z,25.,at.y-grown.y);}
  // A tree that leans says so in whole turns below nought (web/nature/boughs.ts): it is bent as a whole, more at the foot than above.
  float yawOf(float w){return w<0.?mod(w,6.2831853):w;}
  vec3 leant(vec3 p,float w,float h){if(w>=0.)return p;float turns=ceil(-w/6.2831853),to=mod(turns,32.)*.19634954,a=floor(turns/32.)*.05*(1.12-.24*clamp(p.y/h,0.,1.));vec2 d=vec2(cos(to),sin(to));float on=dot(p.xz,d);p.xz+=d*(on*(cos(a)-1.)+p.y*sin(a));p.y=p.y*cos(a)-on*sin(a);return p;}
 `
-const stage=rocked+`
+// How much of the light is left at a height of a tree, 0 its foot and 1 its top, by how close it stands to others (crowding in web/forest.ts).
+export const footing=`float footing_(float up,float slot){return 1.-.66*min(1.,floor(slot)/8.)*(1.-up);}
+`
+const stage=rocked+footing+`
  attribute vec4 place,shape,glow0,glow1;attribute vec3 dye0;attribute float kind;uniform vec4 box,crown;uniform float breeze,reach;
  flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm;varying vec3 own_;
  float gust_=0.;
  vec3 turned(vec3 p){float w_=yawOf(place.w),c=cos(w_),s=sin(w_);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
  vec3 stood(out vec3 k){k=vec3(shape.y/crown.x,shape.x/crown.y,shape.y/crown.x);vec3 own=(position*box.y+box.x)*k;float q=max(0.,own.y)/shape.x;
   gust_=gustAt(place.xz,breeze);float bend=rocking(q,shape,breeze,gust_);return place.xyz+leant(turned(own),place.w,shape.x)+vec3(cos(shape.z*6.28),0.,sin(shape.z*6.28))*bend+leaning(q,shape,breeze,gust_)+blown(q,shape,place.xz);}
- void common_(){g0=glow0*glow0;g1=glow1.xy*glow1.xy;dye=dye0;shown=clamp((reach*.995-distance(cameraPosition.xz,place.xz))/(reach*.135),0.,1.);own_=position*box.y+vec3(0.,box.x,0.);
+ void common_(){g0=glow0*glow0;g1=glow1.xy*glow1.xy;dye=dye0*footing_(clamp(((position.y*box.y+box.x))/crown.y,0.,1.),shape.z);shown=clamp((reach*.995-distance(cameraPosition.xz,place.xz))/(reach*.135),0.,1.);own_=position*box.y+vec3(0.,box.x,0.);
   across=(viewMatrix*vec4(turned(vec3(1.,0.,0.)),0.)).xyz;above=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;ahead=(viewMatrix*vec4(turned(vec3(0.,0.,1.)),0.)).xyz;}
 `
 // What comes through a leaf is yellow-green, through a petal it stays nearly white. Petals also hand light on to each other.
@@ -144,7 +147,7 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
     float det=dot(px,r1);vec3 g=sign(det)*(dot(slope,u1)*r1+dot(slope,u2)*r2);normal=normalize(abs(det)*normal-g*.045*(1.-smoothstep(16.,40.,length(vViewPosition))));}vec3 nonPerturbedNormal=normal;`)
    .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),filtered('g1.y*.35')).replace('*=canopy.y','*=bole*canopy.y'))
  }
- mat.customProgramCacheKey=()=>'near wood '+m.tints.length+(shed?name[0]+over:'');return mat
+ mat.customProgramCacheKey=()=>'near wood2 '+m.tints.length+(shed?name[0]+over:'');return mat
 }
 function leaves(m:Model,u:Record<string,T.IUniform>,through:string,silver=false,shut_=false){
  const stem=m.info.stem,mat=new T.MeshLambertMaterial({name:'Leaves',side:T.DoubleSide});if(shut_)Object.assign(mat,{defines:{DENSE:1}})
@@ -179,7 +182,7 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    .replace('#include <normal_fragment_begin>',`vec2 n_=r_.xy*2.-1.;vec3 normal=normalize(sx*n_.x+sy*n_.y+sz*sqrt(max(.05,1.-dot(n_,n_)))+nrm*${stem?'.80':'.75'});vec3 nonPerturbedNormal=normal;`)
    .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
  }
- mat.customProgramCacheKey=()=>'near leaves '+through+(stem??'')+(m.info.rows??2)+silver;return mat
+ mat.customProgramCacheKey=()=>'near leaves2 '+through+(stem??'')+(m.info.rows??2)+silver;return mat
 }
 
 export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}
