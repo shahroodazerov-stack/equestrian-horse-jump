@@ -40,6 +40,7 @@ import {crewColour,crewShirt,crewWho,inLane,passing,pressPlaces,starsAt,uniform,
 import {isStar} from './people/cast'
 import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
 import {hats} from './people/crowd-hats'
+import {loosen,manes} from './people/crowd-manes'
 import type {ScanName,Wear} from './people/crowd-scans'
 import {linen} from './people/crowd-linen'
 import {recast} from './people/crowd-faces'
@@ -413,6 +414,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // Where the horses come past close by real people take over from the drawn ones.
  if(!low&&!shower)list=recast(course,list,jobs,hasFigure)
  if(!low)seatPublic(course,list,goers,hasFigure,pairOf,jobs)
+ if(!low)loosen(list,course)
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  // In a hall the lamps hang over the ring, and the broadcast sets its lens for the rider: the public behind him is darker than he is.
@@ -436,6 +438,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(stood?.standing.length){const them=posedPeople(course!,stood.standing,live);if(them)sc.add(them)}
  const holding=close&&tools(jobs,close.toolOf);if(holding)sc.add(holding.mesh)
  const hatted=low?undefined:hats(sc,[...list,...jobs],course,low,live,acting,neckTable,seen);if(hatted)worn.push(hatted)
+ const flowing=low?undefined:manes(sc,[...list,...jobs],course,low,live,acting,neckTable,seen);if(flowing)worn.push(flowing)
  const farewell=linen(sc,[...list,...jobs],course,low,live,acting,seen);if(farewell)worn.push(farewell)
  // `guests` are those who really came.
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{

@@ -132,24 +132,11 @@ export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
 const lumps=`float lump(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(12.99,78.23)),dot(i+vec2(1.,0.),vec2(12.99,78.23)),dot(i+vec2(0.,1.),vec2(12.99,78.23)),dot(i+1.,vec2(12.99,78.23))))*4375.85);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
 `
 type Live=Record<string,{value:unknown}>
-// Straw, felt and cotton. `vertex` says where a hat is, with `transformed` and `turned_`.
-export function cloth(course:Course|undefined,low:boolean,live:Live,more:Live){
- const bounce=ringLight(!!stops[course?.circuit?.site??0].sand,false,!!course?.night)
- const common=`
- attribute vec4 dyeA,dyeB,hold;attribute vec3 shapeB,turnA,turnB;attribute vec2 zone;attribute float slot;varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;
- // No two brims are alike after some summers: one is narrow, one shades the shoulders, and each hangs in its own way.
+// How a thing on a head hangs and what is painted on it: a hat, or the hair somebody wears loose (crowd-manes.ts).
+type Make={key:string,bent:string,paint:string,rough?:number,matt?:string,bump?:string}
+const hat:Make={key:'hats2',bent:`// No two brims are alike after some summers: one is narrow, one shades the shoulders, and each hangs in its own way.
  vec3 bent(vec3 p){if(dyeA.w>.5)return p;float a=fract(dyeB.w*7.31),b=fract(dyeB.w*3.77),v=max(0.,(zone.x-${line})/${(1-line).toFixed(2)}),k=1.+dyeA.w;
-  p.xz*=1.+v*k*(.40*a*a-.10);if(zone.x<${line})p.y=${band}+(p.y-${band})*(1.+k*(.22*b-.13));p.y+=k*v*v*(.013*sin(zone.y*2.+a*19.)+.009*sin(zone.y*3.+b*23.)-.024*a*b);return p;}`
- const paint=`slope_=turned_;on_=vec3(zone,hold.x);dyeA_=dyeA;dyeB_=dyeB;`
- return (vertex:string,main:string,key:string)=>{
-  const m=low?new T.MeshLambertMaterial():new T.MeshStandardMaterial({roughness:.82});m.side=T.DoubleSide
-  m.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,live,{bounce:{value:bounce}},more)
-   s.vertexShader=common+vertex+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',main+paint)
-    // The hair under a hat threw shards of shadow into the dents of its crown. What falls on a hat falls from above it.
-    .replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\nworldPosition.xyz+=.02*normalize(turned_)+vec3(0.,'+(key!=='far'?'on_.x<.66?.075:.03':'.03')+',0.);\n#endif\n#include <shadowmap_vertex>')
-   s.fragmentShader='varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;uniform vec3 bounce;\n'+lumps+s.fragmentShader.replace('#include <map_fragment>',`
-   vec3 n_=normalize(slope_);float t_=on_.x;
+  p.xz*=1.+v*k*(.40*a*a-.10);if(zone.x<${line})p.y=${band}+(p.y-${band})*(1.+k*(.22*b-.13));p.y+=k*v*v*(.013*sin(zone.y*2.+a*19.)+.009*sin(zone.y*3.+b*23.)-.024*a*b);return p;}`,paint:`
    // At the back of a cap the edge stands upright. Turned up like a brim, as the rings have it there, it caught a low sun in a row of sparks.
    if(dyeA_.w>.9&&cos(on_.y)<.37){n_.y=mix(n_.y,min(n_.y,.05),smoothstep(.50,.60,t_));n_=normalize(n_);}
    bool away=dot((viewMatrix*vec4(n_,0.)).xyz,vViewPosition)<0.,under=away&&t_>${(line-.05).toFixed(3)};if(under)n_=-n_;
@@ -192,33 +179,63 @@ export function cloth(course:Course|undefined,low:boolean,live:Live,more:Live){
     lift_*=close_;
    }
    // The middle of a crown lies in no shade, the angle between crown and brim does.
-   diffuseColor.rgb*=(under?.42:1.)*mix(1.,.70,exp(-pow((t_-${line})/.05,2.))*(dyeA_.w>.5?.5:1.));`)
-   .replace('#include <normal_fragment_maps>',`normal=normalize((viewMatrix*vec4(n_,0.)).xyz);
-   if(dyeA_.w>.9&&close_>.01){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g_=sign(dt)*(clamp(dFdx(lift_),-.0015,.0015)*r1+clamp(dFdy(lift_),-.0015,.0015)*r2);normal=normalize(abs(dt)*normal-g_);}`)
+   diffuseColor.rgb*=(under?.42:1.)*mix(1.,.70,exp(-pow((t_-${line})/.05,2.))*(dyeA_.w>.5?.5:1.));`,bump:`
+   if(dyeA_.w>.9&&close_>.01){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g_=sign(dt)*(clamp(dFdx(lift_),-.0015,.0015)*r1+clamp(dFdy(lift_),-.0015,.0015)*r2);normal=normalize(abs(dt)*normal-g_);}`}
+// Straw, felt and cotton. `vertex` says where a hat is, with `transformed` and `turned_`.
+export function cloth(course:Course|undefined,low:boolean,live:Live,more:Live,kit:Make=hat){
+ const bounce=ringLight(!!stops[course?.circuit?.site??0].sand,false,!!course?.night)
+ const common=`
+ attribute vec4 dyeA,dyeB,hold;attribute vec3 shapeB,turnA,turnB;attribute vec2 zone;attribute float slot;varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;
+ ${kit.bent}`
+ const paint=`slope_=turned_;on_=vec3(zone,hold.x);dyeA_=dyeA;dyeB_=dyeB;`
+ return (vertex:string,main:string,key:string)=>{
+  const m=low?new T.MeshLambertMaterial():new T.MeshStandardMaterial({roughness:kit.rough??.82});m.side=T.DoubleSide
+  m.onBeforeCompile=s=>{
+   Object.assign(s.uniforms,live,{bounce:{value:bounce}},more)
+   s.vertexShader=common+vertex+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',main+paint)
+    // The hair under a hat threw shards of shadow into the dents of its crown. What falls on a hat falls from above it.
+    .replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\nworldPosition.xyz+=.02*normalize(turned_)+vec3(0.,'+(key!=='far'?'on_.x<.66?.075:.03':'.03')+',0.);\n#endif\n#include <shadowmap_vertex>')
+   s.fragmentShader='varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;uniform vec3 bounce;\n'+lumps+s.fragmentShader.replace('#include <map_fragment>',`
+   vec3 n_=normalize(slope_);float t_=on_.x;${kit.paint}`)
+   .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(n_,0.)).xyz);'+(kit.bump??''))
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n'+(kit.matt??''))
    .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vec3(.92)+bounce*(.45-.4*dot(normal,viewMatrix[1].xyz));')
   }
-  m.customProgramCacheKey=()=>'crowd-hats2-'+key+low;return m
+  m.customProgramCacheKey=()=>'crowd-'+kit.key+'-'+key+low;return m
  }
 }
 export type Hats=NonNullable<ReturnType<typeof hats>>
-// `all` in the order in which `seat` counts them: the guests, then those at work.
+// What sits on a head and turns with it: a hat, or the hair somebody wears loose (crowd-manes.ts).
+export type Kit=Make&{name:string,worn:Worn[],far:T.InstancedBufferGeometry,near:()=>T.InstancedBufferGeometry,
+ // How large it is on this head, its two colours with a number behind each, and how much of it goes where.
+ size(g:Guest,kind:number):number,dye(w:Worn,a:number[],b:number[]):void,
+ // How much of a place goes with the chest and not with the head, from the y of it.
+ rests?:string}
 export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boolean,live:Live,acting:string,necks:()=>T.DataTexture,seen:{stage?:{value:T.DataTexture}}){
  const {kinds,worn}=hatsOf(all,course);if(!worn.length)return
- const figures=!low&&!!seen.stage,n=worn.length
- const place=new Float32Array(n*4),trait=new Float32Array(n*4),cell=new Float32Array(n*4),dyeA=new Float32Array(n*4),dyeB=new Float32Array(n*4),hold=new Float32Array(n*4),box=new T.Box3(),at_=new T.Vector3(),tone=new T.Color()
+ const tone=new T.Color()
+ return headwear(sc,all,course,low,live,acting,necks,seen,{...hat,name:'Hats',worn,far:body(kinds,[0,.40,line,1],7),near:()=>body(kinds,[0,.033,.036,.12,.22,.30,.38,.46,.53,.60,line,.67,.75,.83,.92,1],32),
+  size:p=>p.scan?crownOf(p.scan):size[p.sheet][p.who!],
+  dye({guest:p,kind,a,b},A,B){
+   const v=(.80+.22*part(p.phase*5.3))*p.shade;tone.setHex(a);A.push(tone.r*v,tone.g*v,tone.b*v,manner(kinds[kind]));tone.setHex(b);B.push(tone.r*v,tone.g*v,tone.b*v,p.phase)}})
+}
+// `all` in the order in which `seat` counts them: the guests, then those at work.
+export function headwear(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boolean,live:Live,acting:string,necks:()=>T.DataTexture,seen:{stage?:{value:T.DataTexture}},kit:Kit){
+ const {worn}=kit,figures=!low&&!!seen.stage,n=worn.length
+ const place=new Float32Array(n*4),trait=new Float32Array(n*4),cell=new Float32Array(n*4),dyeA=new Float32Array(n*4),dyeB=new Float32Array(n*4),hold=new Float32Array(n*4),box=new T.Box3(),at_=new T.Vector3()
  const of=new Int32Array(all.length).fill(-1),order=new Map(all.map((g,i)=>[g,i]))
- worn.forEach(({guest:p,kind,a,b},i)=>{
-  const seated=p.sheet==='seated',v=(.80+.22*part(p.phase*5.3))*p.shade
+ worn.forEach((w,i)=>{
+  const {guest:p,kind}=w,seated=p.sheet==='seated',A:number[]=[],B:number[]=[];kit.dye(w,A,B)
   place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([p.who??0,p.phase,(p.mirror?-1:1)*p.size,p.follow??1],i*4)
   cell.set([neckAt[p.sheet],seated?128/118:128/131,seated?176/118:256/131,seated?1:0],i*4)
-  tone.setHex(a);dyeA.set([tone.r*v,tone.g*v,tone.b*v,manner(kinds[kind])],i*4);tone.setHex(b);dyeB.set([tone.r*v,tone.g*v,tone.b*v,p.phase],i*4)
-  hold.set([kind,p.scan?crownOf(p.scan):size[p.sheet][p.who!],p.tilt,(p.near?1:0)+(p.behind?2:0)+restCode(p)],i*4);box.expandByPoint(at_.set(p.x,p.y,p.z));of[order.get(p)!]=i
+  dyeA.set(A,i*4);dyeB.set(B,i*4)
+  hold.set([kind,kit.size(p,kind),p.tilt,(p.near?1:0)+(p.behind?2:0)+restCode(p)],i*4);box.expandByPoint(at_.set(p.x,p.y,p.z));of[order.get(p)!]=i
  })
- const make=cloth(course,low,live,figures?{stage:seen.stage!,neckTable:{value:necks()}}:{neckTable:{value:necks()}})
+ const make=cloth(course,low,live,figures?{stage:seen.stage!,neckTable:{value:necks()}}:{neckTable:{value:necks()}},kit)
  const add=(g:T.InstancedBufferGeometry,m:T.Material,name:string)=>{const mesh=new T.Mesh(g,m);mesh.name=name;mesh.matrixAutoUpdate=false;mesh.receiveShadow=true;sc.add(mesh);return mesh}
  // On the cards: where the picture has its head, by the same table and the same turn as the card itself.
  // Who is still a card stands thirty metres off, where a hat is a dozen pixels wide.
- const far=body(kinds,[0,.40,line,1],7),slot=new T.InstancedBufferAttribute(new Float32Array(n).fill(-1),1).setUsage(T.DynamicDrawUsage)
+ const {far}=kit,slot=new T.InstancedBufferAttribute(new Float32Array(n).fill(-1),1).setUsage(T.DynamicDrawUsage)
  for(const [k,v] of [['place',place],['trait',trait],['cell',cell],['dyeA',dyeA],['dyeB',dyeB],['hold',hold]] as const)far.setAttribute(k,new T.InstancedBufferAttribute(v,4))
  far.setAttribute('slot',slot);far.instanceCount=n;box.expandByScalar(2.4);far.boundingBox=box;far.boundingSphere=box.getBoundingSphere(new T.Sphere())
  const cards=add(far,make('attribute vec4 place,trait,cell;float pose_;'+acting+restGL+fidgetGL+`
@@ -240,9 +257,9 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
   vec3 joint=place.xyz+eye*mix(.05,.24,seated)+facing*(stands*.16+.05*mood.x+.07*mood.y+.05*bad+own_.x*high_)+right*(hold.z+own_.y)*high_+across*((stem.x-.5)*flip*cell.y*size)
    +vec3(0.,(high_+.035)*size-.035*bad+.02*mood.y-stands*(1.-min(1.,up_))*.42+max(0.,up_-1.)+${cardRise.toFixed(2)}*rise_,0.)-f_*.01;
   vec3 local=bent(hold.x>.5?shapeB:position)*hold.y,turn=hold.x>.5?turnB:turnA;
-  vec3 transformed=joint+size*(f_*local.x+vec3(0.,local.y,0.)+r_*local.z*flip),turned_=f_*turn.x+vec3(0.,turn.y,0.)+r_*turn.z*flip;if(slot>-.5)transformed=place.xyz;`,'far'),'Hats')
+  vec3 transformed=joint+size*(f_*local.x+vec3(0.,local.y,0.)+r_*local.z*flip),turned_=f_*turn.x+vec3(0.,turn.y,0.)+r_*turn.z*flip;if(slot>-.5)transformed=place.xyz;`,'far'),kit.name)
  // On the figures: the joint of the head, as the stage has it in this picture.
- const most=600,near=figures?body(kinds,[0,.033,.036,.12,.22,.30,.38,.46,.53,.60,line,.67,.75,.83,.92,1],36):undefined,own={slot:new Float32Array(most),dyeA:new Float32Array(most*4),dyeB:new Float32Array(most*4),hold:new Float32Array(most*4)}
+ const most=600,near=figures?kit.near():undefined,own={slot:new Float32Array(most),dyeA:new Float32Array(most*4),dyeB:new Float32Array(most*4),hold:new Float32Array(most*4)}
  let worn_:T.Mesh|undefined
  if(near){
   for(const k of ['slot','dyeA','dyeB','hold'] as const)near.setAttribute(k,new T.InstancedBufferAttribute(own[k],k==='slot'?1:4).setUsage(T.DynamicDrawUsage))
@@ -252,8 +269,8 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
  #define SLOT(i) texelFetch(stage,ivec2(i,int(slot+.5)),0)
  vec3 moved(vec4 q,vec4 d,vec3 p){p+=2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);return p+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));}
  vec3 spun(vec4 q,vec3 p){return p+2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);}`,`
-  vec4 pl=SLOT(52),q=SLOT(10);float s=sin(pl.w),c=cos(pl.w),z=SLOT(53).w;vec3 local=bent(hold.x>.5?shapeB:position)*hold.y,p=moved(q,SLOT(11),SLOT(63).xyz+local),m=spun(q,hold.x>.5?turnB:turnA);
-  vec3 transformed=pl.xyz+abs(z)*(vec3(s,0.,c)*p.x+vec3(0.,p.y,0.))+z*vec3(-c,0.,s)*p.z,turned_=vec3(s,0.,c)*m.x+vec3(0.,m.y,0.)+vec3(-c,0.,s)*m.z*sign(z);if(SLOT(55).x<=0.)transformed=pl.xyz;`,'near'),'Hats of the figures')
+  vec4 pl=SLOT(52),q=SLOT(10);float s=sin(pl.w),c=cos(pl.w),z=SLOT(53).w;vec3 local=bent(hold.x>.5?shapeB:position)*hold.y,p=moved(q,SLOT(11),SLOT(63).xyz+local)${kit.rests?`,rest_p=moved(SLOT(6),SLOT(7),SLOT(63).xyz+local)`:''},m=spun(q,hold.x>.5?turnB:turnA);
+${kit.rests?`  p=mix(p,rest_p,${kit.rests});\n`:''}  vec3 transformed=pl.xyz+abs(z)*(vec3(s,0.,c)*p.x+vec3(0.,p.y,0.))+z*vec3(-c,0.,s)*p.z,turned_=vec3(s,0.,c)*m.x+vec3(0.,m.y,0.)+vec3(-c,0.,s)*m.z*sign(z);if(SLOT(55).x<=0.)transformed=pl.xyz;`,'near'),kit.name+' of the figures')
  }
  return {cards,figures:worn_,count:n,
   // Which guests are figures in this picture, and in which row of the stage each of them lies.

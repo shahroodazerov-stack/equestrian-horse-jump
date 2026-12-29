@@ -4,7 +4,7 @@
 // from the fences and the track alone, so every course has them.
 import type {Course,Gate} from '../../content/courses'
 import {riverOf} from '../../content/country'
-import {fordsOf} from '../../content/courses'
+import {fordsOf,wayIn} from '../../content/courses'
 import {ropeOffset} from '../banks'
 import {heightOn} from '../wild-relief'
 import {rand} from '../mesh'
@@ -42,8 +42,8 @@ export const kept={before:30,behind:24}
 export function onTheLine(c:Course,x:number,v:number){return c.g.some(g=>{const [a,z]=across(g,x,v);return z<kept.before&&z>-kept.behind&&abs(a)<(g.k?ropeOffset(c,g)+.3:6.5)})}
 // Distance to the track. The points lie closer together than people stand.
 export function track(c:Course){
- const cells=new Map<string,number[]>(),S=12,key=(x:number,v:number)=>floor(x/S)+','+floor(v/S);c.route.forEach((p,i)=>{const k=key(p[0],p[1]),l=cells.get(k);if(l)l.push(i);else cells.set(k,[i])})
- return (x:number,v:number)=>{let d=99;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const i of cells.get(key(x+a*S,v+b*S))??[])d=min(d,hypot(c.route[i][0]-x,c.route[i][1]-v));return d}
+ const cells=new Map<string,number[]>(),S=12,key=(x:number,v:number)=>floor(x/S)+','+floor(v/S);const route=[...c.route,...wayIn(c)];route.forEach((p,i)=>{const k=key(p[0],p[1]),l=cells.get(k);if(l)l.push(i);else cells.set(k,[i])})
+ return (x:number,v:number)=>{let d=99;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const i of cells.get(key(x+a*S,v+b*S))??[])d=min(d,hypot(route[i][0]-x,route[i][1]-v));return d}
 }
 // Where somebody may stand as far as the horses are concerned.
 export const offTheTrack=(c:Course)=>{const near=track(c);return (x:number,z:number)=>near(x,-z)>=6&&!onTheLine(c,x,-z)}
