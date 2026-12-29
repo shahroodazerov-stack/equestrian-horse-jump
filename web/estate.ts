@@ -497,6 +497,11 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
       if(fine_>.01)for(int i=0;i<2;i++){vec2 g_=q*(i==0?3.1:5.3)+vec2(float(i)*17.3,3.1),c_=floor(g_);float u_=h2(c_),v_=h2(c_+31.7),w_=h2(c_+77.1);if(w_>.20)continue;vec2 p_=fract(g_)-.5-(vec2(u_,v_)-.5)*.6;float a_=u_*41.,e_=length(vec2(cos(a_)*p_.x+sin(a_)*p_.y,(cos(a_)*p_.y-sin(a_)*p_.x)*1.8))/(.10+.09*v_);grass=mix(grass,mix(vec3(.20,.125,.050),vec3(.30,.24,.085),v_)*(.7+.5*t),smoothstep(1.,.7,e_)*fine_);}}`:''}
      vec3 m1,m2,m3;vec3 tar=paving*tone(11.,q,m1)*(.82+.36*noise(q*.06+3.)),dirt=${region.soil===undefined?'earth':'mix(soil,earth,step(.03,h.b)*smoothstep(88.,72.,(.5-h.b)*(.5-h.b)*400.))'}*mix(tone(12.,q,m2),tone(13.,q*1.03,m3),${region.beach?'.75':'.4'})*(.84+.3*big);
      tar*=1.-.25*smoothstep(.55,.75,noise(vec2(q.x*.11+q.y*.09,q.y*.33)));
+     ${region.barren?`// Wind has swept the fine sand off in some places and the gravel under it shows, darker and redder. Between them the sand lies in long low swells,
+     // and whoever drove over it last year can still be followed.
+     {float g_=noise(q*.016+3.)*.52+noise(q*.051+9.)*.30+noise(q*.19+1.)*.18,sheet_=smoothstep(.47,.66,g_),swell_=noise(vec2(q.x*.021+2.2*noise(q*.012),q.y*.085+1.4*noise(q*.017+5.))),stone_=noise(q*1.3)*.45+noise(q*4.1)*.55;
+      dirt*=(.80+.40*swell_)*mix(vec3(1.),vec3(.66,.60,.56),sheet_*(.55+.45*stone_));dirt*=1.-.30*smoothstep(.62,.80,stone_)*(.35+.65*sheet_);
+      for(int i=0;i<3;i++){float f_=float(i),a_=.7+2.1*f_,w_=dot(q,vec2(cos(a_),sin(a_)))+26.*(noise(q*.009+17.*f_)-.5),u_=abs(fract(w_/(61.+17.*f_))-.5)*(61.+17.*f_),t_=min(abs(u_-.85),abs(u_-2.55)),e_=max(.16,fwidth(w_)*.7);dirt*=1.-.24*(1.-smoothstep(e_*.5,e_*1.3,t_))*min(1.,.20/e_)*smoothstep(.35,.55,noise(q*.03+f_*7.));}}`:''}
      // Leaves, twigs and bare soil lie where the crowns keep the light off.
      float under=smoothstep(.13,.27,textureLod(shade,uv,1.5).g+.10*(n1-.5)+.06*(big-.5))*green;{vec2 w=q*7.+vec2(noise(q*3.),noise(q*3.+9.))*2.;float leaf=noise(w)*.6+noise(w*2.7)*.4;grass=mix(grass,mix(vec3(.030,.021,.012),vec3(.135,.082,.036),leaf)*(.7+.6*grain),under*${region.beach?'.45':'.72'}*smoothstep(.25,.6,big+.25));}
      vec3 col=grass*green+tar*pave+dirt*sand;
