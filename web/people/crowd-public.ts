@@ -33,7 +33,7 @@ const dim=(c:number)=>.3*(c>>16&255)+.59*(c>>8&255)+.11*(c&255)<74
 // Those with a flag in their hands are drawn: nobody else knows how to hold one.
 const holds:Record<Guest['sheet'],number[]>={seated:[28,29,30],standing:[16,17],rail:[]}
 // Hair in daylight. Four in ten keep their own.
-const [black,dark,brown,chestnut,fair,blond,grey]=[0x1a1412,0x2c1f18,0x46301f,0x6a4526,0x80603a,0x92734a,0x77736e]
+const [black,dark,brown,chestnut,fair,blond,grey]=[0x1a1412,0x2c1f18,0x46301f,0x6a4526,0x80603a,0x80623f,0x77736e]
 const manes=[dark,brown,brown,chestnut,fair,blond,dark,black],darks=[black,black,dark,dark,brown],inks=[0x120f0e,0x15110f,0x1a1513,0x1f1815,0x2c211b],greys=[0x5c5752,grey,0x918c84],northern=[brown,chestnut,fair,brown,dark,blond,fair,chestnut]
 // A fishing vest, a pattern of diamonds and a mop of curls are what one remembers, and in a hall nobody goes fishing.
 const loud=new Set<ScanName>(['m05','m13','m04'])

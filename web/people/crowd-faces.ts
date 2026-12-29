@@ -17,7 +17,7 @@ const afoot:ScanName[]=['nathan','manuel','sophia'],smart:ScanName[]=['eric','ca
 const summer=new Set<ScanName>(['shorts','sophia','nathan','manuel'])
 const khaki=0x8f8061,ink=0x1c1e23,stone=0x8b867a,navy=0x222c40,chalk=0xcfccc4,olive=0x565742,denim=undefined
 // Hair as people have it in daylight, for whom it goes with the brows and the beard. Half of them keep their own.
-const [black,dark,brown,chestnut,fair,blond,grey]=[0x1d1613,0x2c1f18,0x46301f,0x6a4526,0x7e5d39,0x94744b,0x7a7671]
+const [black,dark,brown,chestnut,fair,blond,grey]=[0x1d1613,0x2c1f18,0x46301f,0x6a4526,0x7e5d39,0x82633f,0x7a7671]
 const manes:Record<ScanName,number[]>={eric:[brown,grey],carla:[brown,dark,chestnut],claudia:[brown,chestnut,fair,dark],sophia:[black,dark,fair,brown],nathan:[black,chestnut,brown,grey,fair],manuel:[brown,chestnut,dark],kana:[black,dark,chestnut],shorts:[brown,dark,chestnut,blond,grey]}
 const maneOf=(s:ScanName,q:number)=>q<.42?undefined:manes[s][floor((q-.42)/.58*manes[s].length)]
 export const facesMost=120
