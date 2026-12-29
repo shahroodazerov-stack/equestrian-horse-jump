@@ -195,7 +195,7 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:T.Color,low:
 }
 const kept=new Map<string,T.MeshStandardMaterial>()
 // What splashes up at the foot of a fence has the colour of the footing of the place, where that is not a brown sand.
-const pale:Record<number,number>={6:0xc6b692,20:0xc9bb9d,28:0xc9b896,31:0xc3af88}
+const pale:Record<number,number>={15:0x857663,6:0xc6b692,20:0xc9bb9d,28:0xc9b896,31:0xc3af88}
 // One material for a ring. The place in use keeps its own, the last one goes.
 export function craftMaterial(site:number,low:boolean,sand:boolean,art?:()=>T.Texture){
  const key=[site,low,sand,!!art].join()
