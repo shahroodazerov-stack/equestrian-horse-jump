@@ -76,8 +76,9 @@ const pans:Slot[][]=[
  [['shrub',.64,.60,1.12],['tall',1.42,.34,1.10],['stems',.62,-.66,1.02],['shrub',1.34,-.62,.92]],
  [['stems',.60,.58,1.06],['stems',1.34,.54,1.14],['shrub',1.90,.02,.9],['ball',.44,-.60,1.04],['tall',1.16,-.52,1.06]]
 ]
-// Barcelona: at each foot one long tray of one colour, turned a little to the rider, a second of the same behind the wing, green at its side.
-const nursery=[31],beds:Slot[][]=(['mass','spill','shrub','stems'] as const).map((a,i):Slot[]=>[[a,.66,.72,1.24,.10-.06*i],['bush',1.52,.10-.12*i,1.04],[a,.74,-.70,1.10,-.08],['filler',1.42,.74,1.06],['filler',.30,-.62,.92],['tall',1.70,-.62,1.06],[a,1.62,.70,.86,.5]])
+// Barcelona, the final of 2025 (0246, 0259): four or five trays of one colour pushed together at each foot, so that it is one low bed as long as a
+// man, a fern in the middle of it, and nothing that is higher than the lowest pole.
+const nursery=[31],beds:Slot[][]=(['mass','spill','shrub','stems'] as const).map((a,i):Slot[]=>[[a,.60,.62,1.14,.06-.05*i],[a,1.56,.70,1.10,-.08+.04*i],[a,1.02,1.12,1.06,.10],['filler',1.08,.78,.96],[a,.68,-.70,1.10,-.08],[a,1.60,-.62,1.04,.12],[i%2?'tall':'filler',1.14,-.98,1.0]])
 // The grass shows are dressed by gardeners, not by a florist: at Aachen and Calgary one closed bank of flowers from the
 // upright outwards with shrubs over it, at St. Gallen a large bowl and little else, at Hickstead a few young firs.
 const banks:Slot[][]=[
