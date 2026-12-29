@@ -25,7 +25,7 @@ export function rise(x:number,z:number){
  const d=max(abs(x)-half-6,far-5-z,z-near-26,0),y=(.95*ease(-56,-122,x)-.012*max(0,x-64)-.011*max(0,-z-100)+.004*max(0,z-90))*ease(0,14,d),land=placeOf('chantilly')
  const w=max(1-ease(0,x<-100?9:34,min(x-box[0],99)),1-ease(0,34,min(box[2]-x,z-box[1],box[3]-z)));return land&&w>0?y+(height(land,x,z)-y)*w+.04*w:y
 }
-const YEW=[.36,.30,.27] as const,THUJA=[1.30,1.22,.80] as const,FAR=[1.06,.94,.72] as const,GOLD=[.80,.45,.14] as const
+const YEW=[.36,.30,.27] as const,THUJA=[1.33,1.10,.785] as const,FAR=[1.06,.94,.72] as const,GOLD=[.80,.45,.14] as const
 // The survey fills this corner of the park with a wood. The photographs show a garden, and every tree of it stands below.
 export const garden=(x:number,z:number)=>x>-136&&x<-56&&z>-352&&z<-244||hypot(x+103,z+420)<9
 // The old trees between the tracks and the park of the castle, and those along the road behind the stand.
