@@ -52,6 +52,6 @@ export function way(s:Stage){
  for(const z of [101.2,86.9]){b.slab(paint('steel',0x6d747b),-30.97,1.1,z,.08,2.2,1.9,'b');b.slab(steel(),-30.94,1.1,z,.06,2.2,.03,'b');b.slab(zinc(),-30.9,1.05,z+.14,.06,.05,.16,'');lamp(lights,-30.92,2.42,z,.05,.16,.42)}
  b.slab(paint('steel',0xa3241f),-30.88,1.15,103.4,.22,1.0,.8,'');b.slab(paint('steel',0xa3241f),-9.12,1.15,96.4,.22,1.0,.8,'')
  b.into(root);settle(root,{cell:90})
- const k=s.night?.46:.50,all:Lamp[]=[];for(const z of [64.5,70,76,82.6,90,98])all.push({at:[X,2.5,z],k});for(const x of [-28.5,-9.8])all.push({at:[x,2.6,90],k:k*.8});for(const x of [-28,-12])all.push({at:[x,4.2,119],k:k*2.4});lit(root,all,[1,.97,.90],{box:[-60,75.6,30,170],left:.05,soft:7})
+ const k=s.night?.46:.50,back=s.night?.68:k,all:Lamp[]=[];for(const z of [64.5,70,76,82.6,90,98])all.push({at:[X,2.5,z],k:z>80?back:k});for(const x of [-28.5,-9.8])all.push({at:[x,2.6,90],k:back*.8});for(const x of [-28,-12])all.push({at:[x,4.2,119],k:back*2.4});lit(root,all,[1,.97,.90],{box:[-60,75.6,30,170],left:.05,soft:7})
  for(const [x,z,yaw] of [[-23.4,81.6,1.2],[-14.6,86.4,-1.7],[-13.9,87.2,-2.1],[-24.1,95.2,2.6]] as const)s.guests.push({x,y:.05,z,yaw,size:.94+.12*hash(x,z),width:.92+.14*hash(z,x),kind:floor(hash(x,1)*8),shirt:floor(hash(z,1)*3),phase:hash(x,2)*2*PI,lean:0,shade:.9,row:0,seated:false})
 }
