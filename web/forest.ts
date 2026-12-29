@@ -2,7 +2,7 @@
 // six sides (eight for the grown species), or from above for the high cameras. Baked light from every
 // direction lets the sun rake, back-light and shade the crown as it would
 // the living one. The pictures are made in tools/assets/plants/trees.py and grow.py.
-import {bole,canopy,sap,gaps,shut,dense,domed,filtered,nearTrees,rocked,footing} from './near-trees'
+import {bole,brushed,canopy,sap,gaps,shut,dense,domed,filtered,nearTrees,rocked,footing} from './near-trees'
 import {breath,grown,grownBy} from './nature/wind'
 import {crisp,dissolve,edges,first} from './nature/edges'
 import * as T from 'three'
@@ -303,6 +303,8 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
    g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));g.setIndex([0,1,2,1,3,2])
    g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('tone',dye);g.instanceCount=n;s.geometries.push(g)
    const head=rocked+footing+'attribute vec4 place,shape;attribute vec3 tone;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;varying vec2 stir;uniform float reach;float away_=1.;\n'
+   // The dome of a stone pine is lit as a whole. Every tuft for itself in light and shade made a cauliflower of it.
+   const soft_=name.startsWith('roman')?',3.2':''
    const mat=new T.MeshLambertMaterial({side:T.DoubleSide})
    mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms)
@@ -324,7 +326,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       float stays=1.,mixed=swap;
       if(steep<.999||veil>0.||swap>0.&&swap<1.){float n=turn_(fract(seen.xy/page.xy),metres,smoothstep(2.2,1.,max(span.x,span.y)*.5));mixed=clamp((swap*1.16-.08-n)/.16+.5,0.,1.);stays=stands(n,min(1.,steep*2.))*stands(1.-n,1.-veil);if(stays<=0.)discard;}
       // Up close a pixel of the picture covers several leaves. Give each its own edge and light.
-      float close_=${e.metres[0]>7?'smoothstep(1.05,.30,max(span.x,span.y))':'0.'},leaf=1.;
+      float close_=${e.metres[0]>7?name.startsWith('roman')?'smoothstep(1.7,.6,max(span.x,span.y))':'smoothstep(1.05,.30,max(span.x,span.y))':'0.'},leaf=1.;
       // Bark is one surface, never split into leaves.
       close_*=1.-barkOf(mix(c0.rgb,c1.rgb,mixed));
      vec2 cut_=vec2(0.);
@@ -338,9 +340,9 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
             diffuseColor.a=rim(crisp>.5?smoothstep(.04,.96,solid):solid,${/^(cypress[01]|bush|stone[01])/.test(name)?'.24':'.38'},rimOwn(seen.xy*vec2(textureSize(wood,0)),level));if(diffuseColor.a<.03)discard;
       float t0=(1.-mixed)*(c0.a+1e-3),t1=mixed*(c1.a+1e-3),share=t1/(t0+t1);
       vec2 half_=vec2(.5,1.);
-      lit0=mix(texture2D(sunlit,vec2(seen.x*.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5,1.-seen.w)).rgb,share);
-      lit1=mix(texture2D(sunlit,vec2(seen.x*.5+.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5+.5,1.-seen.w)).rgb,share);
-      lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;${name.startsWith('roman')?'lit0=pow(lit0,vec3(.62))*.74;lit1.xy=pow(lit1.xy,vec2(.62))*.74;':''}
+      lit0=mix(texture2D(sunlit,vec2(seen.x*.5,1.-seen.y)${soft_}).rgb,texture2D(sunlit,vec2(seen.z*.5,1.-seen.w)${soft_}).rgb,share);
+      lit1=mix(texture2D(sunlit,vec2(seen.x*.5+.5,1.-seen.y)${soft_}).rgb,texture2D(sunlit,vec2(seen.z*.5+.5,1.-seen.w)${soft_}).rgb,share);
+      lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;${name.startsWith('roman')?'lit0=pow(lit0,vec3(.42))*.58;lit1.xy=pow(lit1.xy,vec2(.42))*.58;':''}
       out_=normalize(vec3(lit0.x-lit0.y,.75*lit0.z+.02-.25*(lit0.x+lit0.y),lit1.x-lit1.y+.25));
       diffuseColor.rgb=mix(c0.rgb,c1.rgb,share);
       // A leaf in the sun beside a leaf in the shade is what the eye takes for a crown. The smaller copies and the packing
@@ -367,9 +369,10 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       #endif`)
      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
      .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=(min(1.,lit1.z*1.05)+.18)*vec3(1.17,.95,.87);':`reflectedLight.indirectDiffuse*=canopy.y*min(1.,lit1.z*1.15+.03)*pow(lit1.z*2.9+.03,gaps.y-1.)*${filtered('lit1.z*(1.-.65*stem_)')};`)
+    if(name.startsWith('roman'))shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',brushed('stem_'))
    }
    Object.assign(mat,{defines:{...(dense(name)?{DENSE:1}:{}),...(spread(name)?{NEEDLES:spread(name)}:{}),THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
-   mat.customProgramCacheKey=()=>'crown2'+sides+roof+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
+   mat.customProgramCacheKey=()=>'crown5'+sides+roof+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);dissolve(m,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m);onlyWhere(m,s,g)
    if(!roof&&shade){
     m.castShadow=true
