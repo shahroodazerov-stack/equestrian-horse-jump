@@ -273,7 +273,9 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     // The last light has gone from the ground, and the air before it is the colour of slate and lavender. That holds on the side where the sun went
     // down. On the other the mountain is near and stands with its back to nothing: dark plum, one sees its scrub, its ribs and the paths on it (0132).
     {vec2 w_=vec2(${Math.sin(rig.ember.at*Math.PI/180).toFixed(4)},${(-Math.cos(rig.ember.at*Math.PI/180)).toFixed(4)});float side_=smoothstep(-.3,.9,dot(normalize(ray.xz),w_)),own_=clamp(dot(albedo,vec3(.2126,.7152,.0722))/.054,.25,2.6);
-     vec3 slate_=mix(vec3(.0160,.0125,.0200),vec3(.0215,.0200,.0370),side_),plum_=vec3(.0085,.0052,.0093)*pow(own_,.85)*max(.25,.42+.62*N.y+.75*dot(N.xz,w_));
+     // The folds as one sees them from two miles off: the lie of the land over a hundred metres counts, single bushes little.
+     vec2 lie_=.65*(textureGrad(slope,at,dx*10.,dy*10.).xy*2.-1.)+.35*N.xz;float patch_=clamp(dot(pow(textureGrad(map,at,dx*10.,dy*10.).rgb,vec3(2.2)),vec3(.2126,.7152,.0722))/.128,.3,2.4);
+     vec3 slate_=mix(vec3(.0160,.0125,.0200),vec3(.0215,.0200,.0370),side_),plum_=vec3(.0082,.0068,.0088)*pow(patch_,.32)*pow(own_/patch_,.30)*clamp(.62+2.6*dot(lie_,w_),.30,1.75);
      sum_=mix(mix(slate_,plum_,exp(-far_/14000.)),mix(sum_*.55,slate_,.78),side_);}`:''}`:''}
     gl_FragColor=vec4(sum_,c.a);
     #include <colorspace_fragment>
