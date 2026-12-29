@@ -12,7 +12,7 @@ const {sin,cos,PI,hypot,pow,min,max,abs,floor}=Math
 // Distance haze like that of the buildings, for something scaled by k. Thick summer haze is grey, thin clear air is blue.
 export function hazed(m:T.MeshStandardMaterial,murk:number,k:number,rock=false){
  const before=m.onBeforeCompile
- m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`float far_=vFogDepth*${(1/k).toFixed(4)};vec3 through=exp(-far_*vec3(${murk>3?'1.9,2.1,2.4':'1.55,2.15,3.6'})*1e-5*${murk.toFixed(2)});if(fogDensity<0.)through=min(through,1.-air_(far_,-fogDensity));gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`)}
+ m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`float far_=vFogDepth*${(1/k).toFixed(4)};vec3 through=exp(-far_*vec3(${murk>3?'1.9,2.1,2.4':'1.55,2.15,3.6'})*1e-5*${murk.toFixed(2)});if(fogDensity<0.)through=min(through,1.-veilOf_(far_,-fogDensity));gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`)}
  m.customProgramCacheKey=()=>'mark'+murk+k.toFixed(4)+rock
  return m
 }

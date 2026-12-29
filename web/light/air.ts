@@ -14,7 +14,7 @@ const share=10000,from=30
 // the sign changes nothing else. Landscapes have mist of their own.
 export const veiled=(haze:number)=>-haze
 // What the air has laid over something at `far` metres.
-export const nearHaze=`vec3 air_(float far,float haze){vec3 h=max(0.,far-${from}.)*haze*${share}.*vec3(4.2,5.,6.8)*1e-5;return 1.-exp(-h/(1.+2.4*h));}`
+export const nearHaze=`vec3 veilOf_(float far,float haze){vec3 h=max(0.,far-${from}.)*haze*${share}.*vec3(4.2,5.,6.8)*1e-5;return 1.-exp(-h/(1.+2.4*h));}`
 const line='float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );',blend='gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );'
 let hung=false
 export function nearAir(){
@@ -25,7 +25,7 @@ export function nearAir(){
  if(!chunk.includes(blend))throw Error('Unexpected fog shader')
  // The night (houseLights below) may have been hung first and sets fogFactor after this line, so the blend reads it and haze_ does not.
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
-  vec3 haze_=fogDensity<0.?air_(vFogDepth,-fogDensity):vec3(0.);`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogDensity<0.?haze_:vec3(fogFactor));')
+  vec3 haze_=fogDensity<0.?veilOf_(vFogDepth,-fogDensity):vec3(0.);`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogDensity<0.?haze_:vec3(fogFactor));')
  T.ShaderChunk.fog_pars_fragment+=`\n#ifdef USE_FOG\n${nearHaze}\n#endif`
 }
 // The ring under lamps and what lies round it in the dark, for nightfall.ts. A
