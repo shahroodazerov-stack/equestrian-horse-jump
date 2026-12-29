@@ -56,7 +56,7 @@ const day:typeof s=(sun,tint,sky,...rest)=>s(sun,tint,+(sky*lessSky).toFixed(3),
 export const spots:Record<string,Spot>={
  // Five to three in July, not a cloud over Attica. On the picture of 2021 from the end of the stand its roof throws a strip of
  // shade over the rail and a few metres of the lawn, so the sun stands behind the stand, on the right of whoever rides in.
- athens:{plate:20,turn:0,sun:[79,62],rig:day(5.4,[1.05,1,.93],2.2,1.10,.0007,{polar:-.24,pale:.3,milk:-.12,clear:.45,even:.9,round:1.1}),clouds:false,mood:{contrast:1.0,blue:110,open:1.0,nook:.46,film:[.52,.85,.036,.86],bed:[2.2,1.7,1.4],canopy:[.95,2.0,1.2,.003],gaps:[1.5,1.5],sap:[.80,.82,.88]}},
+ athens:{plate:33,turn:0,sun:[79,62],rig:day(5.4,[1.05,1,.93],2.2,1.10,.0007,{pale:.4,milk:0,clear:.02,even:.8,round:1.1}),clouds:false,mood:{contrast:1.0,blue:150,open:1.0,nook:.46,film:[.52,.85,.036,.86],bed:[2.2,1.7,1.4],canopy:[.95,2.0,1.2,.003],gaps:[1.5,1.5],sap:[.80,.82,.88]}},
  // Half past six on an evening in July, as on the two best photographs of the place: the sun stands low over the vaults of the bow, every tuft and
  // every fence has its shade towards the gate, and white cumulus lies over the wooded hill.
  aachen:{plate:45,turn:0,sun:[42,25],crowd:2.35,rig:day(5.8,[1.12,1,.80],2.1,1.86,.0010,{relief:1,glare:1.9,body:2.3,even:.3,round:1.15,milk:.16,aureole:.8,wooded:1}),clouds:[.30,.62,64],mood:{most:.90,nook:.55,canopy:[1.15,5.2,4.5,.005],bole:.55,gaps:[1.4,1.3],fill:.46,balance:[1.015,.985,1.085],film:[.60,.85,.032,.86],blue:186}},

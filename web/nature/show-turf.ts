@@ -28,7 +28,9 @@ export type Turf={green:[number,number,number],pale:[number,number,number],dry:n
 const row=(green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number):Turf=>({green,pale,dry,nap,gang,lumps,cross,worn})
 const plots:Record<string,Turf>={
  //              green              pale              dry  nap  gang lump cross worn
- athens:    row([.135,.199,.053],[.179,.221,.070],.06,.05,.09,.045,.025,.16),
+ athens:    row([.122,.182,.032],[.182,.206,.050],.20,.06,.12,.32,.03,.42),
+ // The banks beside that lawn, where nobody waters: straw with some green low down.
+ markopoulo:row([.150,.150,.052],[.300,.246,.126],.62,.05,.10,.42,.03,.60),
  aachen:    row([.088,.156,.030],[.136,.182,.044],.16,.27,.34,.14,.12,.60),
  calgary:   row([.078,.150,.050],[.116,.176,.064],.07,.29,.34,.18,.16,.55),
  dublin:    row([.080,.150,.055],[.116,.174,.067],.05,.26,.30,.19,.16,.55),

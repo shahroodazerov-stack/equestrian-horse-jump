@@ -56,11 +56,13 @@ const behind=new Set(['chantilly'])
 const tone:Record<string,number>={monaco:.60}
 // How many times thicker the air stands before the hills by day than `murk` says. Over the harbour of Monaco on a summer day the mountain
 // behind the town is 100, 121, 153 in the light and 65, 86, 116 in the shade (0179 of the show's gallery).
-const summer:Record<string,number>={monaco:4,aachen:3.2}
+const summer:Record<string,number>={monaco:4,aachen:3.2,athens:4.4}
 // Air that carries dust and salt from the strait is grey and a little yellow, not blue: how much of the blue is left in it.
-const dusty:Record<string,number>={vejer:.28,athens:.6}
+const dusty:Record<string,number>={vejer:.28}
+// Where the plate is lighter at the horizon than the sky over the hills, the haze before them came out white. How much of its light is left.
+const dimmed:Record<string,number>={athens:.80}
 // Hills under low scrub have no bare ribs: how much of the measured slope counts for the light on them, and what they are dyed with.
-const scrubby:Record<string,readonly [slope:number,r:number,g:number,b:number]>={athens:[.92,1.21,1.09,.98]}
+const scrubby:Record<string,readonly [slope:number,r:number,g:number,b:number]>={athens:[.92,1.02,1.13,.90]}
 // A wooded hill a mile away is crowns: each one a dome with the light on one side, its foot hidden behind the next one down the slope. The survey
 // has a dot for every five of them, and stretched to the size of a crown its dots were black and green rags.
 const crowned=`float crown_(vec2 way,float cell,out vec3 n_,out vec2 own_){
@@ -70,6 +72,10 @@ const crowned=`float crown_(vec2 way,float cell,out vec3 n_,out vec2 own_){
     for(int j=-2;j<=1;j++)for(int i=-1;i<=1;i++){vec2 k=c+vec2(i,j),h=vec2(lot_(k+17.),lot_(k*1.31+71.));float s_=lot_(k+131.),R=.46+.44*s_*s_+.10*h.x;
      vec2 m=k+.5+(h-.5)*vec2(.95,.9),d=(p-m)/vec2(R,R*1.15);float r=dot(d,d);if(r<1.&&m.y-R*.3<low_){low_=m.y-R*.3;n_=vec3(d,sqrt(1.-r));own_=h;}}
     return low_<1e8?1.:0.;}`
+// Hills are surveyed as angles from the ring. Round the horse, 690 metres off, they sank by a degree for a lens high up in a stand,
+// behind the roofs they stand over in a photograph from that seat. Where a place is listed they stand round the lens, at its height.
+const roundLens=new Set(['athens','alula','sydney','tokyo','shanghai'])
+export function hillsRound(hills:T.Object3D|undefined,sky:T.Object3D,lens:T.Vector3){if(hills)hills.position.set(lens.x-sky.position.x,lens.y-sky.position.y,lens.z-sky.position.z)}
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
  const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,free=open?undefined:views[stops[site].place??''],found=land.get(open?open.horizon??'':stops[site].place??''),shrub=open?undefined:scrubby[stops[site].place??'']
  if(!found)return false
@@ -152,12 +158,12 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      float crowd=.5+.5*sin(a*.21+1.)*sin(a*.083+2.);crowd*=.5+.5*sin(a*1.7+3.*sin(a*.6));float p=${c.circuit?.site===6?'/* Monaco climbs its mountain: rows of lamps up to the last terrace. */.62*mix(crowd,1.,'+(last?'.06':'.35')+')*exp(-max(0.,el-4.)*.34)*smoothstep(420.,900.,far_)':'.34*crowd*exp(-max(0.,el-.4)*.42)*smoothstep(700.,1500.,far_)'}*smoothstep(-.5,-.1,el);
      vec2 at_=(o-vec2(r2-.5,fract(r1*7.)-.5)*.6)*vec2(.11,.09);float px=length(vec2(length(gx),length(gy)))/flat_*57.3;float s=max(.006,px*.55);
      towns=step(1.-p,r1)*exp(-dot(at_,at_)/(s*s))*mix(vec3(1.5,.86,.36),vec3(1.1,1.1,1.),step(.8,r2))*(.4+.9*r2)*min(1.,.011/s)${last?'*.34':''};}`:''}
-    vec3 sum_=(lit*through+veil*(1.-through))${last?'*vec3(.62,.66,1.25)':''}+towns;${rig.dusk?`// Under a mauve sky the far slopes are slate, not blue.\n    sum_=mix(sum_,dot(sum_,vec3(.2126,.7152,.0722))*vec3(1.06,.97,1.10),${shrub?.18:.62})*${shrub?.56:.80};`:''}
+    vec3 sum_=(lit*through+veil*(1.-through)${dimmed[stops[site].place??'']&&!open?'*'+dimmed[stops[site].place!].toFixed(2):''})${last?'*vec3(.62,.66,1.25)':''}+towns;${rig.dusk?`// Under a mauve sky the far slopes are slate, not blue.\n    sum_=mix(sum_,dot(sum_,vec3(.2126,.7152,.0722))*vec3(1.06,.97,1.10),${shrub?.18:.62})*${shrub?.56:.80};`:''}
     gl_FragColor=vec4(sum_,c.a);
     #include <colorspace_fragment>
    }`})
  m.userData.emitter=true
  m.addEventListener('dispose',()=>{map.dispose();slope.dispose();plate.dispose()})
  const mesh=new T.Mesh(g,m);mesh.name='Surveyed horizon';mesh.renderOrder=-20;mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=false
- sky.add(mesh);return true
+ if(!open&&roundLens.has(stops[site].place??''))mesh.userData.roundLens=true;sky.add(mesh);return true
 }

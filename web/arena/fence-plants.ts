@@ -73,6 +73,8 @@ export const florists:Florist[]=[
 // flower pushed together, at Calgary domes of chrysanthemums, at St. Gallen bowls of concrete, at Hickstead young firs. The number of the fence says which load it gets.
 const load=(bloom:number,...a:Parameters<typeof row>):Florist=>({...row(...a),bloom})
 export const loads:Record<number,readonly Florist[]>={
+ // Markopoulo, 2019 to 2023: young laurels as they came from the nursery, taller and lower ones pushed together, no flower at most fences. At the brown fences they stand in baskets.
+ 0:[load(.10,'bay','laurel','mum','mum','sedge','nursery',0x23282a,['white','white'],.62,.98),load(.10,'bay','laurel','mum','mum','sedge','rattan',0x9c6d44,['white','white'],.62,.98),load(.22,'bay','oleander','petunia','petunia','sedge','nursery',0x23282a,['pink','white'],.62,.98)],
  // Rome: marguerites, white in one pan and yellow in the next, clipped laurel and a small olive. Nothing else stands at a fence there.
  4:[load(1,'olive','daisy','daisy','daisy','sedge','wicker',0xb79a72,['white','yellow'],.80,1.16),load(1,'globe','daisy','daisy','daisy','sedge','wicker',0xb08e66,['yellow','white'],.80,1.16),load(1,'olive','mum','mum','daisy','sedge','wicker',0xbba27c,['yellow','yellow'],.80,1.16)],
  // Versailles, 2024: banks without a pot. Bright sword fern all round, lime-white heads of panicle hydrangea over it, a ball of box or two, and in each bank one thing in colour.

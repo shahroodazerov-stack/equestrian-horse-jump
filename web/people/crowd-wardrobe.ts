@@ -62,7 +62,7 @@ const dresses:Record<string,Dress>={
  // Black hair over black, navy and charcoal jackets, a white shirt or a beige coat here and there (photo 422 of Shanghai).
  shanghai:{most:[ink,navy,ink,coal,ink,navy,grey],some:[chalk,ash,steel,sand,blush,powder,linen],rare:[red,sun,teal,lavender],share:[.66,.30,.04],white:.20},
  // July in Attica: white, light blue, red shirts, few dark ones (photos 167 and 165).
- hellas:{most:[chalk,chalk,sky,navy,linen,denim,chalk],some:[powder,tomato,royal,aqua,straw,stone,chalk],rare:[lemon,coral,teal,fuchsia],share:[.50,.42,.08],white:.42},
+ hellas:{most:[chalk,ink,chalk,navy,chalk,denim,ink,sky],some:[red,chalk,royal,blush,tomato,aqua,powder,coral,chalk,petal],rare:[lemon,fuchsia,teal,pistachio,red],share:[.50,.38,.12],white:.44},
  asia:{most:[ink,navy,stone,ash,coal,steel],some:[chalk,ash,powder,linen,steel,sand,blush],rare:[red,lavender,teal,lemon],share:[.52,.44,.04],white:.27}
 }
 // Four real shows as their photographs have them, counted seat by seat: white shirts first, then black and navy, light blue, a few pastels, and
