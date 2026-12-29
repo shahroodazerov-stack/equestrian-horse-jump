@@ -38,7 +38,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  yield*tents(kit,cloth,stage,low);yield
  const things=yield*ring(kit,work,cloth,site,stage.c,low);yield
  // Five masts, galvanised, with two round lamps each: enough for lessons in winter.
- masts(root,poles.map(([x,z],i)=>({x,z,h:15.6+.25*(i%3),pole:'tube' as const,foot:.30,neck:.15,colour:0xa7adaf,aim:[0,22] as const,lamps:{cols:2,rows:1,gap:[.82,.5] as const},plain:true,ladder:false,rod:0})),{lit:false,low})
+ masts(root,poles.map(([x,z],i)=>({x,z,h:15.6+.25*(i%3),pole:'tube' as const,foot:.30,neck:.15,colour:0x968c7f,aim:[0,22] as const,lamps:{cols:2,rows:1,gap:[.82,.5] as const},plain:true,ladder:false,rod:0})),{lit:false,low})
  manege(b,low,rand(1938))
  // The fence of the wood on the west side: round posts, two wires and a rail. Behind the long tent stand the lorries of the caterers.
  for(let i=1;i<fence.length;i++){const [a,e]=[fence[i-1],fence[i]],L=hypot(e[0]-a[0],e[1]-a[1]),n=max(1,floor(L/2.6));for(let j=0;j<n;j++){const P=(t:number,y:number):P3=>[a[0]+(e[0]-a[0])*t,y,a[1]+(e[1]-a[1])*t],q=.8+.4*r();b.hue=[q,q,q];b.pipe(paint('timber',0x7a6d5b),[P(j/n,-.1),P(j/n,1.24+.05*r())],.055,low?4:6);b.pipe(paint('timber',0x7a6d5b),[P(j/n,1.05),P((j+1)/n,1.05)],.045,low?3:5);if(!low)b.pipe(paint('steel',0x8a8f90),[P(j/n,.55),P((j+1)/n,.55)],.008,3)}}b.hue=undefined

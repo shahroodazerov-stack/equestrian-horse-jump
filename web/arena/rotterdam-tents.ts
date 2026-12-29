@@ -56,6 +56,8 @@ function*lodge(k:Kit,cloth:Cloths,room:Room,f:Face,u0:number,n:number,bay:number
  // Posts in front take the weight of the upper floor, with a foot of steel. Curtains on both sides of every one of them, on both floors.
  for(let i=0;i<=n;i++){const u=i===0?u0+.09:i===n?u1-.09:u0+bay*i;f.box(t,u-.11,u+.11,0,E,-.02,.12,'b');f.box(galv(),u-.24,u+.24,0,.03,-.2,.34,'b');for(const s of [-1,1])if(i+(s-1)/2>=0&&i+(s-1)/2<n&&!o.blank?.includes(i+(s-1)/2)){drape(f,u+s*.10,s,U+.04,E-.08,-.06,.50+.16*r(),r,low);if(!low||i%2)drape(f,u+s*.10,s,.14,U-.98,-.06,.46+.16*r(),r,low)}}
  for(let i=0;i<n;i++)if(!o.blank?.includes(i))barrier(f,u0+bay*i+.13,u0+bay*(i+1)-.13,U,-.10,r,low);else{const a=u0+bay*i+.12;pressed(f,a,a+bay-.24,.1,U-1.04,-.02,r,low);pressed(f,a,a+bay-.24,U+.08,E-.1,-.02,r,low)}
+ // A tube runs across the first bay and the last from corner to corner, so that the wind cannot lay the whole row over.
+ for(const [p,q] of [[u0,u0+bay],[u1,u1-bay]] as const)for(const [v0,v1] of [[U+.05,E-.25],[.12,U-1.1]] as const)b.bar(t,f.at(p+(q>p?.25:-.25),v1,-.75),f.at(q-(q>p?.3:-.3),v0,-.75),.09,.09);
  // Rooms: a wall of cloth nine metres in, dim above and dark below, with a bar and lamps before it.
  {const q=-min(deep-.5,9.2);b.quad(paint('render',0x62635f),f.at(u0,U,q),f.at(u1,U,q),f.at(u1,E+.4,q),f.at(u0,E+.4,q),f.way(1,0));b.quad(paint('render',0x3f3d3c),f.at(u0,0,q),f.at(u1,0,q),f.at(u1,U-.4,q),f.at(u0,U-.4,q),f.way(1,0))
   for(let i=0;i<n;i++){const u=u0+bay*(i+.5);if(r()<.5)f.box(paint('fibre',[0x2d2b45,0xd9d2c4,0x23282c][floor(3*r())]),u-1.4*r()-.5,u+1.2,U+1.0,U+2.4,q+.02,q+.08,'k');if(r()<.45)f.box(paint('timber',0x6b5a48),u-1.9,u+1.9,.12,1.24,q+1.3,q+1.9,'b')}
