@@ -240,7 +240,7 @@ function pavilion(k:Work,s:Stage){
  const tent=archTent(k,f,{w:W,d:13.6,v:v2,eave:3.0,point:6.8,at:.485,arch:[2.3,4.9],props:[.485,.705],walls:'lk',wall:s.night?0x4d4440:0x9a8f88,/* under the masts the gable is (159, 160, 165) in 0059, a grey and no lamp; it was (205, 210, 246) */cloth:s.night?0xaaa79a:undefined,inner:s.night?0x746a63:undefined})
  // The second tent stands right behind it, higher and blue: from the ring one sees its point over the white gable.
  pagoda(k,f,{u:W*.37,o:-13.8,s:23.6,d:14,v:v2,h:2.9,rise:8.4,taut:.46,/* white cloth: by day the sky lies on it (0183), by night there is only the blue hour on it, washed out in 0059 */cloth:s.night?0xf0e4b4:0xe4e6e8,wall:s.night?0x9a957e:0xb9bcc0,walls:'lr'})
- if(s.night){const U=11.8,O=7,rise=8.4,taut=.46;skyOn(s,(i,t,e)=>{const r=1-t,x=e*r,[u,o]=([[x*U,r*O],[r*U,-x*O],[-x*U,-r*O],[-r*U,x*O]] as const)[i];return f.at(W*.37+u*1.004,v2+2.9+rise*(taut*t+(1-taut)*t**2.7)-.14*r*t*(1-abs(e))+.07,-20.8+o*1.004)},[0,1,3],[.15,.19,.86],.17)}
+ if(s.night){const U=11.8,O=7,rise=8.4,taut=.46;skyOn(s,(i,t,e)=>{const r=1-t,x=e*r,[u,o]=([[x*U,r*O],[r*U,-x*O],[-x*U,-r*O],[-r*U,x*O]] as const)[i];return f.at(W*.37+u*1.004,v2+2.9+rise*(taut*t+(1-taut)*t**2.7)-.14*r*t*(1-abs(e))+.07,-20.8+o*1.004)},[0,1,3],[.17,.20,.86],.21)}
  lattice(k,f,gate[1],W,.35,.02,1.0);pickets(k,f,0,W+7.4,v2,.05,1.0);pickets(k,f.turned(W+7.4,0,-(d-2)/2,PI/2),-(d-2)/2,(d-2)/2-2.4,v2,-.05,1.0)
  curtain(k,f.turned(W/2,0,-10.4,0),-W/2+gate[1],W/2,.35,v2-.2,0,paint('canvas',0x5d5755),1.4)
  // Red lamps stand on the floor against the cloth, on the left half of the upper floor and all along the lower one (0059, 0062). They light

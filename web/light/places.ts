@@ -85,7 +85,7 @@ export const spots:Record<string,Spot>={
  // left of whoever looks at the town: its fronts are in blue shade with a bright edge, (104, 105, 118), the mountain darker still, (78, 98, 130),
  // the sand sparkles against the light, and a shadow is longer than the horse is high. From ten in the morning, as it was, all of it lay flat in the sun.
  // Thin cloud drawn out by the wind (0194), pale over the mountain: fat cumulus stood there that looked like thick paint.
- monaco:{plate:67,turn:0,crowd:1.35,sun:[106,38],/* 82 is the middle of 19 photographs by day */sand:[.645,.65,.733],rig:day(5.2,[1.05,1,.93],1.5,1.45,.00010,{relief:1,glare:1.2,clear:.5,polar:.4,aureole:.3,even:.8,round:1.1,milk:-.6,wooded:.8,/* pale and bright towards the hills: 192, 217, 249 on 0183 */lens:[1.58,1.12,1.16]}),clouds:false,mood:{most:.90,nook:.50,blue:222,film:[.50,.85,.036,.87],sky:1.36,contrast:1.06,fill:.70,open:1.14}},
+ monaco:{plate:67,turn:0,crowd:1.35,sun:[106,38],/* 82 is the middle of 19 photographs by day */sand:[.645,.65,.733],rig:day(5.2,[1.05,1,.93],1.5,1.45,.00010,{relief:1,glare:1.2,clear:.5,polar:.4,aureole:.3,even:.8,round:1.1,milk:-.6,wooded:.8,/* pale and bright towards the hills: 192, 217, 249 on 0183 */lens:[1.58,1.12,1.16]}),clouds:false,mood:{most:.90,nook:.50,blue:222,film:[.50,.85,.036,.87],sky:1.36,contrast:1.06,fill:.70,open:1.14,/* shade is a fifth bluer than red on 0183, the sand in the sun is not */cool:.14}},
  // A February night. The lamps and what they do to the sand are in web/arena/shaqab.ts: here is only the sky over the hole
  // in the roof, navy with a little of the light of the town in it. The lens stands as fixed as in a hall.
  // Beside white poles its sand is two steps darker: 205, 195 and 183 of 255 on 0546, 199, 183 and 168 on 0330, 191, 176 and 155 on 0150.
@@ -268,7 +268,7 @@ nights.sydney.sand=[.66,.60,.49]
 nights.sydney.rig={...nights.sydney.rig,sky:.005}
 // White lamps on the sand of Barcelona: 201, 196, 161 in the middle of 26 pictures of the final, by day 218, 202, 176.
 // Over the roofs of the club the sky is black by half past nine; the crowd on the blue shells has the masts in the face (0001, 0010, 0337).
-nights.barcelona={plate:33,turn:0,crowd:1.36,glow:[128,8],sun:[128,8],sand:[.64,.745,.675],rig:{sun:0,sky:.17,haze:.0004,disc:false,pale:.2},row:'blue',mood:{most:1.4,open:.69,fill:.24,contrast:1.12,sky:.10},floods:floods.barcelona}
+nights.barcelona={plate:33,turn:0,crowd:1.36,glow:[128,8],sun:[128,8],/* (214, 210, 193) in the middle of six photographs of the night, ours was (209, 200, 175) */sand:[.64,.772,.755],rig:{sun:0,sky:.17,haze:.0004,disc:false,pale:.2},row:'blue',mood:{most:1.4,open:.69,fill:.24,contrast:1.12,sky:.10},floods:floods.barcelona}
 // Cascais rides on the Saturday from nine, and in June the last light stands over the Atlantic until ten: a clear sky, deep blue down to a pale
 // rim behind the stand, and the pines black before it. The lens is shut for the lamps: white troughs lie at 215 and the lawn at 129, 147, 80
 // in four photographs, and with the lens wide open the lawn was as yellow as a lemon.
