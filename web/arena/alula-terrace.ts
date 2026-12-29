@@ -87,7 +87,7 @@ function easy(b:Body,x:number,z:number,yaw:number,seed:number,low:boolean){
 function plume(b:Body,l:Leaves,x:number,z:number,seed:number,low:boolean,y0=planks(x)){
  b.slab(paint('timber',0x7a5a36),x,y0+.21,z,.5,.42,1.05,'b')
  // Pampas: soft heads on thin stalks that lean out to all sides, over a tuft of dry blades.
- for(let i=0,n=low?4:10;i<n;i++){const u=x+.30*(hash(i,seed)-.5),v=z+.86*(hash(seed,i)-.5),h=(.50+.42*hash(i*3,seed)),k=.86+.26*hash(i,9),a=hash(i,7)*6.28,p=.08+.34*hash(i,seed+2);l.card('plume',u,y0+.36,v,.26+.12*hash(i,4),h+.28,{yaw:a,pitch:p,bend:.12*h,sway:.6,tint:new Color(1.06*k,.92*k,.70*k)});if(i%2)l.tuft('feathergrass',u,y0+.38,v,.42,.34+.2*hash(i,5),2,{sway:.5,tint:new Color(1.7*k,1.10*k,1.15*k)})}
+ for(let i=0,n=low?4:10;i<n;i++){const u=x+.30*(hash(i,seed)-.5),v=z+.86*(hash(seed,i)-.5),h=(.50+.42*hash(i*3,seed)),k=.86+.26*hash(i,9),a=hash(i,7)*6.28,p=.08+.34*hash(i,seed+2);l.card('plume',u,y0+.36,v,.26+.12*hash(i,4),h+.28,{yaw:a,pitch:p,bend:.12*h,sway:.6,tint:new Color(1.06*k,.92*k,.70*k)});if(i%2)l.tuft('plume',u,y0+.32,v,.30,.30+.22*hash(i,5),2,{sway:.4,tint:new Color(.80*k,.64*k,.42*k)})}
 }
 function furnish(s:Stage,b:Body,l:Leaves,q:Signs,posts_:{x:number,z:number}[]){
  const {low}=s,wood=paint('timber',0xa9743a),dark=paint('steel',0x1e1f21),free=(x:number,z:number,r=.55)=>posts_.every(p=>hypot(p.x-x,p.z-z)>r),yaw=-PI/2

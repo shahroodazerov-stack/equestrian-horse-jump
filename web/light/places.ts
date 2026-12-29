@@ -145,7 +145,7 @@ export const spots:Record<string,Spot>={
  rio:{plate:51,turn:70,sun:[30,38],rig:day(5.8,[1.05,1,.93],1.2,1.40,.0008,{polar:.6,relief:1.05,milk:.10}),clouds:false,damp:.12,sand:[.79,.87,1.12],low:[.0005,30],mood:{most:.90,nook:.75,film:[.55,.88,.034,.87],contrast:1.10,blue:200,open:1.07,bed:[1.25,1.1,1.15],canopy:[2.0,1.5,2.1,.010],sap:[.74,.84,.80]}},
  // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
  // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
- shanghai:{plate:52,turn:20,sun:[-128,55],rig:day(3.75,[1.07,1,.91],2.70,1.20,.00045,{pale:.10,milk:.02,white:.25,clear:.1,wash:[[.62,1.05,1.62],[.74,1.04,1.38]]}),clouds:false,veil:.4,mood:{blue:204,film:[.56,.85,.030,.86],contrast:1.10,under:.25,nook:.46,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
+ shanghai:{plate:52,turn:20,sun:[-128,55],rig:day(3.75,[1.07,1,.91],2.70,1.20,.00045,{pale:.10,milk:.02,white:.25,clear:.1,wash:[[.62,1.05,1.62],[.74,1.04,1.38]]}),clouds:false,veil:.4,mood:{blue:204,film:[.56,.85,.030,.86],contrast:1.10,under:.25,nook:.46,cool:-.10,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
  // Noon at the end of July: the sun is almost overhead, a little behind the left shoulder, so the great stand on the right lies
  // in the light and everything stands on its own short shadow. Heaped summer cloud all round the horizon.
  tokyo:{plate:14,turn:24,sun:[-128,70],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95,milk:.30,clear:.4}),clouds:[.16,.60],mood:{blue:198,film:[.30,.85,.055,.86],canopy:[1.2,4.3,4.4,.005],sap:[1.04,1,.86]}},
@@ -216,7 +216,7 @@ export const evenings:Record<string,Spot>={
  // A clear evening after a windy day, the usual one there in March: the long house on the right already lays its shade over a part of the
  // ring. A sky with rose clouds made every tree milky and looked like a painting.
  vejer:{plate:25,sun:[58,12],rig:s(5.0,[1.25,1,.64],1.15,1.58,.0003),clouds:false,row:'late',mood:{fill:.85,toe:1.2,cool:.05,blue:170,canopy:[1.3,.48,1.5,.003],sap:[1.10,1,1.9]}},
- tokyo:{plate:33,turn:0,pull:2.6,sun:[-62,9],round:[.34,.28,.19],rig:s(4.8,[1.3,1,.62],1.05,1.5,.0004,{polar:-.10,aureole:1.1,clear:.35,deep:1.1,dew:1}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.06,cool:.05,sky:1.27}},
+ tokyo:{plate:33,turn:0,pull:2.6,sun:[-62,9],round:[.34,.28,.19],rig:s(4.8,[1.3,1,.62],1.05,1.5,.0004,{polar:-.10,aureole:1.1,clear:.35,deep:1.1,dew:1,dust:.45}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.06,cool:.05,sky:1.27}},
  // Half past six on the same day in May. The haze has eaten the sun but for a warm light from the right, the flaps in the edge of
  // the roof are open, and the boxes with the floods stand in the gaps before the towers.
  shanghai:{sand:[.76,.67,.62],plate:38,sun:[72,12],rig:s(3.0,[1.13,1,.86],2.6,1.46,.0012,{pale:.35}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.08,cool:.04,sky:.92}},
