@@ -7,7 +7,7 @@ import type {Floods} from './floods'
 export function glare(f:Floods,wide:number){
  const n=f.list.length,g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);g.instanceCount=n
  const at=new Float32Array(n*4),way=new Float32Array(n*3),tone=new Float32Array(n*3),v=new T.Vector3()
- f.list.forEach((m,i)=>{at.set([m.x,m.h,m.z,m.share??1],i*4);v.set(m.aim[0]-m.x,-m.h,m.aim[1]-m.z).normalize().toArray(way,i*3);const k=((m.kelvin??5600)-5600)/1000;tone.set(k<0?[1,1+.07*k,1+.17*k]:[1-.06*k,1-.02*k,1],i*3)})
+ f.list.forEach((m,i)=>{const h=f.heads?.[i]??[m.x,m.h,m.z];at.set([...h,m.share??1],i*4);v.set(m.aim[0]-m.x,-m.h,m.aim[1]-m.z).normalize().toArray(way,i*3);const k=((m.kelvin??5600)-5600)/1000;tone.set(k<0?[1,1+.07*k,1+.17*k]:[1-.06*k,1-.02*k,1],i*3)})
  g.setAttribute('head',new T.InstancedBufferAttribute(at,4));g.setAttribute('way',new T.InstancedBufferAttribute(way,3));g.setAttribute('tone',new T.InstancedBufferAttribute(tone,3))
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,uniforms:{wide:{value:wide},star_:{value:f.star??1}},
   vertexShader:`uniform float wide;attribute vec4 head;attribute vec3 way,tone;varying vec2 q_;varying vec3 tone_;

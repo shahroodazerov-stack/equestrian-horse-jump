@@ -54,7 +54,7 @@ export function wallBoards(k:Works){
 }
 // ---- The tent of the guests
 export function guests(k:Works,s:Stage,seats:Seating){
- const {b,low}=k,{x,z,long,wide}=tent,L=long/2;pavilion(k,{x,z:z+wide/2,yaw:PI,long,wide,ground:G,eave:5.1,rise:4.35,bay:5.2,sides:['open','window','white','window'],gable:['white','white'],roof:0xe4e6e6,tones:[0xe6e8e8,0xe0e3e3,0xe8eaea,0xdde0e0]})
+ const {b,low}=k,{x,z,long,wide}=tent,L=long/2;pavilion(k,{x,z:z+wide/2,yaw:PI,long,wide,ground:G,eave:5.1,rise:4.35,bay:5.2,sides:['open','window','white','window'],gable:['white','white'],roof:0xd3d4d2,folds:1.1,tones:[0xd6d7d4,0xcccecc,0xd2d2cc,0xc8cac8,0xd5d3cb]})
  const f=new Face(b,x,G,z,PI);for(const [o0,o1,h] of [[-8.4,-.55,.95],[-16.6,-8.4,1.5]] as const)deck(k,f,{u0:-L+.1,u1:L-.1,o0,o1,h,wall:0xe9e8e3,floor:0x77726a,wallAs:'render'});railing(k,f,-L+.4,L-.4,1.5,-8.5,0x9aa0a2)
  for(const u of [-22,-7,8,23])steps(k,f,u,1.6,.55,-8.4,0x77726a,0xa9afb1)
  // A white ledge the whole way, a glass on it here and there, roses and geraniums hanging over its edge.
@@ -67,7 +67,7 @@ export function guests(k:Works,s:Stage,seats:Seating){
  // Guests who stand at the ledge and whoever brings them something.
  for(let i=0;i<(low?10:34);i++)k.person(...f.at(-L+1+(2*L-2)*lot([i,1,43]),.95,-1.05-.5*lot([i,2,43])),false,PI+.8*(lot([i,3,43])-.5))
  // Two small white tents and a van at its ends.
- for(const [X,Z,w] of [[-40.6,79,4.6],[38.6,84,4.6]] as const)pavilion(k,{x:X,z:Z,yaw:X<0?PI/2:-PI/2,long:9.6,wide:w,ground:G,eave:2.6,rise:1.3,bay:3.2,sides:['open','white','white','white'],gable:['white','white'],roof:0xf2f2ee})
+ for(const [X,Z,w] of [[-40.6,79,4.6],[38.6,84,4.6]] as const)pavilion(k,{x:X,z:Z,yaw:X<0?PI/2:-PI/2,long:9.6,wide:w,ground:G,eave:2.6,rise:1.3,bay:3.2,sides:['open','white','white','white'],gable:['white','white'],roof:0xd6d6d0})
 }
 // ---- The corner where they ride in, and the scoreboard at the other end of the tent
 export function corners(k:Works):Wall[]{
@@ -111,7 +111,8 @@ export function behind(k:Works){
 // ---- Who works here. In the photographs the crew wears dark red shirts, and most of them sit on whatever is there.
 export function atWork(k:Work,s:Stage,G_:Put[]):[number,number,number][]{
  const feet:[number,number,number][]=[],X=s.floor.half,o={y:G},wait=(x:number,z:number,yaw:number,n:number)=>{for(let i=0;i<n;i++){const u=i*.66+.1*sin(i*4+z),a=x+u*cos(yaw),c=z-u*sin(yaw)+.1*sin(i*5+x);k.person(a,0,c,false,yaw+.5*sin(i*5.3+x),'crew');feet.push([a,c,.34])}}
- wait(-X+.2,33,PI/2,3);wait(X-.2,29.5,-PI/2,2);wait(-24.8,3.0,.6,2);wait(23.5,2.0,-.6,3);wait(-1.2,-3.6,0,2);wait(-15.5,59.2,PI,3);wait(20.5,59.2,PI,2)
+ // From the roof one counts six of them on the sand, along the boards, and nobody in the middle.
+ wait(-X+.2,33,PI/2,2);wait(X-.2,29.5,-PI/2,1);wait(23.5,2.0,-.6,1);wait(-15.5,59.2,PI,2)
  press(k,G_,-29.9,6.2,PI/2-.7,2,4);feet.push([-29.9,6.2,.9]);press(k,G_,X-.4,50.2,-PI/2-.2,1,7);feet.push([X-.4,50.2,.6])
  for(const [s_,d,n,seed] of [[middle+13,8.4,3,3],[middle-17,8.7,2,5],[middle-58,6.8,3,9],[middle+61,6.4,2,12]] as const){const p=place(s_,d);press(k,G_,p[0],p[2],yawAt(inner,s_),n,seed,o)}
  // Cameras: one at the gate, one on each side of the ring, small ones on the boards.

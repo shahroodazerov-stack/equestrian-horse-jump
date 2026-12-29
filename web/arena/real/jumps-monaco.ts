@@ -12,7 +12,7 @@ const ccw=(p:P2[])=>area(p)<0?p.reverse():p
 // A smooth line through points, both ends included.
 const flow=(p:readonly P2[],n:number):P2[]=>{const q=(i:number)=>p[max(0,min(p.length-1,i))],o:P2[]=[];for(let i=0;i<p.length-1;i++){const [a,b,c,d]=[q(i-1),q(i),q(i+1),q(i+2)];for(let j=0;j<n;j++){const t=j/n,f=(x:0|1)=>.5*(2*b[x]+(c[x]-a[x])*t+(2*a[x]-5*b[x]+4*c[x]-d[x])*t*t+(3*b[x]-a[x]-3*c[x]+d[x])*t**3);o.push([f(0),f(1)])}}o.push(p[p.length-1]);return o}
 // What a jigsaw leaves of a board along a line: `w` wide at its start, `v` at its end, a round drop at the end if `r`.
-const saw=(k:Craft,m:Mat,p:readonly P2[],w:number,v:number,z:number,d:number,r=0)=>{
+export const saw=(k:Craft,m:Mat,p:readonly P2[],w:number,v:number,z:number,d:number,r=0)=>{
  const a:P2[]=[],b:P2[]=[],n=p.length;p.forEach(([x,y],i)=>{const q=p[max(0,i-1)],s=p[min(n-1,i+1)],l=hypot(s[0]-q[0],s[1]-q[1])||1,o=(w+(v-w)*i/(n-1))/2,u=-(s[1]-q[1])/l*o,t=(s[0]-q[0])/l*o;a.push([x+u,y+t]);b.push([x-u,y-t])})
  k.cut(m,ccw([...a,...b.reverse()]),z,d,{b:.004});if(r){const [x,y]=p[n-1];k.cut(m,arc(x,y,r,r,0,PI*2,k.low?7:12).slice(0,-1),z,d-.002,{b:.004})}
 }
@@ -20,7 +20,7 @@ const saw=(k:Craft,m:Mat,p:readonly P2[],w:number,v:number,z:number,d:number,r=0
 const coil=(x:number,y:number,r:number,a:number,b:number,e:number,f:number,n:number):P2[]=>Array.from({length:n+1},(_,i)=>{const t=i/n,q=r*(1-(1-e)*t**.85),c=a+(b-a)*t;return [x+q*f*cos(c),y+q*sin(c)] as P2})
 
 // Green boards as thick as a wrist: a crook at the head, a long bow down to a solid foot, a small curl in the bay behind it.
-const crook=(c:number):Wing=>({k,H})=>{
+export const crook=(c:number):Wing=>({k,H})=>{
  const m=painted(c,{rough:.40,wear:.5}),f=H/1.65,X=(u:number)=>.262+u*1.62,at=([u,v]:P2):P2=>[X(u),v*f],n=k.low?3:6
  saw(k,m,coil(.142,1.372,.285,2.62,-4.45,.20,.555,k.low?14:30).map(at),.086,.050,0,.055,.036)
  saw(k,m,flow([[.012,1.53],[.026,1.30],[.050,1.06],[.112,.82],[.186,.60],[.226,.42],[.232,.24]],n).map(at),.090,.086,0,.055)
@@ -32,7 +32,7 @@ const crook=(c:number):Wing=>({k,H})=>{
  for(const u of [.03,.27]){k.box(m,X(u),.032,0,.055,.055,.78,{b:.010});for(const e of [-1,1]){k.box(m,X(u),.155,e*.135,.030,.30,.040,{b:.003,rx:e*-.78});k.box(rubber,X(u),.006,e*.33,.065,.012,.09,{b:0})}}
 }
 // The same hand under the poles: a bow of board on each side of the middle that ends in a coil.
-const swags=(c:number):Fill=>({k,w,F},_d)=>{
+export const swags=(c:number):Fill=>({k,w,F},_d)=>{
  const m=painted(c,{rough:.42,wear:.5}),h=min(F,.62)-.03,s=h/.60;if(h<.12)return
  for(const e of [-1,1])for(let j=0;j<2;j++){
   const L=(w-.04)/2,x0=.02+j*L,o=(p:readonly P2[]):P2[]=>p.map(([u,v])=>[e*(x0+u*L),.035+v*s*(j?.80:1)] as P2),q=(j?.045:-.045)*e

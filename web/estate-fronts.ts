@@ -9,8 +9,9 @@ export const cloth={none:0,blue:1,yellow:2,white:3,orange:4,green:5,plain:6} as 
 export const parapet={any:0,solid:1000,glass:2000,bars:3000} as const
 // Width of one bay in metres. It takes the place of the last case in the table of the other fronts.
 export const bays='mod(style,100.)==10.?6.2:mod(style,100.)==11.?3.7:mod(style,100.)==12.?3.1:mod(style,100.)==13.?3.0:mod(style,100.)==15.?3.3:3.2'
-// After dark the lamps of the streets paint the foot of every house orange, and what is left of it reaches the eaves.
-export const streets='if(night>.5&&night<1.1&&wallN.y<.5)glow+=wall*vec3(1.,.50,.17)*(.19*(.62+.38*cos(u*.23+seed*40.))*exp(-v/6.)+.013);'
+// After dark the lamps of the streets paint the foot of every house orange. In the half hour after sunset (0059) they are only just on: a
+// little of it by the doors, and the fronts above stand violet in what is left of the sky.
+export const streets='if(night>.5&&night<1.1&&wallN.y<.5)glow+=wall*vec3(1.,.50,.17)*(.055*(.62+.38*cos(u*.23+seed*40.))*exp(-v/3.2)+.0012);'
 export const fronts=/* glsl */`else if(style>9.5){
     float shut_=floor(style/1000.),awn=floor((style-1000.*shut_)/100.),kin=mod(style,100.),calm=smoothstep(.07,.34,px),lie=smoothstep(-.6,.6,v-shadeTop);
     if(kin>14.5){
@@ -31,7 +32,7 @@ export const fronts=/* glsl */`else if(style>9.5){
      // A balcony of iron before the middle window of the better houses, and a cornice on each.
      float bal=step(.62,pick)*step(.5,kv)*step(abs(kb-floor(nw*.5)),.1);wall=mix(wall,vec3(.05,.055,.06),bal*inside(max(abs(xb)-.95,max(.42-yv,yv-1.45)),px)*mix(.55,.45,calm));wall=mix(wall,vec3(.66,.62,.54),bal*inside(max(abs(xb)-1.05,max(.30-yv,yv-.44)),px));
      wall*=1.-.5*inside(min(xu,hw_-xu)-.05,px)*(1.-calm);float eav=H-v;wall=mix(wall,vec3(.70,.65,.55),inside(eav-.35,px));sunlit*=1.-.75*inside(max(.35-eav,eav-.35-.35*drop_.y),px);
-     glow+=night*glassy*step(.52,me2)*step(1.-max(some,.55),fract(me*57.3))*vec3(1.,.74,.42)*(.2+.3*me);mirror=.08;blur=smoothstep(.05,.4,px);
+     glow+=night*op*(1.-shutc)*(1.-cr)*step(.52,me2)*step(1.-(fogDensity>8.5?.20:max(some,.55)),fract(me*57.3))*mix(vec3(1.,.60,.27),vec3(1.,.82,.58),fract(me*13.7))*(.10+.32*fract(me*31.3));mirror=.08;blur=smoothstep(.05,.4,px);
     }else if(kin>13.5){
      // Scaffold dressed in a lattice of pale metal: one sees neither windows nor floors, only a weave.
      float a=abs(fract(u/1.5+.5*mod(floor(v/3.1),2.))-.5)*1.5,c=min(fv,s-fv),g=inside(.30-a,px)*(1.-inside(c-.16,px));g=mix(g,.52,calm);wall=mix(vTrim*(.92+.12*broad),vTint.rgb*.34,g);sunlit*=mix(1.,.55,g);roughly=.55;glassy=g*.35;mirror=.06;
@@ -66,6 +67,7 @@ export const fronts=/* glsl */`else if(style>9.5){
      // Pots and hedges that hang over the edge, most of them on the top floor.
      float green_=step(h1(cu*5.3+cv*3.1+seed*7.),cv>rows-1.5?.60:.13)*hole*inside(max(abs(fu)-side*.8,abs(fv-top_-.18-.22*noise(vec2(u*2.7,cv)))-.34*noise(vec2(u*3.9+4.,cv*3.))),px)*(kin>12.5?0.:1.)*(1.-haze_*.6);
      wall=mix(wall,vec3(.045,.085,.022)*(.7+.7*noise(vec2(u,v)*6.)),green_);sunlit=mix(sunlit,lie,green_*.8);glassy*=1.-green_;
-     roughly=mix(.86,.5,rail*(1.-full));glow+=night*glassy*mix(step(.58,id2)*step(1.-max(some,.55),fract(id*57.3+id2*31.7)),.38*max(some,.55),haze_)*vec3(1.,.76,.46)*.30;mirror=kin>12.5?.10:.09;lean=mix(lean,vec2(0.),hole);blur=smoothstep(.05,.4,px);
+     roughly=mix(.86,.5,rail*(1.-full));// A lit room shines through its curtain as well, weaker, and no two of them have the same bulb.
+     float lit_=fogDensity>8.5?.17:max(some,.55);glow+=night*hole*door*mix(1.,.40,cur)*(1.-rail*full*.9)*mix(step(.58,id2)*step(1.-lit_,fract(id*57.3+id2*31.7))*(.35+1.1*fract(id*23.1+id2*5.7)),.33*lit_,haze_)*mix(vec3(1.,.58,.25),vec3(1.,.84,.60),fract(id2*17.3))*.21;mirror=kin>12.5?.10:.09;lean=mix(lean,vec2(0.),hole);blur=smoothstep(.05,.4,px);
     }
    }`

@@ -607,6 +607,38 @@
    "disc": true
   }
  },
+ "61": {
+  "name": "quarry_04",
+  "elevation": 5.8,
+  "rig": {
+   "sun": 0,
+   "tint": [
+    1.06,
+    1,
+    0.89
+   ],
+   "sky": 0.2,
+   "exposure": 1.41,
+   "haze": 0.002,
+   "disc": false
+  }
+ },
+ "62": {
+  "name": "belfast_sunset",
+  "elevation": 2.1,
+  "rig": {
+   "sun": 0,
+   "tint": [
+    1.06,
+    1,
+    0.89
+   ],
+   "sky": 0.2,
+   "exposure": 1.41,
+   "haze": 0.002,
+   "disc": false
+  }
+ },
  "63": {
   "name": "ingwe_beach_sunny",
   "elevation": 68.0,

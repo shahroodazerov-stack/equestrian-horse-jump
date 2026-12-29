@@ -36,6 +36,10 @@ export function tables(s:Stage,b:Body,o:{rail:number,grey:T.Material,steel:T.Mat
  b.quad(dark,[front,.5,z0],[front,.5,z1],[-27.6,.5,z1],[-27.6,.5,z0])
  // ---- The gangway with its stairs, and one at each end
  for(const [p,q] of [...down,[z1-.9,z1+.9]] as const)for(let i=1;i<rows;i++)for(let k=0;k<3;k++){const y=Y(i-1)+rise*(k+1)/3,x=X(i)+.9-.3*k;b.quad(grey,[x,y-rise/3,q],[x,y-rise/3,p],[x,y,p],[x,y,q]);b.quad(floor,[x-.3,y,p],[x-.3,y,q],[x,y,q],[x,y,p])}
+ // The outer side of the stairs at the end: a cheek of the same grey boards from the floor of the hall up to the hand, straight along the slope, an oak rail on it.
+ {const z=z1+.92,p=(row:number,h:number,q:number):P3=>[X(row)+(row?0:.12),Y(0)+(Y(rows-1)-Y(0))*row/(rows-.6)+h,z+q],n=low?1:6
+  for(let i=0;i<n;i++){const u=i*rows/n,v=(i+1)*rows/n,w=.95+.06*((i*5)%3)/2;b.hue=[w,w,w];for(const q of [0,.12]){const c=p(u,1.0,q),d=p(v,1.0,q);b.leaf(grey,[c[0],0,c[2]],[d[0]+.015,0,d[2]],[d[0]+.015,d[1],d[2]],c)}}b.hue=undefined
+  b.leaf(grey,p(0,1,0),p(rows,1,0),p(rows,1,.12),p(0,1,.12));{const c=p(0,1,0);b.leaf(grey,[c[0],0,z],[c[0],0,z+.12],[c[0],c[1],z+.12],c)};b.bar(wood,p(0,1.07,.06),p(rows,1.07,.06),.055,.045,false)}
  for(const z of [...down[0],down[1][0]])hand([X(0)-.2,Y(0),z],[X(rows)+.4,Y(rows-1),z])
  {const w=paint('steel',0xb4b6b8),z=down[1][1],p=(row:number,h:number,q:number):P3=>[X(row)+(row?0:.1),Y(0)+(Y(rows-1)-Y(0))*row/(rows-.6)+h,z+q];for(const q of [0,.16])b.leaf(w,p(0,-.8,q),p(rows,-.8,q),p(rows,1.16,q),p(0,1.16,q));b.leaf(w,p(0,1.16,0),p(rows,1.16,0),p(rows,1.16,.16),p(0,1.16,.16));b.leaf(w,p(0,-.8,0),p(0,-.8,.16),p(0,1.16,.16),p(0,1.16,0))}
  // ---- Low walls between the parties, each with a cap, and not in one line
