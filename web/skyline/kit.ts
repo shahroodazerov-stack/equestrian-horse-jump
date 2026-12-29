@@ -42,6 +42,10 @@ export class Kit{
  shade=1
  // How much of its light hangs in the air on a floodlit evening. With the lens shut for white sand the sky over a town is black.
  town=1
+ // What the lamps of the town make of the air over it, against the yellow of sodium light: a city with white lamps has a blue haze.
+ air:readonly [number,number,number]=[1,1,1]
+ // Thin high cloud by day over a town that keeps its photographed sky, 0 none, 1 half white (streaks.ts).
+ ice=0
  // 1: it lies two miles off over water. Its windows are smaller than a point, and its glass has only sky and harbour before it.
  afar=0
  rows:number[][]=[];solids:Solid[]=[];lamps:number[][]=[];feet:{name:string,c:[number,number][]}[]=[]

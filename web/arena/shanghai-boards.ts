@@ -70,18 +70,20 @@ const swell=(paper:string,ink:string,lilac:string,deep:number):Draw=>(c,w,h)=>{
  }
 }
 const band:Draw=(c,w,h)=>{c.fillStyle='#b9bcc3';c.fillRect(0,0,w,h);swell('#b9bcc3','#2a3454','#77738c',1)(c,w,h);c.fillStyle='rgba(40,46,60,.34)';for(let i=1;i<13;i++)c.fillRect(floor(i*w/13),0,1,h)}
-// The film on the glass before every terrace: the white cloths of the tables shine through it, broad and pale, dark gaps between
-// them, and here and there a wave of the long picture runs over it in ink (photo 605).
+// The film on the glass before every terrace: long dunes of ink that run over three and four panes, and between them the white cloths of
+// the tables shine through, each hung in its own folds and no two as wide (974 and 605). Thin steel joints, and no frame.
 const film:Draw=(c,w,h)=>{
- const m=w/run;c.fillStyle='#39414e';c.fillRect(0,0,w,h)
- for(let i=0;i<13;i++){const x=(i*2.54+.05+.05*hash(i,3))*m,l=(2.38+.08*hash(i,5))*m,k=hash(i,8),g=c.createLinearGradient(x,0,x+l,0);g.addColorStop(0,'#bdbab9');g.addColorStop(.2,k<.4?'#cfcccb':'#dcd9d6');g.addColorStop(.75,'#d6d3d1');g.addColorStop(1,'#bab8b8');c.fillStyle=g;c.fillRect(x,h*(.02+.04*hash(i,2)),l,h)
-  const d=c.createLinearGradient(0,0,0,h);d.addColorStop(0,'rgba(60,68,92,0)');d.addColorStop(1,'rgba(60,68,92,.24)');c.fillStyle=d;c.fillRect(x,0,l,h)}
- // One dune of ink to a pane or two: it rises slowly from one side, is darkest under its crest, breaks off steeply and is pale at its foot (974).
- for(const [a,b,y,e] of [[-.6,2.6,.22,1],[2.5,5.4,.38,-1],[5.0,8.9,.16,1],[9.3,11.9,.46,1],[11.6,15.4,.20,-1],[15.7,18.0,.42,1],[17.8,21.6,.14,1],[21.2,23.4,.50,-1],[23.6,27.4,.24,1],[27.2,29.6,.40,-1],[29.4,33.4,.18,1]] as const){
-  const X=(t:number)=>(e>0?a+(b-a)*t:b-(b-a)*t)*m,g=c.createLinearGradient(X(0),0,X(1),0);g.addColorStop(0,'rgba(96,104,130,0)');g.addColorStop(.35,'rgba(88,96,124,.30)');g.addColorStop(.74,'rgba(52,60,88,.86)');g.addColorStop(1,'rgba(74,82,112,.55)')
-  c.save();c.beginPath();c.moveTo(X(0),h);c.bezierCurveTo(X(.30),h*.92,X(.50),h*y,X(.74),h*y);c.bezierCurveTo(X(.86),h*y,X(.92),h*.75,X(1),h);c.fillStyle=g;c.fill();c.clip();const d=c.createLinearGradient(0,h*y,0,h);d.addColorStop(.25,'rgba(214,211,208,0)');d.addColorStop(1,'rgba(214,211,208,.72)');c.fillStyle=d;c.fillRect(0,0,w,h);c.restore()}
- for(let i=0;i<=13;i++){c.fillStyle='rgba(28,34,46,.8)';c.fillRect(floor(i*2.54*m),0,max(1,floor(m*.05)),h)}
- c.fillStyle='rgba(225,232,238,.45)';c.fillRect(0,0,w,1)
+ const m=w/run,g0=c.createLinearGradient(0,0,0,h);g0.addColorStop(0,'#727f95');g0.addColorStop(1,'#56627a');c.fillStyle=g0;c.fillRect(0,0,w,h)
+ for(let x=.2,i=0;x<run-1.2;i++){const l=1.3+1.9*hash(i,5),a=x*m,b=min(run-.1,x+l)*m,low_=h*(.80+.26*hash(i,2)),dip=h*(.10+.22*hash(i,9)),g=c.createLinearGradient(a,0,b,0),k=hash(i,8)
+  g.addColorStop(0,'#aab0bb');g.addColorStop(.18+.2*k,'#d9dadd');g.addColorStop(.62,'#c9ccd2');g.addColorStop(.8,'#dcdddf');g.addColorStop(1,'#a3aab6');c.fillStyle=g
+  c.beginPath();c.moveTo(a,0);c.lineTo(b,0);c.lineTo(b-(b-a)*.10*k,low_);c.quadraticCurveTo(a+(b-a)*.5,low_+(hash(i,4)<.5?dip:-dip),a+(b-a)*.12*(1-k),low_*(.86+.2*hash(i,6)));c.closePath();c.fill()
+  x+=l+.12+.9*hash(i,3)**2}
+ // A dune rises slowly from one side, is darkest under its crest, breaks off steeply and is pale at its foot. Some hang from above.
+ for(const [a,b,y,e,d] of [[-1.2,4.1,.06,1,1],[3.2,6.9,.40,-1,-1],[5.6,11.8,.10,1,1],[11.0,14.2,.52,-1,1],[12.6,18.9,.02,-1,-1],[17.6,21.4,.34,1,1],[20.2,26.6,.08,1,1],[25.4,28.3,.46,-1,-1],[27.4,33.9,.14,-1,1]] as const){
+  const X=(t:number)=>(e>0?a+(b-a)*t:b-(b-a)*t)*m,Y=(v:number)=>d>0?h*v:h*(1-v),g=c.createLinearGradient(X(0),0,X(1),0);g.addColorStop(0,'rgba(84,98,132,0)');g.addColorStop(.32,'rgba(76,90,126,.42)');g.addColorStop(.74,'rgba(38,50,86,.94)');g.addColorStop(1,'rgba(58,72,108,.70)')
+  c.save();c.beginPath();c.moveTo(X(0),Y(1));c.bezierCurveTo(X(.30),Y(.90),X(.50),Y(y),X(.74),Y(y));c.bezierCurveTo(X(.86),Y(y),X(.90),Y(.78),X(1),Y(1));c.fillStyle=g;c.fill();c.clip();const q=c.createLinearGradient(0,Y(y),0,Y(1));q.addColorStop(.35,'rgba(196,202,212,0)');q.addColorStop(1,'rgba(196,202,212,.50)');c.fillStyle=q;c.fillRect(0,0,w,h);c.restore()}
+ for(let i=0;i<26;i++){c.fillStyle=i%2?'rgba(214,224,232,.30)':'rgba(30,38,52,.42)';c.fillRect(floor(i*1.27*m),0,1,h)}
+ c.fillStyle='rgba(225,232,238,.40)';c.fillRect(0,0,w,1)
 }
 // A tall cloth beside the glass: a horse and rider as a flat shape on evening blue, the year, the name.
 const tall=(k:number):Draw=>(c,w,h)=>{
@@ -110,7 +112,7 @@ export class Boards{
  constructor(readonly evening=false){}
  led(k:number,paper:Paper){return this.lit.face('led'+k+paper,1018,140,led(k,paper))}
  band(){return this.print.face('band',2040,62,band)}
- film(){return this.print.face('film',2040,64,film)}
+ film(){return this.print.face('film',2040,96,film)}
  cloth(k:number,wide:boolean){return this.print.face('cloth'+k+wide,wide?600:300,wide?250:300,tall(k))}
  tag(n:number){return this.print.face('tag'+n,76,34,(c,w,h)=>{c.fillStyle='#e4e6e6';c.fillRect(0,0,w,h);type(c,String(n).padStart(2,'0'),w/2,h*.54,h*.8,'#2a2e33',.04,700)})}
  one(key:string,w:number,h:number,draw:Draw){return this.print.face(key,w,h,draw)}
