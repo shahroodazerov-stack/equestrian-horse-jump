@@ -11,7 +11,8 @@ export const lasts=(q:Take)=>q instanceof Kept?q.seconds:q.buffer.duration
 // Lets a source play a take, as its own start() would. Twenty seconds of rain take a slow machine as long as a whole picture to
 // unpack: a long take comes a piece at a time beside the pictures. If it is late, it begins where it would be by now.
 export function play(q:Take,to:AudioBufferSourceNode,when=0,from=0,long=Infinity){
- const begin=(at:number,done:number)=>{if(long===Infinity)to.start(at,from+done);else to.start(at,from+done,long-done)}
+ // The clock of a sound card that has only just begun stands near nought, and what should have started before that starts with it.
+ const begin=(at:number,done:number)=>{at=Math.max(0,at);if(long===Infinity)to.start(at,from+done);else to.start(at,from+done,long-done)}
  if(!(q instanceof Kept)||'startRendering' in to.context){to.buffer=q.buffer;begin(when,0);return}
  // Until it has begun, a source may not be told to stop.
  let ends=Infinity;to.stop=(t=0)=>{ends=t}

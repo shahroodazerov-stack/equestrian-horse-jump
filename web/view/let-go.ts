@@ -17,6 +17,8 @@ export const count={bytes:0,back:0,names:[] as string[]}
 let gl:WebGL2RenderingContext|undefined
 const sent=new WeakMap<object,Sent>(),gone=new WeakMap<WebGLBuffer,Gone>(),asked=new WeakSet<Holder>()
 // Buffers that three has thrown away while script may still want what is in them.
+// And those that left the card: when somebody travels on before the last shapes of a place have been looked at, there is nothing to read back.
+const left=new WeakSet<WebGLBuffer>()
 let limbo:{buffer:WebGLBuffer,since:number}[]=[],lately=0
 
 export const onCard=(array:T.TypedArray)=>sent.has(array)
@@ -34,8 +36,8 @@ export function watch(r:T.WebGLRenderer){
   const s=sent.get(array);if(s)s.moves=true
   const send=bufferSubData as (...a:unknown[])=>void;if(from===undefined)send.call(g,target,at,array);else send.call(g,target,at,array,from,n)
  } as typeof g.bufferSubData
- g.deleteBuffer=b=>{if(b&&gone.has(b))limbo.push({buffer:b,since:performance.now()});else deleteBuffer.call(g,b)}
- bury=b=>deleteBuffer.call(g,b)
+ g.deleteBuffer=b=>{if(b&&gone.has(b))limbo.push({buffer:b,since:performance.now()});else{if(b)left.add(b);deleteBuffer.call(g,b)}}
+ bury=b=>{left.add(b);deleteBuffer.call(g,b)}
 }
 let bury=(_:WebGLBuffer)=>{}
 
@@ -48,7 +50,7 @@ function read(b:WebGLBuffer,q:Gone){
 // The numbers of one attribute, if they may go. `name` is for whoever wonders who asked for them again.
 export function letGo(h:Holder,name=''){
  if(!gl||asked.has(h)||(Object.getOwnPropertyDescriptor(h,'array')?.get))return false
- const array=h.array,s=array&&sent.get(array);if(!s||s.moves||h.usage!==T.StaticDrawUsage||array.byteLength<least||gone.has(s.buffer))return false
+ const array=h.array,s=array&&sent.get(array);if(!s||s.moves||h.usage!==T.StaticDrawUsage||array.byteLength<least||gone.has(s.buffer)||left.has(s.buffer))return false
  const size=array.byteLength,{buffer}=s
  // No function in here: it would remember this shape for as long as its buffer is there, and the shape would never be gone.
  const q:Gone={who:new WeakRef(h),ref:new WeakRef(array),make:array.constructor as Gone['make'],length:array.length,size}
