@@ -107,16 +107,35 @@ function piecesOf(s:Scan):Record<Wear,Piece>{
   rings.forEach((t,i)=>{for(let j=0;j<=n;j++){const q=j/n*2*PI,[x,y,z]=hatAt('cap',t,q);p.push(fx+x*size,fy+y*size,fz+z*size);uv.push(t,cos(q));if(i&&j<n){const a=(i-1)*(n+1)+j,b=a+1,c=a+n+1;index.push(a,b,c,b,c+1,c)}}})
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);/* The crown is one point, and a corner without a face has no side of its own. */g.computeVertexNormals();for(let j=0;j<=n;j++)g.attributes.normal.setXYZ(j,0,1,0);add(out.cap,g,B.head,(_,u)=>[0xffffff,u.x>line&&u.y>.38?second:first])
   const knob=new T.SphereGeometry(.007,8,5,0,2*PI,0,PI/2);knob.scale(1,.6,1);knob.translate(fx+hatAt('cap',0,0)[0]*size,fy+hatAt('cap',0,0)[1]*size-.001,fz);add(out.cap,knob,B.head,0xffffff,second)}
- // Dark glasses. They follow the brow, a finger before the eyes.
- {const [ex,y,ez,apart]=s.eyes,rim=0x16171a,bow=(c:number)=>ex+.013-.055*(c/.060)**2*.45
+ // Dark glasses. Six shapes as they are sold on a beach and at a petrol station, each for some of them. They rest on the nose and stay clear of
+ // brow and cheek: laid by a rule and not by the face, half of each glass was under the skin and what was left had ragged edges.
+ {const [ex,y,ez,apart]=s.eyes,c0=cos(s.nod),d0=-sin(s.nod),[hx,hy]=joint(J,B.head),up=(p:V3):V3=>{const u=p[0]-hx,v=p[1]-hy;return [hx+u*c0+v*d0,hy-u*d0+v*c0,p[2]]},near=s.index[0],face:[V3,V3,V3][]=[]
+  for(let i=0;i<near.length;i+=3){if(s.limb[near[i]*4]!==B.head)continue;const t=[up(at(near[i])),up(at(near[i+1])),up(at(near[i+2]))] as [V3,V3,V3];if(t.some(p=>abs(p[1]-y)<.045&&p[0]>fx-.03))face.push(t)}
+  // How far the head comes out at a place: forward at a height and a side, or to a side at a depth and a height.
+  const out_=(p:number,q:number,way:0|2,side:number)=>{const o=way?0:2;let far=-1;for(const [a,b,d] of face){if(a[1]<p&&b[1]<p&&d[1]<p||a[1]>p&&b[1]>p&&d[1]>p||a[o]<q&&b[o]<q&&d[o]<q||a[o]>q&&b[o]>q&&d[o]>q)continue;const x1=b[1]-a[1],y1=b[o]-a[o],x2=d[1]-a[1],y2=d[o]-a[o],n=x1*y2-x2*y1;if(abs(n)<1e-10)continue;const u=((p-a[1])*y2-(q-a[o])*x2)/n,v=((q-a[o])*x1-(p-a[1])*y1)/n;if(u>=0&&v>=0&&u+v<=1)far=max(far,side*(a[way]+u*(b[way]-a[way])+v*(d[way]-a[way])))}return far}
+  let own=0;for(const c of s.name)own=(own*31+c.charCodeAt(0))%997;const woman=/^[fpsw]|carla|claudia|sophia|kana/.test(s.name)
+  //                    half as wide, half as high, how square, wrapped round (the radius), edge, colour of the edge, of the glass above and below
+  const kinds:[number,number,number,number,number,number,number,number][]=[[.0252,.0190,3.2,.125,.0034,0x15161a,0x0d0e10,0x2b2a29],[.0275,.0232,2.5,.115,.0013,0x8d7a4c,0x11130f,0x3f4330],[.0325,.0178,2.9,.078,.0009,0x1b1d22,0x0a0c12,0x1b2230],
+   [.0282,.0240,2.7,.120,.0034,0x3f271a,0x1a120d,0x4e3827],[.0242,.0222,2.1,.130,.0022,0x2a2320,0x14110f,0x3a2f28],[.0262,.0186,3.8,.120,.0030,0x24304a,0x0e1014,0x2d3036]]
+  const [wide,high,square,bend,rim,edge,above,below]=kinds[(woman?[3,0,4,1,3,5]:[0,2,1,5,1,2])[own%6]],pilot=wide===.0275,drop=y-.0015,n=24,mean=max(apart,wide+.0075)
+  // The outline: flat along the brow, fuller below on the outside, and with the plastic ones the upper corner lifted a little.
+  const line_=(j:number,k:number):[number,number]=>{const q=j/n*2*PI,u=cos(q),v=sin(q),f=1/(abs(u)**square+abs(v)**(v>0?square+.8:square))**(1/square),a=u*f,b=v*f;return [a*wide*(1-(pilot?.05:.10)*max(0,-b))*(1+k*rim/wide)+(pilot?.0022*max(0,-b):.0010*max(0,b)),b*high*(1+k*rim/high)+(rim>.003?.0022*max(0,a)*max(0,b):0)-(pilot?.0016*max(0,-a)*max(0,b):0)]}
+  const curve=(z:number,b:number)=>-z*z/(2*bend)+.085*b
+  let lie=ex+.0145;for(let j=0;j<n;j+=2)for(const k of [.55,1]){const [a,b]=line_(j,1),z=mean+a*k;if(z<.0135)continue;for(const e of [-1,1])lie=max(lie,out_(drop+b*k,ez+e*z,0,1)+.0028-curve(z,b*k))}
+  lie=min(lie,ex+.030);const spot=(e:number,a:number,b:number,k=0):V3=>[lie+curve(mean+a,b)+k,drop+b,ez+e*(mean+a)],shell=(e:number,rings:[number,number][],closed:boolean)=>{
+   const g=new T.BufferGeometry(),p:number[]=[],uv:number[]=[],index:number[]=[];if(closed){p.push(...spot(e,0,0,rings[0][1]+.0008));uv.push(0,.5)}const o=closed?1:0
+   rings.forEach(([k,deep],i)=>{for(let j=0;j<n;j++){const [a,b]=line_(j,max(0,k-1)*1),m=min(1,k);p.push(...spot(e,a*m,b*m,deep));uv.push(0,.5+.5*b*m/high);const c=(j+1)%n;if(i)index.push(o+(i-1)*n+j,o+(i-1)*n+c,o+i*n+j,o+i*n+j,o+(i-1)*n+c,o+i*n+c);else if(closed)index.push(0,o+c,o+j)}})
+   if(!closed===e>0)for(let i=0;i<index.length;i+=3)[index[i],index[i+1]]=[index[i+1],index[i]]
+   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();return g}
+  const tint=(a:number,b:number,k:number)=>{let c=0;for(const h of [16,8,0])c|=Math.round((a>>h&255)*(1-k)+(b>>h&255)*k)<<h;return c}
   for(const e of [-1,1]){
-   const g=new T.BufferGeometry(),p:number[]=[],index:number[]=[],n=18;p.push(bow(apart),y,ez+e*apart)
-   for(const r of [.55,1])for(let j=0;j<n;j++){const q=j/n*2*PI,u=cos(q),v=sin(q),k=r/(abs(u)**3.2+abs(v)**3.2)**(1/3.2),a=u*k*.0245,b=v*k*(.0195+.0025*u*e*-1);p.push(bow(apart+a*1)-.006*(v*k)**2,y-.001+b,ez+e*(apart+a))}
-   for(let j=0;j<n;j++){const a=1+j,b=1+(j+1)%n;index.push(0,a,b,a,a+n,b,b,a+n,b+n)}if(e<0)for(let i=0;i<index.length;i+=3)[index[i],index[i+1]]=[index[i+1],index[i]]
-   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals();add(out.glasses,g,B.head,0x0b0c0e,glossy)
-   const edge=apart+.0245,outer:V3=[bow(edge),y+.007,ez+e*edge],ear:V3=[fx-.010,y+.004,fz+e*.079*size];add(out.glasses,pipe([outer,[(outer[0]*2+ear[0])/3,y+.007,(outer[2]+2*ear[2])/3],ear,[ear[0]-.022,y-.014,ear[2]*.98]],.0021,5,8),B.head,rim)
+   add(out.glasses,shell(e,[[.55,.0004],[1,0]],true),B.head,(_,uv)=>[tint(above,below,min(1,max(0,1.15-uv.y*1.3))),glossy])
+   add(out.glasses,shell(e,[[1,.0002],[1.0001,.0016],[2,.0012],[2,-.0022]],false),B.head,edge,glossy)
+   const [a,b]=line_(1.6,1),hinge=spot(e,a,b*.72,-.001),ear:V3=[fx-.016,y-.001,0],way:V3[]=[hinge];for(const t of [.16,.4,.7,1]){const x=hinge[0]+(ear[0]-hinge[0])*t,h=hinge[1]+(ear[1]-hinge[1])*t;way.push([x,h,ez+e*max((mean+a)*(1-t)+.074*size*t,min((mean+a)*(1-t)+.084*size*t,out_(h,x,2,e)+.0018))])}
+   const last=way[4];way.push([last[0]-.020,last[1]-.013,last[2]-e*.002]);const arm=pipe(way,1,4,12),q=arm.attributes.position,mid=new T.CatmullRomCurve3(way.map(p=>new T.Vector3(...p)));for(let i=0;i<q.count;i++){const m=mid.getPointAt(Math.floor(i/5)/12);q.setXYZ(i,m.x+(q.getX(i)-m.x)*.0014,m.y+(q.getY(i)-m.y)*(rim>.0025?.0034:.0016),m.z+(q.getZ(i)-m.z)*.0014)}
+   arm.computeVertexNormals();add(out.glasses,arm,B.head,edge,glossy)
   }
-  add(out.glasses,pipe([[bow(apart-.0245),y+.006,ez-apart+.0245],[bow(0)+.001,y+.009,ez],[bow(apart-.0245),y+.006,ez+apart-.0245]],.0022,5,5),B.head,rim)}
+  const [ia,ib]=line_(n/2-2,1),bridge=(h:number,r:number)=>add(out.glasses,pipe([spot(-1,ia,h),[lie+curve(0,h)+.0012,drop+h+.0016,ez],spot(1,ia,h)],r,5,6),B.head,edge,glossy);bridge(ib*(pilot?.10:.45),rim>.0025?.0024:.0013);if(pilot)bridge(high*.80,.0012)}
  // A headset for whoever talks to the control van: one ear covered, one ear free, the microphone at the corner of the mouth.
  {const y=s.eyes[1]-.012,half=.088*size,top=fy+.176*size,g=pipe([[fx-.012,y+.02,fz+half],[fx-.012,y+.085*size,fz+half*.93],[fx-.010,top,fz],[fx-.012,y+.085*size,fz-half*.93],[fx-.012,y+.02,fz-half]],.0055,6,18);add(out.headset,g,B.head,0x17181b)
   for(const e of [-1,1]){const c=new T.CylinderGeometry(e>0?.034:.018,e>0?.036:.020,.020,14);c.rotateX(PI/2);c.translate(fx-.014,y,fz+e*(half+.002));add(out.headset,c,B.head,e>0?0x1d1f22:0x2a2c30)}
