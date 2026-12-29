@@ -553,6 +553,8 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     // The lens holds the bright cloud round the sun back (web/photo-sky.ts), and so the water must not show it lighter than it is.
     float y_=dot(x,vec3(.2126,.7152,.0722))/most;x/=sqrt(1.+y_*y_);
     // The dome has the haze taken out of its lowest part: white cloud and pale air. A pond shows the same.
+    // Its clouds are white and grey as well, where the plate has them yellow and rose from so much air: they lay on the water as brown patches.
+    x=mix(x,vec3(.93,1.,1.14)*dot(x,vec3(.2126,.7152,.0722)),(1.-smoothstep(1.15,1.6,x.b/max(x.r,.001)))*min(1.,clear)*.9);
     return mix(x,vec3(.955,1.,1.055)*dot(x,vec3(.2126,.7152,.0722)),.8*clear*exp(-asin(clamp(d.y,0.,1.))*2.6));
     #else
     return air;
