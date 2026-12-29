@@ -39,7 +39,7 @@ export const lawns:Record<string,Lawn>={
  cascais:row(1.14,2.5,1.14),
  // The middle of thirty-one photographs of the spring tour is (127, 146, 64), and (165, 186, 90) on the clear mornings; ours was (106, 123, 47).
  vejer:{toward:[1.36,1.34,1.55],away:[2.10,2.00,2.30],shade:2.4,tips:.80},
- dublin:{toward:[1.05,.96,.78],away:[4.4,3.9,3.05],shade:3.0,rest:[.94,.84,.60],tips:.85},
+ dublin:{toward:[1.05,.96,.78],away:[4.15,3.68,2.88],shade:3.0,rest:[.94,.84,.60],tips:.85},
  hickstead:{toward:[1.33,1.19,.83],away:[2.44,2.06,1.42],shade:1.7,tips:.85},
  falsterbo:row(1,1.5,1.14)
 }

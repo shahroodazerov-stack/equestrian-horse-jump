@@ -17,7 +17,7 @@ import {lot} from '../lived'
 import {arch,bank,begin,clear,fence,flank,flight,lounge,P,screen,speakers,words,type Work} from '../parts'
 import type {Sponsor} from '../sponsors'
 import {mound,turfed} from '../sward'
-import {paint,shelter} from '../surfaces'
+import {looksOver,paint,shelter} from '../surfaces'
 import {atWork} from './at-work'
 import {bleacher,deck} from './bleacher'
 import {lineOf,type Line} from './bowl'
@@ -66,7 +66,10 @@ function timbered(f:Face,u0:number,u1:number,v0:number,v1:number,o:{posts:number
 // Rooms behind glass on any face: lounge() of the kit stands along x only.
 function rooms(k:Work,f:Face,u0:number,u1:number,v:number,h:number,o:number,bay:number,frame:number,mullion=.09,pane=0x2c3a42){
  const n=max(1,round((u1-u0)/bay)),d=(u1-u0)/n,m=paint('steel',frame),g=paint(pane===mirror?'mirror':'glass',pane)
- for(let i=0;i<n;i++)f.sheet(g,u0+i*d+.03,v+.03,u0+(i+1)*d-.03,v+h-.03,o)
+ for(let i=0;i<n;i++){f.sheet(g,u0+i*d+.03,v+.03,u0+(i+1)*d-.03,v+h-.03,o)
+  // Behind the pane a short curtain of cream cotton, drawn together a little differently each time, and here and there a blind left down.
+  if(pane===mirror&&!k.low){const w=lot([round(u0*7),i,round(v*3)],6);f.sheet(paint('canvas',w<.5?0xb9b2a0:0xa8a294),u0+i*d+.05,v+h-.30-.05*w,u0+(i+1)*d-.05,v+h-.05,o+.012);if(w>.90)f.sheet(paint('canvas',0x9d998e),u0+i*d+.05,v+h*.45,u0+(i+1)*d-.05,v+h-.3,o+.010)}
+  if(pane===mirror&&d>1.6)f.box(m,u0+(i+.5)*d-.03,u0+(i+.5)*d+.03,v,v+h,o-.02,o+.05,'ktb')}
  for(let i=0;i<=n;i++)f.box(m,u0+i*d-mullion/2,u0+i*d+mullion/2,v,v+h,o-.02,o+.08,'ktb');for(const y of [v,v+h-.07])f.box(m,u0,u1,y,y+.07,o-.02,o+.08,'k')
 }
 // ---- the left: a white roof on nine columns, the green band along its edge ----
@@ -211,7 +214,7 @@ function right(s:Stage){
  // Behind the boxes a wall of cream frames and glass, the lights already on.
  lounge(k,{x0:-half,x1:half,y:fl+1.15,h:2.75,z:-11.0,bay:2.0,frame:'timber',colour:0xd9d4c2,deep:3.2})
  // The roof: red ribbed sheet that bends down to both sides, brackets under its edge, lamps, a flag from every other post.
- const roof=stadiumRoof(k,{x0:-half-.9,x1:half+.9,line:roofAt,girders:16,depth:t=>.2+.3*sin(PI*min(1,.1+t)),steel:0x4d4f4c,top:metal,under:0xa9a79c,trim:0x5d5a54,columns:[{z:-10.8,floor:fl,every:5.3,r:.09,head:'plain'}],purlins:9,lamps:2,lit:s.night||s.evening})
+ const roof=stadiumRoof(k,{x0:-half-.9,x1:half+.9,line:roofAt,girders:16,depth:t=>.2+.3*sin(PI*min(1,.1+t)),steel:0x4d4f4c,top:0xa8412c,cover:'tile',under:0xa9a79c,trim:0x5d5a54,columns:[{z:-10.8,floor:fl,every:5.3,r:.09,head:'plain'}],purlins:9,lamps:2,lit:s.night||s.evening})
  for(let i=0;i<15;i++){const x=-half+2.7+i*5.27;if(!low){b.slab(paint('steel',0x2d3432),x,roof.L(.03,.6)[0],-3.9,.5,.3,.34);glow(s,k,x,roof.L(.03,.6)[0]-.17,-3.85,.4,.03,.26)}if(i%2===0)flying(k,teams[(i*5+6)%teams.length],x+1.2,fl+2.9,o0+2.0,3.0,[.96,-.28],1.6,[0,.28])}
  for(const x of [-half+9,-13,13,half-9])array(k,x,roof.L(.05,.9)[0],-4.6,0,6)
  // The back: cream boards, a porch with a gable where the public comes in.
@@ -245,6 +248,7 @@ function slope(s:Stage){
 }
 // ---- the clubhouses: half-timber and brown tiles, two floors of glass that look into the ring ----
 function clubs(s:Stage){
+ looksOver(-51,-108,53,58)
  const {k,end}=works(s,73,[1024,512]),{b,low,print,r}=k,B=paint('timber',beam),stone_=paint('render',plaster),wall=paint('brick',brick),R=roofs(),step=low?.9:.42
  // One: the great hall at the end of the grandstand, its long side to the lawn, a gable towards the bank.
  {const yaw=-2.228,f=new Face(b,55.2,0,8.9,yaw),h=16.2,D=-13.6
@@ -272,7 +276,7 @@ function clubs(s:Stage){
    const A=(q:number,v:number,o:number)=>g.at(q,v,o);b.quad(stone_,A(-w,9.4,-deep),A(w,9.4,-deep),A(w*.2,9.5+up*.8,-deep),A(-w*.2,9.5+up*.8,-deep),g.way(0,0,-1))}
   f.box(paint('steel',0x3b5563),-3.6,2.6,10.4,13.6,-5.8,-2.6,'b');rooms(k,f,-3.5,2.5,10.9,2.4,-2.55,1.5,0x2b3a43,.08)
   // The awning: cloth on frames, two metres twenty at the wall, twice as high at the house.
-  const C=paint('canvas',0xcfcbbf),un=paint('canvas',0xb6b7ae),a=16.2,n=low?8:18,F=(t:number,o:number):P3=>f.at(-a+2*a*t,3.9-1.25*o-.05*sin(PI*min(1,o*1.0))-.0,1.0+5.6*o);for(let i=0;i<n;i++)for(let j=0;j<2;j++){const t=i/n,e=(i+1)/n,o=j/2,q=(j+1)/2;b.quad(C,F(t,q),F(e,q),F(e,o),F(t,o));b.quad(un,F(e,q),F(t,q),F(t,o),F(e,o))}
+  const C=paint('canvas',0xb9bab4),un=paint('canvas',0xa9aca8),a=16.2,n=low?8:32,F=(t:number,o:number):P3=>f.at(-a+2*a*t,3.9-1.25*o-.05*sin(PI*min(1,o))-.075*abs(sin(PI*t*8))*(.5+.5*o),1.0+5.6*o);for(let i=0;i<n;i++)for(let j=0;j<2;j++){const t=i/n,e=(i+1)/n,o=j/2,q=(j+1)/2;b.quad(C,F(t,q),F(e,q),F(e,o),F(t,o));b.quad(un,F(e,q),F(t,q),F(t,o),F(e,o))}
   for(let i=0;i<n*2;i++){const t=i/n/2,e=(i+1)/n/2,g=(v:P3,d:number):P3=>[v[0],v[1]-d,v[2]];b.leaf(C,g(F(t,1),.26),g(F(e,1),i%2?.26:.34),F(e,1),F(t,1))}for(let i=0;i<=8;i++){const u=-a+.2+i*(2*a-.4)/8;f.box(paint('steel',0x4a3a30),u-.05,u+.05,0,2.6,6.3,6.4,'tb')}
   k.shades.push((x,y,z)=>{const dx=x-37.8,dz=z-38.6,u=dx*cos(yaw)-dz*sin(yaw),o=dx*sin(yaw)+dz*cos(yaw);return y<3.4&&abs(u)<a&&o>.2&&o<6.8?.42+.35*max(0,(o-3)/3.8):undefined})
   const t:At[]=[],c:At[]=[];for(let i=0;i<(low?12:26);i++){const u=-a+1.6+(2*a-3.2)*(i+.5)/(low?12:26),o=2.2+3.4*((i*.618)%1),p=f.at(u,.25,o);t.push([p[0],p[1],p[2]]);for(let j=0;j<3;j++){const w=j*2.1+i,q=f.at(u+.8*sin(w),.25,o+.8*cos(w));c.push([q[0],q[1],q[2],yaw+w+PI]);k.person(q[0],q[1],q[2],true,yaw+(r()<.7?(r()-.5)*.8:w+PI))}}table(s,t);chair(s,c);f.box(paint('precast',0xa98f7c),-a-.4,a+.4,0,.25,.3,6.7,'b')}

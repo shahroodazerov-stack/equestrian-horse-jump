@@ -31,7 +31,7 @@ const plots:Record<string,Turf>={
  athens:    row([.135,.199,.053],[.179,.221,.070],.06,.05,.09,.045,.025,.16),
  aachen:    row([.086,.160,.024],[.128,.186,.036],.04,.15,.30,.14,.10,.22),
  calgary:   row([.078,.150,.050],[.116,.176,.064],.05,.27,.34,.14,.08,.50),
- dublin:    row([.080,.150,.055],[.116,.174,.067],.05,.09,.16,.19,.05,.55),
+ dublin:    row([.074,.139,.051],[.108,.162,.063],.05,.09,.16,.19,.05,.55),
  // Late May after a warm fortnight: yellow green, no two square metres alike, pale where it drains, with thin places round every fence.
  // Its far half stands a good deal lighter than what is at the photographer's feet: at that angle one sees nothing but the tips.
  rome:      {...row([.110,.170,.044],[.180,.208,.062],.26,.20,.16,.44,.10,.52),round:[33,-71,27.98]},

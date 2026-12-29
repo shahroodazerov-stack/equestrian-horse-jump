@@ -59,6 +59,9 @@ const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),L
 export type Habit={body:number,age:number,sag:number,box:number,wash:number,cool:number,dish:number,awn?:number,cloth?:readonly number[],low:boolean}
 export const habit:Habit={body:1,age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0,low:false}
 const worn={value:.7},body={value:1}
+// The lawn that large panes look over, as [x0, z0, x1, z1] in the world. Nothing: they stand somewhere in a town.
+const facing={value:new T.Vector4()}
+export const looksOver=(x0=0,z0=0,x1=0,z1=0)=>{facing.value.set(x0,z0,x1,z1)}
 export const ageing=(h:Habit)=>{Object.assign(habit,h);worn.value=h.age;body.value=h.body}
 
 // ---------------------------------------------------------------- the array
@@ -82,7 +85,7 @@ function made(low:boolean){
  const m=new T.MeshStandardMaterial({roughness:.6,side:T.FrontSide})
  m.name=low?'Structure, plain':'Structure'
  m.onBeforeCompile=s=>{
-  s.uniforms.body_=body
+  s.uniforms.body_=body;s.uniforms.facing_=facing
   if(!low){s.uniforms.old_=worn;s.uniforms.finishA=tone;s.uniforms.finishN=relief;tone.value??=layers(180);relief.value??=layers();void loadSurfaces().catch(()=>{})}
   // Only seats carry dim. Read without a buffer it would hold whatever another program left there.
   s.vertexShader=`attribute vec4 ink,lay;
@@ -100,7 +103,7 @@ function made(low:boolean){
     size_=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
     #endif
     at_=position*size_;out_=normal/size_;lay_=lay.xyz;kind_=int(ink.w*255.+.5);}`}`)
-  s.fragmentShader=`varying vec3 vInk;varying float vOpen,vUp;uniform float body_;
+  s.fragmentShader=`varying vec3 vInk;varying float vOpen,vUp;uniform float body_;uniform vec4 facing_;
    float ha_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float va_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha_(i),ha_(i+vec2(1.,0.)),f.x),mix(ha_(i+vec2(0.,1.)),ha_(i+1.),f.x),f.y);}\n`+(low?'varying vec3 at_;varying float mass_;\n':`varying vec3 at_,out_,lay_;flat varying int kind_;uniform highp sampler2DArray finishA,finishN;uniform float old_;
    // The same noise with its slope: value, then how steep it is each way.
@@ -270,7 +273,37 @@ function made(low:boolean){
     vec3 c_=mix(wood_,over_,smoothstep(top_-e_,top_+e_,r_.y));
     if(r_.y<0.){float far_=max(at_.y,.3)/max(-r_.y,.004);vec2 g_=at_.xz+r_.xz*far_;vec3 turf_=(lit_+all_)*vec3(.085,.135,.030)*(.8+.4*va_(g_*.09))*(1.+.16*sign(sin(g_.x*1.12)));
      turf_=mix((lit_*.35+all_)*vec3(.16,.13,.11),turf_,smoothstep(4.,7.,far_));turf_=mix(turf_,(lit_*.5+all_)*vec3(.22,.20,.18),.8*step(.80,va_(g_*.21+5.))*step(.5,va_(g_*.9))*smoothstep(9.,14.,far_));c_=mix(turf_,wood_,smoothstep(-e_*1.5,0.,r_.y+.004));}
+    if(facing_.z>facing_.x){
+     // A real ring before it. The ray goes over the lawn to its far side and meets what stands there; beside the ring it ends in the trees of the next path.
+     vec3 w_=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;vec2 i_=1./(r_.xz+vec2(1e-5)),a_=(facing_.xy-w_.xz)*i_,b_=(facing_.zw-w_.xz)*i_,n_=min(a_,b_),f_=max(a_,b_);
+     float in_=max(max(n_.x,n_.y),0.),exit_=min(f_.x,f_.y),ring_=step(in_+1.,exit_)*step(in_,26.),d_=ring_>.5?exit_:13.+6.*va_(vec2(az_*.31,2.)),y_=w_.y+r_.y*d_,u_=ring_>.5?dot(w_.xz+r_.xz*d_,f_.x<f_.y?vec2(0.,1.):vec2(1.,0.)):az_*.45,p_=max(e_*d_,.02);
+     vec2 q_=w_.xz+r_.xz*(w_.y/max(-r_.y,1e-4));
+     // The leaves of a tree near by: light and dark in clumps, holes with the sky in them near the top.
+     float A_=va_(vec2(u_*1.3,y_*1.1)),B_=va_(vec2(u_*4.1+3.,y_*3.7)),C_=va_(vec2(u_*10.7,y_*9.9+7.));
+     vec3 leaf_=(lit_*.62*smoothstep(.42,.72,.42*A_+.36*B_+.22*C_)+all_*.75)*mix(vec3(.045,.075,.022),vec3(.115,.155,.046),B_);leaf_*=mix(.35,1.,smoothstep(.22,.50,.5*A_+.5*C_));
+     if(ring_<.5){
+      float crown_=9.5+5.*va_(vec2(u_*.23,1.))+1.8*(B_-.5);
+      vec3 path_=(lit_*.45+all_)*mix(vec3(.24,.115,.075),vec3(.10,.11,.10),step(.55,va_(q_*.9))*.7);path_=mix(path_,(lit_*.5+all_)*vec3(.40,.41,.40),step(.80,va_(q_*1.7+9.)));
+      c_=mix(y_<0.?path_:mix((lit_*.12+all_*.8)*vec3(.075,.062,.05),leaf_,smoothstep(1.6,3.2,y_+1.2*(A_-.5))),over_,smoothstep(crown_-p_,crown_+p_,y_));top_=crown_;
+     }else{
+      float g1_=va_(q_*.11),st_=smoothstep(-.12,.12,sin((q_.x*.88+q_.y*.47)*.62));
+      vec3 turf_=(lit_*.92+all_)*mix(vec3(.066,.112,.024),vec3(.094,.146,.035),st_)*(.86+.28*g1_);
+      // Fences, beds and what else stands on it, each with its own dark.
+      vec2 k_=floor(q_/5.5),o_=fract(q_/5.5)-.5;float h1_=ha_(k_),h2_=ha_(k_+9.);turf_=mix(turf_,(lit_*.5+all_)*(h2_<.4?vec3(.42,.42,.40):h2_<.7?vec3(.05,.09,.04):vec3(.30,.06,.045)),step(.80,h1_)*step(abs(o_.x+(h2_-.5)*.5),.05+.04*h2_)*step(abs(o_.y),.30));
+      // The far side: boards, rows of people under a roof, its light edge, and over it the trees.
+      float bay_=fract(u_/5.2),chair_=ha_(floor(vec2(u_*1.9,y_*2.6))),rows_=smoothstep(.9,1.5,y_)*(1.-smoothstep(5.6,6.0,y_));
+      vec3 side_=(lit_*.10+all_*.55)*vec3(.07,.075,.085);
+      side_=mix(side_,(lit_*(y_<4.2?.42:.14)+all_*.8)*(chair_<.45?vec3(.045,.05,.06):chair_<.75?vec3(.30,.28,.27):vec3(.17,.10,.085)),rows_*.85);
+      side_=mix(side_,(lit_*.75+all_)*(ha_(vec2(floor(u_/5.2),4.))<.5?vec3(.60,.60,.58):vec3(.05,.17,.12)),1.-step(1.05,y_));
+      side_=mix(side_,(lit_*.8+all_)*vec3(.62,.62,.60),smoothstep(6.9-p_,6.9+p_,y_)*(1.-smoothstep(7.7-p_,7.7+p_,y_)));side_*=1.-.6*step(bay_,.05)*step(1.05,y_)*step(y_,6.9);
+      float tops_=10.5+4.5*va_(vec2(u_*.055,4.))+2.2*va_(vec2(u_*.31,6.));side_=mix(side_,leaf_,smoothstep(7.7-p_,7.7+p_,y_));
+      c_=mix(mix(turf_,side_,smoothstep(-p_*.5,p_*.5,y_)),over_,smoothstep(tops_-p_,tops_+p_,y_));top_=tops_;
+     }
+     // A coated pane gives back more than half; behind it, where nothing bright is mirrored, one sees a little of the room.
+     float skim_=pow(1.-saturate(dot(normal,geometryViewDir)),5.);reflectedLight.indirectSpecular=mix(c_*mix(.66,1.,skim_)*mix(1.,vOpen,.5)+all_*.012,over_*.85,smoothstep(top_-p_,top_+p_,y_));
+    }else{
     float skim_=pow(1.-saturate(dot(normal,geometryViewDir)),5.);reflectedLight.indirectSpecular=mix(over_,c_*mix(.40,1.,skim_)*vOpen,r_.y<top_+e_?1.:0.);
+    }
    }
    if(kind_==${names.indexOf('canvas')})reflectedLight.directDiffuse+=directionalLights[0].color*max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction))*diffuseColor.rgb*vec3(.27,.268,.255);
    #endif`)

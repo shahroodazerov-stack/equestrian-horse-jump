@@ -41,7 +41,7 @@ const mixed=[feed,green,teal,rds,vets,box,farm,health]
 const teams=['IRL','GBR','FRA','GER','NED','BEL','SUI','SWE','USA','BRA','ESP','ITA','MEX','CAN','AUT','DEN'].filter(drawn)
 // ---- the right: the stand of 2026. Eight rows at the lawn, a floor of glass, eighteen rows and a flat roof over all ----
 function anglesea(s:Stage){
- const half=67.5,F=18.6,head=(z:number)=>F+.014*z,open=shelter([F,.5],[1.2,7],-25.4,half,(_,z)=>head(z)-.4)
+ const half=67.5,F=19.55,head=(z:number)=>F+.014*z,open=shelter([F,.5],[1.2,7],-25.4,half,(_,z)=>head(z)-.4)
  const {k,end,root}=rise(s,spot(s,43.0,-59.5,-PI/2),open,91,.62),{b,low,print,r}=k,cast=paint('render',cement),white=paint('render',0xdad9d3),steel=paint('steel',0xb9bfc1),floor_=paint('concrete',0xa7a59d)
  // Below: a wall of white concrete, cut by the stairs that come down between the blocks.
  const y=1.5,up=.36,back=.82,rows=8,wide=15,low_:Exit[]=[];for(let i=1;i<9;i++)low_.push({x:-half+i*wide,w:2.3,from:4,to:7})
@@ -49,18 +49,18 @@ function anglesea(s:Stage){
  for(let i=0;i<9;i++){const x=-half+(i+.5)*wide;b.slab(white,x,1.0,.16,wide-2.1,2.0,.18,'b');fence(b,[x-wide/2+1.05,2.0,.16],[x+wide/2-1.05,2.0,.16],.42,'tube',low)}
  for(let i=1;i<9;i++){const x=-half+i*wide;flight(b,[x,0,1.5],[x,y,-.5],1.9,low);for(const e of [-1,1])b.slab(white,x+e*1.05,.85,.2,.2,1.7,2.3,'b')}
  // The floor behind them: people with glasses in their hands, doors of glass, a rail in front.
- const fl=y+rows*up-.1,zf=-1.0-(rows-.5)*back;b.slab(floor_,0,fl-.12,(zf-13.2)/2,2*half,.24,13.2+zf,'');fence(b,[-half,fl,zf-.1],[half,fl,zf-.1],1.05,'glass',low,k.glass)
- lounge(k,{x0:-half+.4,x1:half-.4,y:fl,h:2.35,z:-10.6,bay:2.5,frame:'steel',colour:0xd5d7d4,deep:3})
+ const fl=y+rows*up-.1,zf=-1.0-(rows-.5)*back;b.slab(floor_,0,fl-.12,(zf-13.2)/2,2*half,.24,13.2+zf,'');b.slab(white,0,fl+.44,zf-.12,2*half,.96,.16,'b');b.slab(paint('precast',0xcfcdc4),0,fl+.95,zf-.12,2*half,.06,.24,'b')
+ lounge(k,{x0:-half+.4,x1:half-.4,y:fl,h:2.26,z:-10.1,bay:2.5,frame:'steel',colour:0xd5d7d4,deep:3})
  for(let i=0;i<(low?26:96);i++)k.person(-half+1+(2*half-2)*r(),fl,zf-.7-1.9*r(),r()<.12,(r()-.5)*1.4)
  // Upstairs. The front is one band of white concrete, with a pane on top of it.
- const Y=6.7,UP=.47,BACK=.80,ROWS=18,Z=-8.35,top=Y+(ROWS-1)*UP,Zb=Z-(ROWS-.5)*BACK
- b.slab(white,0,6.05,-7.62,2*half+.4,1.25,.34,'');b.quad(cast,[half,5.45,-13.2],[-half,5.45,-13.2],[-half,5.45,-7.5],[half,5.45,-7.5],[1,0,0]);for(let i=0;i<=18;i++)b.slab(white,-half+i*7.5,(fl+5.45)/2,-9.6,.5,5.45-fl,.5,'tb')
- {const n=low?18:54,w=2*half/n;for(let i=0;i<n;i++)clear(k.glass,-half+(i+.5)*w,7.1,-7.6,w-.04,.75)}
+ const Y=7.65,UP=.47,BACK=.80,ROWS=18,Z=-8.35,top=Y+(ROWS-1)*UP,Zb=Z-(ROWS-.5)*BACK
+ b.slab(white,0,7.08,-7.62,2*half+.4,1.02,.34,'');b.quad(cast,[half,6.6,-13.2],[-half,6.6,-13.2],[-half,6.6,-7.5],[half,6.6,-7.5],[1,0,0]);for(let i=0;i<=18;i++)b.slab(white,-half+i*7.5,(fl+6.6)/2,-9.0,i%2?.55:.95,6.6-fl,.6,'tb')
+ {const n=low?18:54,w=2*half/n;for(let i=0;i<n;i++)clear(k.glass,-half+(i+.5)*w,7.98,-7.6,w-.04,.75)}
  // White seats across the navy ones, one letter to a block, the last of them an A beside the pavilion.
  const said=(x:number,j:number)=>{for(const [c,i] of [['R',0],['D',1],['S',2],['A',4],['R',5],['E',6],['N',7],['A',8]] as const){const u=(x+half-i*wide-2.6)/9.8;if(lettered(c,u,(j-2.5)/12.001))return true}return false}
  const exits:Exit[]=[];for(let i=1;i<9;i++)exits.push({x:-half+i*wide,w:2.5,from:0,to:4})
  bank(k,{x0:-half,x1:half,y:Y,z:Z,rows:ROWS,up:UP,back:BACK,blocks:9,pitch:.5,aisle:1.35,full:.30,seat:(x,j)=>said(x,j)?0xe8e9e6:navy,wall:cast,exits})
- {const pinks=paint('steel',pink);for(const e of exits){const h=Y+5*UP;for(const q of [-1,1]){b.slab(white,e.x+q*(e.w/2+.02),h-.55,Z-1.7,.16,2.6,4.1,'b');b.slab(pinks,e.x+q*(e.w/2+.02),h+.78,Z-1.7,.18,.07,4.12,'b')}b.slab(white,e.x,h+.25,Z-3.75,e.w+.2,1.1,.16,'');b.slab(pinks,e.x,h+.82,Z-3.75,e.w+.2,.07,.18,'')
+ {const pinks=paint('steel',pink);for(const e of exits){const h=Y+5*UP;for(const q of [-1,1]){b.slab(white,e.x+q*(e.w/2+.02),h-.55,Z-1.7,.16,2.6,4.1,'b');b.slab(pinks,e.x+q*(e.w/2+.02),h+.78,Z-1.7,.18,.07,4.12,'b');b.slab(pinks,e.x+q*(e.w/2-.08),h-.50,Z-1.75,.05,2.5,3.9,'b')}b.slab(white,e.x,h+.25,Z-3.75,e.w+.2,1.1,.16,'');b.slab(pinks,e.x,h+.82,Z-3.75,e.w+.2,.07,.18,'')
   const t=print.face('way'+round(e.x),64,64,words(String(200+round((e.x+half)/wide)),'#cf246d','#ffffff','700',.5));print.board(e.x,h+.27,Z-3.65,.8,.8,t)}}
  // The walk behind the last row, a wind screen of glass between the columns, daylight above it.
  b.slab(floor_,0,top-.1,Zb-1.0,2*half,.2,2.0,'');for(const h of [.55,1.05])b.pipe(P.zinc(),[[-half,top+h,Zb+.02],[half,top+h,Zb+.02]],.024,low?4:6)
