@@ -10,7 +10,8 @@ const lens=new T.PerspectiveCamera(42,16/9,.1,2000);lens.position.set(.4,2.7,6);
 let drawn=0,seen:T.PerspectiveCamera|undefined
 const r={shadowMap:{autoUpdate:true},autoClear:false,state:{buffers:{depth:{setMask(){}}}},getRenderTarget:()=>null,getClearAlpha:()=>0,getClearColor:(c:T.Color)=>c,setClearColor(){},setRenderTarget(){},getDrawingBufferSize:(v:T.Vector2)=>v.set(1280,720),
  render(world:T.Scene,eye:T.PerspectiveCamera){drawn++;assert.equal(world,sc);assert.equal(floor.visible,false);assert.equal(blades.visible,false);assert.equal(rail.visible,true);seen=eye}} as unknown as T.WebGLRenderer
-const part=puddles(sc,floor),look=()=>floor.onBeforeRender(r,sc,lens,floor.geometry,floor.material,undefined as unknown as T.Group)
+// One picture, as three.js goes through it.
+const part=puddles(sc,floor),look=()=>{sc.onBeforeRender(r,sc,lens,undefined as unknown as T.WebGLRenderTarget);floor.onBeforeRender(r,sc,lens,floor.geometry,floor.material,undefined as unknown as T.Group)}
 soakWith({rain:0,wet:.1,cloud:0,mist:0,wind:0,heading:0,gust:0},0);look();assert.equal(drawn,0,'dry sand has no mirror')
 soakWith({rain:0,wet:.34,cloud:0,mist:0,wind:0,heading:0,gust:0},0);look();assert.equal(drawn,0,'damp sand neither, as in London')
 // The thickest film that the ground can have at that wetness is still too thin for the shader to look into the mirror.
@@ -26,5 +27,7 @@ for(const p of [rail.position,new T.Vector3(-6,4,-30),new T.Vector3(2,.4,-3)]){
 }
 // What lies under the ground is cut away.
 {const b=new T.Vector4(1,-.3,-10,1).applyMatrix4(seen!.matrixWorldInverse).applyMatrix4(seen!.projectionMatrix);assert.ok(b.z/b.w<-1)}
-part.dispose();look();assert.equal(drawn,1)
+// From the second picture on it is drawn before the picture and not in the middle of it.
+sc.onBeforeRender(r,sc,lens,undefined as unknown as T.WebGLRenderTarget);assert.equal(drawn,2);floor.onBeforeRender(r,sc,lens,floor.geometry,floor.material,undefined as unknown as T.Group);assert.equal(drawn,2)
+part.dispose();look();assert.equal(drawn,2)
 console.log('Puddles: the mirror fits the ground, and the scene is as it was')
