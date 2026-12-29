@@ -186,7 +186,7 @@ ${crowdLight}
   if(brim_.x>0.&&hat_.y<.02&&hat_.y>-.16&&length(hat_.xz)<.17)reflectedLight.indirectDiffuse*=mix(.62,1.,smoothstep(0.,-.14,hat_.y));`)
  }
  m.customProgramCacheKey=()=>'crowd-posed3'
- const mesh=new Company(g,m,standing.length);mesh.name='People as they stood';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true
+ const mesh=new Company(g,m,standing.length);mesh.name='People as they stood';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=mesh.userData.ownShade=true
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=vertex;depth.customProgramCacheKey=()=>'crowd-posed-shadow3';mesh.customDepthMaterial=depth
  const ids=[mesh._indirectTexture,order(standing.length)],P=new T.Matrix4(),planes=new T.Frustum(),ball=new T.Sphere(new T.Vector3(),1.15),cost={people:0,triangles:0,shadow:0};mesh.userData.cost=cost;mesh.userData.standing=standing
  // Their hats, one more draw: the shapes of crowd-hats.ts on heads that were measured.
