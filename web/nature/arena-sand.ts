@@ -590,7 +590,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.44,.43,.44),chip*${n(crumbs)}*(1.-.5*smoothstep(.05,.25,px)));}`:''}
    ${rake.grit?`// From across the ring every crumb is a speck, light on one side and dark on the other, never smaller than what a lens can draw.
    {float g_=log2(max(px*1.7,.010)),i_=floor(g_),h_=g_-i_,a_=exp2(-i_),w_=smoothstep(.004,.016,px)*${n(rake.grit)};
-    float n_=mix(groundNoise(q*a_+41.),groundNoise(q*a_*.5+41.),h_),m_=mix(groundNoise(q*a_*.43+9.),groundNoise(q*a_*.215+9.),h_),spot_=smoothstep(.66,.84,.60*n_+.40*m_)*(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn));
+    float n_=mix(groundNoise(q*a_+41.),groundNoise(q*a_*.5+41.),h_),m_=mix(groundNoise(q*a_*.43+9.),groundNoise(q*a_*.215+9.),h_),spot_=smoothstep(.66,.84,.60*n_+.40*m_)*${rake.trails?`mix(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn),.07+1.15*smoothstep(.22,.74,.26*a3_+.22*a1_+.62*worn),${n(rake.trails)})`:'(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn))'};
     diffuseColor.rgb*=1.+w_*.40*(n_-.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(${rake.lump.map(v=>n(v*.72)).join()}),spot_*w_*.9);}`:''}
    ${rake.chips&&near?`// Felt, cut small, holds this sand together. The flakes come to the top and lie there like leaves: pale, each at its own slant,
    // with its shadow on one side. From twenty metres they are one colour with the sand.
@@ -624,7 +624,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,rake.grit,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.damp,rake.shade.join(),rake.pits,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,rake.grit,rake.trails,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.damp,rake.shade.join(),rake.pits,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
  mat.needsUpdate=true
  return true
 }

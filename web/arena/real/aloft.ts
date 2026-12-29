@@ -124,21 +124,21 @@ const bodies:Record<Body,(s:Shape,paint:number,low:boolean)=>void>={
 // polo fields. Miami Beach: what takes off over the beach, and the patrol along the water.
 export const flights:Record<string,readonly Flight[]>={
  newyork:[
-  {is:'heli',from:[-2500,330,-1150],to:[500,255,-2050],speed:47,every:121,phase:.62,as:.36,paint:0x1d2b45},{is:'heli',from:[350,190,-1500],to:[-1500,395,-1250],speed:41,every:173,phase:.18,as:.36,paint:0xb9bcbd},{is:'heli',from:[-560,20,-1640],to:[1500,300,-900],speed:36,every:229,phase:.86,as:.36,paint:0x7d1e1c},
-  {is:'jet',from:[-9500,1500,-6100],to:[8200,3300,-9800],speed:138,every:151,phase:.38,paint:0x1f3a6b},{is:'jet',from:[7600,1150,-5200],to:[-8800,620,-7400],speed:84,every:233,phase:.08,paint:0x9a2226},{is:'trail',from:[-52000,10600,-26000],to:[36000,10600,-47000],speed:246,every:437,phase:.46},{is:'jet',from:[-52000,10600,-26000],to:[36000,10600,-47000],speed:246,every:437,phase:.46,paint:0x33383d},
+  {is:'heli',from:[-2500,330,-1150],to:[500,255,-2050],speed:47,every:197,phase:.62,as:.36,paint:0x1d2b45},{is:'heli',from:[350,190,-1500],to:[-1500,395,-1250],speed:41,every:173,phase:.18,as:.36,paint:0xb9bcbd},{is:'heli',from:[-560,20,-1640],to:[1500,300,-900],speed:36,every:229,phase:.86,as:.36,paint:0x7d1e1c},
+  {is:'jet',from:[-9500,1500,-6100],to:[8200,3300,-9800],speed:138,every:311,phase:.38,paint:0x1f3a6b},{is:'jet',from:[7600,1150,-5200],to:[-8800,620,-7400],speed:84,every:419,phase:.08,paint:0x9a2226},{is:'trail',from:[-52000,10600,-26000],to:[36000,10600,-47000],speed:246,every:1130,phase:.46},{is:'jet',from:[-52000,10600,-26000],to:[36000,10600,-47000],speed:246,every:1130,phase:.46,paint:0x33383d},
   {is:'ferry',from:[-1500,-.6,-60],to:[260,-.6,1580],speed:8.2,every:302,phase:.44,paint:0x9a4a26}],
  mexico:[
-  {is:'jet',from:[-7400,1390,-1900],to:[6900,640,-3900],speed:76,every:251,phase:.30,paint:0x1b2a4f},{is:'jet',from:[-7400,1390,-1900],to:[6900,640,-3900],speed:74,every:263,phase:.83,paint:0x2f6a4c},{is:'jet',from:[6200,2100,5200],to:[-7600,3600,2600],speed:128,every:197,phase:.55,paint:0xa3282b},
+  {is:'jet',from:[-7400,1390,-1900],to:[6900,640,-3900],speed:76,every:367,phase:.30,paint:0x1b2a4f},{is:'jet',from:[-7400,1390,-1900],to:[6900,640,-3900],speed:74,every:409,phase:.83,paint:0x2f6a4c},{is:'jet',from:[6200,2100,5200],to:[-7600,3600,2600],speed:128,every:383,phase:.55,paint:0xa3282b},
   {is:'heli',from:[1700,330,-1300],to:[-1600,280,-560],speed:42,every:187,phase:.71,paint:0x23282d},{is:'heli',from:[-1300,240,900],to:[1500,360,1300],speed:44,every:239,phase:.25,paint:0xd4d5d2}],
  rio:[
   ...([[-150,96,-70,34],[-120,118,-110,27],[-190,82,10,41],[-60,132,-180,30],[90,104,150,36],[-240,150,-150,46]] as const).map((round,i):Flight=>({is:'frigate',round:[...round],speed:i%4===3?-10.5:9.6+.5*i,phase:(i*.381)%1,day:true,paint:i%3?0x15151a:0xe2ded6})),
-  {is:'heli',from:[900,60,700],to:[-1500,640,-520],speed:37,every:163,phase:.35,paint:0xc9ccce},{is:'heli',from:[-1400,610,-900],to:[1100,130,520],speed:41,every:211,phase:.80,paint:0x9c2a22},{is:'jet',from:[7200,1450,5200],to:[-3600,2900,9000],speed:120,every:223,phase:.52,paint:0x25406e}],
+  {is:'heli',from:[900,60,700],to:[-1500,640,-520],speed:37,every:163,phase:.35,paint:0xc9ccce},{is:'heli',from:[-1400,610,-900],to:[1100,130,520],speed:41,every:211,phase:.80,paint:0x9c2a22},{is:'jet',from:[7200,1450,5200],to:[-3600,2900,9000],speed:120,every:347,phase:.52,paint:0x25406e}],
  wellington:[
   ...([[-130,92,-90,29],[-142,108,-78,25],[-120,121,-104,33],[70,84,-190,31],[150,140,60,38]] as const).map((round,i):Flight=>({is:'vulture',round:[...round],speed:i<3?9.4+.4*i:-8.8,phase:(i*.413)%1,day:true})),
-  {is:'prop',from:[-2600,305,-1150],to:[2700,300,-1500],speed:49,every:139,phase:.44,paint:0x2b4a7d},{is:'prop',from:[1900,250,1500],to:[-2300,270,1000],speed:46,every:207,phase:.12,paint:0x9e2b25},{is:'heli',from:[-1900,210,-700],to:[1500,190,-1300],speed:55,every:283,phase:.74,paint:0x24282c},{is:'jet',from:[9400,1100,-6000],to:[-9000,3500,-8200],speed:142,every:217,phase:.33,paint:0x8c1f24}],
+  {is:'prop',from:[-2600,305,-1150],to:[2700,300,-1500],speed:49,every:139,phase:.44,paint:0x2b4a7d},{is:'prop',from:[1900,250,1500],to:[-2300,270,1000],speed:46,every:207,phase:.12,paint:0x9e2b25},{is:'heli',from:[-1900,210,-700],to:[1500,190,-1300],speed:55,every:283,phase:.74,paint:0x24282c},{is:'jet',from:[9400,1100,-6000],to:[-9000,3500,-8200],speed:142,every:331,phase:.33,paint:0x8c1f24}],
  miami:[
   ...([[60,58,-60,26],[88,74,-40,31],[74,66,120,28]] as const).map((round,i):Flight=>({is:'frigate',round:[...round],speed:i===1?-10:9.8,phase:(i*.381)%1,day:true,paint:i?0x15151a:0xe2ded6})),
-  {is:'jet',from:[-9600,1250,-3900],to:[8800,3100,-4700],speed:128,every:167,phase:.57,paint:0xa8242c},{is:'jet',from:[-9600,1400,3700],to:[9400,3400,5600],speed:131,every:241,phase:.20,paint:0x22417c},{is:'heli',from:[430,120,1900],to:[390,115,-1900],speed:43,every:193,phase:.28,paint:0xd7552a}]}
+  {is:'jet',from:[-9600,1250,-3900],to:[8800,3100,-4700],speed:128,every:281,phase:.57,paint:0xa8242c},{is:'jet',from:[-9600,1400,3700],to:[9400,3400,5600],speed:131,every:397,phase:.20,paint:0x22417c},{is:'heli',from:[430,120,1900],to:[390,115,-1900],speed:43,every:193,phase:.28,paint:0xd7552a}]}
 
 export function aloft(s:Pick<Stage,'sc'|'root'|'low'|'night'|'evening'|'sun'>,place:string){
  const all=(flights[place]??[]).filter(f=>!(f.day&&s.night)&&!(s.low&&f.is==='trail'));if(!all.length)return()=>{}
