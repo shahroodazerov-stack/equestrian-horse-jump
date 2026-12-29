@@ -106,10 +106,15 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
  let top=0,over_=0,lean=0,drawn=false
  const middle=(y:number)=>over_+lean*(y-top)
  const side=(x:number,y:number)=>neck.out(x,y,1,middle(y)+.075+.40*clip((top-y)/.30)*.30,true)+AIR+hair
+ // beyond: whether the left end lies beside the neck, on its own side, and not above it.
+ let beyond=0
+ const outside=(p:T.Vector3,much:number)=>{p.z-=(over(-p.z,neck.out(p.x,p.y,-1,.075-middle(p.y),true)+AIR,.00002)+p.z)*much}
  // On top the strap lies on the crest, further down beside the neck.
  function rest(p:T.Vector3,t:number){
-  const down=ramp(top-p.y,.0,.09)*ramp(t,.15,.30),near=ramp(middle(p.y)-p.z,.12,.06)
-  if(down<1)p.y+=(over(p.y,crest.floor(p.x,p.z)+AIR,.00002)-p.y)*(1-down)*near
+  const under=ramp(top-p.y,.0,.09),later=mix(ramp(t,.15,.30),ramp(p.z-middle(p.y),-.02,.02),beyond),down=under*later,near=ramp(middle(p.y)-p.z,.12,.06)
+  // A left hand that lies beside the neck: up to the crest it runs over the outside of it.
+  const up=under*beyond*(1-later);if(up)outside(p,up)
+  if(down<1)p.y+=(over(p.y,crest.floor(p.x,p.z)+AIR,.00002)-p.y)*(1-down)*(1-up)*near
   if(down)p.z+=(over(p.z,side(p.x,p.y),.00002)-p.z)*down
  }
  // Through all knots in one even curve, the first and the last three times: it begins and ends there.
@@ -147,7 +152,7 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   // Where a horse carries its neck steep, what stands above his hands is not what lies between them.
   if(own){own.crest(k1,k7,k3);ahead=k3.x;over_=k3.z;top=k3.y}else{over_=crest.beside(ahead);top=crest.floor(ahead,over_)}
   // Over the crest a little behind the thumbs, then down, and up again further ahead.
-  k2.set(mix(x,ahead,.35)+.004,mix(k1.y,top+.02,.6),mix(k1.z,over_,.55));if(!own)k3.set(ahead-.022,top+.012,over_+.030)
+  k2.set(mix(x,ahead,.35)+.004,mix(k1.y,top+.02,.6),mix(k1.z,over_,.55));beyond=own?0:ramp(over_-k1.z,.0,.04)*ramp(top-k1.y,.0,.06);if(beyond)for(const k of [k1,k2])outside(k,beyond*ramp(top-k.y,.0,.03));if(!own)k3.set(ahead-.022,top+.012,over_+.030)
   let drop=.26,was=0,lacked=0
   for(let r=0;r<4;r++){
    const y=top-drop

@@ -61,7 +61,9 @@ const BAR=[.105,1.598] as const
 // round the neck, and how far the hands go along it over a fence.
 // The rein from the fist to the mouth in metres, how much of a longer or a shorter way the arms do, and how far they go for it.
 const CONTACT={long:.79,much:.62,goes:.125}
-const REIN={apart:.092,bow:.006,least:.012,walk:.07,deepest:.075,along:.15,climb:.25,rise:.095,sink:.09,taut:.8}
+// How far under the shoulders the hands stay on the way up, how softly, and how much of that goes straight down and not back along the crest.
+const UNDER=[.19,.05,.55]
+const REIN={apart:.092,bow:.006,least:.012,walk:.07,deepest:.075,along:.15,climb:.25,rise:.04,sink:.09,taut:.8}
 // Where a hand pats: on the side of the neck in front of the withers, metres in the frame of
 // the horse at rest, and how a flat hand lies there.
 const NECK=[.63,1.745,.092],FLAT=[-.42,.0,.16]
@@ -547,6 +549,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const grip=apply(V(fist.x-.02*col+cue.handForward+.07*Math.max(0,-side*sight.chest)*(1-sit.give),fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow)
    // Over a fence the hands go along the neck.
    if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give+REIN.climb*sit.along+.11*sit.catch,GRIP[1]-REIN.sink*sit.low+REIN.rise*sit.along+nod*.076,apart),neckM),ramp(sit.give,0,.8))
+   // The mouth is lower than his shoulders, and so are the hands that follow it. Where the neck stands steeply they stay nearer to him.
+   if(far_&&sit.give>0){const over=grip.y-at(SX,SY,SZ*side).y+UNDER[0],much=far_*ramp(sit.give,0,.8)*.5*(over+Math.sqrt(over*over+UNDER[1]**2)),way=apply(V(1,.63,0),neckM).sub(apply(V(),neckM)).normalize();grip.addScaledVector(way,-much*way.y*(1-UNDER[2]));grip.y-=much*UNDER[2];grip.z+=.4*side*much*UNDER[2]}
    if(does){
     // The hand that takes comes back to the hip, the other one goes to the mouth. Whoever is left
     // behind has his arms pulled out, and whoever lies on the neck props himself on it.

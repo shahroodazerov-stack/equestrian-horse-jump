@@ -238,6 +238,7 @@ struct Laying {
   const Bight& b;
   const Neck& neck;
   f32 top = 0, middle = 0, lean = 0;
+  f32 left = 0; // whether the left end lies beside the neck, on its own side, and not above it
   Vec3 knots[9];
   Vec3 raw[2 * Bight::most + 1];
   f32 run[2 * Bight::most + 1];
@@ -245,12 +246,16 @@ struct Laying {
   f32 center(f32 y) const { return middle + lean * (y - top); }
   // How wide the neck is there, half of it. Where nobody has measured it, below the shoulder, it gets wider evenly.
   f32 beside(f32 x, f32 y) const { return neck.out(x, y, 1, center(y) + .075f + .40f * saturate((top - y) / .30f) * .30f, true) + kOver + b.hair; }
+  void outside(Vec3& p, f32 much) const { p.z -= (over(-p.z, neck.out(p.x, p.y, -1, .075f - center(p.y), true) + kOver, .00002f) + p.z) * much; }
   // On top the strap lies on the crest, further down beside the neck.
   void rest(Vec3& p, f32 t) const {
-    const f32 down = rise(top - p.y, .0f, .09f) * rise(t, .15f, .30f);
+    const f32 under = rise(top - p.y, .0f, .09f), later = lerp(rise(t, .15f, .30f), rise(p.z - center(p.y), -.02f, .02f), left), down = under * later;
     // Falling from .12 to .06: from the middle of the neck outwards.
     const f32 near = 1 - ease((center(p.y) - p.z - .06f) / .06f);
-    if (down < 1 && near > 0) p.y += (over(p.y, neck.floor(p.x, p.z) + kOver, .00002f) - p.y) * (1 - down) * near;
+    // A left hand that lies beside the neck: up to the crest it runs over the outside of it.
+    const f32 up = under * left * (1 - later);
+    if (up > 0) outside(p, up);
+    if (down < 1 && near > 0) p.y += (over(p.y, neck.floor(p.x, p.z) + kOver, .00002f) - p.y) * (1 - down) * (1 - up) * near;
     if (down > 0) p.z += (over(p.z, beside(p.x, p.y), .00002f) - p.z) * down;
   }
   // Through all knots in one even curve, the first and the last three times: it begins and ends there.
@@ -383,6 +388,9 @@ void bightLay(Bight& b) {
   const f32 top = l.top = neck.floor(ahead, l.middle);
   // Over the crest a little behind the thumbs, then down, and up again further ahead.
   k[2] = {lerp(x, ahead, .35f) + .004f, lerp(k[1].y, top + .02f, .6f), lerp(k[1].z, l.middle, .55f)};
+  l.left = rise(l.middle - k[1].z, .0f, .04f) * rise(top - k[1].y, .0f, .06f);
+  if (l.left > 0)
+    for (int i = 1; i < 3; i++) l.outside(k[i], l.left * rise(top - k[i].y, .0f, .03f));
   k[3] = {ahead - .022f, top + .012f, l.middle + .030f};
   // While it swings this is only where it would come to rest, and that is near where it was in the last picture.
   const bool goes = w.free != 0 && b.runs;
