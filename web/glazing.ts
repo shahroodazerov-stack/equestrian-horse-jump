@@ -19,7 +19,8 @@ export type Pane={lamps?:readonly [number,number,number],tent?:readonly [number,
  // Over the skyline of trees stand houses, some of them high, as in the panes round a ring in a city.
  town?:boolean}
 function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean,dusk=false,coat=0,{line,through=1,far,lift=0,lamps,tent,late=1,town}:Pane={}){
- const open=!!sky?.plate&&!indoor,day=open&&!night,people=standees()
+ // The panes of a tent are toughened glass in frames: each hangs a little askew, none is bent like old glass, or the clouds in it are drawn with a comb.
+ const wave=tent?'.0012':'.006',open=!!sky?.plate&&!indoor,day=open&&!night,people=standees()
  const m=new T.ShaderMaterial({name:'Glass',transparent:clear,depthWrite:!clear,
   defines:{...(open?{SKY:''}:{}),...(indoor?{HALL:''}:{}),...(clear?{CLEAR:''}:{}),...(people?{PEOPLE:''}:{}),...(tent&&!clear?{TENT:''}:{})},
   uniforms:{tent:{value:V(...(tent??[0,1,1]))},people:{value:people??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:0},
@@ -132,7 +133,7 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
     // A pane that one looks through is a new one and hangs straight.
     ${town?'.05*':'.3*'}
     #endif
-    (along*(h1(k+21.)-.5)*.030+vec3(0.,(h1(k+22.)-.5)*.026,0.)+along*.006*sin(pane.y*2.7+k)+vec3(0.,.006*sin(pane.x*2.1+k*1.7),0.));
+    (along*(h1(k+21.)-.5)*.030+vec3(0.,(h1(k+22.)-.5)*.026,0.)+along*${wave}*sin(pane.y*2.7+k)+vec3(0.,${wave}*sin(pane.x*2.1+k*1.7),0.));
     vec3 r=reflect(eye,normalize(n+bow));
     float f=.115+coat+(.885-coat)*pow(1.-front,5.);
     // Below the skyline stand the far side of the ring and the ground.

@@ -1,7 +1,7 @@
 // The second half of scans.py: three levels of triangles for each scan, and one file for the game.
 //
 //   node tools/assets/people/scans.mjs WORK public/crowd/scans.bin eric carla ...
-//   node tools/assets/people/scans.mjs WORK public/crowd/public.bin --public f01 f02 ...        the same for public.py
+//   node tools/assets/people/scans.mjs WORK public/crowd/public.bin --public f01 f02 ...        the same for public.py, and then far.mjs on the file
 //
 // It also lays the pictures of all of them side by side, four in a row, as web/view/textures.ts cuts them:
 // scans.webp and scans-worn.webp beside the file. Then: node tools/assets/compress.mjs crowd/scans
