@@ -114,20 +114,22 @@ function riders(k:Work,s:Stage){
 }
 // ---------------------------------------------------------------- the end towards the sea
 // The tower with the picture stands on black steps, terraces under flat white cloth on both sides of it.
-const tower={x:1.5,w:7.2,front:-18.0} as const
+const tower={x:2.2,w:7.4,front:-18.0} as const // edges at -1.5 and 5.9 in the final of 2024 (0111)
 function screen(k:Work,s:Stage){
- const {b,low}=k,f=new Face(b,tower.x,0,tower.front,0),W=tower.w/2,H=9.7,N=paint('canvas',navy),D=paint('steel',0x17191c)
+ const {b,low}=k,f=new Face(b,tower.x,0,tower.front,0),W=tower.w/2,H=8.35,N=paint('canvas',navy),D=paint('steel',0x17191c)
  f.box(D,-W+.1,W-.1,0,H-.1,-2.9,-.06,'b');for(const [F,a] of [[f,W],[f.turned(W,0,-1.5,PI/2),1.5],[f.turned(-W,0,-1.5,-PI/2),1.5],[f.turned(0,0,-3,PI),W]] as const)curtain(k,F,-a,a,.02,H,.02,N,1.2)
  f.box(blue(),-W-.05,W+.05,H-.05,H+.08,-3.05,.05,'')
  // Steps for the three who win, with a white line on each.
- for(let i=0;i<4;i++){const o=.02+(3-i)*.62,y=.36*(i+1);f.box(D,-W-1.1,W+1.1,.02,y,o,o+.62,'bk');f.box(paint('sheet',0x3b3f45),-W-1.1,W+1.1,y-.03,y+.006,o+.56,o+.625,'')}
+ for(let i=0;i<4;i++){const o=.02+(3-i)*.62,y=.36*(i+1);f.box(D,-W+.35,W+.55,.02,y,o,o+.62,'bk');f.box(paint('sheet',0x3b3f45),-W+.35,W+.55,y-.03,y+.006,o+.56,o+.625,'')}
+ // Where the first three stand: a box for each, royal blue, with its number in white.
+ for(const [u,v,t] of [[-1.75,.34,'2'],[0,.52,'1'],[1.75,.24,'3']] as const){f.box(paint('sheet',0x1d4a9c),u-.86,u+.86,1.44,1.44+v,.10,.82,'b');k.print.quad(f.at(u-.42,1.46,.826),f.at(u+.42,1.46,.826),f.at(u+.42,1.42+v,.826),f.at(u-.42,1.42+v,.826),k.print.face('step '+t,160,96,(c,w,q)=>{c.fillStyle='#1d4a9c';c.fillRect(0,0,w,q);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='700 78px "Barlow Condensed",sans-serif';c.fillText(t,w/2,q*.55)}))}
  // Under the picture the wall one is photographed in front of: small marks in rows.
  const h=houseOf(s.site),face=k.print.face('wall of marks',1024,560,(c,w,q)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,q);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#eae7de';c.font='600 60px "Barlow Condensed",sans-serif';c.letterSpacing='8px';c.fillText('RAMATUELLE',w*.5,q*.12);c.letterSpacing='0px'
   const list=['PELISSERO','Figuières','MINOUCHE','Audiffret','CSI5*'];for(let j=0;j<5;j++)for(let i=0;i<7;i++){const t=list[(i*2+j*3)%5];c.globalAlpha=.86;c.font=(t===t.toUpperCase()?'600 24px "Barlow Condensed",sans-serif':'italic 400 26px "EB Garamond",serif');c.fillText(t,w*(i+.5+(j%2?.0:.0))/7,q*(.30+.14*j))}c.globalAlpha=1;void h})
- k.print.quad(f.at(-W+.25,1.55,.06),f.at(W-.25,1.55,.06),f.at(W-.25,4.75,.06),f.at(-W+.25,4.75,.06),face)
+ k.print.quad(f.at(-W+.62,1.45,.06),f.at(W-.62,1.45,.06),f.at(W-.62,4.42,.06),f.at(-W+.62,4.42,.06),face)
  // Loudspeakers and a mast for the wind on its top.
  for(const e of [-1,1])f.box(D,e*2.9-.25,e*2.9+.25,H+.1,H+.75,-1.2,-.6,'b');b.pipe(steel(),[f.at(.6,H,-2),f.at(.6,H+1.5,-2)],.025,5);b.turn(D,...([f.at(.6,0,-2)[0],f.at(.6,0,-2)[2]] as [number,number]),[[0,H+1.4],[.12,H+1.45],[.12,H+1.62],[0,H+1.68]],low?6:9)
- return {x:tower.x,y:7.15,z:tower.front+.10,yaw:0,w:6.7,h:4.2}
+ return {x:tower.x,y:6.38,z:tower.front+.10,yaw:0,w:6.6,h:3.72}
 }
 function pergola(k:Work,f:Face,u0:number,u1:number,d:number,v:number,seed:number,green:Green){
  const {b,low}=k,W=paint('timber',0xf2f1ec),n=round((u1-u0)/3.1),h=2.85,m=2,C=pvc()
@@ -144,13 +146,18 @@ function pergola(k:Work,f:Face,u0:number,u1:number,d:number,v:number,seed:number
  // Low sofas and tables in front, high ones behind, and everybody stands.
  dining(k,f,{u0:u0+.2,u1:u1-.2,o0:-.35,o1:-1.5,v,rows:1,w:1.25,gap:.55,full:1,seed:seed+4,sides:'k',cloth:0xf3f1ec});dining(k,f,{u0:u0+.3,u1:u1-.3,o0:-2.3,o1:-d+.8,v,rows:3,w:1.3,gap:1.0,full:.9,seed,stand:.34,waiters:2,cloth:0xf3f1ec})
 }
+const low_=(k:Work)=>k.low
 function terraces(k:Work,s:Stage,green:Green){
  const {b}=k,f=new Face(b,0,0,-15.75,0)
- pergola(k,f,-12.3,-3.5,10.4,.55,31,green);pergola(k,f,6.5,15.4,10.4,.55,33,green)
+ pergola(k,f,-14.05,-1.95,10.4,.55,31,green);pergola(k,f,6.7,15.4,10.4,.55,33,green)
  // A block in navy closes each end: the bar behind it.
- for(const [u0,u1] of [[-15.7,-12.4],[15.5,18.6]] as const){f.box(blue(),u0,u1,0,3.35,-5.2,.02,'b');const face=k.print.face('end block '+u0,420,420,(c,w,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,h);letter(c,houseOf(s.site),w,h*.5,.5,.9);c.fillStyle='#eae7de';c.textAlign='center';c.font='400 30px "Barlow Condensed",sans-serif';c.letterSpacing='4px';c.fillText('PAMPELONNE',w/2,h*.66)});k.print.quad(f.at(u0+.1,.2,.03),f.at(u1-.1,.2,.03),f.at(u1-.1,3.25,.03),f.at(u0+.1,3.25,.03),face)}
+ for(const [u0,u1] of [[-17.0,-14.15],[15.5,18.6]] as const){f.box(blue(),u0,u1,0,3.35,-5.2,.02,'b');const face=k.print.face('end block '+u0,420,420,(c,w,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,h);letter(c,houseOf(s.site),w,h*.5,.5,.9);c.fillStyle='#eae7de';c.textAlign='center';c.font='400 30px "Barlow Condensed",sans-serif';c.letterSpacing='4px';c.fillText('PAMPELONNE',w/2,h*.66)});k.print.quad(f.at(u0+.1,.2,.03),f.at(u1-.1,.2,.03),f.at(u1-.1,3.25,.03),f.at(u0+.1,3.25,.03),face)}
  // Peaks behind the terraces: shops, the bar, the office of the show.
- const g=new Face(b,0,0,-28.6,0);for(let i=0;i<7;i++){const u=-13.2+i*4.95;if(i===3)continue;pagoda(k,g,{u,s:4.7,h:2.7,rise:3.35+.12*lot([i,1,96]),v:.1,hem:.10,walls:'klr'});if(i!==1)pagoda(k,g.turned(0,0,-5.1,0),{u:u+.5*(lot([i,5,96])-.5),s:4.7,h:2.7,rise:3.25+.2*lot([i,6,96]),v:.1,hem:.10,walls:'klr'});g.box(blue(),u-2.35,u+2.35,2.5,2.98,.03,.09,'');g.box(paint('timber',0xc6b79c),u-1.8,u+1.8,.1,1.12,-1.3,-.7,'b')}
+ const g=new Face(b,0,0,-28.6,0);for(let i=0;i<8;i++){const u=-15.2+i*3.95,r=(j:number)=>lot([i,j,96]);if(u>tower.x-2.6&&u<tower.x+2.6)continue
+  for(let j=0;j<(i<3?3:2);j++)pagoda(k,g.turned(0,0,-4.15*j,0),{u:u+(j?.3*(r(5+j)-.5):0),s:3.88,h:2.85,rise:2.85+.16*(r(1+j)-.5),v:.1,hem:.10,walls:'klr'})
+  g.box(blue(),u-1.97,u+1.97,2.62,3.0,.03,.09,'');g.box(paint('timber',0xc6b79c),u-1.4,u+1.4,.1,1.12,-1.3,-.7,'b')
+  // One of them put out a striped awning of its own.
+  if(i===3||i===6){const n=low_(k)?6:13;for(let q=0;q<n;q++)b.leaf(paint('canvas',q%2?0xf0efe9:0x5f7fa8),g.at(u-1.9+3.8*q/n,2.62,.10),g.at(u-1.9+3.8*(q+1)/n,2.62,.10),g.at(u-1.9+3.8*(q+1)/n,2.12,1.05),g.at(u-1.9+3.8*q/n,2.12,1.05))}}
  // Seven in a row along the road, from the stand to the way out.
  const r=new Face(b,-18.9,0,-17.2,PI/2);for(let i=0;i<6;i++){const u=2.6+i*5.0;pagoda(k,r,{u,s:4.8,h:2.7,rise:3.4+.12*lot([i,2,96]),v:.1,hem:.10,walls:'klr'});r.box(blue(),u-2.4,u+2.4,2.5,2.98,.03,.09,'');r.box(paint('timber',i%2?0xd9d2c2:0x3a4a63),u-1.7,u+1.7,.1,1.05,-1.2,-.6,'b')}
  pagoda(k,new Face(b,-20.6,0,-13.6,PI/2),{u:0,s:3.6,h:2.5,rise:2.3,hem:.24,walls:'k'})
@@ -162,7 +169,7 @@ function behind(k:Work){
  const f=new Face(b,0,0,-42.6,0);hall(k,f,{u0:.8,u1:23.4,d:13.4,h:3.3,rise:2.5,bay:5.6,roof:'along',sides:'wwww',hem:.2});const g=new Face(b,-10.6,0,-61,.0);hall(k,g,{u0:-4,u1:4,d:11.5,h:3.6,rise:2.7,bay:5.6,roof:'deep',sides:'wwww',hem:.2})
  // The sheds with solar panels along the road and the blue gate of the show.
  const r=new Face(b,-19.2,0,-54,PI/2);r.box(paint('steel',0x2b3744),.5,24,2.7,2.86,-6,.4,'');for(let i=0;i<=5;i++)for(const o of [0,-5.6])r.box(paint('timber',0x6f5b45),.7+i*4.6-.08,.7+i*4.6+.08,0,2.7,o-.08,o+.08,'b');for(let i=0;i<9;i++)r.box(paint('glass',0x1a2836),.8+i*2.55,3.2+i*2.55,2.87,2.91,-5.8,.2,'b')
- const a=new Face(b,-15.6,0,-99,0),N=blue();for(const e of [-1,1])a.box(N,e*3.5-.65,e*3.5+.65,0,5.6,-.65,.65,'b');a.box(N,-4.15,4.15,4.2,6.1,-.7,.7,'');const face=k.print.face('gate of the show',900,190,(c,w,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,h);c.fillStyle='#f1eee6';c.textAlign='center';c.textBaseline='middle';c.font='600 84px "Barlow Condensed",sans-serif';c.letterSpacing='10px';c.fillText('RAMATUELLE',w/2,h*.40);c.font='500 40px "Barlow Condensed",sans-serif';c.letterSpacing='12px';c.fillText('SAINT-TROPEZ',w/2,h*.76)});k.print.quad(a.at(-4.0,4.25,.71),a.at(4.0,4.25,.71),a.at(4.0,6.05,.71),a.at(-4.0,6.05,.71),face);const t=a.turned(0,0,0,PI);k.print.quad(t.at(-4.0,4.25,.71),t.at(4.0,4.25,.71),t.at(4.0,6.05,.71),t.at(-4.0,6.05,.71),face)
+ const a=new Face(b,-15.9,0,-54.5,0),N=blue();for(const e of [-1,1])a.box(N,e*2.3-.5,e*2.3+.5,0,4.2,-.55,.55,'b');a.box(N,-2.8,2.8,4.15,5.45,-.6,.6,'');const face=k.print.face('gate of the show',900,190,(c,w,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,h);c.fillStyle='#f1eee6';c.textAlign='center';c.textBaseline='middle';c.font='600 84px "Barlow Condensed",sans-serif';c.letterSpacing='10px';c.fillText('RAMATUELLE',w/2,h*.40);c.font='500 40px "Barlow Condensed",sans-serif';c.letterSpacing='12px';c.fillText('SAINT-TROPEZ',w/2,h*.76)});k.print.quad(a.at(-2.72,4.22,.61),a.at(2.72,4.22,.61),a.at(2.72,5.4,.61),a.at(-2.72,5.4,.61),face);const t=a.turned(0,0,0,PI);k.print.quad(t.at(-2.72,4.22,.61),t.at(2.72,4.22,.61),t.at(2.72,5.4,.61),t.at(-2.72,5.4,.61),face)
  // Cold stores, a generator and the lorry of the caterer behind the long tent.
  const S=paint('sheet',0xe7e8e5);for(const [x,z,w,d,h,c] of [[32.0,-27,2.5,6.1,2.6,0],[32.1,-19.6,2.5,6.1,2.6,1],[31.9,-8.5,2.5,6.1,2.6,0],[32.2,6,2.4,3.0,2.0,2],[31.9,22,2.5,6.1,2.6,0]] as const){washed(b,([[1,1,1],[.86,.9,.94],[.45,.52,.5]] as P3[])[c],()=>b.slab(S,x,h/2+.12,z,w,h,d,'b'));if(!low)for(let i=1;i<8;i++)for(const e of [-1,1])b.slab(S,x+e*(w/2+.02),h/2+.12,z-d/2+d*i/8,.04,h-.2,.08,'b')}
  lorry(k,31.2,0,-46,PI,0xe6e7e4,0xd9dbd8);lorry(k,27.8,0,-47.5,PI-.03,0xdfe0dc,0x2b3a55)
@@ -200,7 +207,7 @@ function bay():Berth[]{
  return out
 }
 // The palms of the beach stand behind the car park and the clubs, a few taller than the rest, none nearer than the blue gate.
-const fans:readonly Fan[]=[[-27.5,-131,14.4],[-22,-147,10.6],[-1.5,-150,11.8],[13.5,-181,12.4],[-37,-149,11],[-44.5,-143,10],[-48,-152,11.6],[29,-184,11.4],[43.6,-152,12.2],[56,-171,10.8],[-61,-146,12.6]].map(([x,z,h],i)=>({x,z,h,r:1.5+.4*lot([i,1,28]),girth:.17+.05*lot([i,2,28]),lean:1.5*(lot([i,3,28])-.45),skirt:i%3?undefined:22}))
+const fans:readonly Fan[]=[[-23.4,-145,14.4],[-20.3,-146,10.2],[.8,-145,11.4],[4.2,-143,9.6],[17.5,-145,11.7],[-37,-149,11],[-44.5,-143,10],[-48,-152,11.6],[43.6,-152,12.2],[56,-171,10.8],[-61,-146,12.6],[33.5,-178,11.9]].map(([x,z,h],i)=>({x,z,h,r:1.5+.4*lot([i,1,28]),girth:.17+.05*lot([i,2,28]),lean:1.5*(lot([i,3,28])-.45),skirt:i%3?undefined:22}))
 // Who works here: a tripod and a large camera among the public on the white walk, the crane at the corner by the sea, photographers in
 // the two corners no track comes near, and the crew on their white chairs behind the last boards.
 function atWork(k:Work,s:Stage,G:Put[]){
@@ -239,7 +246,7 @@ function growth():Plant[]{
  const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,77]),palm=(x:number,z:number,h:number,i:number)=>out.push({kind:'palm',name:i%3?'palm1':'palm0',x,y:0,z,w:h*.23,h,yaw:i*2.1,tint:.72+.4*r(i,9)}),broad=(x:number,z:number,h:number,i:number)=>out.push({kind:'palm',name:'palm2',x,y:0,z,w:h*.92,h,yaw:i*2.7,tint:.62+.3*r(i,8)})
  for(let i=0;i<17;i++)palm(-46-48*r(i,1),-150-60*r(i,2),7.5+4*r(i,3),i);for(let i=0;i<7;i++)palm(-20+66*r(i,4),-190-50*r(i,5),7+4*r(i,6),i+60)
  // Date palms of Pampelonne: short, with heads as wide as they are high.
- for(const [x,z,h] of [[-31,-143,8.6],[4.2,-152,8.2],[-13,-146,7.4],[-9.6,-151,8.8],[22,-180,8.9],[-52,-139,7.8],[35,-183,8.0],[48.5,-146,7.6]] as const)broad(x,z,h,floor(x+z+300))
+ for(const [x,z,h] of [[-28.9,-144,9.2],[-25.4,-148,8.4],[-10.9,-146,6.9],[-3.8,-149,6.6],[8.4,-147,8.7],[11.2,-145,9.6],[29.4,-151,8.4],[-52,-139,7.8],[48.5,-146,7.6]] as const)broad(x,z,h,floor(x+z+300))
  // Between the car park and the beach the dune is grown over: mastic, tamarisk, wild olive and cane, higher than a man and closed from the
  // ground up, so that one sees nothing of the clubs but their roofs.
  const kinds=['olive2','bush0','bamboo0','macro1','olive3','olive0','bush0','bamboo0'],belt=(x:number,z:number,i:number,k=1)=>{const n=kinds[floor(r(i,57)*8)],cane=n==='bamboo0',dark=n==='macro1',h=(dark?2.6+1.2*r(i,54):cane?3.4+1.6*r(i,54):3.0+2.0*r(i,54))*k;out.push({kind:'scrub',name:n,x,y:dark?-.3:n[0]==='o'?-.9:-.2,z,w:h*(dark?1.5:cane?.95:1.35+.5*r(i,55)),h,yaw:i*1.3,tint:(cane?.74:n==='bush0'?.50:.62)+.26*r(i,56)})}
