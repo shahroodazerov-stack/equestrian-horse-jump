@@ -43,7 +43,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
   const eased=[2,5,6,8].includes(cam)||cam===-1?undefined:level(course,take.s,comfort),s=eased?.s??take.s
   let fov=take.fov,near=.27,armless=false,own:Lens|undefined,close=0,hurry=0,stays=0,rides:Lens|undefined
   // What has happened in this ride so far. The knock of a rail comes from here, so a replay has it too.
-  const weight=(actor?.way as {felt?:Weight}|undefined)?.felt,knocks=(actor?.way as {told?:{events:readonly Blow[]}}|undefined)?.told?.events
+  const {felt:weight,surge}=(actor?.way??{}) as {felt?:Weight,surge?:number},knocks=(actor?.way as {told?:{events:readonly Blow[]}}|undefined)?.told?.events
   // The riding knows the track and not the hills beside it. Whoever has left the track can stand up to thirty metres under
   // the land that is drawn, and then no lens finds him by going up. All of them stand on the land that is drawn there.
   const under=course.land?rises(heightOn(course,s[1],s[2])-take.s[33]-1.6,.5):0
@@ -77,7 +77,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     // On the way down he lowers his eyes again, all of it before he lands.
     // Where the neck is: between his hands, as long as both are at it. A hand that pats or waves says nothing of that.
     const at_z=actor.face.position.z,[l_,r_]=(actor.limbs??[]).map(l=>l.hand.position),apart=l_&&r_?1-smooth((l_.distanceTo(r_)-.32)/.14):0,neck_=at_z+(l_&&r_?apart*(.5*(l_.z+r_.z)-at_z):0),face=V(actor.face.position.x,actor.face.position.y,beside(actor.face.position.z,neck_))
-    const q=s[20]>=0?clip((9.5-s[21])/6.5):0,e=sit(face,{time,s,turn,gaze:look.head,near:s[19]>=0?1-smooth((s[19]-.4)/.6):smooth(q),rises:s[19]>=0?1-smooth((s[19]-.4)/.6):s[20]>=0?smooth((seat.tall[0]-s[21])/(seat.tall[0]-seat.tall[1])):0,down:touchdown,arc:s[19],shake:optics.shake,speed:optics.speed,comfort,cut,knocks,weight,aids:(look as {rider?:{aids?:{room:number,waits:number}}}).rider?.aids})
+    const q=s[20]>=0?clip((9.5-s[21])/6.5):0,e=sit(face,{time,s,surge,turn,gaze:look.head,near:s[19]>=0?1-smooth((s[19]-.4)/.6):smooth(q),rises:s[19]>=0?1-smooth((s[19]-.4)/.6):s[20]>=0?smooth((seat.tall[0]-s[21])/(seat.tall[0]-seat.tall[1])):0,down:touchdown,arc:s[19],shake:optics.shake,speed:optics.speed,comfort,cut,knocks,weight,aids:(look as {rider?:{aids?:{room:number,waits:number}}}).rider?.aids})
     // He goes over to the new side within a tenth of a second, and in between the neck stays in the middle of what he sees.
     e.side=beside(e.side,neck_,.17)
     const gone=cut||step<0||step>.55?0:step,half=Math.tan((seat.lens+e.wide)*PI/360),hands=actor.limbs?.map(({hand:{position:p}})=>p)??[]

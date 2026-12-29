@@ -76,7 +76,7 @@ export function strides(){
   }
   for(const q in to){const key=q as keyof Stride;now[key]=dt<0?to[key]:ease(now[key],to[key],30,dt)}
   return now
- },{top:()=>top})
+ },{top:()=>top,wide:()=>wide})
 }
 // The landing goes through the knees: down, up a little too far, and away. 1 is the deepest.
 // It starts softly, or it would drop within one picture. Seconds since the first foot landed.
