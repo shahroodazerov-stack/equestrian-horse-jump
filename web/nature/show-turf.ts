@@ -48,7 +48,7 @@ const plots:Record<string,Turf>={
  // Old turf of a racecourse on chalk. What is worn goes to straw and white dust, not to mud (light/lawn.ts dyes it dry).
  // It is ridden on in the middle of July: in the median of 117 photographs red stands level with green (0.98),
  // straw with green in the hollows.
- chantilly: {...row([.152,.203,.087],[.292,.280,.165],.44,.10,.20,.36,.06,.46),earth:[1.05,1.85,1.35]},
+ chantilly: {...row([.171,.228,.098],[.322,.309,.182],.44,.10,.20,.36,.06,.46),earth:[1.05,1.85,1.35]},
  // Fresh after the rain of May, never without water in the week of the show: with the sun behind it the blades let its light through.
  labaule:   {...row([.123,.236,.070],[.180,.284,.100],.05,.08,.12,.24,.03,.28),earth:[1,1.35,1]},
  hamburg:   {...row([.102,.175,.048],[.143,.190,.052],.16,.16,.22,.27,.12,1.15),earth:[1.45,1.42,1.55]},

@@ -84,11 +84,13 @@ function mast(b:Body,x:number,y:number,z:number,top:number,kind:number,low:boole
  // Iron steps up one side, and the grey cupboard at the foot.
  if(!low)for(let q=y+2.6;q<top-5;q+=.42)f.box(m,-.02,.02,q,q+.03,.2,.46);f.box(paint('steel',0x55695c),-.36,.36,y,y+1.35,.34,.72,'b')
 }
-// White rails of plastic, three of them, with a post every two metres and a half.
+// White rails of plastic, two of them, let into posts with a domed cap every two metres and a half (photographs 108, 191 and 477).
 function rails(b:Body,p:readonly [number,number],q:readonly [number,number],low:boolean,y=0){
  const w=paint('fibre',0xf2f2ee),l=hypot(q[0]-p[0],q[1]-p[1]),n=max(1,round(l/2.45)),f=new Face(b,p[0],y,p[1],Math.atan2(-(q[1]-p[1]),q[0]-p[0]))
- for(let i=0;i<=n;i++){const u=l*i/n;f.box(w,u-.06,u+.06,0,1.32,-.06,.06,'b');if(!low){const t=f.at(u,1.32),s=.075;const a=[[-s,-s],[s,-s],[s,s],[-s,s]].map(([e,o]):P3=>f.at(u+e,1.32,o));for(let k=0;k<4;k++)b.tri(w,a[(k+1)%4],a[k],[t[0],t[1]+.07,t[2]])}}
- for(const v of [.42,.80,1.18])f.box(w,0,l,v-.065,v+.065,-.022,.022,low?'lrb':'lr')
+ for(let i=0;i<=n;i++){const u=l*i/n,h=low?1.29:1.21;f.box(w,u-.068,u+.068,0,h,-.068,.068,low?'b':'tb');if(!low){
+  const ring=(s:number,v:number)=>[[-s,-s],[s,-s],[s,s],[-s,s]].map(([e,o]):P3=>f.at(u+e,v,o)),c=[ring(.068,1.21),ring(.056,1.265),ring(.028,1.297)],t=f.at(u,1.304)
+  for(let k=0;k<4;k++){const m=(k+1)%4;b.quad(w,c[0][m],c[0][k],c[1][k],c[1][m]);b.quad(w,c[1][m],c[1][k],c[2][k],c[2][m]);b.tri(w,c[2][m],c[2][k],t)}}}
+ for(const v of [.61,1.13])f.box(w,0,l,v-.057,v+.057,-.026,.026,low?'lrb':'lr')
 }
 function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined,Built,undefined>{
  const ring=floorAt(site)
