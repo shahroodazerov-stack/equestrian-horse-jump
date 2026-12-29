@@ -7,13 +7,14 @@ export type P3=[number,number,number]
 const {sin,cos,max,min,hypot,PI}=Math
 // 0 windows in a wall, 1 piers from bottom to top, 2 bands of glass, 3 a curtain of glass,
 // 4 bare wall, 5 louvres, 6 floors without walls.
-export type Form=0|1|2|3|4|5|6
+// A form of .25 is a wall with holes in which two narrow windows stand side by side, a hand of wall between them.
+export type Form=0|.25|1|2|3|4|5|6
 // away: metres of air added, for what is drawn nearer than it stands.
 // over: the height of the roof that this wall stands on, for the shade in the corner.
 // Who is in the building at night: 0 offices, 1 flats, 2 a store or a workshop, 3 nobody.
 export type Skin={form:Form,wall:number,trim?:number,glass?:number,shine?:number,storey:number,bay:number,wide:number,tall:number,sill?:number,reveal?:number,
  foot?:number,seed?:number,use?:0|1|2|3,lit?:number,warm?:number,power?:number,flood?:[from:number,span:number,strength:number,warm:number],blinds?:number,aged?:number,plant?:number,away?:number,over?:number}
-export const part={face:0,plain:1,lamp:2,leaf:3,pane:4} as const
+export const part={face:0,plain:1,lamp:2,leaf:3,pane:4,/* The glass before a balcony: tinted, with a dark room behind it. */rail:5} as const
 export type Solid={c:P3[],y0:number,y1:number,skin:number,name:string}
 const eyes:P3[]=[];for(const x of [-75,75])for(const y of [0,45])for(const z of [-85,85])eyes.push([x,y,z])
 export const luck=(...n:number[])=>{let h=2166136261;for(const v of n){h=Math.imul(h^Math.round(v*977),16777619);h^=h>>>13}h=Math.imul(h^h>>>15,2246822519);return ((h^h>>>13)>>>0)/4294967296}
@@ -52,6 +53,13 @@ export class Kit{
  ice=0
  // 1: it lies two miles off over water. Its windows are smaller than a point, and its glass has only sky and harbour before it.
  afar=0
+ // Above 0: a big town in the dry season. Its air is grey-blue and begins at the first house, so the darkest window over there is a slate blue and
+ // red plaster stays the colour it is. The number says how thick that air is.
+ smog=0
+ // How much of the sun a cloud takes from a wall while its shadow lies there: 0 in open sky.
+ cloudy=0
+ // The colour of the light far off by day, measured in the photograph: miles of sea air turn even brown stone to blue.
+ hue:P3=[1,1,1]
  rows:number[][]=[];solids:Solid[]=[];lamps:number[][]=[];feet:{name:string,c:[number,number][]}[]=[]
  constructor(readonly low:boolean){}
  skin(s:Skin){

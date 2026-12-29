@@ -8,7 +8,7 @@ import {bush,palms} from './ring-props'
 import {deck,steps} from './real/bleacher'
 import {paddock} from './real/boards'
 import {lot,type garden,type Growth} from './real/garden'
-import {peaks,railing} from './real/pavilion'
+import {lining,railing} from './real/pavilion'
 import {sanded} from './real/soil'
 import type {room} from './real/salon'
 import {sheet,type At,type Works} from './real/works'
@@ -65,10 +65,18 @@ export function terraces(k:Works,g:Garden,o:ReturnType<typeof room>,seats:At[],n
  for(const [x0,x1] of [[-33,0],[11,40]])for(let i=0;i<(low?5:15);i++)k.person(x0+(x1-x0)*r(),H,64.6+5.6*r(),false,r()*6.3)
  for(const u of [-8.8,-8.2,-7.7,-6.4,-5.9,-5.2,4.6,5.3,5.8,7.1,7.6,8.2,8.9])if((night||lot(u,7)<.5)&&(!low||r()<.5))k.person(4+u,5.07,72.75+.5*r(),false,PI+.5*(r()-.5))
  steps(k,new Face(b,2.2,0,67.4,PI/2),0,1.5,H,0);steps(k,new Face(b,8.8,0,67.4,-PI/2),0,1.5,H,0)
- // The peaked tents over them: five in a row on the right, two and a flat one on the left.
- peaks(k,{x:26.6,z:67.4,yaw:PI,long:33.6,wide:8.6,eave:2.55,rise:2.75,n:5,ground:H,guys:false})
- peaks(k,{x:-28.4,z:67.4,yaw:PI,long:14.4,wide:8.6,eave:2.55,rise:2.75,n:2,ground:H,guys:false})
- peaks(k,{x:-12.4,z:67.4,yaw:PI,long:14.4,wide:8.6,eave:2.5,rise:1.05,n:1,ground:H,guys:false,steep:1.2})
+ // Over each of them lies one long flat roof of white canvas on thin posts, and the last eight metres before the lane reach further out and
+ // hang a hand lower. Water stands in it after rain, so it falls a little to the front, and every bay sags between its tubes.
+ const sail=(x0:number,x1:number,z0:number,y0:number)=>{
+  const top=paint('canvas',0xf0efea),under=lining(),A=paint('zinc',0xe9ebea),z1=72.0,y1=y0+.42,m=Math.max(2,round((x1-x0)/3.3)),n=low?1:5,dip=(t:number,v:number)=>.07*sin(PI*((t*m)%1))*sin(PI*min(1,v*1.15)),at=(t:number,v:number):P3=>[x0+(x1-x0)*t,y0+(y1-y0)*v-dip(Math.min(t,.99999),v),z0+(z1-z0)*v],N=m*n,V=low?2:4
+  for(let i=0;i<N;i++)for(let j=0;j<V;j++){const a=at(i/N,j/V),c=at((i+1)/N,j/V),d=at((i+1)/N,(j+1)/V),e=at(i/N,(j+1)/V);b.quad(top,a,e,d,c);const l=(p:P3):P3=>[p[0],p[1]-.03,p[2]];b.quad(under,l(a),l(c),l(d),l(e))}
+  // The edge: a tube in a pocket of the cloth, and a hand and a half of cloth below it that has been cleaned more often than the roof.
+  const hem=.44;for(let i=0;i<m;i++){const u0=x0+(x1-x0)*i/m+.012,u1=x0+(x1-x0)*(i+1)/m-.012,q=.02*(lot(i,x0,3)-.5);b.quad(top,[u0,y0-hem+q,z0],[u0,y0+.03,z0],[u1,y0+.03,z0],[u1,y0-hem-q,z0]);b.quad(under,[u1,y0-hem-q,z0+.02],[u1,y0+.03,z0+.02],[u0,y0+.03,z0+.02],[u0,y0-hem+q,z0+.02])}
+  for(const [x,e] of [[x0,-1],[x1,1]] as const){const q:[P3,P3,P3,P3]=[[x,y0-hem,z0],[x,y1-hem,z1],[x,y1+.03,z1],[x,y0+.03,z0]];e>0?b.quad(top,q[1],q[0],q[3],q[2]):b.quad(top,...q)}
+  b.pipe(A,[[x0,y0,z0+.03],[x1,y0,z0+.03]],.045,low?4:6);for(let i=0;i<=m;i+=1){const x=x0+(x1-x0)*i/m;b.pipe(A,[[x,y0-.05,z0+.05],[x,y1-.05,z1-.05]],.035,low?3:5);if(i%2===0||i===m)b.pipe(paint('steel',0xf0f1ef),[[x+(i?i===m?-.12:0:.12),0,z0+.10],[x+(i?i===m?-.12:0:.12),y0-.02,z0+.10]],.055,low?5:9)}
+  k.shades.push((X,Y,Z,ny)=>X>x0&&X<x1&&Z>z0+.02&&Z<z1&&Y<y0+.05?ny>.02&&Y>y0-.1?undefined:min(.9,.26+.46*Math.exp(-(Z-z0)/2.6)):undefined)
+ }
+ sail(-36.4,-6.4,61.5,4.02);sail(-6.4,1.8,60.9,3.80);sail(9.2,17.4,60.9,3.80);sail(17.4,43.4,61.5,4.02)
  // At their backs a wall of plaster the colour of sand, with black cloth where it is open to the kitchens. Between the wall
  // and the people at the rail stand rows of black folding chairs, half of them empty until the second round.
  const tan=paint('render',0xcbb188),dim=paint('timber',0xe9e0cb);for(const [x0,x1,open,n] of [[-35.4,-5.6,[[4.2,9.8],[19.6,24.4]],2],[10.0,42.4,[[6.6,12.4],[21.4,27]],3]] as const){

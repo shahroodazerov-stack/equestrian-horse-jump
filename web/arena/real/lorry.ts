@@ -7,7 +7,7 @@ import {floor,french,pictures,type French} from '../versailles-fences'
 import {chantilly,floor as ground,pictures as drawn,type Domaine} from '../chantilly-fences'
 import {floor as shore,labaule,pictures as painted_,type Baulois} from '../labaule-fences'
 import {maas,pictures as harbour,quay,type Maas} from '../rotterdam-fences'
-import {lorries,type Form,type Lot} from './lots'
+import {lorries,nameOf,unwritten,type Form,type Lot} from './lots'
 import {grassForms} from './wings-grass'
 
 const hex=(c:number)=>'#'+c.toString(16).padStart(6,'0')
@@ -18,11 +18,11 @@ export function lettering(site:number):Record<string,[number,number,number,numbe
  const list=lorries[site];if(!list)return;if(site===11)return pictures;if(site===12)return drawn;if(site===13)return painted_;if(site===17)return harbour
  const done=new Map<string,number>(),out:ReturnType<typeof lettering>={}
  for(const l of list){
-  if(done.has(l.name))continue
-  const i=done.size;if(i>7)break;done.set(l.name,i)
+  if(done.has(nameOf(l)))continue
+  const i=done.size;if(i>7)break;done.set(nameOf(l),i)
   const s:Sponsor={name:l.name,paper:hex(l.paper??l.body),ink:hex(l.ink??l.edge),face:l.face??0}
-  out!['mark '+l.name]=[(i%4)*2,6-2*(i>>2),2,2,c=>{c.save();c.translate(0,1);c.scale(1/256,-1/256);c.fillStyle=s.paper;c.fillRect(0,0,256,256);c.fillStyle=s.ink;if(l.mark!==undefined)badge(c,l.mark,128,88,46);c.save();c.translate(0,l.mark===undefined?70:134);letter(c,s,372,116,.5*256/372,1);c.restore();c.restore()}]
-  out!['line '+l.name]=[(i%2)*4,3-(i>>1),4,1,c=>{c.save();c.translate(0,1);c.scale(1/1024,-1/256);c.fillStyle=s.paper;c.fillRect(0,0,1024,256);letter(c,s,1024,330*.76,.5,1.5);c.restore()}]
+  out!['mark '+nameOf(l)]=[(i%4)*2,6-2*(i>>2),2,2,c=>{c.save();c.translate(0,1);c.scale(1/256,-1/256);c.fillStyle=s.paper;c.fillRect(0,0,256,256);c.fillStyle=s.ink;if(l.mark!==undefined)badge(c,l.mark,128,88,46);c.save();c.translate(0,l.mark===undefined?70:134);letter(c,s,372,116,.5*256/372,1);c.restore();c.restore()}]
+  out!['line '+nameOf(l)]=[(i%2)*4,3-(i>>1),4,1,c=>{c.save();c.translate(0,1);c.scale(1/1024,-1/256);c.fillStyle=s.paper;c.fillRect(0,0,1024,256);letter(c,s,1024,330*.76,.5,1.5);c.restore()}]
  }
  return out
 }
@@ -33,7 +33,7 @@ const inset=(p:readonly P2[],cx:number,cy:number,d:number):P2[]=>p.map(([x,y])=>
 // The left wing is the right one in a mirror. What is written on it is turned back.
 const turned=(k:Craft)=>k.m.determinant()<0
 // The name on the face and on the back, for both sides read it.
-const sign=(k:Craft,pic:Pic,l:Lot,x:number,y:number,z:number,s:number,part?:readonly [number,number,number,number],w=s,h=s)=>{const m=M('paint',0xffffff,{art:pic('mark '+l.name,part) as [number,number,number,number],rough:.4,wear:.05});for(const q of [z,-z])k.in(x,y,q,()=>k.face(m,0,0,0,w,h),{ry:q<0?PI:0,flip:turned(k)})}
+const sign=(k:Craft,pic:Pic,l:Lot,x:number,y:number,z:number,s:number,part?:readonly [number,number,number,number],w=s,h=s)=>{const m=M('paint',0xffffff,{art:pic('mark '+nameOf(l),part) as [number,number,number,number],rough:.4,wear:.05});for(const q of [z,-z])k.in(x,y,q,()=>k.face(m,0,0,0,w,h),{ry:q<0?PI:0,flip:turned(k)})}
 const round_=(x0:number,x1:number,y0:number,top:number,n:number):P2[]=>{const r=(x1-x0)/2;return [[x0,y0],[x1,y0],...arc((x0+x1)/2,top-r,r,r,0,PI,n)]}
 export const forms:Record<Form,Wing>={...grassForms,...west,
  ...Object.fromEntries(Object.entries({...french,...chantilly,...labaule,...maas}).map(([n,f])=>[n,((j,_,seed,pic)=>f(j,seed,pic)) as Wing])) as Record<French|Domaine|Baulois|Maas,Wing>,
@@ -57,7 +57,7 @@ export const forms:Record<Form,Wing>={...grassForms,...west,
   k.cut(b,o,0,.10,{b:.006});k.bar(e,o,0,.022,.112,true);for(const y of [.62,s-.02])k.box(e,c,y,0,x1-x0-.03,.016,.106,{b:0})
   sign(k,pic,l,c,s-.34,.0515,.62);k.box(coat(0x20262a,.4),c,.025,0,x1-x0-.05,.05,.34,{b:.006})
   // The name again, written up the narrow side towards the poles.
-  const m=M('paint',0xffffff,{art:pic('line '+l.name) as [number,number,number,number],rough:.4,wear:.05});for(const z of [.0522,-.0522])k.in(x0+.075,(.10+s)/2-.32,z,()=>k.face(m,0,0,0,.52,.10,{rz:PI/2}),{ry:z<0?PI:0,flip:turned(k)});void seed
+  const m=M('paint',0xffffff,{art:pic('line '+nameOf(l)) as [number,number,number,number],rough:.4,wear:.05});for(const z of [.0522,-.0522])k.in(x0+.075,(.10+s)/2-.32,z,()=>k.face(m,0,0,0,.52,.10,{rz:PI/2}),{ry:z<0?PI:0,flip:turned(k)});void seed
  },
  temple({k,H},l,seed){
   const x0=.27,x1=1.15,c=(x0+x1)/2,m=coat(l.body,.5),d=coat(l.edge,.5),h=H-.03,g=h-.27,f=g-.17
@@ -99,7 +99,8 @@ export function board(j:Job,l:Lot,pic:Pic){
  if(l.wing==='arch'){aqueduct(j,l,F);return}
  if(l.wing in french&&floor(l.wing as French,j,pic)||l.wing in chantilly&&ground(l.wing as Domaine,j,pic)||l.wing in labaule&&shore(l.wing as Baulois,j,pic)||l.wing in maas&&quay(l.wing as Maas,j,pic))return
  k.box(b,0,.03+(h-.03)/2,z,2*w-.02,h-.03,.05,{b:.004});for(const y of [.045,h-.014])k.box(e,0,y,z,2*w-.02,.028,.062,{b:.003});for(const x of [-w+.45,w-.45])k.box(wood(),x,.02,z,.07,.04,.46,{b:.006})
- if(h>.2){const H=min(h-.09,.30),m=M('paint',0xffffff,{art:pic('line '+l.name) as [number,number,number,number],rough:.4,wear:.05});for(const s of [1,-1])k.face(m,0,(h+.03)/2,z+s*.0262,H*4,H,s<0?{ry:PI}:{})}
+ // White on white is no name but a clean patch on a board with mud on it.
+ if(h>.2&&!unwritten(l)){const H=min(h-.09,.30),m=M('paint',0xffffff,{art:pic('line '+nameOf(l)) as [number,number,number,number],rough:.4,wear:.05});for(const s of [1,-1])k.face(m,0,(h+.03)/2,z+s*.0262,H*4,H,s<0?{ry:PI}:{})}
 }
 // Two storeys of arches in brick. The upper ones are half as wide.
 export function aqueduct({k,w}:Job,l:Lot,F:number){

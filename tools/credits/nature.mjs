@@ -2,9 +2,9 @@
 const acg=(...ids)=>ids.map(n=>'https://ambientcg.com/a/'+n).join(' '),haven=(...names)=>names.map(n=>'https://polyhaven.com/a/'+n).join(' ')
 const cc0='CC0 1.0',ours='Showjumper'
 // Leaf sets, bark: a scan and who made it, or none for a bark painted by grow.py.
-const grown={hazel:{},briar:{},azalea:{},snow:{only:/^snow-/},beech:{leaves:['LeafSet015','LeafSet011']},birch:{leaves:['LeafSet007'],only:/^birch([12]|-)/},pine:{bark:['pine_bark','Dimitrios Savva'],only:/^pine([12]|-)/},cherry:{},poplar:{bark:['tree_bark_03','Rob Tuytel']},spruce:{},fir:{only:/^fir-/},larch:{only:/^larch-/},sugi:{only:/^sugi-/},olive:{only:/^olive([23]|-)/},cypress:{only:/^cypress([2-6]|-)/},cupressus:{},monterey:{},abele:{},gum:{only:/^gum([2-9]|-)/},stone:{bark:['pine_bark','Dimitrios Savva'],only:/^stone([23]|-)/},giant:{only:/^giant([2-7]|-)/},embauba:{},quaresmeira:{},ipe:{},palm:{only:/^palm(3|-)/}}
+const grown={hazel:{},briar:{},azalea:{},snow:{only:/^snow-/},beech:{leaves:['LeafSet015','LeafSet011']},birch:{leaves:['LeafSet007'],only:/^birch([12]|-)/},pine:{bark:['pine_bark','Dimitrios Savva'],only:/^pine([1-6]|-)/},cherry:{},poplar:{bark:['tree_bark_03','Rob Tuytel']},lime:{bark:['tree_bark_03','Rob Tuytel']},spruce:{},fir:{only:/^fir-/},larch:{only:/^larch-/},sugi:{only:/^sugi-/},olive:{only:/^olive([23]|-)/},cypress:{only:/^cypress([2-7]|-)/},roman:{},pinea:{},plumes:{},cupressus:{},tufts:{},aleppo:{},monterey:{},abele:{},gum:{only:/^gum([2-9]|-)/},stone:{bark:['pine_bark','Dimitrios Savva'],only:/^stone([23]|-)/},giant:{only:/^giant([2-7]|-)/},embauba:{},quaresmeira:{},ipe:{},palm:{only:/^palm(3|-)/}}
 const tree=(kind,near)=>{
- const {leaves,bark}=grown[kind],who=[leaves&&'ambientCG (leaves)',bark&&bark[1]+' (bark)',`${ours} (${[!leaves&&(/^(cherry|ipe)$/.test(kind)?'flowers':/^(spruce|pine|stone|fir|larch|sugi)$/.test(kind)?'needles':'leaves'),!bark&&'bark','trees'].filter(Boolean).join(', ')})`].filter(Boolean).join(', ')
+ const {leaves,bark}=grown[kind],who=[leaves&&'ambientCG (leaves)',bark&&bark[1]+' (bark)',`${ours} (${[!leaves&&(/^(cherry|ipe)$/.test(kind)?'flowers':/^(spruce|pine|pinea|roman|stone|fir|larch|sugi)$/.test(kind)?'needles':'leaves'),!bark&&'bark','trees'].filter(Boolean).join(', ')})`].filter(Boolean).join(', ')
  return {author:who,source:[leaves&&acg(...leaves),bark&&haven(bark[0]),'tools/assets/plants/grow.py'].filter(Boolean).join(' '),rights:cc0,
   modification:near?'Grown and built from sprays of leaves by tools/assets/plants/grow.py':'Grown and drawn from nine sides with measured light by tools/assets/plants/grow.py'}
 }
@@ -29,6 +29,7 @@ export default id=>{
  const name=at[2],kind=name.replace(/^bark-/,'').replace(/_bark$/,'').replace(/[\d-].*$/,'')
  if(/^hedge-/.test(name))return {author:ours,source:'tools/assets/plants/hedge.py',rights:'Original work',modification:'The face of a clipped hedge, needles and leaves drawn shoot by shoot from random numbers'}
  if(/^bark-(beech|birch|cherry|spruce|olive|palm)$/.test(name))return {author:ours,source:'tools/assets/plants/grow.py',rights:'Original work',modification:'Bark painted from random numbers'}
+ if(name==='bark-cypress')return {author:ours,source:'tools/assets/plants/thatch.py',rights:'Original work',modification:'The skin of an old cypress, laid plume by plume out of our own drawn sprays'}
  if(name==='bark-pine_bark')return {author:'Dimitrios Savva',source:haven('pine_bark'),rights:cc0,modification:'Colour levelled by tools/assets/plants/grow.py'}
  if(grown[kind]&&(!grown[kind].only||grown[kind].only.test(name)))return tree(kind,!!at[1])
 }

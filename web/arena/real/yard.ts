@@ -16,7 +16,7 @@ export function yard(s:Stage,seed:number,open:Open=()=>1):Yard{
  const {k,end}=begin({sc:s.sc,at:new T.Object3D(),w:0,side:9,low:s.low,night:s.night,evening:s.evening,trim:0,gold:0,seat:0,site:s.site,guests:s.guests,bays:s.bays},open,seed)
  return {k,end(){const r=end();aside(s).add(r);return r}}
 }
-// What a roof takes from the sky: x, z, half its width and depth, turn, height of its edge, and the share
+// What a roof takes from the sky: x, z, its width and depth, turn, height of its edge, and the share
 // of light that comes through its cloth. White cloth lets a third through, sheet nothing.
 export type Lid={x:number,z:number,w:number,d:number,yaw?:number,y:number,through?:number}
 export function under(lids:readonly Lid[]):Open{
@@ -25,7 +25,7 @@ export function under(lids:readonly Lid[]):Open{
   let k=1
   for(const l of set){
    if(y>l.y+.05)continue
-   const a=x-l.x,b=z-l.z,u=Math.abs(l.c*a-l.s*b),o=Math.abs(l.s*a+l.c*b),e=Math.min(l.w-u,l.d-o)
+   const a=x-l.x,b=z-l.z,u=Math.abs(l.c*a-l.s*b),o=Math.abs(l.s*a+l.c*b),e=Math.min(l.w/2-u,l.d/2-o)
    if(e<=0)continue
    // How deep it lies under the roof, counted in heights of the edge.
    const deep=Math.min(1,e/Math.max(1,(l.y-y)*1.5)),t=l.through??.34

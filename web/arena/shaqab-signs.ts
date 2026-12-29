@@ -6,7 +6,7 @@ import {flag} from '../flags'
 import {canvasTexture} from '../mesh'
 type C=CanvasRenderingContext2D
 const wide="'Saira Variable','Barlow Condensed',Arial,sans-serif",book="Besley,Georgia,'Times New Roman',serif",arabic="'Noto Kufi Arabic','Geeza Pro','Segoe UI',Tahoma,Arial,sans-serif"
-const violet='#4b2a86',deep='#2c1553',lilac='#9d8adb',white='#f3f1f6',navy='#12203f',wine='#7a1537'
+const violet='#592b70',deep='#351644',lilac='#9d8adb',white='#f3f1f6',navy='#12203f',wine='#7a1537'
 type Say={weight?:number,colour?:string,align?:CanvasTextAlign,gap?:number,max?:number,face?:string,stretch?:CanvasFontStretch}
 const say=(c:C,s:string,x:number,y:number,size:number,o:Say={})=>{c.font=`${o.weight??650} ${size}px ${o.face??wide}`;c.fontStretch=o.stretch??'normal';c.letterSpacing=(o.gap??0)+'px';c.textAlign=o.align??'center';c.textBaseline='alphabetic';c.fillStyle=o.colour??white;c.fillText(s,x,y,o.max)}
 const rect=(c:C,f:string|CanvasGradient,x:number,y:number,w:number,h:number)=>{c.fillStyle=f;c.fillRect(x,y,w,h)}
@@ -30,11 +30,11 @@ export const rail=(c:C,w:number,h:number)=>{
 export const cloth=(c:C,w:number,h:number)=>{
  metres(c,w,h,32,1.02);const l:[string,(x:number)=>void][]=[
   [violet,x=>{mark(c,x+.85,.70,.9);say(c,'AL SHAQAB',x+1.5,.52,.34,{align:'left',weight:700});say(c,'INTERNATIONAL EQUESTRIAN',x+1.5,.74,.13,{align:'left',weight:550,gap:.006})}],
-  ['#412377',x=>say(c,'DAR AL NAJIM',x+2,.64,.34,{face:book,weight:500,max:3.2})],
+  ['#502566',x=>say(c,'DAR AL NAJIM',x+2,.64,.34,{face:book,weight:500,max:3.2})],
   [violet,x=>{say(c,'الشقب',x+2,.70,.52,{face:arabic,weight:600})}],
   [navy,x=>{say(c,'BIN JABER',x+2,.52,.30,{face:book,weight:600,gap:.03});say(c,'SADDLERS · SOUQ WAQIF',x+2,.76,.13,{weight:500,gap:.012})}],
-  ['#472880',x=>{say(c,'GRAND PRIX',x+2,.50,.30,{weight:700,gap:.02});say(c,'21 FEBRUARY  21:15',x+2,.78,.17,{weight:500})}],
-  ['#3b1f6d',x=>say(c,'AL WAJBA HAY & DATES',x+2,.62,.25,{weight:650,max:3.4})],
+  ['#552a6c',x=>{say(c,'GRAND PRIX',x+2,.50,.30,{weight:700,gap:.02});say(c,'21 FEBRUARY  21:15',x+2,.78,.17,{weight:500})}],
+  ['#48205a',x=>say(c,'AL WAJBA HAY & DATES',x+2,.62,.25,{weight:650,max:3.4})],
   [violet,x=>{mark(c,x+2,.80,1.45)}],
   [wine,x=>{say(c,'VISIT THE SOUQ',x+2,.50,.24,{weight:600,gap:.02});say(c,'MUSHEIREB · DOHA',x+2,.76,.14,{weight:500,gap:.012})}]]
  l.forEach(([k,f],i)=>{rect(c,k,4*i,0,4,1.02);rect(c,'rgba(0,0,0,.20)',4*i,0,4,.05);rect(c,'rgba(0,0,0,.16)',4*i,.94,4,.08);f(4*i);rect(c,'rgba(8,4,16,.55)',4*i,0,.03,1.02)
@@ -54,9 +54,9 @@ export const flags=(c:C,w:number,h:number)=>{const n=nations.length,k=w/n;rect(c
 const pieces=(c:C,w:number,h:number)=>{
  metres(c,w,h,32,4);rect(c,deep,0,0,32,4)
  rect(c,'#1a2444',0,0,8,4);mark(c,4,1.95,2.6);say(c,'AL SHAQAB',4,2.95,.92,{weight:600,gap:.05,face:book});say(c,'DOHA · QATAR',4,3.5,.34,{weight:500,gap:.05})
- rect(c,'#4a2985',8,0,6,1.1);mark(c,8.75,.80,.95);say(c,'AL SHAQAB',11.3,.76,.56,{weight:700,gap:.03})
+ rect(c,'#592b70',8,0,6,1.1);mark(c,8.75,.80,.95);say(c,'AL SHAQAB',11.3,.76,.56,{weight:700,gap:.03})
  // The feet of the gate.
- rect(c,'#4a2985',8,1.2,.9,2.8);stars(c,8,1.2,.9,2.8,.9,'rgba(200,184,244,.55)')
+ rect(c,'#592b70',8,1.2,.9,2.8);stars(c,8,1.2,.9,2.8,.9,'rgba(200,184,244,.55)')
  // The clock: a white face, twelve strokes, quarter past nine.
  {const X=10.6,Y=2.6,R=1.25;rect(c,'#0d1018',9.2,1.2,2.8,2.8);c.fillStyle='#f4f3ee';c.beginPath();c.arc(X,Y,R,0,7);c.fill();c.strokeStyle='#17191f';for(let i=0;i<12;i++){const a=i*Math.PI/6;c.lineWidth=i%3?.05:.11;c.beginPath();c.moveTo(X+R*.80*Math.sin(a),Y-R*.80*Math.cos(a));c.lineTo(X+R*.93*Math.sin(a),Y-R*.93*Math.cos(a));c.stroke()}for(const [t,l,b] of [[9.25/12,.52,.11],[.25,.78,.075]]){c.lineWidth=b;c.beginPath();c.moveTo(X,Y);c.lineTo(X+R*l*Math.sin(t*2*Math.PI),Y-R*l*Math.cos(t*2*Math.PI));c.stroke()}}
  // The front of the boxes: violet with the word in it, small.

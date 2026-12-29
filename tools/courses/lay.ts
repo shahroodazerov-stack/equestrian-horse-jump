@@ -10,15 +10,15 @@ import {draw,joined,placed,stations,type Design,type Drawn} from '../../content/
 import {whole} from '../../content/distances'
 import {drawnFor,inside,roomAt} from '../../content/small'
 import plans from '../../content/drawn-plans.json'
-import {measured} from './measured'
+import {measured,type Measured} from './measured'
 
 const {abs,max,min,hypot,PI,exp,round}=Math
 // How short one may turn and how many metres one has to see a fence, before it costs. A horse goes clear out of
 // eight metres. Out of six he does as well, with a rider who has done it before.
-const turn=10,see=10
+const usual_:[number,number]=[10,10]
 const indexOf=(c:Course)=>{let k=0;return c.g.map((g,i)=>{if(!i)return 0;let best=k,least=Infinity;for(let j=k;j<c.route.length;j++){const d=len(c.route[j],g.p);if(d<least-1e-9){least=d;best=j}if(least<.01&&d>3)break}return k=best})}
 export function judge(c:Course,d:Design,p:Drawn){
- const m=measured[d.id]??free,ring=drawnFor(d.id)!,why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v},wide=(d.wide??3.6)/2,foot=wide+.8,apart=ring.isles?4.6:3.1
+ const m=measured[d.id]??free,[turn,see]=m.kind??usual_,ring=drawnFor(d.id)!,why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v},wide=(d.wide??3.6)/2,foot=wide+.8,apart=ring.isles?4.6:3.1
  // How far each fence stands from where it stood, and how much it is turned.
  const jumps=c.g.slice(1,-1);if(m.at.length)jumps.forEach((g,i)=>{const at=m.at[i];if(!at)return;const q:P=[g.p[0]+g.d[0]*g.l/2,g.p[1]+g.d[1]*g.l/2],off=len(q,[at[0],-at[1]]);add('place',.4*max(0,off-.5)**2+.4*off);const a=Math.atan2(g.d[0],g.d[1])*180/PI,t=abs(((a-at[2])%360+540)%360-180);add('angle',.02*max(0,t-4)**2)})
  const route=c.route,step=.45,at=indexOf(c)
@@ -48,7 +48,7 @@ export function judge(c:Course,d:Design,p:Drawn){
  return {cost:Object.values(why).reduce((a,b)=>a+b,0),why}
 }
 const pick=(id:string)=>designs[Number(/\d+/.exec(id)![0])%100].find(q=>q.id===id)!
-const free={at:[] as [number,number,number][],rail:3,begin:[12,7] as [number,number]}
+const free:Measured={at:[],rail:3,begin:[12,7]}
 // With a plan to begin from it only tidies up: small moves, and nothing changes places.
 export function solve(id:string,seed:number,tries=30000,from?:Drawn){
  // Round a hedge or a pond the last turn may lie far in front of the fence.

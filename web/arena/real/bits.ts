@@ -14,10 +14,10 @@ const {PI,atan2,cos,floor,hypot,max,round,sin}=Math
 // A lamp under a roof: it burns in the evening and is a grey box by day.
 export const glow=(s:Stage,k:Work,x:number,y:number,z:number,w:number,h:number,d:number)=>{s.night||s.evening?lamp(k.glass,x,y,z,w,h,d):k.b.slab(paint('fibre',0xdfe2df),x,y,z,w,h,d,'t')}
 // A cloth on a pole, blown out to one side.
-export function flying(k:Work,team:string,x:number,y0:number,z:number,h:number,wind:readonly [number,number],size=1.55,lean:readonly [number,number]=[0,0],force=.66+.12*lot([x,y0,z],2)){
+export function flying(k:Work,team:string,x:number,y0:number,z:number,h:number,wind:readonly [number,number],size=1.55,lean:readonly [number,number]=[0,0],force=.66+.12*lot([x,y0,z],2),art?:(c:CanvasRenderingContext2D)=>void){
  const top:P3=[x+lean[0]*h,y0+h,z+lean[1]*h],thick=h>7?.05:.03;k.b.pipe(P.zinc(),[[x,y0,z],top],thick,k.low?4:6,thick*.64)
  if(!k.low)k.b.turn(P.zinc(),top[0],top[2],[[0,top[1]-.02],[thick*1.4,top[1]],[thick*1.4,top[1]+.04],[0,top[1]+.06]],7)
- k.fly?.({at:[top[0]+wind[0]*thick,top[1]-.06,top[2]+wind[1]*thick],w:size,h:size*.62,team,dir:atan2(wind[1],wind[0]),force})
+ k.fly?.({at:[top[0]+wind[0]*thick,top[1]-.06,top[2]+wind[1]*thick],w:size,h:size*.62,team,dir:atan2(wind[1],wind[0]),force,art})
 }
 // Rooms behind glass on any face: lounge() of the kit stands along x only.
 export function rooms(k:Work,f:Face,u0:number,u1:number,v:number,h:number,o:number,bay:number,frame:number,mullion=.09,pane=0x2c3a42){
@@ -26,11 +26,23 @@ export function rooms(k:Work,f:Face,u0:number,u1:number,v:number,h:number,o:numb
  for(let i=0;i<=n;i++)f.box(m,u0+i*d-mullion/2,u0+i*d+mullion/2,v,v+h,o-.02,o+.08,'ktb');for(const y of [v,v+h-.07])f.box(m,u0,u1,y,y+.07,o-.02,o+.08,'k')
 }
 // A round table with a white cloth, a folding chair, a parasol.
-export const table=(s:Stage,at:readonly At[],top=0xeceae2)=>stamp(s,'Tables',b=>{b.turn(paint('canvas',top),0,0,[[.60,.18],[.62,.72],[.62,.75],[0,.75]],s.low?8:14);b.turn(paint('steel',0x5a5f60),0,0,[[.26,0],[.26,.03],[.04,.05],[.04,.7]],s.low?6:10)},at,{cast:false})
-export const chair=(s:Stage,at:readonly At[],c=0xe9e8e2)=>stamp(s,'Chairs',b=>{const m=paint('fibre',c);b.slab(m,0,.45,0,.42,.04,.42,'');b.slab(m,0,.70,-.20,.42,.40,.03,'');for(const u of [-.18,.18])for(const o of [-.18,.18])b.slab(m,u,.22,o,.03,.45,.03,'tb')},at,{cast:false})
+// open: how much sky one sees where it stands. Under the roof of a stand a white cloth without it was the lightest thing in the ring.
+export const table=(s:Stage,at:readonly At[],top=0xeceae2,open?:(x:number,y:number,z:number)=>number)=>stamp(s,'Tables',b=>{b.turn(paint('canvas',top),0,0,[[.60,.18],[.62,.72],[.62,.75],[0,.75]],s.low?8:14);b.turn(paint('steel',0x5a5f60),0,0,[[.26,0],[.26,.03],[.04,.05],[.04,.7]],s.low?6:10)},at,{cast:false,open})
+export const chair=(s:Stage,at:readonly At[],c=0xe9e8e2,open?:(x:number,y:number,z:number)=>number)=>stamp(s,'Chairs',b=>{const m=paint('fibre',c);b.slab(m,0,.45,0,.42,.04,.42,'');b.slab(m,0,.70,-.20,.42,.40,.03,'');for(const u of [-.18,.18])for(const o of [-.18,.18])b.slab(m,u,.22,o,.03,.45,.03,'tb')},at,{cast:false,open})
+// What people bring along to sit on a meadow: a seat of cloth that hangs in a frame of thin tubes, crossed on all four sides, with straps for the arms.
+export const campChairs=(s:Stage,at:readonly At[],open?:(x:number,y:number,z:number)=>number)=>stamp(s,'Camp chairs',b=>{
+ const m=paint('canvas',0xf2f2f0),t=paint('steel',0x6c6e70),w=.27,k=s.low?3:5,q=(x:number,y:number,z:number):P3=>[x,y,z]
+ for(const [a,c] of [[[-w,0,.24],[w,.40,.22]],[[w,0,.24],[-w,.40,.22]],[[-w,0,-.24],[w,.42,-.22]],[[w,0,-.24],[-w,.42,-.22]],[[-w,0,.24],[-w,.42,-.22]],[[-w,0,-.24],[-w,.60,.24]],[[w,0,.24],[w,.42,-.22]],[[w,0,-.24],[w,.60,.24]]] as const)b.pipe(t,[q(a[0],a[1],a[2]),q(c[0],c[1],c[2])],.0085,k)
+ for(const e of [-1,1]){b.pipe(t,[[e*w,.30,-.24],[e*w,.90,-.33]],.0095,k);b.leaf(m,[e*(w-.035),.605,.25],[e*(w+.035),.605,.25],[e*(w+.035),.63,-.28],[e*(w-.035),.63,-.28])}
+ // The seat sags under whoever has sat in it all day, the back between its two poles.
+ const seat=(u:number,v:number):P3=>[u*w,.405-.045*(1-u*u)*(1-v*v)+.012*v,.23*v],rest=(u:number,v:number):P3=>[u*w,.40+.49*v,-.245-.085*v-.05*(1-u*u)*(1-.5*v)],n=s.low?1:4
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=-1+2*i/n,c=a+2/n,d=-1+2*j/n,e=d+2/n;b.leaf(m,seat(a,e),seat(c,e),seat(c,d),seat(a,d));b.leaf(m,rest(a,j/n),rest(c,j/n),rest(c,(j+1)/n),rest(a,(j+1)/n))}},at,{open,cast:false})
 export const parasol=(s:Stage,at:readonly At[],r=1.35,n=8)=>stamp(s,'Parasols',b=>{const c=paint('canvas',0xffffff);b.pipe(paint('timber',0xcbb58a),[[0,0,0],[0,2.62,0]],.022,6);for(let i=0;i<n;i++){const a=i*2*PI/n,e=(i+1)*2*PI/n,p=(w:number,y:number,q=r):P3=>[q*sin(w),y,q*cos(w)];b.leaf(c,p(a,2.08),p(e,2.08),[0,2.6,0],[0,2.6,0]);b.leaf(c,p(a,1.94),p(e,1.94),p(e,2.08),p(a,2.08))}},at)
 // Letters in the seats: twelve rows of eight places, laid over a block of stand. u runs along it, v up, both from 0 to 1.
 const glyphs:Record<string,string>={
+ A:'00011000 00111100 00111100 01100110 01100110 01100110 11000011 11111111 11111111 11000011 11000011 11000011',
+ E:'11111111 11111111 11000000 11000000 11000000 11111100 11111100 11000000 11000000 11000000 11111111 11111111',
+ N:'11000011 11100011 11110011 11110011 11011011 11011011 11001111 11001111 11000111 11000111 11000011 11000011',
  R:'11111100 11111110 11000111 11000011 11000111 11111110 11111100 11011100 11001110 11000111 11000011 11000011',
  D:'11111100 11111110 11000111 11000011 11000011 11000011 11000011 11000011 11000011 11000111 11111110 11111100',
  S:'00111110 01111111 11100011 11100000 11110000 01111100 00111110 00001111 00000111 11000111 11111110 01111100'

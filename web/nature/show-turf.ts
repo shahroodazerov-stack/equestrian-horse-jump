@@ -24,31 +24,39 @@ export type Turf={green:[number,number,number],pale:[number,number,number],dry:n
  // Where forty horses have gone before this one, see treads.ts.
  tread?:T.Texture,
  // The ground under the roots where it is no brown garden soil: how much more red, green and blue it gives back.
- earth?:readonly [number,number,number]}
+ earth?:readonly [number,number,number],
+ // How much of the light and dark between the bunches is left some metres away: 1 all of it. Lawns that are watered at night and lit from four masts
+ // lie there like cloth in photographs.
+ calm?:number}
 const row=(green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number):Turf=>({green,pale,dry,nap,gang,lumps,cross,worn})
 const plots:Record<string,Turf>={
  //              green              pale              dry  nap  gang lump cross worn
  athens:    row([.122,.182,.032],[.182,.206,.050],.20,.06,.12,.32,.03,.42),
  // The banks beside that lawn, where nobody waters: straw with some green low down.
  markopoulo:row([.150,.150,.052],[.300,.246,.126],.62,.05,.10,.42,.03,.60),
- aachen:    row([.088,.156,.030],[.136,.182,.044],.16,.27,.34,.14,.12,.60),
- calgary:   row([.078,.150,.050],[.116,.176,.064],.07,.29,.34,.18,.16,.55),
- dublin:    row([.080,.150,.055],[.116,.174,.067],.05,.26,.30,.19,.16,.55),
- rome:      {...row([.103,.169,.057],[.132,.194,.068],.08,.20,.16,.20,.10,.36),round:[33,-71,27.98]},
- hickstead: row([.094,.178,.049],[.128,.204,.056],.02,.26,.20,.13,.10,.18),
+ // Cut every morning and rolled: under its low sun the tufts are a fine grain in the photographs (0417, 0285), no waves.
+ aachen:    {...row([.091,.158,.040],[.137,.188,.058],.05,.15,.30,.08,.10,.26),calm:.25},
+ calgary:   row([.078,.150,.050],[.116,.176,.064],.05,.27,.34,.14,.08,.50),
+ dublin:    row([.074,.139,.051],[.108,.162,.063],.05,.09,.16,.19,.05,.55),
+ // Late May after a warm fortnight: yellow green, no two square metres alike, pale where it drains, with thin places round every fence.
+ // Its far half stands a good deal lighter than what is at the photographer's feet: at that angle one sees nothing but the tips.
+ rome:      {...row([.139,.243,.093],[.210,.279,.125],.26,.20,.16,.44,.10,.52),round:[33,-71,27.98]},
+ hickstead: row([.094,.178,.049],[.186,.226,.092],.20,.11,.42,.22,.07,.26),
  // Old turf of a racecourse on chalk. What is worn goes to straw and white dust, not to mud (light/lawn.ts dyes it dry).
  // It is ridden on in the middle of July: in the median of 117 photographs red stands level with green (0.98),
  // straw with green in the hollows.
  chantilly: {...row([.152,.203,.087],[.292,.280,.165],.44,.10,.20,.36,.06,.46),earth:[1.05,1.85,1.35]},
- labaule:   {...row([.135,.215,.064],[.226,.258,.112],.20,.12,.20,.26,.06,.24),earth:[1.02,1.75,1.10]},
- hamburg:   row([.102,.175,.048],[.143,.190,.052],.16,.16,.22,.27,.12,.70),
- stgallen:  row([.100,.198,.057],[.136,.216,.063],.12,.14,.16,.28,.10,.65),
+ // Fresh after the rain of May, never without water in the week of the show: with the sun behind it the blades let its light through.
+ labaule:   {...row([.097,.186,.063],[.145,.228,.091],.05,.08,.12,.24,.03,.28),earth:[1,1.35,1]},
+ hamburg:   {...row([.102,.175,.048],[.143,.190,.052],.16,.16,.22,.27,.12,1.15),earth:[1.45,1.42,1.55]},
+ stgallen:  row([.098,.192,.055],[.184,.207,.074],.22,.14,.18,.20,.10,.48),
  rotterdam: row([.081,.148,.065],[.123,.170,.077],.10,.17,.30,.24,.10,.55),
- falsterbo: row([.172,.238,.062],[.248,.262,.099],.33,.20,.12,.22,.06,.95),
- cascais:   row([.112,.168,.050],[.168,.198,.080],.20,.15,.22,.14,.12,.14),
- vejer:     row([.091,.143,.024],[.152,.170,.042],.13,.20,.18,.22,.08,.36),
+ // Under a hand of grass the whole spit is blown sand: what a hoof turns up there is grey and light.
+ falsterbo: {...row([.166,.240,.061],[.240,.264,.096],.33,.20,.12,.22,.06,.95),calm:.62,earth:[2.1,2.2,2.35]},
+ cascais:   {...row([.114,.171,.058],[.146,.189,.079],.14,.15,.20,.14,.12,.14),calm:.27},
+ vejer:     {...row([.091,.143,.024],[.152,.170,.042],.13,.20,.18,.22,.08,.36),calm:.6},
  // Watered every night and cut every morning: a light, yellow green, and the only ring where one counts the stripes from the saddle.
- mexico:    row([.110,.176,.050],[.144,.192,.068],.05,.40,.22,.05,.02,.50),
+ mexico:    row([.098,.168,.036],[.138,.188,.050],.07,.20,.22,.12,.05,.36),
  // Kikuyu of western Sydney in September, mown by a tractor: olive, dry at the tips. It lies round the sand, not under it.
  sydney:    row([.104,.150,.052],[.170,.182,.082],.34,.05,.10,.40,.04,.20),
  barcelona: row([.099,.154,.061],[.161,.178,.088],.28,.18,.34,.18,.12,.55),
@@ -61,7 +69,7 @@ export const turfAt=(place?:string):Turf=>plots[place??'']??plots.aachen
 // Two numbers that everybody who draws the sward needs, besides the mower.
 export const turfUniforms=(t:Turf,mower:T.Vector4,sun:T.Vector3)=>({
  ...swardUniforms,turfTread:{value:t.tread??null}, mower:{value:mower},turfHalf:{value:t.round?new T.Vector4(...t.round,2):new T.Vector4(...(t.half??[0,0]),t.mid??0,t.open?0:1)},turfGreen:{value:new T.Vector3(...t.green)},turfPale:{value:new T.Vector3(...t.pale)},
- turfWay:{value:new T.Vector4(t.nap,t.gang,t.lumps,t.dry)},turfEarth:{value:new T.Vector3(...(t.earth??[1,1,1]))},turfSun:{value:new T.Vector3(sun.x,sun.z,t.cross).multiply(new T.Vector3(1/sun.length(),1/sun.length(),1))}
+ turfWay:{value:new T.Vector4(t.nap,t.gang,t.lumps,t.dry)},turfEarth:{value:new T.Vector3(...(t.earth??[1,1,1]))},turfCalm:{value:t.calm??1},turfSun:{value:new T.Vector3(sun.x,sun.z,t.cross).multiply(new T.Vector3(1/sun.length(),1/sun.length(),1))}
 })
 // The lawn itself is a photograph of nothing: tools/assets/sward grows a piece of it leaf by leaf and writes down what
 // lies on top. `leafAt` lays that piece out over the ring, near by with the depth between the leaves, and farther off at
@@ -137,7 +145,7 @@ export const leafShader=(low:boolean)=>`
  vec3 leafTint(float g){float t=clamp(g-1.,-.55,.8);return vec3(1.+.05*t,1.,1.+.62*t);}
 `
 export const turfShader=`
- uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun,turfEarth;uniform vec4 turfHalf;
+ uniform float turfCalm;uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun,turfEarth;uniform vec4 turfHalf;
  uniform sampler2D swardMap,swardLean,swardWide;
  // Clouds of every size, 51 m wide before they repeat. A blade asks at its root, the ground by its pixel.
  #ifdef STANDS_
@@ -189,9 +197,10 @@ export const turfShader=`
   float side=layAt(at,fine)*(.86*dot(eye.xy,layDir)+.19*dot(turfSun.xy,layDir))*turfWay.x;
   // A leaf lets a third of the light through. Against the sun one sees that, and the sward glows
   // yellow-green; with the sun in one's back it is flat and greyer.
+  // The thick mat in Rome (warm-season grass, mown very short) hardly lets any through: seen against the sun it stays a plain green.
   float against=clamp(-1.25*dot(eye.xy,turfSun.xy),-1.,1.);
   if(turfHalf.w>1.5)side-=.105*ringsAt(at);
-  return (vec3(1.)-side*vec3(1.12,.94,.98))*mix(vec3(1.),vec3(1.10,.96,.72),.55*layTurn)*mix(vec3(1.),against>0.?vec3(1.34,1.22,.78):vec3(.95,.96,1.05),abs(against));
+  return (vec3(1.)-side*vec3(1.12,.94,.98))*mix(vec3(1.),vec3(1.10,.96,.72),.55*layTurn)*mix(vec3(1.),against>0.?(turfHalf.w>1.5?vec3(.98,1.10,.96):vec3(1.34,1.22,.78)):vec3(.95,.96,1.05),abs(against));
  }
  // The colour of the sward. ring is the map of the ring over its paint: how light
  // it is there, shadows and all, and how far horses have turned it from green.

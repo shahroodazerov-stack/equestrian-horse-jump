@@ -16,7 +16,7 @@ export function steam(k:Kit,l:Light){
     vec3 a=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]));float s=sin(turn),e=cos(turn);vec2 k=mat2(e,s,-s,e)*corner;
     vP=p;q=corner;of=vec4(age,own.y*17.+own.z,own.w,corner.y*.5+.5);gl_Position=projectionMatrix*viewMatrix*vec4(p+(a*k.x+vec3(0.,1.,0.)*k.y)*r,1.);
    }`,
-  fragmentShader:`varying vec2 q;varying vec3 vP;varying vec4 of;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,damp,lamps,dusk;uniform vec3 sun,key,air;
+  fragmentShader:`varying vec2 q;varying vec3 vP;varying vec4 of;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,damp,lamps,dusk,smog;uniform vec3 sun,key,air;
    ${dice}${heavens}${halo}${veil}
    void main(){
     float r=dot(q,q),n=ns(q*1.7+of.y)*.65+ns(q*4.1+of.y*2.)*.35,a=smoothstep(1.,.1,r+.75*(n-.45))*smoothstep(0.,.06,of.x)*pow(1.-of.x,1.6)*.46;if(a<.004)discard;

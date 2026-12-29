@@ -1,5 +1,6 @@
 // A place that builds its whole ring itself (web/arena/real/stage.ts). This does for it what
 // stands.ts does for the others once their stands are up: seats and guests, screens, shade and light.
+import {blowing} from '../arena/surfaces'
 import {islandDiscs} from '../arena/real/islands'
 import * as T from 'three'
 import {stops} from '../../content/circuit'
@@ -22,6 +23,7 @@ import {group} from '../mesh'
 import {terraces,type Bay,type Patron} from '../terrace'
 import {outside} from '../arena/glance'
 import {illumination} from './illumination'
+import {spotFor} from '../light/places'
 import {cells,instances,plane} from './kit'
 // The air between the stands and the light that comes back from them only need to know the large
 // faces. They are gathered here once, in metres of the world, and thrown away afterwards.
@@ -47,7 +49,7 @@ function bulk(root:T.Group){
 export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:Plant[]=[]){
  const site=c.circuit!.site,stop=stops[site],floor=floorOf(c),lit=illumination(c),guests:Patron[]=[],bays:Bay[]=[],chairs:number[][]=[],root=group(sc)
  root.name='Arena'
- const stage:Stage={sc,root,c,site,floor,low,rich,night:!!c.night,evening:c.circuit?.hour==='evening',sun:lit.sun,guests,chairs,bays,flown:[]}
+ const stage:Stage={sc,root,c,site,floor,low,rich,night:!!c.night,evening:c.circuit?.hour==='evening',sun:lit.sun,guests,chairs,bays,flown:[],moves:[]}
  const work=settings[stop.place??stop.hall??stop.scene]?.whole?.(stage)
  const built:Built=(work&&'next' in work?yield* work:work)||{}
  yield
@@ -55,7 +57,8 @@ export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:
  const wind=fly(sc,stage.flown,{low})
  switchOn(sc,c.night)
  const large=bulk(root),{cover}=galleryShade([root,large],lit.sun,lit.soft,c.night,low)
- if(rich&&!c.night&&lit.sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(lit,cover,crowns,c.circuit?.hour==='evening')
+ // White air stays white with a low sun in it: what lies before the far stand in the photographs of Aachen is grey, not copper.
+ if(rich&&!c.night&&lit.sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(spotFor(c)?.rig?.milky?{...lit,key:0xfff4dc,sky:0xf1f4ea}:lit,cover,crowns,c.circuit?.hour==='evening')
  yield
  const {indirect}=galleryBounce([root,large],{...lit,site,sand:!!c.circuit?.sand,night:c.night,low,cover},rich?arenaLight(site,c.night):undefined)
  yield
@@ -70,5 +73,5 @@ export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:
  if(!c.night&&photographed(c))outside(sc,floor)
  const {mat,draw,tune}=built.board??ledWall(c)
  for(const {x,y,z,yaw,w,h} of built.screens??[]){const at=group(sc,x,y,z);at.rotation.y=yaw;const p=plane(at,mat,w,h,0,0,0);tune(p)}
- return {indirect,seating:(s:Float32Array)=>flags?.(s),weather:built.seldom,step:(s:Float32Array)=>{built.step?.(s);wind(s[0]/120)},board:built.screens?.length?draw:()=>{},relay:undefined,show:built.show}
+ return {indirect,seating:(s:Float32Array)=>flags?.(s),weather:built.seldom,step:(s:Float32Array)=>{built.step?.(s);wind(s[0]/120);blowing(s[0]/120);for(const go of stage.moves!)go(s[0]/120)},board:built.screens?.length?draw:()=>{},relay:undefined,show:built.show}
 }

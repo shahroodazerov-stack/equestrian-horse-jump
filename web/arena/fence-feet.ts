@@ -2,7 +2,7 @@
 // one behind and outside, boxes in front, something low that comes round the upright. Pure,
 // because the planting and the ways through the ring both ask.
 import {design} from './fence-style'
-import type {Course,Gate} from '../../content/courses'
+import {wayIn,type Course,type Gate} from '../../content/courses'
 import {floorOf,open} from '../../content/small'
 const {hypot,atan2,min,max,abs,sin,PI}=Math
 // What stands there. `low` stays under the knee: it is the only one
@@ -10,7 +10,7 @@ const {hypot,atan2,min,max,abs,sin,PI}=Math
 // Loose ones: `bush` is an arm's length wide, `stems` stand high and lean, `spill` hangs over its box.
 export type Role='tall'|'shrub'|'mass'|'low'|'ball'|'filler'|'bush'|'stems'|'spill'
 // `load` is the load of the nursery it came with, else the number of the fence says so.
-export type Plant={g:Gate,side:number,role:Role,x:number,v:number,yaw:number,size:number,tone:number,out:number,z:number,load?:number,up?:number}
+export type Plant={g:Gate,side:number,role:Role,x:number,v:number,yaw:number,size:number,tone:number,out:number,z:number,load?:number,up?:number,under?:true}
 export type Foot={g:Gate,side:number,x:number,v:number,plants:Plant[]}
 // How far each reaches from its middle, in metres at size 1, and half the length of the boxes.
 export const reach:Record<Role,number>={tall:.30,shrub:.34,mass:.19,low:.17,ball:.27,filler:.27,bush:.50,stems:.33,spill:.22}
@@ -84,8 +84,9 @@ const pans:Slot[][]=[
  [['shrub',.64,.60,1.12],['tall',1.42,.34,1.10],['stems',.62,-.66,1.02],['shrub',1.34,-.62,.92]],
  [['stems',.60,.58,1.06],['stems',1.34,.54,1.14],['shrub',1.90,.02,.9],['ball',.44,-.60,1.04],['tall',1.16,-.52,1.06]]
 ]
-// Barcelona: at each foot one long tray of one colour, turned a little to the rider, a second of the same behind the wing, green at its side.
-const nursery=[31],beds:Slot[][]=(['mass','spill','shrub','stems'] as const).map((a,i):Slot[]=>[[a,.66,.72,1.24,.10-.06*i],['bush',1.52,.10-.12*i,1.04],[a,.74,-.70,1.10,-.08],['filler',1.42,.74,1.06],['filler',.30,-.62,.92],['tall',1.70,-.62,1.06],[a,1.62,.70,.86,.5]])
+// Barcelona, the final of 2025 (0246, 0259): four or five trays of one colour pushed together at each foot, so that it is one low bed as long as a
+// man, a fern in the middle of it, and nothing that is higher than the lowest pole.
+const nursery=[31],beds:Slot[][]=(['mass','spill','shrub','stems'] as const).map((a,i):Slot[]=>[[a,.60,.62,1.14,.06-.05*i],[a,1.56,.70,1.10,-.08+.04*i],[a,1.02,1.12,1.06,.10],['filler',1.08,.78,.96],[a,.68,-.70,1.10,-.08],[a,1.60,-.62,1.04,.12],[i%2?'tall':'filler',1.14,-.98,1.0]])
 // The grass shows are dressed by gardeners, not by a florist: at Aachen and Calgary one closed bank of flowers from the
 // upright outwards with shrubs over it, at St. Gallen a large bowl and little else, at Hickstead a few young firs.
 const banks:Slot[][]=[
@@ -148,24 +149,38 @@ const pots:Slot[][]=[
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
 // Metres ahead of a fence and to its right.
 export const across=(g:Gate,x:number,v:number):[number,number]=>{const a=x-g.p[0],b=v-g.p[1];return [a*g.d[0]+b*g.d[1],a*g.d[1]-b*g.d[0]]}
-const grounds:Partial<Record<number,Slot[][]>>={0:attic,24:heaps,25:groves,26:sparse,27:pots,11:banked,1:banks,2:banks,3:bowls,4:pans,10:firs,12:tubs,14:banks,16:bowls,19:sands,20:sands,21:sands,22:beds_,23:clubs},baskets:Slot[]=[['tall',.66,-.46,1.22],['shrub',1.44,.10,1.16]]
+// Port Hercule (0059, 0062, 0119): big white tubs that touch, a red one beside a white one before the foot of the wing and a clipped tree out
+// of their middle, never a single small pot.
+const port:Slot[][]=[
+ [['shrub',.46,.64,1.24],['tall',.82,.30,1.02],['filler',.96,.78,1.18],['shrub',1.38,.44,1.18],['low',-.20,.62,.98],['filler',.20,-.60,.9]],
+ [['filler',.44,.62,1.26],['tall',.72,.16,1.05],['shrub',1.00,.62,1.20],['filler',1.46,.28,1.14],['low',-.21,.62,.96],['stems',.44,-.62,1.0]],
+ [['shrub',.50,.58,1.28],['shrub',.98,.74,1.18],['tall',1.30,.20,1.06],['filler',1.64,.66,1.14],['low',-.20,.62,.98],['filler',.52,-.62,1]],
+ [['filler',.42,.60,1.22],['shrub',.88,.46,1.26],['filler',1.32,.70,1.16],['tall',1.12,-.30,1.02],['low',-.23,.62,.9],['filler',.10,-.60,.8]]
+]
+const grounds:Partial<Record<number,Slot[][]>>={6:port,0:attic,24:heaps,25:groves,26:sparse,27:pots,11:banked,1:banks,2:banks,3:bowls,4:pans,10:firs,12:tubs,14:banks,16:bowls,19:sands,20:sands,21:sands,22:beds_,23:clubs},baskets:Slot[]=[['tall',.66,-.46,1.22],['shrub',1.44,.10,1.16]]
 export function feetOf(c:Course):Foot[]{
- const jumps=c.g.filter(g=>g.k===1||g.k===2),floor=floorOf(c),site=c.circuit?.site??0,out:Foot[]=[],set:Plant[]=[]
+ const jumps=c.g.filter(g=>g.k===1||g.k===2),floor=floorOf(c),site=c.circuit?.site??0,out:Foot[]=[],set:Plant[]=[],way=[...c.route,...wayIn(c)]
  const free=(g:Gate,x:number,v:number,r:number,low:boolean)=>open(floor,x,-v)>r+.55
-  &&!c.route.some(p=>hypot(x-p[0],v-p[1])<r+(low||floor.tight?1.18:1.46))
+  &&!way.some(p=>hypot(x-p[0],v-p[1])<r+(low||floor.tight?1.18:1.46))
   &&!c.g.some(o=>{
    if(o===g)return false
    const [a,s]=across(o,x,v),wide=abs(s)-o.w/2,to=o.l??0
+   // Between the two flags of the start and the finish there is only the line; at a flag itself nobody sets a tub.
+   if(floor.tight&&!o.k&&abs(across(g,x,v)[1])-g.w/2+r<1.2)return abs(wide)<.5+r&&abs(a)<.7+r
    // In a narrow ring one fence stands before the next at five metres. What is no wider than its own wing takes nothing more from the way.
    if(floor.tight&&o.k&&abs(across(g,x,v)[1])-g.w/2+r<1.2)return wide<1.9+r&&a>-1.3-r&&a<to+1.3+r
    // Its own wings and what stands at them, and the way to it and from it.
    return o.k?wide<1.9+r&&a>-1.3-r&&a<to+1.3+r||wide<.35+r&&a>-9&&a<to+7:wide<1.9+r&&a>-1.6-r&&a<1.6+r||wide<.4+r&&abs(a)<6
   })
   &&!set.some(o=>o.g!==g&&hypot(o.x-x,o.v-v)<r+reach[o.role]*o.size+.3)
+ // Monaco, final of 2023: before an upright of plain poles three tubs of red ginger stand between the wings, their leaves reach through it.
+ const beneath=(g:Gate,own:number)=>{const d=design(c,g);if(site!==6||!floor.tight||g.k!==1||g.l||!d||d.hung.length||d.room||d.level<1.12||d.level-(d.rails-1)*.305<.6)return []
+  return [-.27,.02,.30].map((t,i):Plant=>{const e=t*g.w+.10*(dice(own,i,3)-.5),z=-.27-.08*dice(own,i,4);return {g,side:t<0?-1:1,role:'tall',x:g.p[0]+e*g.d[1]+z*g.d[0],v:g.p[1]-e*g.d[0]+z*g.d[1],yaw:6.28*dice(own,i,5),size:.64+.09*dice(own,i,6),tone:dice(own,i,7),out:abs(e)-g.w/2,z,load:1,under:true}})}
  const plans=nursery.includes(site)?beds:grounds[site]??(clips.includes(site)?cut:loose),many=plans.length
  for(const g of jumps){
   const first=g.num===1&&g.part<2,sponsor=design(c,g)?.kind==='sign'||g===jumps[jumps.length-1],pool=g.k===2,own=g.num*5+site*3
   // The parts of a combination share one choice, and its later parts are thinner: there the eye wants poles.
+  const rail=beneath(g,own);if(rail.length)out.push({g,side:0,x:g.p[0],v:g.p[1],plants:rail})
   const big=!pool&&design(c,g)?.giant,woven=site===0&&design(c,g)?.own===3,plan=woven?baskets:pool?site===24?heapWater:water:plans[own%many],rich=first||sponsor?3:pool?1:g.part>1?0:1
   for(const side of [-1,1]){
    const seed=own+g.part*.37+(side>0?.5:0),slots=woven||pool&&!nursery.includes(site)?plan:pool?beds[3]:nursery.includes(site)||side>0===(own%3>0)?plan:plans[(own+1+(g.num&1))%many],more=rich+(dice(seed,site,1)<.4?1:0)-(dice(seed,site,2)<.35?1:0),plants:Plant[]=[]
@@ -189,7 +204,7 @@ export function feetOf(c:Course):Foot[]{
     if(far+h+r>outmost)return
     if(!(h?[-h,0,h]:[0]).every(e=>{const [x,v]=at(e);return free(g,x,v,r,role==='low')}))return
     const [x,v]=at(0);if(plants.some(p=>hypot(p.x-x,p.v-v)<.62*min(r+reach[p.role]*p.size,.6)))return
-    plants.push({g,side,role,x,v,yaw:atan2(-g.d[0],g.d[1])+turn+(h?0:PI*2*q(5)),size:s,tone:q(6),out:far,z:deep})
+    plants.push({g,side,role,x,v,yaw:atan2(-g.d[0],g.d[1])+turn+(h||site===22&&(role==='bush'||role==='shrub')?0:PI*2*q(5)),size:s,tone:q(6),out:far,z:deep})
    }
    slots.slice(0,5+more).forEach(put);if(floor.tight&&!pool&&plants.filter(p=>p.out+reach[p.role]*p.size<1.15).length<2)small.forEach((s,i)=>{if(plants.length<4)put(s,30+i)})
    // Along a spread stands one more, between the two planes.
@@ -197,7 +212,7 @@ export function feetOf(c:Course):Foot[]{
    if(!plants.length)continue
    const X=side*(g.w/2+middle),e=[g.p[0]+X*g.d[1],g.p[1]-X*g.d[0]]
    // The ground the group takes as a whole. Where the track runs by too close only what stands under the wing stays.
-   const clear=!c.route.some(p=>hypot(e[0]-p[0],e[1]-p[1])<2.8)&&!out.some(o=>hypot(o.x-e[0],o.v-e[1])<2.42)
+   const clear=!way.some(p=>hypot(e[0]-p[0],e[1]-p[1])<2.8)&&!out.some(o=>hypot(o.x-e[0],o.v-e[1])<2.42)
    const left=clear?plants:plants.filter(p=>p.out+reach[p.role]*p.size<1.15)
    if(!left.length)continue
    set.push(...left);out.push({g,side,x:e[0],v:e[1],plants:left})

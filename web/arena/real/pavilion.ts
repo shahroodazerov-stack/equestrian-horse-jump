@@ -16,12 +16,14 @@ import type {Works} from './works'
 const {abs,sin,cos,PI,max,min,round,exp}=Math
 export const cloth=(c=0xf3f3ef)=>paint('canvas',c),alloy=()=>paint('zinc',0xc3c8cb),white=()=>paint('steel',0xeff0ec)
 // The same cloth from below, and the walls from within: little of the sun comes through, so that from the ring a tent is a dark room with people in it.
-const lining=()=>paint('canvas',0x9a9b96),within=()=>paint('fibre',0xc4c5c0)
+export const lining=(c=0x9a9b96)=>paint('canvas',c),within=(c=0xc4c5c0)=>paint('fibre',c)
 // open: nothing. rail: a railing. white: closed cloth. window: cloth with a clear window. glass: panes from the floor.
 // room: panes with a lit room behind. knee: white to the hip, open above it.
 export type Side='open'|'rail'|'white'|'window'|'glass'|'room'|'knee'
 export type Tent={
  x:number,z:number,yaw:number,long:number,wide:number,eave:number,rise:number,shape?:'gable'|'arch',
+ // Cloth that keeps the light out has a dark inside, and a tent lined with it is a black room with people at its edge.
+ inner?:number,
  bay?:number,ground?:number,floor?:number,skirt?:number,deck?:number,
  // Front, the end at +u, back, the end at -u.
  sides?:readonly [Side,Side,Side,Side],
@@ -29,7 +31,8 @@ export type Tent={
  gable?:readonly [('white'|'glass'|'open')?,('white'|'glass'|'open')?],sign?:{end:1|-1,text:string,h:number,wide:number,face:string,ink:string,up?:number,draw?:(c:CanvasRenderingContext2D,w:number,h:number)=>void}[],
  // tones: cloths of different age, one picked for every bay and slope of the roof. tied: a pair of white curtains at every post of the front.
  // folds: how deep the creases are that run from every post up the cloth, 1 a tent that has stood for a week. Only for tents one rides past.
- folds?:number,
+ // welds: the lengths of cloth one bay is made of, lapped a hand wide where they are welded, the purlins that show through it and the grey valance under the eave.
+ folds?:number,welds?:boolean,
  roof?:number,tones?:readonly number[],tied?:boolean,under?:boolean,over?:number,blocks?:boolean,doors?:number,rail?:number
 }
 // Height of the cloth over the eave, across the tent from -1 to 1.
@@ -41,8 +44,21 @@ export function pavilion(k:Works,p:Tent){
  const sides=p.sides??['white','white','white','white'],arch=p.shape==='arch'
  // The roof. Between two frames the cloth lies a hand lower, and every frame shows as a seam.
  const F=low?0:p.folds??0,sag=low?0:.05*(1+.5*F),nu=low?n:n*(F?22:4),skin=(from:number,to:number,rows:number)=>{
-  const P=(u:number,v:number):P3=>{const t=from+(to-from)*v,q=u*n,i=Math.floor(min(q,n-1e-6)),s=q-i,d=sag*sin(PI*s)**.8*(1-t**4)+(F?crease(i,s,t,F):0);return f.at(-L-over+(2*L+2*over)*u,E+h(min(1,abs(t)))-(abs(t)>1?(abs(t)-1)*p.rise*(arch?1.6:1):0)-d,W*t)}
-  const old=p.tones?.map(c=>cloth(c));membrane(b,old?(u:number)=>old[Math.floor(lot([Math.floor(u*n*.9999),from>to?1:0,p.x+(from>0?3:0)],6)*old.length)]:C,P,nu,F?rows*3:rows);if(p.under??true)membrane(b,lining(),(u,v)=>P(1-u,v),low?n:n*4,rows)
+  const lie=(u:number,t:number,lift:number):P3=>{const q=u*n,i=Math.floor(min(q,n-1e-6)),s=q-i,d=sag*sin(PI*s)**.8*(1-t**4)+(F?crease(i,s,t,F):0);return f.at(-L-over+(2*L+2*over)*u,E+h(min(1,abs(t)))-(abs(t)>1?(abs(t)-1)*p.rise*(arch?1.6:1):0)-d+lift,W*t)},P=(u:number,v:number)=>lie(u,from+(to-from)*v,0)
+  const old=p.tones?.map(c=>cloth(c));membrane(b,old?(u:number)=>old[Math.floor(lot([Math.floor(u*n*.9999),from>to?1:0,p.x+(from>0?3:0)],6)*old.length)]:C,P,nu,F?rows*3:rows);if(p.under??true)membrane(b,lining(p.inner),(u,v)=>P(1-u,v),low?n:n*4,rows)
+  if(p.welds&&!low){
+   const q=from+to>0?1:-1,tone=(i:number,k:number)=>{const c=new T.Color(p.tones?p.tones[Math.floor(lot([i,from>to?1:0,p.x+(from>0?3:0)],6)*p.tones.length)]:p.roof??0xf3f3ef);return cloth(c.multiplyScalar(k).getHex())}
+   for(let i=0;i<n;i++){
+    // Two lengths of cloth to a bay, or three. The lap is double and a shade darker, and no bay has it where the next one has.
+    const strip=(s:number,w0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>{const s0=max(.03,min(.97,s+(a-.5)*w0/w));return lie((i+s0)/n,q>0?1-v:-v,.006)},1,rows*8),band=(t:number,h0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>lie((i+.03+.94*a)/n,t*q+(.5-v)*h0/W,.004),16,1)
+    strip(.5+.03*(lot([i,q+2,9],3)-.5),.07,.86)
+    for(const t of [.36,.70])band(t+.02*(lot([i,q+4,t],3)-.5),.09,.88);
+    // Where a purlin lies close under the cloth it takes the light from it: a broad stripe with soft edges.
+    for(const t of [.25,.5,.77])for(const [h0,k] of [[.52,.965],[.30,.94],[.16,.92]] as const)band(t,h0,k)
+   }
+   // The valance: a strip of the same cloth hung in the rail, grey because it faces the ground more than the sky.
+   const o=W+over,v0=E-over*p.rise/W;membrane(b,(u)=>tone(Math.floor((q>0?1-u:u)*n*.9999),.80),(u,v)=>{const x=-L-over+(2*L+2*over)*(q>0?1-u:u);return f.at(x,v0-.01-(.21+.035*abs(sin(x*PI/.42)))*v,q*(o+.012+.02*sin(x*5+v*2)*v))},n*24,2,true)
+  }
  }
  const edge=1+over/W
  if(arch)skin(edge,-edge,low?8:16);else{skin(edge,0,low?1:3);skin(0,-edge,low?1:3)}
@@ -54,7 +70,7 @@ export function pavilion(k:Works,p:Tent){
    f.box(A,u-.06,u+.06,0,E,s*W-(s>0?.2:0),s*W+(s<0?.2:0),'b')
    for(let j=0;j<m;j++)b.bar(A,at(u,s*(1-j/m),.17),at(u,s*(1-(j+1)/m),.17),.1,.2,false)
    if(!low){
-    for(let j=0;j<m;j++)b.bar(white(),at(u,s*(1-j/m),-.012),at(u,s*(1-(j+1)/m),-.012),.05,.03,false)
+    for(let j=0;j<m;j++)b.bar(p.welds?paint('zinc',0xa4abb0):white(),at(u,s*(1-j/m),-.012),at(u,s*(1-(j+1)/m),-.012),p.welds?.085:.05,.03,false)
     // Foot plate with its two pegs or bolts, and the strap that keeps the eave down.
     f.box(paint('zinc',0x9aa0a3),u-.16,u+.16,0,.02,s*W-.2,s*W+.2,'b');b.bar(paint('fibre',0x2b2e31),f.at(u,E-.2,s*(W-.22)),f.at(u,E-1.3,s*(W-.08)),.05,.006,false)
    }
@@ -71,7 +87,7 @@ export function pavilion(k:Works,p:Tent){
   for(let i=0;i<bays;i++){
    const a=-half+i*d+.07,c=a+d-.14,mid=(a+c)/2
    if(kind==='white'||kind==='window'){
-    g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(within(),g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))
+    g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(within(p.inner),g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))
     if(kind==='window'){
      // A clear window with a round head and welded bars, as every hired wall has it.
      const wv=min(1.35,(c-a)*.36),v0=.95,v1=min(H-.75,v0+1.5),G=paint('glass',0x5b6a70),N=low?4:8,pt=(q:number,o:number):P3=>g.at(mid-wv*cos(PI*q),v1+wv*.42*sin(PI*q),o)
@@ -95,7 +111,7 @@ export function pavilion(k:Works,p:Tent){
   }
  }
  const front=new Face(b,...f.at(0,0,W),f.yaw),back=new Face(b,...f.at(0,0,-W),f.yaw+PI),right=new Face(b,...f.at(L,0,0),f.yaw+PI/2),left=new Face(b,...f.at(-L,0,0),f.yaw-PI/2),across=max(2,round(p.wide/5))
- wall(front,L,sides[0],n);if(p.tied&&!low)for(let i=0;i<=n;i++)curtains(b,front,-L+i*w,E-.16,i===0?0:-1,i===n?0:1,i+p.x)
+ wall(front,L,sides[0],n);if(p.tied&&!low)for(let i=0;i<=n;i++)curtains(b,front,-L+i*w,E-.16,i===0?0:-1,i===n?0:1,i+p.x,p.tones)
  wall(back,L,sides[2],n);wall(right,W,sides[1],across);wall(left,W,sides[3],across)
  // The ends over the eave: cloth or panes between the posts of the gable.
  for(const [s,g] of [[1,right],[-1,left]] as const){
@@ -124,8 +140,9 @@ export function pavilion(k:Works,p:Tent){
  return {f,front,right,back,left,y}
 }
 // A pair of curtains at a post: hung along the rail, gathered by a strap at the height of a table and falling open below it.
-function curtains(b:Body,g:Face,u:number,H:number,from:number,to:number,seed:number){
- const C=cloth(),t=1.05+.14*(lot([seed,1,2])-.5),wide=(v:number)=>v>t?.10+.52*((v-t)/(H-t))**1.7:.10+.16*((t-v)/t)**.7
+// Bound at one post higher than at the next; the cloth is as old as the roof, and out of one pair in five the wind has pulled a tail.
+function curtains(b:Body,g:Face,u:number,H:number,from:number,to:number,seed:number,tones?:readonly number[]){
+ const C=cloth(tones?.[Math.floor(lot([seed,7,3])*tones.length)]),t=(tones?1.35:1.05)+(tones?.5:.14)*(lot([seed,1,2])-.5),full=tones?.30+.16*lot([seed,3,8]):.52,wide=(v:number)=>v>t?.10+full*((v-t)/(H-t))**1.7:.10+(tones?.10+.26*lot([seed,5,5])**3:.16)*((t-v)/t)**.7
  for(const s of [-1,1])if(s<0?from:to){const q=1+.22*(lot([seed,s,4])-.5);membrane(b,C,(a,c)=>{const v=H-(H-.04)*c,k=.035+.03*wide(v);return g.at(u+s*(.05+wide(v)*q*a),v,.03+k*sin(a*PI*7+s)+.02*sin(c*5+seed))},14,7,true,'v')}
  g.box(C,u-.17,u+.17,t-.035,t+.035,-.03,.085,'')
 }

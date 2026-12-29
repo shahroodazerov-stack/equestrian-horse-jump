@@ -87,6 +87,8 @@ if(mode==='shot'){
      for(const o of sc.children)if(!before.has(o)&&o!==root)root.attach(o)
     }
     view.land.distant?.stale()
+    // The big screens show a round that is under way, as on a photograph of one.
+    view.land.board?.(...(job.board??['48.36','0','IRL  14  Aoife Brannock  Corran','NEXT  15']))
     let tris=0,calls=0
     root.updateMatrixWorld(true)
     root.traverseVisible(o=>{if(!o.isMesh)return;calls++;const g=o.geometry,n=(g.index?g.index.count:g.attributes.position.count)/3;tris+=n*(o.isInstancedMesh?o.count:1)})
@@ -103,7 +105,7 @@ if(mode==='shot'){
       plants?.select(lens,innerHeight)
       view.lend(lens,{focus:Math.hypot(e[3]-e[0],e[4]-e[1],e[5]-e[2]),aperture:e[7]??.004})
      }else view.lend()
-     for(let f=0;f<(job.frames??1);f++)view.draw(s,1/120,s[0]/120,0,false,6.1,47,0,0,at.landingAt(s),false,false,at.prepared,at.leanAt(s),at.lookAt(),at.rec.version,at.travelAt(),at.shoesAt())
+     const was=s[0];s[0]+=120*(e?.[8]??0);for(let f=0;f<(job.frames??1);f++)view.draw(s,1/120,s[0]/120,0,false,6.1,47,0,0,at.landingAt(s),false,false,at.prepared,at.leanAt(s),at.lookAt(),at.rec.version,at.travelAt(),at.shoesAt());s[0]=was
      pictures[name]=canvas.toDataURL('image/jpeg',.9).split(',')[1]
      if(job.pick?.[name]){const {pick}=await import('/tools/arena/pick.ts');info['at '+name]=job.pick[name].map(([x,y])=>pick(sc,lens,x,y))}
      const q=view.r.info.render;info[name]={calls:q.calls,tris:q.triangles}

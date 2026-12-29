@@ -16,7 +16,9 @@ const rows:Record<number,readonly Row[]>={
  1:[
   ['tall',45.2,59,1.05,.62],['mass',44.0,59,1.1,.6],['tall',57.4,59,1.0,.62],['mass',58.6,59,1.05,.6],
   ['mass',32.4,60,1.0,.52],['low',31.2,60,1.35,.42],['filler',33.6,60,1.0,.44],['low',11.3,60,1.4,.42],['mass',10.2,60,1.05,.5],['filler',9.0,60,.95,.46],
-  ['mass',-9.8,60,1.0,.52],['low',-11.0,60,1.3,.42],['filler',-31.2,60,1.05,.44],['mass',-32.3,60,1.1,.52],['low',-33.6,60,1.4,.42],['mass',-51.4,60,1.0,.5],['filler',-52.5,60,.9,.46]
+  ['mass',-9.8,60,1.0,.52],['low',-11.0,60,1.3,.42],['filler',-31.2,60,1.05,.44],['mass',-32.3,60,1.1,.52],['low',-33.6,60,1.4,.42],['mass',-51.4,60,1.0,.5],['filler',-52.5,60,.9,.46],
+  // Long troughs hang on the front of the white stand between its stairs, green with a little red and white in it.
+  ...Array.from({length:54},(_,i):Row=>[i%5===3?'mass':i%2?'low':'filler',72.04,21-54+10.8*(1+Math.floor(i/6))+(i%6-2.5)*1.08,i%5===3?.86:1.12,undefined,1.66])
  ],
  // Calgary: yellow and red baskets at both sides of the tower gate and at the ends of the green wall.
  2:[
@@ -184,8 +186,8 @@ type Pot=readonly [role:Role,x:number,z:number,size:number,load?:number,up?:numb
 // `what` is what stands in the middle of it: the place builds that itself.
 type Heaps={at:readonly (readonly [number,number])[],n:number,clear?:number,stays?:true,what?:string,pots:readonly Pot[]}
 // Pots in a ring: how many, how far out, which, and of what load of the nursery. Some are missing where the gardener ran out, and
-// `door` is the way in, an angle from the long side of the ring towards the gate.
-const around=(n:number,r:number,roles:readonly Role[],seed:number,o:{load?:number,size?:readonly [number,number],door?:number}={}):Pot[]=>Array.from({length:n},(_,i)=>(i+.5*(lot([i,seed,2])-.5))/n*2*Math.PI).flatMap((a,i):Pot[]=>{const q=r+.16*(lot([i,seed,3])-.5),[low,high]=o.size??[.92,1.16];return lot([i,seed,1])<.10||o.door!==undefined&&Math.cos(a-o.door)>.93?[]:[[roles[i%roles.length],q*Math.cos(a),q*Math.sin(a),low+(high-low)*lot([i,seed,4]),o.load]]})
+// `door` is the way in, an angle from the long side of the ring towards the gate. `odd` is how far from round the bed is: they were set down by hand.
+const around=(n:number,r:number,roles:readonly Role[],seed:number,o:{load?:number,size?:readonly [number,number],door?:number,odd?:number}={}):Pot[]=>Array.from({length:n},(_,i)=>(i+.5*(lot([i,seed,2])-.5))/n*2*Math.PI).flatMap((a,i):Pot[]=>{const q=(r+.16*(lot([i,seed,3])-.5))*(1+(o.odd??0)*(Math.sin(2*a+1.1)+.55*Math.sin(3*a+.4)+.35*Math.sin(5*a+2))),[low,high]=o.size??[.92,1.16];return lot([i,seed,1])<.10||o.door!==undefined&&Math.cos(a-o.door)>.93?[]:[[roles[i%roles.length],q*Math.cos(a),q*Math.sin(a),low+(high-low)*lot([i,seed,4]),o.load]]})
 // Round a gazebo in Wellington: slim conifers against the white rail, ferns before them, azaleas and yellow chrysanthemums at the edge.
 const gazebo=(x:number,z:number,turn:number,seed:number):Heaps=>{const door=Math.PI/2-turn-5.5*Math.PI/4;return {at:[[x,z]],n:1,stays:true,pots:[...around(11,2.66,['tall'],seed,{load:1,size:[1.05,1.75],door}),...around(19,3.00,['filler'],seed+1,{size:[1.0,1.3],door}),...around(9,3.16,['shrub','shrub','low'],seed+2,{load:2,size:[.9,1.12],door}),...around(13,3.42,['low','filler','low'],seed+3,{load:1,size:[1.0,1.25],door}),...around(15,3.86,['filler','filler','filler','low'],seed+4,{load:3,size:[1.25,1.7],door}),...around(9,4.42,['filler','low','filler'],seed+5,{load:1,size:[1.0,1.45],door})]}}
 // Where a palm in its cube may stand in Wellington, and how high it is, and the apple in New York.
@@ -206,12 +208,12 @@ const heaps:Record<number,readonly Heaps[]>={
  // Mexico City: chrysanthemums by the lorry load, yellow, red and orange, ferns to hide the clay and a cypress in the middle. The
  // kiosk stands in a wreath of them.
  22:[{at:[[2,-1.5]],n:1,stays:true,pots:[...around(15,2.20,['shrub','shrub','filler','shrub'],5,{load:0}),...around(21,2.58,['low','low','filler','low'],6,{load:0,size:[1.2,1.5]})]},
-  // And the things that stand between the fences on every photograph since 2023: two painted animals three metres high, a balloon of cane, two clocks,
-  // each in a bed of its own of ferns and orange and red flowers.
-  {at:[[-9,27],[5,-29],[0,31],[-15,33],[20,-31],[-34,-34],[9,35]],n:1,clear:4.4,what:'bird',pots:[...around(7,1.0,['shrub','filler'],51,{load:1,size:[.95,1.15]}),...around(12,1.52,['shrub','low','filler'],52,{load:1,size:[1.05,1.35]}),...around(15,2.0,['low','low','filler'],53,{load:0,size:[1.2,1.5]})]},
-  {at:[[8,-32],[-14,-30],[24,-34],[10,29],[0,-47],[-34,-45],[-14,-9]],n:1,clear:4.6,what:'coyote',pots:[...around(8,1.0,['shrub','filler','shrub'],54,{load:0,size:[.95,1.15]}),...around(13,1.60,['low','shrub','filler'],55,{load:1,size:[1.05,1.35]}),...around(17,2.1,['low','filler','low'],56,{load:1,size:[1.2,1.5]})]},
-  {at:[[-20,-36],[7,25],[31,-47],[-31,-49],[12,-20],[-3,-36]],n:1,clear:4.0,what:'balloon',pots:[...around(6,.66,['shrub','filler'],57,{load:2,size:[1,1.2]}),...around(11,1.15,['shrub','low','filler'],58,{load:0,size:[1.05,1.35]}),...around(14,1.62,['low','filler','low'],59,{load:0,size:[1.2,1.5]})]},
-  {at:[[17,-24],[-20,39],[-6,-24],[12,38],[-33,-26],[33,-36],[14,-46]],n:2,clear:3.4,what:'clock',pots:[...around(9,1.28,['low','shrub','filler'],60,{load:2,size:[1.0,1.25]}),...around(12,1.70,['filler','low'],61,{load:2,size:[1.0,1.3]})]},
+  // And the things that stand between the fences on every photograph since 2023: two painted animals three metres high in red ti, yellow croton and
+  // philodendron, a balloon of cane in orange flowers over blue grass, two clocks in blue. Round each bed runs a hem of fern without a gap.
+  {at:[[-9,27],[5,-29],[0,31],[-15,33],[20,-31],[-34,-34],[9,35]],n:1,clear:4.4,what:'bird',pots:[...around(7,.92,['shrub','bush'],51,{load:5,size:[.95,1.2],odd:.10}),...around(13,1.44,['shrub','low','bush','shrub'],52,{load:5,size:[.9,1.25],odd:.12}),...around(11,1.72,['filler','low'],67,{load:4,size:[.9,1.1],odd:.12}),...around(22,2.04,['filler'],53,{load:5,size:[.9,1.3],odd:.12}),...around(15,1.94,['filler'],63,{load:5,size:[.85,1.15],odd:.12})]},
+  {at:[[8,-32],[-14,-30],[24,-34],[10,29],[0,-47],[-34,-45],[-14,-9]],n:1,clear:4.6,what:'coyote',pots:[...around(8,1.0,['bush','shrub'],54,{load:5,size:[.95,1.2],odd:-.10}),...around(13,1.55,['shrub','low','mass'],55,{load:0,size:[.9,1.2],odd:-.12}),...around(10,1.84,['filler','low'],68,{load:5,size:[.9,1.15],odd:-.12}),...around(24,2.14,['filler'],56,{load:5,size:[.9,1.3],odd:-.12}),...around(16,2.04,['filler'],66,{load:5,size:[.85,1.15],odd:-.12})]},
+  {at:[[-20,-36],[7,25],[31,-47],[-31,-49],[12,-20],[-3,-36]],n:1,clear:4.0,what:'balloon',pots:[...around(6,.66,['shrub'],57,{load:2,size:[1,1.2]}),...around(9,1.22,['mass','low','mass'],58,{load:2,size:[1.0,1.15]})]},
+  {at:[[17,-24],[-20,39],[-6,-24],[12,38],[-33,-26],[33,-36],[14,-46]],n:2,clear:3.4,what:'clock',pots:[...around(8,1.10,['shrub','low','filler'],60,{load:3,size:[1.0,1.2]}),...around(22,1.58,['filler'],61,{load:3,size:[1.0,1.25]})]},
   {at:[[-24,30],[23,40],[-27,-6],[26,-14],[-16,-38],[10,-46],[29,14],[-31,48],[4,18],[-33,-28],[31,-42],[12,30]],n:7,clear:4.2,pots:[['tall',0,0,1.28],['shrub',.52,.30,1.1],['shrub',-.44,.42,1.16],['shrub',.10,-.62,1.12],['shrub',-.62,-.24,.98],['low',1.06,-.10,1.55],['low',.66,-.70,1.5],['low',1.0,.56,1.45],['low',-.06,.90,1.6],['low',-.98,.20,1.55],['low',-.44,-.96,1.45],['low',.46,1.22,1.4],['low',-1.30,-.36,1.5],['low',1.42,-.52,1.4],['low',-.72,.92,1.45],['filler',1.50,.24,.86],['filler',.30,-1.30,.84],['filler',-.98,-1.0,.80],['filler',-1.42,.34,.86],['filler',.02,1.44,.82]]}]
 }
 export function heapsOf(c:Course){
@@ -227,6 +229,6 @@ export function pots(c:Course):Foot[]{
  const e=edge(floorOf(c)),near=(x:number,z:number)=>{let best=0,d=1e9;for(let t=0;t<e.long;t+=.5){const [a,b]=e.at(t,0),q=Math.hypot(a-x,b-z);if(q<d){d=q;best=t}}return best}
  const plants=(list as readonly Row[]).map(([role,x,z,size,by,up,lies,load],i):Plant=>{const [X,Z,yaw]=by===undefined?[x,z,lies??lot([i,site,71])*6.28]:e.at(near(x,z),-by),turn=role==='mass'||lies!==undefined?0:lot([i,site,72])*6.28;return {g:c.g[0],side:1,role,x:X,v:-Z,yaw:yaw+turn,size:size*(.96+.08*lot([i,site,73])),tone:lot([i,site,74]),out:0,z:0,...(up?{up}:{}),...(load===undefined?{}:{load})}})
  // Each heap is one load of the nursery, so its flowers go together.
- heapsOf(c).forEach((h,j)=>{const s=Math.sin(h.turn),q=Math.cos(h.turn);h.pots.forEach(([role,x,z,size,load=j%2,up],i)=>{if(!h.stays&&i>2&&lot([i,j,76])<.12)return;const a=x+.16*(lot([i,j,77])-.5),b=z+.16*(lot([i,j,78])-.5);plants.push({g:c.g[0],side:1,role,x:h.x+a*q+b*s,v:-(h.z-a*s+b*q),yaw:lot([i,j,79])*6.28,size:size*(.92+.16*lot([i,j,80])),tone:lot([i,j,81]),out:0,z:0,load,...(up?{up}:{})})})})
+ heapsOf(c).forEach((h,j)=>{const s=Math.sin(h.turn),q=Math.cos(h.turn);h.pots.forEach(([role,x,z,size,load=j%(site===22?5:2),up],i)=>{if(!h.stays&&i>2&&lot([i,j,76])<.12)return;const a=x+.16*(lot([i,j,77])-.5),b=z+.16*(lot([i,j,78])-.5);plants.push({g:c.g[0],side:1,role,x:h.x+a*q+b*s,v:-(h.z-a*s+b*q),yaw:site===22?Math.atan2(a*q+b*s,b*q-a*s):lot([i,j,79])*6.28,size:size*(.92+.16*lot([i,j,80])),tone:lot([i,j,81]),out:0,z:0,load,...(up?{up}:{})})})})
  return [{g:c.g[0],side:1,x:0,v:0,plants}]
 }

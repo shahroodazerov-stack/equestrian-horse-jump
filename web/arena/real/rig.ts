@@ -78,7 +78,7 @@ export function lit(sc:T.Object3D,list:readonly Burning[]){
     vec2 e=smoothstep(vec2(1.08),vec2(.86),abs(p));float d=length(on),glass=mix(e.x*e.y*mix(1.,.30+.95*smoothstep(-.2,.5,cos(p.x*15.7)),flood),1.-smoothstep(.45,1.1,d),smoothstep(.35,.9,point_)),k=d/core_,o_=d/own_,halo=(1.-smoothstep(.55,1.,o_))*(.80*exp(-o_*o_*14.)+.10*exp(-o_*o_*4.));
     if(turn_>2.5){float o=length(vec2(on.x,on.y/flat_));glass=mix(1.-smoothstep(.80,1.02,o),1.-smoothstep(.45,1.1,d),smoothstep(.45,.95,point_));halo*=.45;}
     if(turn_>3.5){float s=(turn_-4.5)*.75;vec2 q=vec2(cos(s)*on.x-sin(s)*on.y,sin(s)*on.x+cos(s)*on.y);float side=abs(q.x+q.y*.5);
-     glass=mix(smoothstep(1.02,.80,side)*smoothstep(1.15,.55,abs(q.y)/flat_)*(.55+.75*smoothstep(-.6,.6,cos(q.x*13.))),1.-smoothstep(.45,1.1,d),smoothstep(.55,1.,point_));
+     glass=mix(smoothstep(1.02,.80,side)*smoothstep(1.15,.55,abs(q.y)/flat_)*(.55+.75*smoothstep(-.6,.6,cos(q.x*13.))),(1.-smoothstep(.5,1.15,length(vec2(q.x+q.y*.5,q.y*2.3))))*.9,smoothstep(.55,1.,point_));
      // The reflector stands up behind the glass and takes some of its light.
      glass+=.045*smoothstep(1.05,.9,side)*smoothstep(.0,.1,q.y-flat_*.6)*smoothstep(1.9*flat_+.25,flat_,q.y)*(1.-point_);
      float w_=length(vec2(q.x,q.y*2.1))/own_;halo=(1.-smoothstep(.4,1.,w_))*.62*exp(-w_*w_*20.);}
@@ -87,8 +87,8 @@ export function lit(sc:T.Object3D,list:readonly Burning[]){
     vec3 veil=vec3(0.);if(straight_>0.){float e=(1.-k)*(1.-smoothstep(.3,1.,k))*straight_;veil=(vec3(2.4)*exp(-k*k*62.)+vec3(.085,.100,.170)/(1.+k*k*36.))*e;}
     float most=max(ink_.r,max(ink_.g,ink_.b));
     // The middle burns out. White does so to white, red to the yellow that a camera makes of it.
-    vec3 hot=mix(vec3(most),vec3(1.,.72,.34)*most,smoothstep(.3,.8,(most-min(ink_.g,ink_.b))/most));
-    gl_FragColor=vec4((mix(ink_.rgb,hot,.6)*glass*4.+ink_.rgb*(halo*1.3+veil))*ink_.a,1.);
+    vec3 hot=mix(vec3(most),vec3(1.,.50,.12)*most,smoothstep(.3,.8,(most-min(ink_.g,ink_.b))/most));
+    gl_FragColor=vec4((mix(ink_.rgb,hot,.6*smoothstep(.14,.4,ink_.a))*glass*4.+ink_.rgb*(halo*1.3+veil))*ink_.a,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`})

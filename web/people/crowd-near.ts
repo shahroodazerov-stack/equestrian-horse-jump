@@ -15,10 +15,10 @@ export const cellSize=4,reachMost=130
 export const near={sharp:12,most:500,
  // From this many pixels on somebody who sits is a figure, and up to that many
  // one of the light level, with a fifth of the triangles.
- smallest:45,light:90,
+ smallest:54,light:90,
  // How many of them get every triangle, and how many the first two levels.
  // Only the first tell the camera how they move.
- fine:60,close:164,
+ fine:46,close:134,
  // Those beside the lens, and how many of them at most, are drawn with their corners rounded (crowd-smooth.ts).
  beside:6,finest:()=>20,
  // How many figures the picture may hold with the present setting. feature.ts knows.

@@ -29,10 +29,10 @@ export function canopy(f:Face,o:Look&{l:number,w:number,h:number,rise:number,rid
  }
 }
 export type Open={walls?:string,curtains?:boolean,posts?:number}
-// A pagoda of w by d. walls: f r k l say which sides are closed, f is the front. One of them may be rolled up a little.
-export function pagoda(b:Body,x:number,y:number,z:number,yaw:number,w:number,o:Look&Open&{d?:number,h?:number,peak?:number}){
+// A pagoda of w by d; bare is one without a knob on its mast. walls: f r k l say which sides are closed, f is the front. One of them may be rolled up a little.
+export function pagoda(b:Body,x:number,y:number,z:number,yaw:number,w:number,o:Look&Open&{d?:number,h?:number,peak?:number,curve?:number,bare?:boolean}){
  const f=new Face(b,x,y,z,yaw),d=o.d??w,h=o.h??2.45,rise=(o.peak??.62)*min(w,d),t=tube(),m=cloth(o.c)
- canopy(f,{...o,l:w,w:d,h,rise,curve:2.1,both:!o.low});b.turn(t,x,z,[[.05,y+h+rise-.1],[.03,y+h+rise+.12],[0,y+h+rise+.2]],o.low?4:6)
+ canopy(f,{...o,l:w,w:d,h,rise,curve:o.curve??2.1,both:!o.low});if(!o.bare)b.turn(t,x,z,[[.05,y+h+rise-.1],[.03,y+h+rise+.12],[0,y+h+rise+.2]],o.low?4:6)
  for(const u of [-1,1])for(const v of [-1,1]){const a=u*(w/2-.05),c=v*(d/2-.05);f.box(t,a-.04,a+.04,0,h,c-.04,c+.04,'tb');if(o.curtains&&!o.low){const p=f.at(a-u*.14,0,c-v*.05);curtain(b,p[0],p[1],p[1]+h-.1,p[2],o)}}
  for(const s of o.walls??''){const g=s==='f'?f.turned(0,0,d/2,0):s==='k'?f.turned(0,0,-d/2,PI):s==='r'?f.turned(w/2,0,0,PI/2):f.turned(-w/2,0,0,-PI/2),W=(s==='f'||s==='k'?w:d)/2-.05,k=.86+.12*o.r(),up=o.r()<.2?.35*o.r():.02;dirt(b,k,()=>b.leaf(m,g.at(-W,up),g.at(W,up+(up>.1?.12:0)),g.at(W,h-.06),g.at(-W,h-.06)))}
 }

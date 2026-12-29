@@ -46,7 +46,9 @@ export type Steps={from:number,to:number,out:number,rows:number,rise:number,go:n
  // How long the blocks are, how far they have settled in metres, and where a flight of small steps goes up through them.
  block?:number,worn?:number,low?:boolean,seed?:number,flights?:readonly number[],
  // Where the ground lies behind the last seat, when one can go round it: the back is walled up down to there.
- back?:Height}
+ back?:Height,
+ // What the risers are plastered with, where only the edge and the seat are of stone.
+ face?:T.Material}
 // Seats cut in stone. Nothing about them is straight any more: every block has sunk a little, and its nose is rubbed round.
 export function steps(b:Body,w:Walk,o:Steps){
  const m=o.m??paint('stone',0xcdbd9f),r=rand(o.seed??71),worn=o.worn??.014,y0=o.y??0,long=o.block??2.1
@@ -57,7 +59,8 @@ export function steps(b:Body,w:Walk,o:Steps){
    b.hue=[k,k*(.985+.02*r()),k*(.95+.05*r())]
    const j=o.low?0:.006,a=s+j,e=t-j,nose=.035
    // The riser, a rounded nose, the seat, and the end that shows where the next block has sunk.
-   b.quad(m,q(a,d+dd,foot-.05),q(e,d+dd,foot-.05),q(e,d+dd,h-nose),q(a,d+dd,h-nose))
+   if(o.face){const E=h-.085,f=d+dd+.03,c=.88+.18*r();b.hue=[c,c*(.98+.02*r()),c*(.94+.06*r())];b.quad(o.face,q(s,f,foot-.05),q(t,f,foot-.05),q(t,f,E),q(s,f,E));b.hue=[k,k*(.985+.02*r()),k*(.95+.05*r())];b.quad(m,q(a,f,E),q(e,f,E),q(e,d+dd,E),q(a,d+dd,E));b.quad(m,q(a,d+dd,E),q(e,d+dd,E),q(e,d+dd,h-nose),q(a,d+dd,h-nose))}
+   else b.quad(m,q(a,d+dd,foot-.05),q(e,d+dd,foot-.05),q(e,d+dd,h-nose),q(a,d+dd,h-nose))
    if(!o.low)b.quad(m,q(a,d+dd,h-nose),q(e,d+dd,h-nose),q(e,d+dd+nose,h),q(a,d+dd+nose,h))
    b.quad(m,q(a,d+dd+(o.low?0:nose),h),q(e,d+dd+(o.low?0:nose),h),q(e,d+o.go+.06,h-.012),q(a,d+o.go+.06,h-.012))
    if(!o.low){b.quad(m,q(e,d+dd,foot),q(e,d+o.go,foot),q(e,d+o.go,h-.01),q(e,d+dd,h-.02));b.quad(m,q(a,d+o.go,foot),q(a,d+dd,foot),q(a,d+dd,h-.02),q(a,d+o.go,h-.01))}

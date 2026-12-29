@@ -5,7 +5,7 @@
 import {flag} from '../flags'
 type C=CanvasRenderingContext2D
 const wide="'Saira Variable','Barlow Condensed',Arial,sans-serif",book="Besley,Georgia,'Times New Roman',serif"
-const green='#07502f',gold='#c9a24a',white='#f1f1ee',ink='#17191c'
+const green='#0a4a37',gold='#c9a24a',white='#f1f1ee',ink='#17191c'
 type Say={weight?:number,colour?:string,align?:CanvasTextAlign,gap?:number,max?:number,face?:string,stretch?:CanvasFontStretch}
 const say=(c:C,s:string,x:number,y:number,size:number,o:Say={})=>{
  c.font=`${o.weight??700} ${size}px ${o.face??wide}`;c.fontStretch=o.stretch??'normal';c.letterSpacing=(o.gap??0)+'px';c.textAlign=o.align??'center';c.textBaseline='alphabetic';c.fillStyle=o.colour??ink;c.fillText(s,x,y,o.max)
