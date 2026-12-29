@@ -162,7 +162,7 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
   show:{
    lamps,ground:2.0,ring:[17,36],
    key:{from:[7,40,9],power:3.9,colour:0xfff5e6,shadow:1,soft:.06,ring:[17.6,14.4,59.4]},
-   fill:{sky:0x3e5068,ground:0x6f6a66,power:.34},mirror:.07,exposure:2.0,most:1.4,fog:{colour:0x0d1420,density:.0080},black:.010
+   fill:{sky:0x3e5068,ground:0x6f6a66,power:.34},mirror:.07,exposure:2.0,most:1.4,fog:{colour:0x0d1420,density:.0080},black:.014
   }
  }
 }}
@@ -351,18 +351,20 @@ function lights(){
   if(over)lamps.push({at:up(X,21.6,W),aim,power:1.72*Math.exp(-.5*((X-4)/12)**2-.5*((W+11)/27)**2),beam:42,field:64,spill:.0012,kelvin:5150,size:.6})
  }
  // Over the ring, and turned away from it: what makes the public red.
- const pink:[number,number,number]=[1,.13,.24]
- const wash=(X:number,W:number,tx:number,tw:number,power:number)=>{burning.push({at:up(X,16.2,W),aim:up(tx,5,tw),size:.17,colour:[1,.02,.03],halo:8.4,power:1.2});lamps.push({at:up(X,16.2,W),aim:up(tx,5,tw),power:power*.42,beam:34,field:64,spill:.006,tint:pink,size:.3})}
+ const pink:[number,number,number]=[1,.115,.17]
+ const wash=(X:number,W:number,tx:number,tw:number,power:number)=>{burning.push({at:up(X,16.2,W),aim:up(tx,5,tw),size:.17,colour:[1,.02,.03],halo:8.4,power:1.2});lamps.push({at:up(X,16.2,W),aim:up(tx,5,tw),power:power*.55,beam:34,field:64,spill:.006,tint:pink,size:.3})}
  // They hang where the photo of the evening has them, five to nine metres apart, and one end of the bridge stays dark.
  for(const W of [-35.4,-26.3,-17.2,-8.8,.4,9.2,18.1,27])wash(-11.3,W,-29,W+3,3.6)
  for(const W of [-33,-23.6,-14.8,-5.9,3.2,12,21,29.6])wash(11.3,W,30.6,W+3,W<-30?4.4:W<-20?6.2:7)
- for(const X of [-1.4,4.6,10.5,16.3,22.2,27.3]){wash(X,-29.8,X*1.05,-50,2.2);wash(5-X,29.8,5-X*1.05,50,.08)}
+ for(const X of [-1.4,4.6,10.5,16.3,22.2,27.3]){wash(X,-29.8,X*1.05,-50,2.2);wash(5-X,29.8,5-X*1.05,50,.36)}
  // The corner of the officials has a head of its own.
  wash(9.5,-36.6,25,-47,1.5)
  // The rows next to the ring are the only ones the white light reaches. It is a pale rose there, not white: the red of the bridge lies in it as well.
- for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<-20?1:W<0?4.2:2.4,beam:22,field:46,spill:.004,tint:[1,.66,.86],size:.4})
- // Over the stage and the gate the red heads are nearly out: the rows there have the light of the hall, a little violet, and black winter coats stay black in it.
- for(const [X,W,power] of [[-6,18,1.7],[4,19,2.2],[13,18,3.6]] as const)lamps.push({at:up(X,21,W),aim:up(X*1.25,6.4,46),power:power*2,beam:26,field:50,spill:.003,tint:[.86,.94,1.20],size:.4})
+ for(const W of [-33,-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,W<-20?5:3,W+1.5),power:W<-30?2.6:W<-20?4.4:W<0?6.6:4.4,beam:22,field:46,spill:.004,tint:[1,.60,.62],size:.4})
+ // Over the stage and the gate the red heads are nearly out: the rows there have the light of the hall with a little rose in it while somebody rides, and black winter coats stay black in it.
+ for(const [X,W,power] of [[-6,18,1.7],[4,19,2.2],[13,18,3.6]] as const)lamps.push({at:up(X,21,W),aim:up(X*1.25,6.4,46),power:power*2.7,beam:26,field:50,spill:.003,tint:[1,.66,.74],size:.4})
+ // Whoever sits in the corner beside the officials has a tenth of that.
+ lamps.push({at:up(9,21,-33),aim:up(28,6,-47),power:4.6,beam:24,field:48,spill:.003,tint:[1,.64,.72],size:.4})
  // The towers catch the last of a lamp that hangs before their head.
  for(const q of [1,-1])lamps.push({at:up(axis+1.5,20.8,q*47.5),aim:up(axis,18.5,q*59),power:.95,beam:46,field:80,spill:.01,kelvin:5200,size:.5})
  // The stage and the desk of the television have small lamps of their own from the front: whoever is filmed there has a face.

@@ -10,7 +10,8 @@ import type {Work} from './parts'
 import {along as rim} from './real/boards'
 import {bleacher,deck,steps} from './real/bleacher'
 import {yawAt} from './real/bowl'
-import {cars} from './real/cars'
+import {vehicles} from './real/vehicles'
+import {aside} from './real/yard'
 import {laid} from './real/edge'
 import {garden} from './real/hedge'
 import {pavilion,railing} from './real/pavilion'
@@ -126,7 +127,7 @@ export function atWork(k:Work,s:Stage,G_:Put[]):[number,number,number][]{
  // Whoever walks round with a pass, in ones and twos, on the green cloth.
  for(let i=0;i<(s.low?14:46);i++){const q=sideAt(58,-1)+(sideAt(58,1)-sideAt(58,-1))*lot([i,1,61]),d=1.0+1.6*lot([i,2,61]),p=place(q,d);if(Math.abs(q-middle)<14&&d<2)continue;const yaw=yawAt(inner,q)+(lot([i,3,61])<.55?0:PI*2*lot([i,4,61]));k.person(p[0],G,p[2],false,yaw);if(lot([i,5,61])<.45)k.person(p[0]+.62*cos(yaw),G,p[2]-.62*sin(yaw),false,yaw+.5*(lot([i,6,61])-.5))}
  // The car of whoever pays for the class, and the tractor's place.
- cars(s,[{x:-42.2,z:27.5,yaw:PI/2+.06,kind:1,tone:0xe2e3e0,y:G},...[-21.5,23.5].map((o,i)=>{const p=place(middle+o,3.4);return {x:p[0],z:p[2],yaw:yawAt(inner,middle+o)+(i?-.5:.45),kind:1,tone:i?0x23303f:0xc9ccca,y:G+.14}}),{x:39.5,z:96,yaw:.1,kind:2,tone:0xdfe0dd,y:G},{x:-40.5,z:98,yaw:PI-.1,kind:2,y:G}])
+ vehicles(aside(s),[{kind:'SUV',x:-42.2,z:27.5,yaw:PI+.06,paint:0xe2e3e0,y:G,dust:.10},...[-21.5,23.5].map((o,i)=>{const p=place(middle+o,3.4);return {kind:i?'Saloon' as const:'SUV' as const,x:p[0],z:p[2],yaw:yawAt(inner,middle+o)+(i?-.5:.45)+PI/2,paint:i?0x23303f:0xc9ccca,y:G+.14,dust:.04}}),{kind:'minivan',x:39.5,z:96,yaw:.1+PI/2,paint:0xdfe0dd,y:G,dust:.2},{kind:'Pickup',x:-40.5,z:98,yaw:PI*1.5-.1,paint:0x3b4148,y:G,dust:.25}],{low:s.low})
  return feet
 }
 // The wall where a rider is asked how it was, by the corner.

@@ -92,7 +92,7 @@ export const spots:Record<string,Spot>={
  // A February night. The lamps and what they do to the sand are in web/arena/shaqab.ts: here is only the sky over the hole
  // in the roof, navy with a little of the light of the town in it. The lens stands as fixed as in a hall.
  // Beside white poles its sand is two steps darker: 205, 195 and 183 of 255 on 0546, 199, 183 and 168 on 0330, 191, 176 and 155 on 0150.
- doha:{plate:11,sand:[.87,.85,.765],rig:{sun:0,sky:.013,haze:.0004,disc:false,polar:0,air:[.0150,.0148,.0310]},mood:{aim:[.29,.80],canopy:[.6,.5,.5,0],sap:[.72,.82,1.02],bole:.35,bed:[1,1,1]}},
+ doha:{plate:11,sand:[.87,.85,.765],rig:{sun:0,sky:.008,haze:.0004,disc:false,polar:0,air:[.0100,.0094,.0205]},mood:{aim:[.29,.80],canopy:[.6,.5,.5,0],sap:[.72,.82,1.02],bole:.35,bed:[1,1,1]}},
  // web/light/nightfall.ts lights the hall. The paint of its sand is a deep yellow, made
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.
@@ -162,7 +162,7 @@ export const spots:Record<string,Spot>={
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
- alula:{plate:33,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:0,clear:.02,even:.8,round:1.1,deep:.60,dust:.32,wash:[[.54,.94,1.96],[.45,.90,1.74],.9]}),clouds:false,round:[.36,.28,.19],mood:{film:[.20,.85,.046,.79],contrast:1.05,blue:168,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
+ alula:{plate:33,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:0,clear:.02,even:.8,round:1.1,deep:.60,dust:.32,wash:[[.54,.94,1.96],[.45,.90,1.74],.9]}),clouds:false,round:[.36,.28,.19],mood:{film:[.20,.85,.046,.79],contrast:1.05,blue:157,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
  // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
  // stands in every sail and draws each hoofprint.
  ramatuelle:{plate:66,turn:0,sun:[146,52],sand:[.695,.705,.72],rig:day(5.8,[1.05,1,.94],1.5,1.50,.00022,{relief:1,glare:1.2,clear:.62,polar:.4,aureole:.3,even:.55,round:1.1,milk:-1.0,/* 149, 202, 244 on 0111 */lens:[.08,.79,1.28]}),clouds:false,mood:{most:.90,nook:.45,blue:204,film:[.50,.85,.036,.89],contrast:1.12,fill:.62,open:1.14,sky:.96,canopy:[1.5,1.0,1.5,.003],sap:[.97,1,1.2]}},
