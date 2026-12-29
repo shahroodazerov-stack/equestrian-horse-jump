@@ -83,7 +83,7 @@ export const spots:Record<string,Spot>={
  // Ten in the morning in June, beside the water. The sun comes from the left over the harbour and makes the hulls
  // almost too white, and the face of the Rock stands in clean blue shade. His shadow is longer than he is high.
  // Thin cloud drawn out by the wind (0194), pale over the mountain: fat cumulus stood there that looked like thick paint.
- monaco:{plate:52,turn:0,sun:[-42,55],sand:[.50,.512,.56],rig:day(5.2,[1.05,1,.93],1.5,1.45,.0008,{relief:1,glare:1.1,even:.5,round:1.1,pale:.4}),clouds:false,mood:{most:.90,nook:.50,blue:168,film:[.50,.85,.036,.87],sky:1.04,contrast:1.06,fill:.70,open:1.14}},
+ monaco:{plate:67,turn:0,sun:[-42,55],sand:[.50,.505,.535],rig:day(5.2,[1.05,1,.93],1.5,1.45,.00036,{relief:1,glare:1.2,clear:.5,polar:.4,aureole:.3,even:.8,round:1.1,milk:-.25}),clouds:false,mood:{most:.90,nook:.50,blue:194,film:[.50,.85,.036,.87],sky:1.04,contrast:1.06,fill:.70,open:1.14}},
  // A February night. The lamps and what they do to the sand are in web/arena/shaqab.ts: here is only the sky over the hole
  // in the roof, navy with a little of the light of the town in it. The lens stands as fixed as in a hall.
  // Beside white poles its sand is two steps darker: 199, 188 and 172 of 255 on 0546, 0588 and 0245.
@@ -164,7 +164,7 @@ export const spots:Record<string,Spot>={
  cascais:{plate:69,turn:0,sun:[92,44],sand:[.65,.65,.67],rig:day(5.8,[1.05,1,.94],1.15,1.66,.0004,{relief:1,glare:1.4,clear:.6,polar:.4,aureole:.5,milk:.04}),clouds:false,mood:{most:.90,nook:.45,blue:166,film:[.50,.85,.036,.88],contrast:1.12,fill:.62,open:1.20,sky:1.0,canopy:[1.55,1.6,1.5,.003],sap:[1.02,1,1.4]}},
  // Two hours before sunset in March, the wind off the strait: pale blue with a few small clouds low over the wood, as on nine of
  // its photographs (0204, 0207, 0304). The thin cloud of plate 35, seen away from its sun, was slate and brown and looked like smoke.
- vejer:{plate:69,turn:0,sun:[46,28],rig:day(5.6,[1.12,1,.84],1.35,1.60,.0005,{relief:1,glare:1.4,clear:.6,polar:.4,aureole:.5,even:0,round:1.05,milk:.04}),clouds:false,mood:{most:.90,nook:.45,blue:176,film:[.50,.85,.036,.87],contrast:1.10,open:1.20,fill:.72,sky:1.05,canopy:[1.5,1.3,1.5,.003],sap:[1.02,1,1.4]}},
+ vejer:{plate:67,turn:0,sun:[46,28],rig:day(5.8,[1.09,1,.88],1.40,1.74,.0004,{relief:1,glare:1.3,clear:.6,polar:.3,aureole:.4,even:.5,round:1.1,milk:.42}),clouds:false,mood:{most:.92,nook:.50,blue:216,film:[.50,.85,.036,.87],contrast:1.10,open:1.20,fill:.72,sky:1.05,canopy:[1.5,1.3,1.5,.003],sap:[1.02,1,1.4]}},
  // Three in the afternoon in the first week of October: the sun stands over the grandstand, no cloud, pale sand and a dark hedge.
  barcelona:{plate:63,turn:-15,sun:[72,39],sand:[.56,.55,.555],rig:day(5.8,[1.06,1,.92],1.5,1.70,.0004,{relief:1,glare:1.4,clear:.6,polar:.4,aureole:.5,milk:.04}),clouds:false,mood:{most:.90,nook:.45,blue:165,film:[.50,.85,.036,.86],contrast:1.08,fill:.76,open:1.22,sky:1.0,canopy:[1.45,1.8,2.4,.003],sap:[1.0,1,1.35]}},
 }
@@ -259,7 +259,8 @@ nights.shanghai.rig={...nights.shanghai.rig,sky:.05}
 nights.sydney.sand=[.66,.60,.49]
 nights.sydney.rig={...nights.sydney.rig,sky:.005}
 // White lamps on the sand of Barcelona: 201, 196, 161 in the middle of 26 pictures of the final, by day 218, 202, 176.
-nights.barcelona={plate:61,turn:0,sun:[125,8],sand:[.765,.79,.62],rig:{sun:0,sky:.24,haze:.0004,disc:false,pale:.2},row:'blue',mood:{most:1.4,open:.61,fill:.26,contrast:1.12,sky:.30},floods:floods.barcelona}
+// Over the roofs of the club the sky is black by half past nine; the crowd on the blue shells has the masts in the face (0001, 0010, 0337).
+nights.barcelona={plate:33,turn:0,crowd:1.5,glow:[128,8],sun:[128,8],sand:[.765,.79,.62],rig:{sun:0,sky:.17,haze:.0004,disc:false,pale:.2},row:'blue',mood:{most:1.4,open:.61,fill:.24,contrast:1.12,sky:.10},floods:floods.barcelona}
 // Cascais rides on the Saturday from nine, and in June the last light stands over the Atlantic until ten: a clear sky, deep blue down to a pale
 // rim behind the stand, and the pines black before it. The lens is shut for the lamps: white troughs lie at 215 and the lawn at 129, 147, 80
 // in four photographs, and with the lens wide open the lawn was as yellow as a lemon.

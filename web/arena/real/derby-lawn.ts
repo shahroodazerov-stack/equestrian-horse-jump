@@ -12,11 +12,12 @@ import {paint} from '../surfaces'
 import {fieldWall} from './field-wall'
 import {garden} from './hedge'
 import type {Stage} from './stage'
+import {thujas,type Thuja} from './thuja'
 import {aside} from './yard'
 
 const {PI,sin,cos,round,max,min}=Math
 // One thuja. The wind comes from the left all year, and the shears once.
-const thuja=(g:ReturnType<typeof garden>,x:number,z:number,h:number,w:number,seed:number)=>{const c=lot([seed,3,1811]);g.bush(x,z,w,h,seed,{lean:.03+.05*lot([seed,2,1811]),tint:c<.35?0xf0e480:c<.7?0xf8ea86:0xe4df80,heart:c<.5?0x46520c:0x4c540e})}
+const thuja=(all:Thuja[],x:number,z:number,h:number,w:number,seed:number)=>all.push({x,z,w,h,seed,lean:.03+.05*lot([seed,2,1811]),foot:lot([seed,4,1811])<.4?.07:0})
 // The wall itself is in field-wall.ts. Here are the posts of tarred oak at both ends, on which the poles hang in the derby, and the grass that no mower gets at.
 function wall(k:Work,l:Leaves,f:Face,s:Stage){
  const {b,low}=k,W=2.02,r=(i:number,j:number)=>lot([i,j,1813]);fieldWall(aside(s),f,low)
@@ -38,13 +39,13 @@ function hollow(k:Work,x:number,z:number,half:number,wide:number){
 }
 export const lawn={wall:[-29.6,6.6],long:[27.8,-27.4],slant:[2.8,13.4],far:[4.2,-57.2],hollow:[13.3,44.2]} as const
 export function derbyLawn(k:Work,s:Stage){
- const {b,low}=k,g=garden(18,low,81),l=g.l,r=(i:number)=>lot([i,0,1817]);let n=0
+ const {b,low}=k,g=garden(18,low,81),l=g.l,r=(i:number)=>lot([i,0,1817]),bushes:Thuja[]=[];let n=0
  // Two and two they stand, and no gardener ever planted a pair of the same size.
- const pair=(x:number,z:number,yaw:number,gap:number,h=2.15)=>{n++;for(const e of [-1,1])thuja(g,x+e*gap*cos(yaw)+.10*(r(n*4+e)-.5),z-e*gap*sin(yaw)+.10*(r(n*4+e+9)-.5),h*(.90+.20*r(n*7+e)),1.42*(.88+.24*r(n*7+e+3)),n*10+e)}
+ const pair=(x:number,z:number,yaw:number,gap:number,h=2.15)=>{n++;for(const e of [-1,1])thuja(bushes,x+e*gap*cos(yaw)+.10*(r(n*4+e)-.5),z-e*gap*sin(yaw)+.10*(r(n*4+e+9)-.5),h*(.90+.20*r(n*7+e)),1.42*(.88+.24*r(n*7+e+3)),n*10+e)}
  const [wx,wz]=lawn.wall;wall(k,l,new Face(b,wx,0,wz,0),s);for(const e of [-1,1])pair(wx+e*2.95,wz,PI/2,.62,e<0?2.3:2.1)
  const [lx,lz]=lawn.long;covered(k,new Face(b,lx,0,lz,0),7.0,3.6,1);for(const e of [-1,1])pair(lx+e*4.15,lz,PI/2,1.15,2.0)
  const [sx,sz]=lawn.slant;covered(k,new Face(b,sx,0,sz,-PI/4),4.4,2.2,2);for(const e of [-1,1])pair(sx+e*2.05,sz+e*2.05,PI/4,.72,1.95)
  const [fx,fz]=lawn.far;covered(k,new Face(b,fx,0,fz,PI/2),4.0,2.2,4);for(const e of [-1,1])pair(fx,fz+e*2.6,0,.66,1.75)
  const [hx,hz]=lawn.hollow;hollow(k,hx,hz,10.6,3.3);for(const x of [-10.3,0,10.3])for(const e of [-1,1])pair(hx+x,hz+e*3.45,e*.2,x?.68:.75,x?2.0:1.8)
- g.end(aside(s))
+ g.end(aside(s));thujas(aside(s),bushes,low)
 }

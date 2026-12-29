@@ -1,10 +1,14 @@
 // The wind hedge of a Spanish ring (Vejer, photographs 0174, 0182, 0206, 0232): cypresses that were planted two strides apart thirty years
 // ago and have grown into one. From below it is a cliff of hanging boughs with black holes between them, along the top nearly level, because
-// a tractor with a saw goes by every few winters, and what has grown since stands out of it as soft tips. One dark core and one mesh of sprays.
+// a tractor with a saw goes by every few winters, and what has grown since stands out of it as soft tips. The wall itself is a mesh in the shape
+// of its boughs, with a picture on it that is laid from forty thousand scanned sprays (tools/assets/cypress-wall.py); before it and over its
+// edge hang real ones, which move, cover each other as one rides by and break the outline.
 import * as T from 'three'
 import type {P3} from '../fences-craft'
-import {Leaves} from '../planters-leaves'
+import {picture} from '../../view/textures'
+import {depth,high,wide} from './cypress-wall-form'
 import {lot} from '../lived'
+import {Sprays} from './thuja'
 
 const {sin,cos,PI,hypot,min,max,round,floor}=Math
 export type Row={line:readonly (readonly [number,number])[],h:number,
@@ -12,8 +16,20 @@ export type Row={line:readonly (readonly [number,number])[],h:number,
  deep?:number,gap?:number,side:1|-1,
  // How much the top goes up and down, and where one died and a young one took its place: how far along, how high.
  wave?:number,young?:readonly (readonly [number,number])[],seed:number}
+const looks=new Map<number,T.MeshStandardMaterial>()
+function surface(lit:number){
+ let m=looks.get(lit);if(m)return m
+ looks.set(lit,m=new T.MeshStandardMaterial({name:'Cypress wall',color:new T.Color(.030,.045,.018).multiplyScalar(lit),roughness:.86,metalness:0,side:T.DoubleSide}));m.userData.kept=true;const own=m
+ if(typeof Image!=='undefined')void Promise.all([picture('arena/cypress-wall',{srgb:true,anisotropy:8}),picture('arena/cypress-wall-n',{anisotropy:4})]).then(([a,b])=>{for(const t of [a,b])t.wrapS=t.wrapT=T.RepeatWrapping;own.map=a;own.normalMap=b;own.normalScale.setScalar(.9);own.color.setRGB(.92*lit,.97*lit,.80*lit);own.needsUpdate=true}).catch(e=>console.warn('cypress wall: '+e))
+ return m
+}
+let form:Uint8Array|undefined
+const deep=()=>form??=Uint8Array.from(atob(depth),c=>c.charCodeAt(0))
+const M=9,tall=4.5   // metres to one picture along the wall, and up
+// How far a bough stands out of the wall there, 0 in the fold between two trees to 1.
+const bough=(s:number,y:number)=>{const d=deep(),u=((s/M)%1+1)%1*wide,v=(((1-y/tall)%1+1)%1)*high,i=floor(u),j=floor(v),f=u-i,g=v-j,q=(a:number,b:number)=>d[(b%high)*wide+a%wide];return ((q(i,j)*(1-f)+q(i+1,j)*f)*(1-g)+(q(i,j+1)*(1-f)+q(i+1,j+1)*f)*g)/255}
 export function cypressWall(root:T.Object3D,rows:readonly Row[],low:boolean,name='Cypress hedge',lit=1){   // `lit`: how much of the lamps of a night class reaches it
- const l=new Leaves(low,rows[0].seed*7+3),pos:number[]=[],idx:number[]=[],tint=new T.Color()
+ const l=new Sprays(),pos:number[]=[],uv:number[]=[],idx:number[]=[]
  for(const q of rows){
   const {line,h,side,seed}=q,D=q.deep??1.35,gap=(q.gap??1)*(low?1.9:1),S=[0];for(let i=1;i<line.length;i++)S.push(S[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]))
   const L=S[S.length-1],at=(s:number)=>{let i=1;while(i<line.length-1&&S[i]<s)i++;const f=(s-S[i-1])/(S[i]-S[i-1]),a=line[i-1],b=line[i],l_=S[i]-S[i-1];return {x:a[0]+(b[0]-a[0])*f,z:a[1]+(b[1]-a[1])*f,ox:side*(b[1]-a[1])/l_,oz:-side*(b[0]-a[0])/l_,ux:(b[0]-a[0])/l_,uz:(b[1]-a[1])/l_}}
@@ -21,33 +37,35 @@ export function cypressWall(root:T.Object3D,rows:readonly Row[],low:boolean,name
   // How far the skin stands out at a height v of 1: hollow at the foot, full at the middle, drawn in under the top. Every tree pushes its own
   // boughs forward, and between two of them there is a fold down to the ground.
   const tree=(s:number)=>{const k=s/1.75+.35*sin(s*.8+seed),f=k-floor(k);return [floor(k),f] as const}
-  const fold=(s:number,v:number)=>{const [,f]=tree(s);return -.42*Math.exp(-((min(f,1-f)/.13)**2))*(.5+.5*sin(v*7+s*.7))+.20*sin(s*1.3+v*4.1+seed)*sin(v*8.3-s*.5)+.13*sin(s*3.1-v*13)}
+  const fold=(s:number,v:number)=>.62*(bough(s+seed*3.1,v*top(s))-.62)+.12*sin(s*1.3+v*4.1+seed)*sin(v*8.3-s*.5)
   const out=(s:number,v:number)=>D*(v<.12?.72+.28*v/.12:v<.72?1:Math.sqrt(max(0,1-((v-.72)/.28)**2.6))*.92+.08)+fold(s,v)*(v>.9?.4:1)
   const P=(s:number,v:number):P3=>{const a=at(s),o=out(s,v);return [a.x+a.ox*o,top(s)*v,a.z+a.oz*o]}
-  // The core: a hand and a half behind the sprays, down the far side as a plain sheet.
-  const nu=round(L/(low?2.4:1.1)),nv=low?4:8,base=pos.length/3,m=nv+3
-  for(let i=0;i<=nu;i++){const s=L*i/nu,a=at(s),y=top(s);for(let j=0;j<=nv;j++){const p=P(s,j/nv*.97);pos.push(p[0]-a.ox*.34,p[1],p[2]-a.oz*.34)}pos.push(a.x-a.ox*D*.8,y*.80,a.z-a.oz*D*.8,a.x-a.ox*D,0,a.z-a.oz*D)
+  // The wall: a point for every hand and a half, so that each bough throws its shadow on the next, and down the far side a plain sheet.
+  const nu=round(L/(low?1.5:.34*gap)),nv=low?6:round(18/gap),base=pos.length/3,m=nv+3
+  for(let i=0;i<=nu;i++){const s=L*i/nu,a=at(s),y=top(s);for(let j=0;j<=nv;j++){const p=P(s,j/nv*.985);pos.push(p[0]-a.ox*.10,p[1],p[2]-a.oz*.10);uv.push((s+seed*3.1)/M,p[1]/tall)}pos.push(a.x-a.ox*D*.8,y*.80,a.z-a.oz*D*.8,a.x-a.ox*D,0,a.z-a.oz*D);uv.push((s+seed*3.1)/M,y*.8/tall,(s+seed*3.1)/M,0)
    if(i)for(let j=1;j<m;j++){const b=base+i*m+j,c=b-m;side>0?idx.push(c-1,c,b-1,c,b,b-1):idx.push(c-1,b-1,c,c,b-1,b)}}
   // The boughs. Each is a branch as long as an arm and a half that comes out of the dark, lifts itself and lets its end hang; its sprays lie on it like scales.
-  const du=.80*gap,dv=.66*gap,n=round(L/du);let c=0
+  const du=.92*gap,dv=.84*gap,n=round(L/du);let c=0
   for(let i=0;i<n;i++){const s0=(i+.5)*du,H=top(min(L-.1,s0)),k=max(2,round((H+D*.9)/dv));for(let j=0;j<k;j++){c++
    const r=(e:number)=>lot([seed*13+i,j,e]),s=max(.15,min(L-.15,s0+(r(1)-.5)*du*1.1+(j%2)*du*.5)),y_=(j+.5+.7*(r(2)-.5))/k,over=y_*(H+D*.9)/H,crown=over>1
    // What reaches past the shoulder lies on the top, behind the edge.
    const v=crown?.985:over*.97,a=at(s),p=P(s,v),back=crown?(over-1)*H/(D*.9)*D*1.25*r(3):0,[id,f]=tree(s),own=lot([id,seed,5]),near=min(f,1-f),dark=near<.13?.62:1
    if(crown){p[0]-=a.ox*back;p[2]-=a.oz*back}
    const lift=crown?1.15:.30+.75*max(0,v-.55)-.28*(v<.2?1:0)+.35*(r(4)-.5),way=(r(5)-.5)*.9,long=(.62+.55*r(6))*(gap>1?1.25:1),dir=new T.Vector3(a.ox*.85+a.ux*way,lift,a.oz*.85+a.uz*way).normalize(),sunny=(.74+.52*r(7))*dark*(.86+.28*own)*(.80+.24*v)*lit
-   const N:P3=[a.ox*(crown?.35:.9)+a.ux*way*.4,crown?.95:.42,a.oz*(crown?.35:.9)+a.uz*way*.4],q_=low?2:20
-   // Under them the long ones, half in the dark; what one sees are the last sprays, a hand or two long, each with its own light.
-   for(let e=0;e<q_;e++){const under=!low&&e<6,t=under?(e+.35+.4*r(10+e))/6:low?(e+.35+.4*r(10+e))/q_:.18+.90*((e-6+.8*r(10+e))/14)**.8,wide=(r(20+e)-.5)*(under?.62:.98)*(1.1-.5*t)*gap,sink=-.30*t*t*(crown?.3:1),x=p[0]+dir.x*long*(t-.55)+a.ux*wide,y=p[1]+dir.y*long*(t-.55)+sink-.10,z=p[2]+dir.z*long*(t-.55)+a.uz*wide
-    const d:P3=[dir.x*.75+a.ux*wide*1.2,dir.y+(crown?.55:.42-.75*t)+(r(30+e)-.5)*.5,dir.z*.75+a.uz*wide*1.2],hue=.90+.20*r(40+e)
-    // Blue green where it is old, yellow at the ends of this spring, and one tree is never quite the colour of the next.
-    const lit_=under?.50:low?1:.72+.62*r(90+e)*(.4+.6*t);tint.setRGB(lit_*sunny*hue*(2.35+.95*t+.35*own),lit_*sunny*hue*(2.45+.60*t),lit_*sunny*(1.50+.25*(1-own)-.35*t))
-    l.twig('cypressT',x,max(.02,y),z,d,(low?4.6:under?1.10+.55*r(50+e):.42+.46*r(50+e)**1.4)*(gap>1&&!low?1.45:1),(r(60+e)-.5)*1.3,{out:N,n:N,ao:min(1,(.34+.66*t)*(crown?1:.80+.20*v)),sway:.10,tint})}
+   const N:P3=[a.ox*(crown?.35:.9)+a.ux*way*.4,crown?.95:.42,a.oz*(crown?.35:.9)+a.uz*way*.4],q_=low?1:crown?16:10,stand=bough(s+seed*3.1,v*H);if(!crown&&stand<.20&&!low)continue
+   // Each bough is a feather: shoots to both sides of it, the longest below, and its last one goes on. Blue green where it is old, yellow at the ends of this
+   // spring, and one tree is never quite the colour of the next.
+   const n_=low?3:crown?22:19,yellow=.10*own+.16*r(9);for(let e=0;e<n_;e++){const t=low?(e+.5)/n_:(e+.8*r(10+e))/n_,to=e%2?1:-1,wide=(.10+.85*r(20+e))*to*(1.05-.75*t),L=(low?.95:.20+.26*r(50+e)*(1.15-.6*t))*(gap>1?1.35:1),sink=-.22*t*t*(crown?.3:1),lit_=(.62+.62*r(90+e))*(.62+.50*t)*sunny,x=p[0]+dir.x*long*(t-.55)-a.ox*.05,y=p[1]+dir.y*long*(t-.55)+sink-.12,z=p[2]+dir.z*long*(t-.55)-a.oz*.05
+    const turn=(r(60+e)-.5)*1.7,cs=cos(turn),sn=sin(turn),d:P3=[dir.x*.8+a.ux*wide,dir.y*.8+(crown?.75:.62-.35*t)+(r(30+e)-.5)*.3,dir.z*.8+a.uz*wide],B=.96+.16*r(40+e)
+    l.add(x,max(.02,y),z,d,[a.ux*cs+a.ox*sn,.15*wide,a.uz*cs+a.oz*sn],L,L*(low?.36:.25),N,r(80+e),.40*lit_,1.0*lit_*(1+.30*yellow),[(.56+1.0*yellow)*B,.70+.6*yellow,(.92-.8*yellow)*B],crown?1.6:1)}
    // Tips that have grown since the saw.
-   if(crown&&r(8)<.55){const g=.45+.75*r(9)**2;for(let e=0;e<(low?1:3);e++)l.twig('cypressT',p[0]+(r(70+e)-.5)*.22,p[1]+g*e*.30-.1,p[2]+(r(73+e)-.5)*.22,[(r(76+e)-.5)*.35,1,(r(79+e)-.5)*.35],(low?3.4:g*1.7*(1-.22*e)+.7),r(82+e)*PI,{n:[a.ox*.5,.8,a.oz*.5],ao:.72+.14*e,sway:.28,tint:tint.setRGB(2.9*sunny,2.8*sunny,1.35*sunny)})}
+   if(crown&&r(8)<.62){const g=.40+.85*r(9)**2,u=(r(70)-.5)*.3;for(let e=0;e<(low?2:7);e++){const t=e/(low?2:7),c=(e%2?1:-1)*(1-t)*.55;l.add(p[0]+u*a.ux,p[1]-.10+g*t,p[2]+u*a.uz,[c*a.ux+(r(76+e)-.5)*.3,1,c*a.uz+(r(79+e)-.5)*.3],[a.ux+a.ox*(r(73+e)-.5),0,a.uz+a.oz*(r(73+e)-.5)],(low?.8:.30)+.20*r(82+e),low?.24:.10,[a.ox*.5,.8,a.oz*.5],r(85+e),.52*sunny,1.05*sunny,[.74,.84,.84],2.2)}}
   }}
+  // Along its edge the saw has left a brush: short shoots, upright, in front of the sky and behind it.
+  for(let i=0,m=round(L/(low?.6:.10*gap));i<m;i++){const r=(e:number)=>lot([seed*17+i,e,1823]),s=max(.05,min(L-.05,L*(i+r(1))/m)),a=at(s),back=(r(2)-.25)*D*1.1,Q=P(s,.985),h_=(.20+.30*r(3)**1.6)*(low?2:1)*(gap>1?1.3:1),c=(r(4)-.5)*.8,u=.62+.6*r(5)
+   l.add(Q[0]-a.ox*back,Q[1]-.10+.05*r(6),Q[2]-a.oz*back,[a.ux*c+a.ox*(.35-back*.3),1,a.uz*c+a.oz*(.35-back*.3)],[a.ux+a.ox*(r(7)-.5)*1.4,0,a.uz+a.oz*(r(7)-.5)*1.4],h_,h_*(low?.4:.26),[a.ox*.55,.75,a.oz*.55],r(8),.42*u*lit,.98*u*lit,[.58+.3*r(9),.70+.2*r(9),.84],1.5)}
  }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals()
- const core=new T.Mesh(g,new T.MeshStandardMaterial({color:0x18200f,roughness:1,side:T.DoubleSide}));core.name=name+', inside';core.castShadow=core.receiveShadow=true;root.add(core)
- const m=l.build();m.name=name;m.castShadow=false;root.add(m);return m
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals()
+ const core=new T.Mesh(g,surface(lit));core.name=name+', inside';core.castShadow=core.receiveShadow=true;root.add(core)
+ return l.build(root,name)
 }

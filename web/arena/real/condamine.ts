@@ -61,6 +61,9 @@ export function town(b:Building,far:boolean):Building|Building[]|undefined{
  if(b.c)b={...b,c:''}
  const own=known[b.n];if(own)return Object.keys(own).length?{...b,own}:b
  const x=b.p[0],z=b.p[1],q=(s:number)=>lot([round(x),round(z),s])
+ // Behind the terrace a round tower of bronze glass stands up to the skyline of the hill, darker than all the plaster round it, with an open rail
+ // round its roof (0058, 0059). The survey has its plan right and half its height.
+ if(b.k===1&&!b.n&&b.p.length===32&&b.y>78&&b.y<88)return {...b,h:78,r:0,own:{...flat(front.glass,undefined,0x4c4440,0x6a5f58),storey:3.2,parapet:2.4}}
  // The chapel of Sainte-Dévote stands at the bottom of its gorge, under the viaduct: from the ring nobody sees it. The other houses of prayer
  // in the streets have no steeple either.
  if(b.n==='Chapelle Sainte-Dévote')return undefined
@@ -90,7 +93,7 @@ export function town(b:Building,far:boolean):Building|Building[]|undefined{
  return b
 }
 // ---------------------------------------------------------------- the palace
-const stone=()=>paint('stone',0xaea796),pale=()=>paint('render',0xead3a4),tile=()=>paint('brick',0xa8623f)
+const stone=()=>paint('stone',0xb8a37e),pale=()=>paint('render',0xead3a4),tile=()=>paint('brick',0xa8623f)
 // A square tower with a crown of merlons.
 function keep(k:Work,x:number,z:number,yaw:number,w:number,d:number,y0:number,y1:number,m:ReturnType<typeof paint>,seed:number){
  const {b,low}=k,f=new Face(b,x,y0,z,yaw),h=y1-y0,D=paint('steel',0x1d1c1a)
