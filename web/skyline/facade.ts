@@ -61,7 +61,7 @@ const vertex=`
  void main(){vAt=at_;vDye=vec4(dye.rgb*dye.rgb/65025.,dye.a/51.);vKind=vec2(kind.x,mod(kind.y,16.));vP=(modelMatrix*vec4(position,1.)).xyz;int own=int(kind.y/16.);if(own>0)vP+=carried(own-1,time);vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`
 const fragment=`
  varying vec4 vAt,vDye;varying vec3 vP,vN;flat varying vec2 vKind;
- uniform highp sampler2D rows,shadow;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,lamps,time,damp,casts,dusk,tone_,shade_,afar,shore,smog,cloudy;uniform float mist;uniform vec3 hue_;uniform vec3 sun,key,gild,air,ax,ay;uniform vec4 frame;
+ uniform highp sampler2D rows,shadow;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,lamps,time,damp,casts,dusk,tone_,shade_,afar,shore,smog,cloudy,quiet;uniform float mist;uniform vec3 hue_;uniform vec3 sun,key,gild,air,ax,ay;uniform vec4 frame;
  #define KEY (key*gild)
  ${dice}${heavens}${halo}${veil}
  float cover(float a,float b,float lo,float hi){return max(0.,min(b,hi)-max(a,lo));}
@@ -126,7 +126,7 @@ const fragment=`
   float avenue=smoothstep(.52,.80,ns(vP.xz*.0105+4.));k5.w*=mix(1.,.50+.95*h1(k4.w*77.),night);
   vec3 street=vec3(1.,.66,.36)*(.60*exp(-vP.y/15.)+(.070+.20*avenue)*exp(-vP.y/62.)+.022)+vec3(.044,.045,.062)*(1.+.8*n.y);
   float across=ns(vP.xz*.021+seed*9.)*ns(vec2(vP.y*.045,seed*40.));street+=vec3(.17,.125,.082)*across;
-  vec3 around=skylight+street*max(night,.10*lamps),col,shine=vec3(0.);
+  vec3 around=skylight+street*max(night,.10*lamps*quiet),col,shine=vec3(0.);
   float pw_=max(abs(dFdx(vAt.x))+abs(dFdy(vAt.x)),1e-3),up=clamp((vP.y-k6.x)/k6.y,0.,1.4),wash=vP.y<k6.x?0.:k6.z*exp(-up*2.3)*(vP.y>k6.x+k6.y*1.6?0.:1.);
   vec3 flood=warmth(k6.w)*wash*lamps*2.6;
   if(what==3){
@@ -269,6 +269,6 @@ export function borrowed(l:Light,k?:Kit){
 export type Shadow={map:T.Texture,ax:T.Vector3,ay:T.Vector3,frame:T.Vector4}|undefined
 export function facade(k:Kit,l:Light,shadow:Shadow){
  const b=borrowed(l,k),m=new T.ShaderMaterial({name:'Skyline',side:T.DoubleSide,defines:b.defines,vertexShader:vertex,fragmentShader:fragment,
-  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},tone_:{value:k.tone*(l.night?(.3+.7*k.town):k.dry&&l.sun.y<.4?.52:1)},shade_:{value:k.shade*(k.dry&&l.sun.y<.4?1.53:1)*(l.evening?k.late:1)},cloudy:{value:l.evening?0:k.cloudy},hue_:{value:new T.Vector3(...(l.night||l.evening?[1,1,1]:k.hue))},afar:{value:k.afar},shore:{value:Number(k.dry)},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
+  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},tone_:{value:k.tone*(l.night?(.3+.7*k.town):k.dry&&l.sun.y<.4?.52:1)},shade_:{value:k.shade*(k.dry&&l.sun.y<.4?1.53:1)*(l.evening?k.late:1)},quiet:{value:l.evening?k.late:1},cloudy:{value:l.evening?0:k.cloudy},hue_:{value:new T.Vector3(...(l.night||l.evening?[1,1,1]:k.hue))},afar:{value:k.afar},shore:{value:Number(k.dry)},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
  m.userData.emitter=true;m.addEventListener('dispose',()=>{m.uniforms.rows.value.dispose();shadow?.map.dispose()});return m
 }
