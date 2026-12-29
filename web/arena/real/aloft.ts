@@ -95,15 +95,16 @@ const bodies:Record<Body,(s:Shape,paint:number,low:boolean)=>void>={
  // funnels abreast and rafts in white barrels along the roof.
  ferry(s,paint,low){
   const o=paint,L=47.5,W=10.6,m=low?2:5,round=(l:number,w:number,r:number)=>{const a:[number,number][]=[];for(let i=0;i<=m;i++)a.push([-l+r-r*cos(PI/2*i/m),w*sin(PI/2*i/m)**.75]);for(let i=m;i>=0;i--)a.push([l-r+r*cos(PI/2*i/m),w*sin(PI/2*i/m)**.75]);return a}
-  const wall=(y0:number,y1:number,a:[number,number][],c:number,flare=0)=>{s.dye(c);// The ends are round, so the light goes round them too.
+  const wall=(y0:number,y1:number,a:[number,number][],c:number,flare=0,rows?:readonly [y0:number,y1:number,l:number,n:number,wide:number])=>{s.dye(c);// The ends are round, so the light goes round them too.
    const out=a.map((_,i)=>{const [x0,z0]=a[max(0,i-1)],[x1,z1]=a[min(a.length-1,i+1)],l=hypot(x1-x0,z1-z0)||1;return i===0?[-1,0]:i===a.length-1?[1,0]:[-(z1-z0)/l,(x1-x0)/l]})
-   for(let i=1;i<a.length;i++)s.both(e=>{s.quad([a[i-1][0],y0,(a[i-1][1]-flare)*e],[a[i][0],y0,(a[i][1]-flare)*e],[a[i][0],y1,a[i][1]*e],[a[i-1][0],y1,a[i-1][1]*e]);const b=s.n.length-18;[i-1,i,i,i-1,i,i-1].forEach((k,j)=>{s.n[b+j*3]=out[k][0];s.n[b+j*3+1]=0;s.n[b+j*3+2]=out[k][1]*e})})}
+   for(let i=1;i<a.length;i++)if(rows&&i===m+1){
+    // The straight side is cut out where a window is. Laid on it they fought with it at a kilometre. None of them is as dark as the next.
+    const [v0,v1,l,n,wide]=rows,x0=a[m][0],x1=a[m+1][0],z=a[m][1],q=(e:number,p:number,r:number,b:number,t:number)=>s.quad([p,b,z*e],[r,b,z*e],[r,t,z*e],[p,t,z*e]);
+    s.both(e=>{s.dye(c);q(e,x0,x1,y0,v0);q(e,x0,x1,v1,y1);for(let k=0;k<=n;k++)q(e,k?-l+2*l*(k-.5)/n+wide:x0,k<n?-l+2*l*(k+.5)/n-wide:x1,v0,v1);for(let k=0;k<n;k++){const x=-l+2*l*(k+.5)/n;s.dye([0x1d2429,0x272f35,0x1a2025,0x333c42,0x212a30][(k*7+(e>0?3:0))%5]);q(e,x-wide,x+wide,v0,v1)}});s.dye(c)
+   }else s.both(e=>{s.quad([a[i-1][0],y0,(a[i-1][1]-flare)*e],[a[i][0],y0,(a[i][1]-flare)*e],[a[i][0],y1,a[i][1]*e],[a[i-1][0],y1,a[i-1][1]*e]);const b=s.n.length-18;[i-1,i,i,i-1,i,i-1].forEach((k,j)=>{s.n[b+j*3]=out[k][0];s.n[b+j*3+1]=0;s.n[b+j*3+2]=out[k][1]*e})})}
   const lid=(y:number,a:[number,number][],c:number)=>{s.dye(c);for(let i=1;i<a.length;i++)s.both(e=>s.tri([0,y,0],[a[i-1][0],y,a[i-1][1]*e],[a[i][0],y,a[i][1]*e]))}
-  // Windows one by one, and none of them as dark as the next.
-  const panes=(y0:number,y1:number,l:number,z:number,n:number,wide:number)=>{for(let i=0;i<n;i++){const x=-l+2*l*(i+.5)/n;for(const e of [-1,1] as const){const k=(i*7+(e>0?3:0))%5;s.dye([0x1d2429,0x272f35,0x1a2025,0x333c42,0x212a30][k]).quad([x-wide,y0,z*e],[x+wide,y0,z*e],[x+wide,y1,z*e],[x-wide,y1,z*e])}}}
   const A=round(L,W,13),B=round(L-1.2,W-.25,12),C=round(L-3.4,W-.5,11),D=round(L-11,W-1.5,8)
-  wall(-.6,3.5,A,o,1.1);wall(3.5,4.2,round(L+.25,W+.25,13),0x1b1c1e);wall(4.2,7.9,B,o);wall(7.9,8.1,round(L-.9,W,12),0x8d4a2c);wall(8.1,11.2,C,o);wall(11.2,11.4,round(L-3,W-.2,11),0x8d4a2c);wall(11.4,14.2,D,o);lid(11.4,C,0x7b7f80);lid(14.2,D,0xa9aba8);lid(4.2,A,0x4a4b4c)
-  if(!low){panes(5.4,6.5,L-15,W,13,.55);panes(8.9,10.4,L-14.5,W-.2,25,.95);panes(12.1,13.5,L-19.5,W-1.2,19,.95)}else{panes(8.9,10.4,L-14.5,W-.2,1,L-15);panes(12.1,13.5,L-19.5,W-1.2,1,L-20)}
+  wall(-.6,3.5,A,o,1.1);wall(3.5,4.2,round(L+.25,W+.25,13),0x1b1c1e);wall(4.2,7.9,B,o,0,low?undefined:[5.4,6.5,L-15,13,.55]);wall(7.9,8.1,round(L-.9,W,12),0x8d4a2c);wall(8.1,11.2,C,o,0,low?[8.9,10.4,L-14.6,1,L-15]:[8.9,10.4,L-14.5,25,.95]);wall(11.2,11.4,round(L-3,W-.2,11),0x8d4a2c);wall(11.4,14.2,D,o,0,low?[12.1,13.5,L-19.1,1,L-20]:[12.1,13.5,L-19.5,19,.95]);lid(11.4,C,0x7b7f80);lid(14.2,D,0xa9aba8);lid(4.2,A,0x4a4b4c)
   // Where the cars drive in, and the doors of the saloon over it.
   s.both(e=>{s.dye(0x15181a);const x=(L-1.2+.3)*e;s.quad([x,4.3,-4.6],[x,4.3,4.6],[x,7.3,4.6],[x,7.3,-4.6]);for(const z of [-4.2,-1.5,1.5,4.2])s.dye(0x20282d).quad([(L-3.1)*e,8.8,z-1],[(L-3.1)*e,8.8,z+1],[(L-3.1)*e,10.5,z+1],[(L-3.1)*e,10.5,z-1])
    // The captain's house: orange below, glass all round, a flat white roof with the radar on it.

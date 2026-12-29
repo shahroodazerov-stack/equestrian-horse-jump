@@ -45,34 +45,36 @@ const fringe=(k:Works)=>k.print.face('fringe',768,64,(c,w,h)=>{c.fillStyle='#e3e
  for(const y of [h*.09,h*.86]){c.fillStyle='#a5a4b1';c.fillRect(0,y,w,3);c.fillStyle='#6c6b80';for(let x=0;x<w;x+=5)c.fillRect(x,y,1.8,3)}
  c.fillStyle='rgba(60,58,70,.14)';for(let i=0;i<40;i++)c.fillRect(w*lot(i,1,9),0,3+9*lot(i,2,9),h)})
 // The folds of a length of cloth that is pulled over a bow: long soft ones across, where it gives way over the front, short ones that
-// run out from the laces at its two sides. Four lengths side by side.
+// run out from the laces at its two sides. Four lengths side by side, as heights in metres: x and v from 0 to 1 over the length k.
 function folds(){
  const W=512,H=256,d=new Float32Array(W*H),line=(x:number,y:number,a:number,long:number,wide:number,up:number,bow:number)=>{
   const c=cos(a),s=sin(a),r=floor(long/2+wide*3)+2;for(let j=max(0,floor(y-r*abs(s)-wide*4));j<min(H,y+r*abs(s)+wide*4);j++)for(let i=floor(x-r*abs(c)-wide*4);i<x+r*abs(c)+wide*4;i++){const u=((i-x)*c+(j-y)*s)/(long/2);if(abs(u)>=1)continue;const v=(-(i-x)*s+(j-y)*c-bow*(1-u*u))/wide;if(abs(v)>3)continue;const k=(1-u*u)**1.5;d[j*W+((i%W)+W)%W]+=up*k*(exp(-v*v)-.55*exp(-((v-1.6)**2)))}}
  for(let q=0;q<4;q++){const x0=q*W/4,r=(i:number,j:number)=>lot(q*50+i,j,17)
-  for(let i=0;i<15;i++)line(x0+W/8+(r(i,1)-.5)*34,H*(.03+.94*r(i,2)**1.25),(r(i,3)-.5)*.16,56+58*r(i,4),2.2+4.2*r(i,5),.35+.65*r(i,6),(r(i,7)-.5)*7)
-  for(let i=0;i<14;i++){const e=i%2?1:-1;line(x0+W/8+e*(W/8-14-10*r(i,11)),H*r(i,12),e*(r(i,13)-.5)*1.7,22+34*r(i,14),1.3+1.6*r(i,15),.3+.5*r(i,16),0)}}
- // As slopes: five centimetres is the deepest, a point of the sheet is four and a half wide.
- const o=new Uint8Array(W*H*4),h=(i:number,j:number)=>d[max(0,min(H-1,j))*W+((i%W)+W)%W]*.05;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=(h(i-1,j)-h(i+1,j))/.09,y=(h(i,j-1)-h(i,j+1))/.08,l=127/hypot(x,y,1);o.set([128+x*l,128+y*l,128+l,255],(j*W+i)*4)}
- const t=new T.DataTexture(o,W,H);t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t
+  for(let i=0;i<13;i++)line(x0+W/8+(r(i,1)-.5)*34,H*(.03+.94*r(i,2)**1.25),(r(i,3)-.5)*.16,60+58*r(i,4),5+5*r(i,5),.045+.05*r(i,6),(r(i,7)-.5)*9)
+  for(let i=0;i<12;i++){const e=i%2?1:-1;line(x0+W/8+e*(W/8-16-10*r(i,11)),H*r(i,12),e*(r(i,13)-.5)*1.7,30+34*r(i,14),4.5+3*r(i,15),.03+.04*r(i,16),0)}}
+ return (k:number,x:number,v:number)=>{const X=(k+min(.985,max(.015,x)))*W/4,Y=min(H-1.01,max(0,v*(H-1))),i=floor(X),j=floor(Y),a=X-i,b=Y-j,g=(i:number,j:number)=>d[j*W+i%W];return (g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b}
 }
 // The roof cloth of the galleries: grey and navy, woven, as dull as a sail. The finish of white tents is coated and gives the
 // sky back, on a dark cloth that looks like tin. So it is drawn by itself, all three roofs at once.
 export function sailcloth(low:boolean){
- const p:number[]=[],n:number[]=[],c:number[]=[],uv:number[]=[],index:number[]=[],hue=new T.Color()
+ const p:number[]=[],n:number[]=[],c:number[]=[],index:number[]=[],hue=new T.Color(),dent=low?undefined:folds()
  return {
-  // One bay after the other, so that navy ends at the seam.
-  bay(P:(u:number,v:number)=>P3,u0:number,u1:number,nu:number,nv:number,colour:number,own:number){
+  // One bay after the other, so that navy ends at the seam. `slack` says how deep its folds are.
+  bay(P:(u:number,v:number)=>P3,u0:number,u1:number,nu:number,nv:number,colour:number,own:number,slack=0){
    const at=p.length/3,e=.002;hue.set(colour)
-   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=u0+(u1-u0)*min(.9999,max(.0001,i/nu)),v=j/nv,q=P(u,v),a=P(u-e*(u1-u0)*min(1,i),v),d=P(u+e*(u1-u0)*min(1,nu-i),v),f=P(u,max(0,v-e)),g=P(u,min(1,v+e)),x=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],y=[g[0]-f[0],g[1]-f[1],g[2]-f[2]],m=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...m)||1
-    p.push(...q);n.push(m[0]/l,m[1]/l,m[2]/l)
+   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=u0+(u1-u0)*min(.9999,max(.0001,i/nu)),v=j/nv,q=[...P(u,v)],a=P(u-e*(u1-u0)*min(1,i),v),d=P(u+e*(u1-u0)*min(1,nu-i),v),f=P(u,max(0,v-e)),g=P(u,min(1,v+e)),x=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],y=[g[0]-f[0],g[1]-f[1],g[2]-f[2]],m=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...m)||1
+    // A fold lifts the cloth and turns it: the normal leans by as much as the height changes in a metre.
+    const k=floor(4*lot(own,6,2)),turn=lot(own,7,2)<.5,F=(i_:number,v_:number)=>dent&&slack?slack*dent(k,turn?i_/nu:1-i_/nu,v_)*min(1,3*i_/nu,3*(1-i_/nu)):0,h0=F(i,v),X=hypot(...x),Y=hypot(...y),N=[m[0]/l,m[1]/l,m[2]/l]
+    if(h0||slack){const a_=.4,b_=.4/nv,wide=X/(e*(i&&i<nu?2:1)),tall=Y/((min(1,v+e)-max(0,v-e))||e),su=(F(min(nu,i+a_),v)-F(max(0,i-a_),v))/((min(nu,i+a_)-max(0,i-a_))/nu*wide),sv=(F(i,min(1,v+b_))-F(i,max(0,v-b_)))/((min(1,v+b_)-max(0,v-b_))*tall);for(let q_=0;q_<3;q_++){q[q_]+=N[q_]*h0}
+     for(let q_=0;q_<3;q_++)N[q_]-=su*x[q_]/X+sv*y[q_]/Y;const L=hypot(...N);for(let q_=0;q_<3;q_++)N[q_]/=L}
+    p.push(...q);n.push(...N)
     // Dust lies in the hem and beside the ribs, and each length of cloth has been out in the sun for another summer.
-    const dust=.10*exp(-v*9)+.06*exp(-min(i,nu-i)*1.4)+.05*lot(own*7+i,j,3),t=.93+.14*lot(own,4,1),k=floor(4*lot(own,6,2)),x_=min(.97,max(.03,i/nu));uv.push((k+(lot(own,7,2)<.5?x_:1-x_))/4,v);c.push(mix(hue.r*t,.16,dust),mix(hue.g*t,.15,dust),mix(hue.b*t,.14,dust))
+    const dust=max(0,-1.6*h0)+.10*exp(-v*9)+.06*exp(-min(i,nu-i)*8.4/nu)+.05*lot(own*7+round(i*6/nu),round(j*14/nv),3),t=.93+.14*lot(own,4,1);c.push(mix(hue.r*t,.16,dust),mix(hue.g*t,.15,dust),mix(hue.b*t,.14,dust))
     if(i&&j){const o=at+j*(nu+1)+i,b=o-1,h=o-nu-1,k=h-1;index.push(k,h,o,k,o,b)}}
   },
   into(root:T.Object3D){
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));if(!low)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index)
-   const m=low?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.86,specularIntensity:.4,sheen:0,normalMap:folds()}),o=new T.Mesh(g,m);o.name='Roof cloth of the galleries';o.receiveShadow=true;o.castShadow=!low;root.add(o);return o
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(index)
+   const m=low?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.86,specularIntensity:.4,sheen:0}),o=new T.Mesh(g,m);o.name='Roof cloth of the galleries';o.receiveShadow=true;o.castShadow=!low;root.add(o);return o
   }}
 }
 export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailcloth>){
@@ -83,7 +85,7 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
  const D=(v:number)=>v<.55?p.crest*(v/.55)**1.5:p.crest+(p.deep-p.crest)*(v-.55)/.45
  // Between two frames the hem is cut in a bow, and the cloth is drawn in a little.
  const P=(drop:number)=>(u:number,v:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6)),d=D(v),bow=4*e*(1-e);return f.at(-L+u*long,R(d)-drop+(low?0:.30*bow*max(0,1-d/1.5)-.07*sin(PI*e)*min(1,d/2)),-d)}
- const nu=low?n:n*6,nv=low?6:14;for(let i=0;i<n;i++)sail.bay(P(0),i/n,(i+1)/n,low?1:6,nv,own(i),i+p.x*3+p.z);membrane(b,lining,(u,v)=>P(.10)(u,1-v),nu,low?4:9,false)
+ const nu=low?n:n*6,nv=low?6:14;for(let i=0;i<n;i++)sail.bay(P(0),i/n,(i+1)/n,low?1:16,low?nv:40,own(i),i+p.x*3+p.z,1);membrane(b,lining,(u,v)=>P(.10)(u,1-v),nu,low?4:9,false)
  for(let i=0;i<=n;i++){
   const u=-L+i*bay+(i===0?.06:i===n?-.06:0),m=low?5:12;for(let j=0;j<m;j++){const a=D(j/m),c=D((j+1)/m);b.bar(A,f.at(u,R(a)+.02,-a),f.at(u,R(c)+.02,-c),.11,.10,false);if(!low)b.bar(M,f.at(u,R(a)-.2,-a),f.at(u,R(c)-.2,-c),.12,.22,false)}
   f.box(M,u-.11,u+.11,0,p.eave+.05,-.22,0,'b');f.box(M,u-.09,u+.09,0,p.back,-p.deep,-p.deep+.18,'b')
@@ -93,7 +95,7 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
  }
  for(const [d,y] of [[0,p.eave],[p.crest,p.ridge-.2],[p.deep-.1,p.back]] as const)b.bar(M,f.at(-L,y-.06,-d-.1),f.at(L,y-.06,-d-.1),.1,.14,false)
  // The net before it: dark, on posts of its own, a hand lower at every seam.
- if(sd){const N=paint('render',0x4a4957),V=(u:number,t:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6));return f.at(-L+u*long,p.eave-.12+(sh-p.eave+.12)*t-(low?0:.16*sin(PI*e)*sin(PI*min(1,t*1.1))),sd*t)};for(let i=0;i<n;i++)sail.bay((u,v)=>V(u,1-v),i/n,(i+1)/n,low?1:4,low?1:5,0x3b3a47,i+p.z+60);membrane(b,N,(u,v)=>{const a=V(u,v);return [a[0],a[1]-.03,a[2]]},low?n:n*4,low?1:4,false)
+ if(sd){const N=paint('render',0x4a4957),V=(u:number,t:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6));return f.at(-L+u*long,p.eave-.12+(sh-p.eave+.12)*t-(low?0:.16*sin(PI*e)*sin(PI*min(1,t*1.1))),sd*t)};for(let i=0;i<n;i++)sail.bay((u,v)=>V(u,1-v),i/n,(i+1)/n,low?1:12,low?1:10,0x3b3a47,i+p.z+60,.5);membrane(b,N,(u,v)=>{const a=V(u,v);return [a[0],a[1]-.03,a[2]]},low?n:n*4,low?1:4,false)
   for(let i=0;i<=n;i++){const u=-L+i*bay;f.box(M,u-.09,u+.09,0,sh,sd-.18,sd,'b');b.bar(M,f.at(u,p.eave-.2,0),f.at(u,sh-.06,sd-.1),.07,.12,false);if(!low){for(const t of [.34,.67])if(i)b.pipe(M,[f.at(u-bay,p.eave-.36+(sh-p.eave)*t,sd*t),f.at(u,p.eave-.36+(sh-p.eave)*t,sd*t)],.025,4);if(i%2===0)f.box(paint('fibre',0x1b1d20),u-.14,u+.14,sh-.95,sh-.7,.02+sd,.26+sd,'')}}
   b.bar(M,f.at(-L,sh-.04,sd-.09),f.at(L,sh-.04,sd-.09),.1,.12,false)}
  // ---- the floor: a wall of navy boards, the band of cut paper as its rail, and steps of decking with tables ----

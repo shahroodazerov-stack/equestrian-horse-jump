@@ -12,6 +12,7 @@ import type {P3} from './body'
 import {Face,membrane} from './joinery'
 import {liggett} from './newyork-island'
 import {liberty,spot} from './newyork-liberty'
+import {shore} from './newyork-shore'
 import {deck,steps,tower} from './real/bleacher'
 import {lorry} from './real/bits'
 import {boards,hoarding,panels,pickets,where} from './real/boards'
@@ -100,7 +101,7 @@ export const newyork:Setting={fair:null,land:{city,plants:belt(),town:b=>b.n==='
  tv(k,G,...by(20,54.4,-1.0,.35),4,{kind:'camera',alone:true});tv(k,G,...by(-20,8.6,1.1,-.2),9,{kind:'camera',alone:true});crewCorner(k,G,...by(corner[0],corner[1],-1.2,.25),5,{people:3,poles:[0xf4f4f1,0xd8263a],barrow:false});press(k,G,...by(8.6,60,-.85,.1),4,6);press(k,G,...by(-10.6,60,.85,-.2),2,11);steward(k,G,...by(-12.9,60,-.8,-.3),3)
  for(const [x,z] of [[-20,33],[-20,-4],[20,12],[20,40],[3,-23]] as const)mike(k,...by(x,z,-.45));for(const [x,z] of [[20,-8],[-20,45],[-6,-23]] as const)remote(k,...by(x,z,.12),1.02,x);for(const [x,z,yaw] of [[-21,59.4,2.4],[20.9,-24.3,-.7],[-21.2,-24.2,.8]] as const)speaker(k,G,x,z,yaw)
  backstage(k,G,-26.8,66.6,.4,7);backstage(k,G,17.4,-30.6,2.9,3);cable(k,[[-22.9,61.8],[-22.2,52],[-22.6,38],[-22.1,24.5]],{seed:5});cable(k,[[1.2,-26.4],[-6.4,-25.5],[-13,-26.2],[-21,-25.4]],{seed:2});ramp(k,-16.7,62.4,0,3)
- gear(s,G);end('Governors Island');g.end();t.end();liggett(s);liberty(s)
+ gear(s,G);end('Governors Island');g.end();t.end();liggett(s);liberty(s);shore(s,s.root)
  const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
  // Behind the stands the way from the ferry runs under the trees, and no car drives on this island.
  strolls(s.sc,[{way:[[-55.4,-58],[-56.6,-20],[-55.2,18],[-57,62]],y:.02,n:9,wide:1.5}],{low,seed:21})

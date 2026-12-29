@@ -37,7 +37,7 @@ export function lamps(k:Kit,l:Light){
 export function glow(l:Light,k?:Kit){
  const b=borrowed(l,k),g=new T.CylinderGeometry(1,1,1.5,48,8,true).translate(0,.72,0)
  const m=new T.ShaderMaterial({name:'City glow',side:T.BackSide,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,defines:b.defines,uniforms:b.uniforms,
-  vertexShader:'varying vec3 ray;void main(){ray=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;gl_Position.z*=.9999895;}',
+  vertexShader:'varying vec3 ray;void main(){ray=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;gl_Position.z*=.999999;}',
   fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,time,damp,dusk;uniform vec3 air,key,sun,gild;
    ${dice}${heavens}${halo}
    float thin(float az,float el){vec2 q=vec2(az*3.2+time*.0016,el*9.);return ns(q)*.5+ns(q*2.3+7.)*.28+ns(q*5.1+3.)*.15+ns(q*11.+1.)*.07;}

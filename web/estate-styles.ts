@@ -15,7 +15,7 @@ export type Style={kind:number,walls:readonly Skin[],roofs:readonly Skin[],deck:
 export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,office?:Partial<Style>,hall?:Partial<Style>,barn?:Partial<Style>,church?:Partial<Style>,palace?:Partial<Style>,hut?:Partial<Style>,stand?:Partial<Style>,
  shutter?:number,balconies?:number,fronts?:boolean,spires?:number,woods:string,lawn:number,field:number,earth:number,soil?:number,paving:number,stripes?:boolean,tufts?:boolean,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,breakers?:boolean,chop?:number,open?:number,fall?:number,deep?:number,shallow?:number,
  // The water half a kilometre out, where the bank ends and it turns blue. Without it the deep colour runs to the horizon.
- offing?:number,scans:{turf?:T.Texture,relief?:T.Texture},
+ offing?:number,/* The other side of the water is built and reaches below the edge of the sea: web/arena/newyork-shore.ts. */met?:true,scans:{turf?:T.Texture,relief?:T.Texture},
  // `earth` is the sand of a beach. `soil`: the bare ground away from the water, where that is another colour.
  // What a place of its own clears away, and the trees it plants instead. See arena/places.ts.
  // Half the width and half the length of what an arena has built its own floor over: the survey stays below it there, however its ground lies.
@@ -114,7 +114,7 @@ export const regions:Record<string,Omit<Region,'scans'>>={
   woods:'tropics',lawn:0x64883a,field:0x7d8d4b,earth:0xf0e3c6,paving:0x8d8b86,beach:true,surf:1,chop:.9,fall:.55,open:.5,deep:0x1a9ab6,shallow:0x74ccda,offing:0x1a82a8},
  harbour:{house:{kind:1,walls:[[stock,0xc7ac78],[render,0xe9d9ae],[brick,0x8f4a38]],roofs:[[slate,0x565b60]],trim:[0xf2efe6],chimneys:0x8a4a3a},block:{kind:1,walls:[[brick,0x8c4a38],[brick,0x9a5540]],roofs:[[slate,0x555b61]],trim:[0xeeeae0],deck:[gravel,0x8b8983],chimneys:0x8a4a3a},palace:{kind:2,walls:[[ashlar,0x9b7f66],[brick,0x8c4a38]],roofs:[[slate,0x565b60]],trim:[0xd9cfba],storey:4},
   office:{kind:4,walls:[[render,0x4f86a6],[render,0x86b0c6],[render,0xb39670],[render,0x355f7c],[render,0xc9b693],[render,0x6ba0b8]],trim:[0xc3cdd2,0x7d8f9a,0xd8c8a6,0xb89c78],deck:[gravel,0x8f8d87],storey:3.9},
-  woods:'avenue',lawn:0x63803a,field:0x75864a,earth:0xa99a80,paving:0x7b7a77,deep:0x10262a,shallow:0x23403b,chop:1.1},
+  woods:'avenue',lawn:0x63803a,field:0x75864a,earth:0xa99a80,paving:0x7b7a77,deep:0x10262a,shallow:0x23403b,chop:1.1,met:true},
  anahuac:{house:{walls:[[render,0xe6d6ba],[render,0xc9705a],[render,0xf0ebde]],roofs:[[gravel,0xa9a49a]],trim:[0xefe9da]},block:{kind:5,walls:[[render,0xe9e3d5],[concrete,0xbdb6a6],[render,0xd8b99b]],trim:[0xf0ece2]},palace:{kind:3,walls:[[concrete,0xb9b1a0],[ashlar,0xc3b59a]],roofs:[[gravel,0x9c988f]],trim:[0xd9d3c5],storey:5},
   woods:'altiplano',lawn:0x5f8237,field:0x7b8a4d,earth:0xb39a76,paving:0x7c7a75,deep:0x1d3028,shallow:0x33473a},
  guanabara:{house:{walls:[[render,0xf1ebdc],[render,0xe9d2a8]],roofs:[[clay,0xb06a48]],trim:[0xf6f3ea],pitch:.46},block:{kind:5,walls:[[render,0xf0ebe0],[render,0xd9d0bf],[render,0xe6d3bd],[concrete,0xc4bdae]],trim:[0xf5f3ec],deck:[gravel,0xb1ada3]},office:{kind:5,walls:[[render,0xeeeae0],[concrete,0xc9c2b3]],trim:[0xf5f3ec],deck:[gravel,0xaaa69c],storey:3.1},

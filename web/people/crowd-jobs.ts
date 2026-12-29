@@ -72,7 +72,7 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  // The course builder where most of the course can be seen, on open ground.
  // A real hall is full of fences: there it is the best of what is left.
  let view=-1,place:number[]|undefined;const slim=f.half<25
- for(const least of [4.6,3.2]){if(place)break;for(let x=(slim?2:8)-f.half;x<=f.half-(slim?2:8);x+=least>4?3:1.5)for(let z=13-f.north;z<=f.south-13;z+=least>4?3:1.5){const room=free(x,z,.9);/* In a narrow ring nobody stands in the middle during a round: with the wheel he waits at the boards. */if(room<(f.tight?2.4:least)||f.tight&&inside(f,x,z)>2.6||beside(x,z,least>4?9:6))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}}
+ for(const least of [4.6,3.2,3.05]){if(place)break;const last=least<3.1,e=last?1:slim?2:8,o=last?3:13;for(let x=e-f.half;x<=f.half-e;x+=least>4?3:last?1:1.5)for(let z=o-f.north;z<=f.south-o;z+=least>4?3:1.5){const room=free(x,z,.9);/* In a narrow ring nobody stands in the middle during a round: with the wheel he waits at the boards. */if(room<(f.tight?last?least:2.4:least)||f.tight&&inside(f,x,z)>2.6||beside(x,z,least>4?9:6))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}}
  if(place)out.push(worker(place[0],place[1],atan2(-place[0],-place[1]+4),'builder','job1',cast.official[0],5.2,{cloth:0x4a4f38}))
  // At a Grand Prix the crew stands ready at more than one fence, in twos and threes, and nearly every picture on
  // television has some of them in it: one looks along the fence, one has the hands behind the back, two talk.

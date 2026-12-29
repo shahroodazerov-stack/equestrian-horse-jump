@@ -8,7 +8,8 @@ import {boardsAt,letter,paintBoard,type Sponsor} from '../sponsors'
 import {paint} from '../surfaces'
 import {bleacher,deck,tower} from './bleacher'
 import {hung as creased,used} from './boards'
-import {chairsOf,linen,plainOf,shell} from './furniture'
+import {chairsOf,plainOf,shell} from './furniture'
+import {setTables} from './laid-table'
 import {lot,type garden} from './garden'
 import {alloy,pavilion} from './pavilion'
 import {room} from './salon'
@@ -21,7 +22,7 @@ const navy_='#1b2c55',red_='#b3202c'
 export const cloth=(i:number)=>[navy,0xf0f0ec,navy,red,navy,0xf0f0ec,red][i%7]
 // What the tables wear and what is hired to sit on, and how close they stand: on photographs of Miami brown linen down to the floor and chairs of
 // white plastic, a hand's breadth between one party and the next; in Mexico light wood. `full`: how many of the chairs are taken, from the rail to the back.
-const hired:Record<number,{cloth?:number,shell?:number,wood?:number,pad?:number,gap?:number,full?:readonly number[]}>={20:{cloth:0x8f7f6c,shell:0xeceeee,gap:3.1,full:[.97,.92,.82]},21:{gap:3.3,full:[.95,.88,.76]},22:{cloth:0xdcd5c6,wood:0xb39166,pad:0xe9e3d6}}
+const hired:Record<number,{cloth?:number,petals?:readonly number[],shell?:number,wood?:number,pad?:number,gap?:number,full?:readonly number[]}>={20:{cloth:0x8f7f6c,petals:[0xf4f1e8,0xe8e4d2,0xc9d39a],shell:0xeceeee,gap:3.1,full:[.97,.92,.82]},21:{petals:[0xf3eef0,0xd9a9b8,0xb98bb0,0xf4f1e8],gap:3.3,full:[.95,.88,.76]},22:{cloth:0xdcd5c6,petals:[0xc2255c,0xe0702a,0xe8b53a,0xb0243c],wood:0xb39166,pad:0xe9e3d6},23:{petals:[0xd9542b,0xe58a3a,0xf0d9a8,0xc23a3a]}}
 export type Tour=ReturnType<typeof tour>
 export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:ReturnType<typeof garden>){
  const {b,low}=k,A=alloy(),tag='tour'+site,houses=boardsAt(site),tables:At[]=[],seats:At[]=[],inside=room(s,k,g)
@@ -48,7 +49,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
  const dine=(x:number,z:number,y:number,n=6,full=.8)=>{const turn=lot(x,z)*6;tables.push([x,y,z,turn,1]);for(let i=0;i<n;i++){const a=turn+i*2*PI/n+.12*(lot(i,x)-.5),r=1.02+.1*lot(i,z);seats.push([x+r*sin(a),y,z+r*cos(a),a+PI,1]);if(lot(x+i,z,2)<full&&(!low||i%2))k.person(x+r*sin(a),y,z+r*cos(a),true,a+PI,'loge')}if(lot(x,z,7)<.55)inside.bucket(x+.42*sin(turn+.9),y+.745,z+.42*cos(turn+.9))}
  return {names,show,plain,dine,
   // Plants along a railing, tables and chairs are set down at the end, all at once.
-  inside,end(){inside.end();const q=hired[site]??{};stamp(s,'Tables',linen(q.cloth,s.low),tables,{open:k.under});stamp(s,'Chairs',q.shell?shell(q.shell):(s.low?plainOf:chairsOf)(q.wood,q.pad),seats,{open:k.under})},
+  inside,end(){inside.end();const q=hired[site]??{};setTables(s,k,s.floor,tables,q);stamp(s,'Chairs',q.shell?shell(q.shell):(s.low?plainOf:chairsOf)(q.wood,q.pad),seats,{open:k.under})},
   // Benches of planks with printed cloth behind the last row; `net` puts a light net on frames over them. Looks to +x with side -1.
   stand(o:{side:1|-1,at:number,z:number,long:number,rows?:number,first?:number,up?:number,net?:boolean,rail?:boolean,bare?:boolean,yaw?:number,full?:number,seat?:(u:number,row:number)=>number,free?:readonly (readonly [number,number,number])[]}){
    const rows=o.rows??8,first=o.first??.42,up=o.up??.3,back=.78,yaw=o.yaw??-o.side*PI/2,x=o.yaw===undefined?o.side*o.at:o.at;bleacher(k,{x,z:o.z,yaw,long:o.long,rows,first,up,back,blocks:2,aisle:1.2,full:o.full??.93,rail:0xa7adb0,free:o.free??[],frontRail:o.rail??first>.8,...(o.seat?{seat:o.seat}:{})})

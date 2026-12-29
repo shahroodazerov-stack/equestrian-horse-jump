@@ -13,7 +13,9 @@ import {floods} from '../light/floods'
 import {hedge,palms as potted} from './ring-props'
 import {bleacher,deck,tower} from './real/bleacher'
 import {along,band,boards,paddock,used,where} from './real/boards'
-import {chairs,plainChairs,table} from './real/furniture'
+import {chairs,plainChairs} from './real/furniture'
+import {setTables} from './real/laid-table'
+import {standing} from './real/lawn-blades'
 import {garden,lot} from './real/garden'
 import {masts} from './real/masts'
 import {palms} from './real/palms'
@@ -73,7 +75,8 @@ export const wellington:Setting={fair:null,land:{plants:[
 ],earth:0xa9a08e},whole:function*(s:Stage){
  const {low,floor:f,night}=s,{k,end}=works(s,19),{b}=k,g=garden(s,19),r=rand(1911),salon=room(s,k,g)
  // ---- the ground beside the rail ----
- const grass=turf();for(const [name,edge] of [['Lawn before the club',[[-48.2,-48],[-39.7,-43.5],[-39.7,-32],[-48.2,-32]]],['Lawn on the left',[[-48.2,-32],[-39.6,-32],[-39.6,36],[-48.2,36]]],['Lawn on the right',[[39.2,-40],[45,-40],[45,60.6],[36.2,60.6],[41,53.4],[40.4,0]]],['Strip at the far end',[[-34,-53],[33,-53.2],[32,-50.6],[-33.6,-50.4]]]] as [string,P2[]][])sheet(s,grass,edge,.035,name)
+ const grass=turf(),lawns=[['Lawn before the club',[[-48.2,-48],[-39.7,-43.5],[-39.7,-32],[-48.2,-32]]],['Lawn on the left',[[-48.2,-32],[-39.6,-32],[-39.6,36],[-48.2,36]]],['Lawn on the right',[[39.2,-40],[45,-40],[45,60.6],[36.2,60.6],[41,53.4],[40.4,0]]],['Strip at the far end',[[-34,-53],[33,-53.2],[32,-50.6],[-33.6,-50.4]]]] as [string,P2[]][];for(const [name,edge] of lawns)sheet(s,grass,edge,.035,name)
+ standing(s,s.floor,'wellington',lawns.map(l=>[l[1],.035] as const),{reach:7,tall:.85,leaves:.12,worn:(x,z)=>x<-39.7&&z<-14.3?1:0})
  level(k,slab(),[[-48.2,-32],[-39.9,-32],[-39.9,-14.5],[-48.2,-14.5]],.05);level(k,asphalt(),[[-50.6,-52],[-48.2,-52],[-48.2,38],[-50.6,38]],.045);level(k,asphalt(),[[-50,-57.2],[40,-57.2],[40,-53.1],[-50,-52.9]],.045);level(k,asphalt(),[[45,-42],[49,-42],[49,60],[45,60]],.05)
  // A square of synthetic turf with a kerb, where the prizes are given.
  level(k,paint('canvas',0x3f7a44),[[-48.2,-14.5],[-40,-14.5],[-40,10.5],[-48.2,10.5]],.06);yield
@@ -166,7 +169,7 @@ export const wellington:Setting={fair:null,land:{plants:[
  const kit:Put[]=[],e=edge(f),by=(x:number,z:number,d:number,turn=0)=>e.at(at(x,z),d,turn);crane(k,kit,...by(-37.6,-45,1.3,-.4),6,{long:7.4,lift:.38,y:0});tv(k,kit,...by(39.6,-20,-1.5,.2),3,{kind:'camera',shade:true});tv(k,kit,...by(-39.3,30,-1.6,-.2),7,{kind:'camera',alone:true});crewCorner(k,kit,...by(-39.3,2,-1.5,.1),5,{people:4,poles:[0xf4f4f1,0x0f6a4d],barrow:true});crewCorner(k,kit,...by(38.9,-37,-1.6,-.3),9,{people:3,barrow:false});press(k,kit,...by(37.6,57,-1.2,.2),4,3);press(k,kit,...by(-34.6,-49.4,-1.1,-.1),3,8);steward(k,kit,...by(13.2,60,1.1,.3),4,{shade:0x0f6a4d})
  for(const [x,z] of [[-39.3,18],[-39.3,-14],[40,4],[40.4,34],[8,-50.2],[-24,60]] as const)mike(k,...by(x,z,-.5));for(const [x,z] of [[40.2,16],[-39.3,-36],[-6,60]] as const)remote(k,...by(x,z,.14),1.0,x);for(const [x,z,yaw] of [[-37.6,63.4,2.4],[37.9,-46.6,-.8],[.4,62.2,PI]] as const)speaker(k,kit,x,z,yaw);cable(k,[[-41.4,-46],[-41.6,-30],[-41.3,-6]],{seed:6});tap(kit,40.9,45,-1.3);gear(s,kit);salon.end();const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
  // The clubs dine in violet light: the lining of their roofs is lit from below, and through the front one sees little more than that.
- end('Wellington',true,[.80,.62,1.25],[H,14,4.05]);g.end();stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',low?plainChairs:chairs,seats,{open:k.under})
+ end('Wellington',true,[.80,.62,1.25],[H,14,4.05]);g.end();setTables(s,k,s.floor,tables,{petals:[0xf4f2ea,0xf0ece0,0xd8dfae]});stamp(s,'Chairs',low?plainChairs:chairs,seats,{open:k.under})
  // Two masts stand behind the hall, and its roof keeps their light from the walk and from half of the lawn.
  if(night)s.sc.add(roofShade())
  masts(s.sc,floods.wellington.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.5,foot:.74,neck:.34,colour:0xb0a794,ladder:false,lamps:{cols:6,rows:3,gap:[.90,.92],size:.66}})),{lit:night,low})
