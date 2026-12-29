@@ -87,7 +87,7 @@ export const size:Record<Guest['sheet'],Record<number,number>>={
  rail:{0:.92,2:.93,6:1.09,7:1.02,8:.94,9:.92,10:1.10,14:.99,15:1.01,16:.94,18:.92,19:.92,21:.92}}
 export const bare=Object.fromEntries(Object.entries(size).map(([k,v])=>[k,Object.keys(v).map(Number)])) as Record<Guest['sheet'],number[]>
 const small:Record<Guest['sheet'],number[]>={seated:[8,40],standing:[],rail:[19]},formal:Record<Guest['sheet'],number[]>={seated:[14,15],standing:[2],rail:[21]}
-// Those with a bare crown burn first, and in the sun hardly one of them stands there without a hat.
+// Those with a bare crown burn first, and in the sun none of them sits there without a hat.
 const thin:Record<Guest['sheet'],number[]>={seated:[14],standing:[],rail:[7]},sparse=new Set(['b04','b07','m13','m14'])
 const flat=(k:HatKind)=>k==='cap'||k==='visor'||k==='bucket'
 export type Worn={guest:Guest,kind:number,a:number,b:number}
@@ -96,14 +96,17 @@ export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
  const dark=!!c?.night,night=dark||c?.circuit?.hour==='evening',roof=indoors(c),own=(g:Guest,n:number)=>part(sin(g.phase*(23.9+n*6.7)+g.x*2.9+g.z*4.7+n*3.1)*31758.5453)
  // An hour before the sun is down most still have it on. Against the sun nobody needs one after dark, and a cap comes off in a hall.
  const share=(h:Hat)=>h.share*(h.kind==='visor'?night||roof?0:1:h.kind==='boater'||h.kind==='panama'?dark?.35:night?.75:1:flat(h.kind)?(roof?.45:dark?.75:night?.9:1):1)*(h.kind==='visor'&&coolness(c)>1.6?.3:1)
- const sun=!dark&&!roof,all=hats.reduce((t,h)=>t+share(h),0)/.62
+ const sun=!dark&&!roof,pick=(g:Guest)=>{let r=own(g,5)*hats.reduce((n,h)=>n+(h.kind==='visor'?0:h.share),0);return hats.findIndex(h=>h.kind!=='visor'&&(r-=h.share)<=0)}
  for(const g of list){
   if(g.bareheaded||(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom))continue
-  let r=own(g,1);const child=!g.scan&&small[g.sheet].includes(g.who!),burns=sun&&(g.scan?sparse.has(g.scan):thin[g.sheet].includes(g.who!))?max(1,.85/max(.05,g.scan?.62*all:all)):1
+  // A visor is open at the top, so it is no help to them.
+  const covers=sun&&(g.scan?sparse.has(g.scan):thin[g.sheet].includes(g.who!))?pick(g):-1
+  if(covers>=0){const h=hats[covers],[a,b]=h.dye[floor(h.dye.length*own(g,2))];worn.push({guest:g,kind:covers,a,b});g.hatted=true;g.brimmed=!flat(h.kind)||h.kind==='bucket';continue}
+  let r=own(g,1);const child=!g.scan&&small[g.sheet].includes(g.who!)
   for(const [k,h] of hats.entries()){
-   const w=share(h)*(child?flat(h.kind)?1.3:.55:1)*(!g.scan&&formal[g.sheet].includes(g.who!)&&flat(h.kind)?0:burns)/(g.scan?1:.62)// six in ten come without a hat of their own
+   const w=share(h)*(child?flat(h.kind)?1.3:.55:1)*(!g.scan&&formal[g.sheet].includes(g.who!)&&flat(h.kind)?0:1)*(g.role==='loge'?.5:1)/(g.scan?1:.62)// six in ten come without a hat of their own
    if(r>=w){r-=w;continue}
-   const [a,b]=h.dye[floor(h.dye.length*own(g,2))];worn.push({guest:g,kind:k,a,b});g.hatted=h.kind!=='visor';break
+   const [a,b]=h.dye[floor(h.dye.length*own(g,2))];worn.push({guest:g,kind:k,a,b});g.hatted=h.kind!=='visor';g.brimmed=!flat(h.kind)||h.kind==='bucket';break
   }
  }
  return {kinds,worn}
@@ -122,17 +125,22 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
   const seated=p.sheet==='seated',v=(.80+.22*part(p.phase*5.3))*p.shade
   place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([p.who??0,p.phase,(p.mirror?-1:1)*p.size,p.follow??1],i*4)
   cell.set([neckAt[p.sheet],seated?128/118:128/131,seated?176/118:256/131,seated?1:0],i*4)
-  tone.setHex(a);dyeA.set([tone.r*v,tone.g*v,tone.b*v,flat(kinds[kind])?1:0],i*4);tone.setHex(b);dyeB.set([tone.r*v,tone.g*v,tone.b*v,p.phase],i*4)
+  tone.setHex(a);dyeA.set([tone.r*v,tone.g*v,tone.b*v,flat(kinds[kind])?1:kinds[kind]==='panama'||kinds[kind]==='boater'?0:-.5],i*4);tone.setHex(b);dyeB.set([tone.r*v,tone.g*v,tone.b*v,p.phase],i*4)
   hold.set([kind,p.scan?crownOf(p.scan):size[p.sheet][p.who!],p.tilt,(p.near?1:0)+(p.behind?2:0)+restCode(p)],i*4);box.expandByPoint(at_.set(p.x,p.y,p.z));of[order.get(p)!]=i
  })
  const common=`
- attribute vec4 dyeA,dyeB,hold;attribute vec3 shapeB,turnA,turnB;attribute vec2 zone;attribute float slot;varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;`
+ attribute vec4 dyeA,dyeB,hold;attribute vec3 shapeB,turnA,turnB;attribute vec2 zone;attribute float slot;varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;
+ // No two brims are alike after some summers: one is narrow, one shades the shoulders, and each hangs in its own way.
+ vec3 bent(vec3 p){if(dyeA.w>.5)return p;float a=fract(dyeB.w*7.31),b=fract(dyeB.w*3.77),v=max(0.,(zone.x-${line})/${(1-line).toFixed(2)}),k=1.+dyeA.w;
+  p.xz*=1.+v*k*(.40*a*a-.10);if(zone.x<${line})p.y=${band}+(p.y-${band})*(1.+k*(.22*b-.13));p.y+=k*v*v*(.013*sin(zone.y*2.+a*19.)+.009*sin(zone.y*3.+b*23.)-.024*a*b);return p;}`
  const paint=`slope_=turned_;on_=vec3(zone,hold.x);dyeA_=dyeA;dyeB_=dyeB;`
  const make=(vertex:string,main:string,key:string)=>{
   const m=low?new T.MeshLambertMaterial():new T.MeshStandardMaterial({roughness:.82});m.side=T.DoubleSide
   m.onBeforeCompile=s=>{
    Object.assign(s.uniforms,live,{neckTable:{value:necks()},bounce:{value:bounce}},figures?{stage:seen.stage}:{})
    s.vertexShader=common+vertex+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',main+paint)
+    // The hair under a hat threw shards of shadow into the dents of its crown. What falls on a hat falls from above it.
+    .replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\nworldPosition.xyz+=.02*normalize(turned_)+vec3(0.,'+(key==='near'?'on_.x<.66?.075:.03':'.03')+',0.);\n#endif\n#include <shadowmap_vertex>')
    s.fragmentShader='varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;uniform vec3 bounce;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    vec3 n_=normalize(slope_);float t_=on_.x;bool away=dot((viewMatrix*vec4(n_,0.)).xyz,vViewPosition)<0.,under=away&&t_>${(line-.05).toFixed(3)};if(under)n_=-n_;
    // Only a brim is seen from below. The far side of a dent looks away as well, and it was black.
@@ -142,6 +150,8 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
    diffuseColor.rgb=mix(dyeA_.rgb,dyeB_.rgb,dyeA_.w>.5?max(peak*smoothstep(.30,.46,cos(q_)),mark):ribbon);
    // Six panels with a seam between them, which only somebody near can see.
    float seam=abs(fract(q_*.9549297+.5)-.5),wide_=fwidth(q_*.9549297);if(dyeA_.w>.5&&peak<.5)diffuseColor.rgb*=1.-.30*smoothstep(max(.035,wide_),0.,seam)*min(1.,.04/max(wide_,.001))*smoothstep(.05,.2,t_);
+   // Straw is plaited in a strip and the strip is sewn round and round. Where the forehead was it has darkened, and the brim is bleached.
+   if(abs(dyeA_.w)<.1){float s_=t_*mix(40.,26.,step(${line},t_)),d_=fwidth(s_),b_=abs(fract(s_)-.5)*2.,n_1=sin(q_*9.+dyeB_.w*40.)*sin(q_*23.+t_*31.);diffuseColor.rgb*=(1.-.30*(1.-ribbon)*smoothstep(.62,1.,b_)*smoothstep(.55,.15,d_))*(1.+.022*n_1)*mix(vec3(1.),vec3(.80,.74,.66),smoothstep(.42,.555,t_)*(1.-peak)*(1.-ribbon)*(.35+.65*fract(dyeB_.w*5.9)));}
    // The middle of a crown lies in no shade, the angle between crown and brim does.
    diffuseColor.rgb*=(under?.42:1.)*mix(1.,.70,exp(-pow((t_-${line})/.05,2.))*(dyeA_.w>.5?.5:1.));`)
    .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(n_,0.)).xyz);')
@@ -173,10 +183,10 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
   vec3 across=normalize(cross(vec3(0.,1.,0.),eye));float high_=stem.y*cell.z-mix(.02,0.,seated)+.40*stands,cs=cos(gaze),sn=sin(gaze);vec3 f_=facing*cs+right*sn,r_=right*cs-facing*sn;
   vec3 joint=place.xyz+eye*mix(.05,.24,seated)+facing*(stands*.16+.05*mood.x+.07*mood.y+.05*bad+own_.x*high_)+right*(hold.z+own_.y)*high_+across*((stem.x-.5)*flip*cell.y*size)
    +vec3(0.,(high_+.035)*size-.035*bad+.02*mood.y-stands*(1.-min(1.,up_))*.42+max(0.,up_-1.)+${cardRise.toFixed(2)}*rise_,0.)-f_*.01;
-  vec3 local=(hold.x>.5?shapeB:position)*hold.y,turn=hold.x>.5?turnB:turnA;
+  vec3 local=bent(hold.x>.5?shapeB:position)*hold.y,turn=hold.x>.5?turnB:turnA;
   vec3 transformed=joint+size*(f_*local.x+vec3(0.,local.y,0.)+r_*local.z*flip),turned_=f_*turn.x+vec3(0.,turn.y,0.)+r_*turn.z*flip;if(slot>-.5)transformed=place.xyz;`,'far'),'Hats')
  // On the figures: the joint of the head, as the stage has it in this picture.
- const most=600,near=figures?body(kinds,[0,.14,.27,.34,.42,.55,.60,line,.67,.78,.90,1],18):undefined,own={slot:new Float32Array(most),dyeA:new Float32Array(most*4),dyeB:new Float32Array(most*4),hold:new Float32Array(most*4)}
+ const most=600,near=figures?body(kinds,[0,.12,.22,.30,.38,.46,.53,.60,line,.67,.76,.88,1],26):undefined,own={slot:new Float32Array(most),dyeA:new Float32Array(most*4),dyeB:new Float32Array(most*4),hold:new Float32Array(most*4)}
  let worn_:T.Mesh|undefined
  if(near){
   for(const k of ['slot','dyeA','dyeB','hold'] as const)near.setAttribute(k,new T.InstancedBufferAttribute(own[k],k==='slot'?1:4).setUsage(T.DynamicDrawUsage))
@@ -186,7 +196,7 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
  #define SLOT(i) texelFetch(stage,ivec2(i,int(slot+.5)),0)
  vec3 moved(vec4 q,vec4 d,vec3 p){p+=2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);return p+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));}
  vec3 spun(vec4 q,vec3 p){return p+2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);}`,`
-  vec4 pl=SLOT(52),q=SLOT(10);float s=sin(pl.w),c=cos(pl.w),z=SLOT(53).w;vec3 local=(hold.x>.5?shapeB:position)*hold.y,p=moved(q,SLOT(11),SLOT(63).xyz+local),m=spun(q,hold.x>.5?turnB:turnA);
+  vec4 pl=SLOT(52),q=SLOT(10);float s=sin(pl.w),c=cos(pl.w),z=SLOT(53).w;vec3 local=bent(hold.x>.5?shapeB:position)*hold.y,p=moved(q,SLOT(11),SLOT(63).xyz+local),m=spun(q,hold.x>.5?turnB:turnA);
   vec3 transformed=pl.xyz+abs(z)*(vec3(s,0.,c)*p.x+vec3(0.,p.y,0.))+z*vec3(-c,0.,s)*p.z,turned_=vec3(s,0.,c)*m.x+vec3(0.,m.y,0.)+vec3(-c,0.,s)*m.z*sign(z);if(SLOT(55).x<=0.)transformed=pl.xyz;`,'near'),'Hats of the figures')
  }
  return {cards,figures:worn_,count:n,

@@ -77,7 +77,7 @@ export function lounges(s:Stage,b:Body,g:Glow){
  see(b,pale,[W,27.2,-49.2],[W+6,27.2,-49.2],[W+6,27.2,38.6],[W,27.2,38.6],[0,90,0]);see(b,dark,[W-.02,24.4,-30],[W-.02,24.4,19],[W-.02,25.6,19],[W-.02,25.6,-30],[0,20,0])
  // Behind the arch of steel the house goes on: a wall of dull sheets up to the roof, posts before it, two walks for whoever
  // looks after the lamps. No sky shows there on any photograph.
- {const X=W+5.4,wall=paint('sheet',0x8a8a99),line=paint('steel',0xb7b9bc),n=low?8:22,h=(z:number)=>ceiling(X,z)-.05
+ {const X=W+5.4,wall=paint('sheet',0x918f8b),line=paint('steel',0xb7b9bc),n=low?8:22,h=(z:number)=>ceiling(X,z)-.05
   for(let i=0;i<n;i++){const a=-56+102*i/n,c=-56+102*(i+1)/n,q=.80+.16*(((i*7)%5)/4);b.hue=[q,q,q];see(b,wall,[X,26,a],[X,26,c],[X,h(c),c],[X,h(a),a],[0,30,0]);b.hue=undefined;if(!low)b.bar(line,[X-.2,27,a],[X-.2,h(a),a],.14,.14,false)}
   if(!low)for(const y of [28.7,30.1])for(let i=0;i<n;i++){const a=-56+102*i/n,c=-56+102*(i+1)/n;if(min(h(a),h(c))>y+.3){b.bar(line,[X-.5,y,a],[X-.5,y,c],.07,.12,false);b.bar(line,[X-.5,y+.9,a],[X-.5,y+.9,c],.05,.05,false)}}}
  for(const z of [-18,7.5])b.slab(pale,front+2.4,(foot+head)/2,z,3.6,head-foot-.4,z<-10?1.3:1.7,'kf')

@@ -67,7 +67,7 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
   if(sent>=2)break
   let top=-1,spot:number[]|undefined
   for(const u of [-1,1])for(const wide of [2.6,3.4,4.4])for(const v of [4.2,3,1.6,-2]){const [x,z]=at(g,u*(g.w/2+wide),g.l+v),room=free(x,z,.55);if(room<3.6||beside(x,z,12))continue;const score=min(room,6)-wide*.3+.3*v;if(score>top){top=score;spot=[x,z,atan2(g.p[0]-x,-g.p[1]-z)]}}
-  if(spot){out.push(worker(spot[0],spot[1],spot[2],'kneels','standing'+cast.lens[sent],cast.lens[sent],3.7+sent*1.9,{follow:1.2,...(site!==undefined&&stops[site]?.hall?{cloth:sent?0x23262b:0x17181a}:{})}));sent++}
+  if(spot){out.push(worker(spot[0],spot[1],spot[2],'kneels','standing'+cast.lens[sent],cast.lens[sent],3.7+sent*1.9,{follow:1.2,...(site!==undefined&&stops[site]?.hall?{cloth:sent?0x23262b:0x17181a}:{cloth:sent?0x24303f:0x1f2125})}));sent++}
  }
  // The course builder where most of the course can be seen, on open ground.
  // A real hall is full of fences: there it is the best of what is left.
@@ -103,7 +103,8 @@ export function atTheOwnersRail(c:Course|undefined,list:Guest[],things:readonly 
 // Whoever already works on the grass, set there by the venue: they get bones too.
 export function promoted(p:Person,f=floorAt()):Partial<Guest>|undefined{
  const who=p.who??-1;if(!p.stand||p.y>.4||inside(f,p.x,p.z)<1)return
- if(cast.lens.includes(who))return {job:floor(p.phase*7+p.x)%3===0?'press':'kneels',figure:'standing'+who,follow:1.2}
+ // Whoever takes pictures at a ring wears dark things: a bright shirt would stand in everybody else's.
+ if(cast.lens.includes(who))return {job:floor(p.phase*7+p.x)%3===0?'press':'kneels',figure:'standing'+who,follow:1.2,cloth:[0x1b1c1f,0x2b323a,0x24303f,0x3b3f36,0x4a4b46][Math.abs(floor(p.phase*5+p.x*3))%5]}
  if(cast.crew.includes(who))return {job:'hand',figure:'standing'+who,follow:1}
  return
 }
