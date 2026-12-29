@@ -26,7 +26,11 @@ function stone(o:Look){
  const dir=([a,e]:[number,number])=>{a*=Math.PI/180;e*=Math.PI/180;return v3([Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)])}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{worn_:{value:worn},rubble_:{value:rubble},face_:{value:face},tower_:{value:tower}})
-  s.vertexShader='attribute vec2 rise;attribute vec4 lit;varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat_=(modelMatrix*vec4(transformed,1.)).xyz;n_=normal;rise_=rise;lit_=lit;')
+  // The beds of the domes stand out and lie back by a stride where the picture of their face says so, or their outline against the sky
+  // would be one smooth line.
+  s.vertexShader='attribute vec2 rise;attribute vec4 lit;uniform sampler2D face_;varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;\n'+s.vertexShader.replace('#include <project_vertex>',`if(lit.w>.01){vec3 w_=(modelMatrix*vec4(transformed,1.)).xyz;float over_=w_.y-lit.w*63.75;
+    transformed+=normal*(textureLod(face_,vec2(atan(w_.x,w_.z)*345./160.,clamp((over_+30.)/80.,.01,.99)),4.).b-.46)*mix(2.5,11.,smoothstep(-1.,3.,over_))/length(modelMatrix[0].xyz);}
+   #include <project_vertex>\nat_=(modelMatrix*vec4(transformed,1.)).xyz;n_=normal;rise_=rise;lit_=lit;`)
   s.fragmentShader=`varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;uniform sampler2D worn_,rubble_,face_,tower_;vec3 lean_;float sun_;float loose_;float late_;\n`+s.fragmentShader
    .replace('#include <map_fragment>',`{
     vec3 n=normalize(n_);float a=n.x*n.x/max(n.x*n.x+n.z*n.z,1e-4),k=smoothstep(.38,.62,a);
@@ -50,7 +54,7 @@ function stone(o:Look){
     if(bare_>.5){
      up_=smoothstep(-1.5,2.5,at_.y-lit_.w*63.75+2.4*(wide_.b-.5)+1.2*sin(along_/17.));lean_*=.1;along_=atan(at_.x,at_.z)*345.;vec3 run_=normalize(vec3(at_.z,0.,-at_.x));
      vec3 fc_=texture2D(face_,vec2(along_/160.,clamp((at_.y-lit_.w*63.75+30.)/80.,.004,.996)),-.6).rgb;float tone_=fc_.b*2.;
-     rock*=pow(tone_,mix(1.12,1.05,up_))*mix(vec3(.88,.78,.66),vec3(1.02,1.,.96),smoothstep(.25,1.15,tone_))*mix(.70,.92,smoothstep(-1.,1.5,at_.y-lit_.w*63.75));lean_+=(up*(fc_.g*2.-1.)+run_*(fc_.r*2.-1.))*mix(1.75,2.1,up_);
+     rock*=pow(tone_,mix(1.12,1.05,up_))*mix(vec3(.88,.78,.66),vec3(1.02,1.,.96),smoothstep(.25,1.15,tone_))*mix(.70,.90-.26*smoothstep(4.,26.,at_.y-lit_.w*63.75+14.*(wide_.b-.5)),smoothstep(-1.,1.5,at_.y-lit_.w*63.75));lean_+=(up*(fc_.g*2.-1.)+run_*(fc_.r*2.-1.))*mix(1.75,2.1,up_);
     }
     // Close by it is knobbly and pitted, more in some places than in others, and the pits hold the dark crust of the desert.
     vec3 k3=texture2D(worn_,(k>.5?at_.zy:at_.xy)*mat2(.921,.389,-.389,.921)/4.3).rgb;float pit_=smoothstep(.25,.75,wide_.b*.6+w2.g*.4);

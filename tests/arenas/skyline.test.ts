@@ -61,9 +61,9 @@ for(const [x,y,z,,dx,,dz] of k.movers)if(y<20)for(let u=0;u<=1;u+=.02){const p=[
  assert(south.feet.length>=16,`${south.feet.length} buildings`)
  for(const f of south.feet)for(const [x,z] of f.c)assert(hypot(x,z-15)>130,`${f.name} is ${hypot(x,z-15).toFixed()} m from the ring`)
  for(const [i,f] of south.feet.entries())for(const g of south.feet.slice(0,i))assert(apart(f.c,g.c,3),`${f.name} stands in ${g.name}`)
- // Seen from the seats at the gate end the round office is as high as in the photograph, the white tower twice as high as that.
+ // Seen from the seats at the gate end the round office is as high as in photographs 540 and 605, the white tower twice as high as that.
  const top=(name:string)=>{const f=south.feet.find(q=>q.name===name)!,x=f.c.reduce((a,q)=>a+q[0],0)/f.c.length,z=f.c.reduce((a,q)=>a+q[1],0)/f.c.length;let y=0;for(let i=0;i<south.p.length;i+=3)if(hypot(south.p[i]-x,south.p[i+2]-z)<34)y=max(y,south.p[i+1]);return y}
- assert(Math.abs(top('round office')-131)<3&&Math.abs(top('white tower')-276)<3&&Math.abs(top('grey stone')-101)<4)
+ assert(Math.abs(top('round office')-125)<3&&Math.abs(top('white tower')-276)<3&&Math.abs(top('grey stone')-101)<4)
  for(const [x,z] of built)assert(south.feet.some(f=>hypot(f.c[0][0]-x,f.c[0][1]-z)<60),'the survey leaves a hole')
  let far=0;for(let i=0;i<south.p.length;i+=3)far=max(far,hypot(south.p[i],south.p[i+2]));assert(far<1440,`${far.toFixed()} m`)
  const same=raise(false);for(const n of ['p','kind','i'] as const)assert.deepEqual(same[n],south[n],n)}

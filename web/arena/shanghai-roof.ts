@@ -14,7 +14,7 @@ const {sin,hypot,max,min,round,floor,atan2}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
 // By day a camera set for the sand sees them brown and dark, in the evening the lamps below lift them (605 beside 505).
 let late=false
-const bronze=()=>paint('steel',late?0xa18f7b:0x56432b),tube=()=>paint('steel',late?0x9c9790:0x867f75),thin=()=>paint('steel',late?0xa29d95:0x7d7770),lid=()=>paint('steel',late?0x28282a:0x211f1d),panel=()=>paint('steel',late?0x6b655e:0x35312d),joint=()=>paint('steel',0x3b3733),silver=()=>paint('sheet',0xaab1b6),box=()=>paint('steel',0x20242b),black=()=>paint('steel',0x15171a)
+const bronze=()=>paint('steel',late?0xa18f7b:0x5e492f),tube=()=>paint('steel',late?0x9c9790:0x988b7a),thin=()=>paint('steel',late?0xa29d95:0x8f8474),lid=()=>paint('steel',late?0x28282a:0x2e2a26),panel=()=>paint('steel',late?0x6b655e:0x4d453d),joint=()=>paint('steel',0x3b3733),silver=()=>paint('sheet',0xaab1b6),box=()=>paint('steel',0x20242b),black=()=>paint('steel',0x15171a)
 // Where the edge stands over the sand, where the walls behind the seats meet the roof, where it ends outside: [x, z, height] in
 // metres from the middle of the ring, the gate end on the side of plus.
 type Rib={edge:P3,back:P3,out:P3}

@@ -18,7 +18,7 @@ const X0=edge+.12,Z0=-60.4,Z1=60
 export const wall=(z:number)=>{for(let i=1;i<front.length;i++){const [x0,z0]=front[i-1],[x1,z1]=front[i];if(z<=z0&&z>=z1)return x0+(x1-x0)*(z0-z)/(z0-z1)}return z>front[0][1]?front[0][0]:front[front.length-1][0]}
 const cloths={p:0xd3c4ab,b:0x8d7452,m:0x5a2526} as const
 // What comes through each of them, as the photographs have it from below: honey, amber and brick.
-const under:Record<keyof typeof cloths,[number,number,number]>={p:[.96,.74,.50],b:[1.12,1.0,.66],m:[2.1,2.2,1.8]}
+const under:Record<keyof typeof cloths,[number,number,number]>={p:[.72,.58,.42],b:[.80,.72,.50],m:[1.6,1.5,1.3]}
 // ---------------------------------------------------------------- the deck
 function floorboards(b:Body,low:boolean){
  const pine=paint('timber',0xc79a58),dark=paint('render',0x2a1f14),w=low?4:.146,n=round((Z1-Z0)/w),gap=low?0:.0035
