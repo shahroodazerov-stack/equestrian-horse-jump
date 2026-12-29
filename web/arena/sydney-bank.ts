@@ -134,7 +134,7 @@ export function grounds(s:Stage,q:Signs){
  // The bed before the stand is gravel now. A path leads from the sand through its gap to the steps. The grass eats into its edge.
  const grit=paving({kind:'gravel',tone:0x786a5c,ragged:.28,low,within:'log(exp(2.6*(1.75-length(vec2(p.x-43.9,max(abs(p.y+.5)-21.,0.)))))+exp(2.6*min(1.65-abs(p.y-1.4),53.2-p.x))+exp(2.6*min(p.x-50.7,5.3-abs(p.y-1.))))/2.6'})
  way.quad(grit,[40.25,.03,24],[52.75,.03,24],[52.75,.03,-25],[40.25,.03,-25])
- for(const [i,o] of terraces.entries())terrace(s,b,root,q,o,i*5)
+ for(const [i,o] of terraces.entries())terrace(s,b,group(s.root),q,o,i*5)
  // ---- the way in on the left, the way out on the right, a fence of brown timber between them
  paling(b,[[-39.6,64.9],[-39.6,60.6],[-32.4,60.6],[-32.9,66.9]],low);paling(b,[[-27.2,66.2],[-27.4,60.6],[24.9,60.6],[25.3,65.8]],low);paling(b,[[30.3,66.6],[30.2,60.6],[39.6,60.6],[39.8,65]],low)
  deck(b,q,-23.6,62.3,low)
