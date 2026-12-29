@@ -119,7 +119,7 @@ export const wellington:Setting={fair:null,land:{worn:.3,plants:[
  bleacher(k,{x:-50.6,z:-4.5,yaw:PI/2,long:83,rows:5,first:.5,up:.3,back:.72,blocks:5,aisle:1.45,seat:navy,stair:0xe6e4dc,rail:0x202325,front:0xdad5c6})
  const H=1.75;level(k,asphalt(),[[-54.4,-46],[-54.2,-46],[-54.2,37],[-54.4,37]],.05)
  deck(k,new Face(b,-54.35,0,-4.5,PI/2),{u0:-41.5,u1:41.5,o0:-3.2,o1:-.1,h:H,wall:0xe3dfd3,floor:0x8b8479,wallAs:'timber',rail:'f'})
- const club={rise:4.1,eave:3.55,ground:0,floor:H,deck:0x8b8479,roof:0xcdd0d0}
+ const club={rise:4.1,eave:3.55,ground:0,floor:H,deck:0x8b8479,roof:0xcdd0d0,welds:true}
  pavilion(k,{...club,x:-66,z:-26.6,yaw:0,long:17,wide:31.4,shape:'arch',rise:4.35,sides:['white','room','window','white'],doors:3,sign:[{end:1,text:'The Wellington Club',h:3.1,wide:6.8,up:.47,face:'',ink:'',draw:clubName}]})
  pavilion(k,{...club,x:-69,z:-2,yaw:0,long:23,wide:15.6,shape:'arch',eave:4.9,rise:3.6,sides:['white','open','white','white'],sign:[{end:1,text:'CENTRAL PARK',h:1.45,wide:8.2,face:'600',ink:'#1f2224'}]})
  pavilion(k,{...club,x:-65.6,z:21.4,yaw:0,long:16,wide:31.6,shape:'arch',rise:4.6,sides:['white','room','white','window'],doors:4,sign:[{end:1,text:'THE GALLERY',h:1.5,wide:8,face:'600',ink:'#2a2d30'}]})
@@ -135,7 +135,7 @@ export const wellington:Setting={fair:null,land:{worn:.3,plants:[
  peaks(k,{x:-52.2,z:62.6,yaw:PI*.78,long:11.4,wide:6.6,eave:2.5,rise:1.5,n:1,ground:.42,guys:false,steep:1.2})
  house(k,{x:-61.4,z:44.2,yaw:PI/2,w:11.6,d:10.4,h:3.5,rise:2,roof:0x8d9496,wall:0xd9cfb8,doors:[-2.2]});yield
  // ---- right: the long hall, its lower roof to the ring, the walk and the lawn ----
- pavilion(k,{x:66.2,z:9,yaw:-PI/2,long:102,wide:18.6,eave:4.6,rise:3.1,shape:'arch',bay:5.1,floor:.5,deck:0x837d73,sides:['glass','white','white','white'],doors:5})
+ pavilion(k,{x:66.2,z:9,yaw:-PI/2,long:102,wide:18.6,eave:4.6,rise:3.1,shape:'arch',welds:true,roof:0xdfe0dc,bay:5.1,floor:.5,deck:0x837d73,sides:['glass','white','white','white'],doors:5})
  const front=new Face(b,56.9,0,9,-PI/2),T=paint('zinc',0xb9bec1),cloth=paint('canvas',0xf2f2ee),n=20;for(let i=0;i<n;i++){const u0=-51+i*5.1,u1=u0+5.1,y0=4.9,y1=3.75,o1=7.9;b.quad(cloth,front.at(u0,y1,o1),front.at(u1,y1,o1),front.at(u1,y0,-.1),front.at(u0,y0,-.1),front.way(0,0,1));b.quad(cloth,front.at(u1,y1-.05,o1),front.at(u0,y1-.05,o1),front.at(u0,y0-.05,-.1),front.at(u1,y0-.05,-.1),front.way(0,0,1));front.box(cloth,u0,u1,y1-.42,y1+.02,o1-.03,o1,'');if(!low||i%2===0){b.bar(T,front.at(u0,y1-.12,o1-.05),front.at(u0,y0-.12,0),.09,.16,false);front.box(T,u0-.06,u0+.06,0,y1-.05,o1-.28,o1-.14,'b')}}
  k.shades.push((X,Y,Z,ny)=>{const o=56.9-X;if(o<0||o>7.86||abs(Z-9)>51||Y>4.95-.146*o-(ny>.02?.1:0))return;return min(.85,.16+.6*Math.exp(-(7.9-o)/3.4))})
  // Under it the seats of the patrons rise in four steps, and behind them stand the tables.

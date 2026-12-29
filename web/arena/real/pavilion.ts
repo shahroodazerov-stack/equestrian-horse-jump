@@ -49,7 +49,7 @@ export function pavilion(k:Works,p:Tent){
   const lie=(u:number,t:number,lift:number):P3=>{const q=u*n,i=Math.floor(min(q,n-1e-6)),s=q-i,d=sag*sin(PI*s)**.8*(1-t**4)+(F?crease(i,s,t,F):0);return f.at(-L-over+(2*L+2*over)*u,E+h(min(1,abs(t)))-(abs(t)>1?(abs(t)-1)*p.rise*(arch?1.6:1):0)-d+lift,W*t)},P=(u:number,v:number)=>lie(u,from+(to-from)*v,0)
   const old=p.tones?.map(c=>cloth(c));membrane(b,old?(u:number)=>old[Math.floor(lot([Math.floor(u*n*.9999),from>to?1:0,p.x+(from>0?3:0)],6)*old.length)]:C,P,nu,F?rows*3:rows);if(p.under??true)membrane(b,lining(p.inner),(u,v)=>P(1-u,v),low?n:n*4,rows)
   if(p.welds&&!low){
-   const q=from+to>0?1:-1,tone=(i:number,k:number)=>{const c=new T.Color(p.tones?p.tones[Math.floor(lot([i,from>to?1:0,p.x+(from>0?3:0)],6)*p.tones.length)]:p.roof??0xf3f3ef);return cloth(c.multiplyScalar(k).getHex())}
+   for(const q of arch?[1,-1]:[from+to>0?1:-1]){const tone=(i:number,k:number)=>{const c=new T.Color(p.tones?p.tones[Math.floor(lot([i,from>to?1:0,p.x+(from>0?3:0)],6)*p.tones.length)]:p.roof??0xf3f3ef);return cloth(c.multiplyScalar(k).getHex())}
    for(let i=0;i<n;i++){
     // Two lengths of cloth to a bay, or three. The lap is double and a shade darker, and no bay has it where the next one has.
     const strip=(s:number,w0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>{const s0=max(.03,min(.97,s+(a-.5)*w0/w));return lie((i+s0)/n,q>0?1-v:-v,.006)},1,rows*8),band=(t:number,h0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>lie((i+.03+.94*a)/n,t*q+(.5-v)*h0/W,.004),16,1)
@@ -59,7 +59,7 @@ export function pavilion(k:Works,p:Tent){
     for(const t of [.25,.5,.77])for(const [h0,k] of [[.52,.965],[.30,.94],[.16,.92]] as const)band(t,h0,k)
    }
    // The valance: a strip of the same cloth hung in the rail, grey because it faces the ground more than the sky.
-   const o=W+over,v0=E-over*p.rise/W;membrane(b,(u)=>tone(Math.floor((q>0?1-u:u)*n*.9999),.80),(u,v)=>{const x=-L-over+(2*L+2*over)*(q>0?1-u:u);return f.at(x,v0-.01-(.21+.035*abs(sin(x*PI/.42)))*v,q*(o+.012+.02*sin(x*5+v*2)*v))},n*24,2,true)
+   if(arch&&q>0)continue;const o=W+over,v0=E-over*p.rise/W;membrane(b,(u)=>tone(Math.floor((q>0?1-u:u)*n*.9999),.80),(u,v)=>{const x=-L-over+(2*L+2*over)*(q>0?1-u:u);return f.at(x,v0-.01-(.21+.035*abs(sin(x*PI/.42)))*v,q*(o+.012+.02*sin(x*5+v*2)*v))},n*24,2,true)}
   }
  }
  const edge=1+over/W

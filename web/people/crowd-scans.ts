@@ -201,8 +201,9 @@ export function scanned(present:number[],stage:{value:T.DataTexture},slots:numbe
  return {books:there,layer:(i:number)=>scans[present[i]].layer,crown:(i:number)=>scans[present[i]].crown,
   hide(){for(const b of there)b.mesh.visible=false},
   begin(pass:0|1){for(const b of there)b.begin(pass)},end(pass:0|1){for(const b of there)b.end(pass)},
-  // `far` is how many metres it is to the eye behind the lens. A photographed body has fewer triangles to begin with.
-  draw(row:number,i:number,far:number,has:readonly Wear[]){const {b,k}=of[i];return books[b]!.draw(0,row,k,b?far<5?0:far<14?1:2:far<6.5?0:far<24?1:2,has)},
+  // `far` is how many metres it is to the eye behind the lens. A photographed body has fewer triangles to begin with. Past forty metres one
+  // of the public is fifty dots high and goes with the body that was made for the shadows.
+  draw(row:number,i:number,far:number,has:readonly Wear[]){const {b,k}=of[i];return books[b]!.draw(0,row,k,b?far<5?0:far<14?1:far<42?2:3:far<6.5?0:far<24?1:2,has)},
   // The small picture of the sun, for one book: `each` says who is in it. The public has a coarse body of its own for it, a fifth of the
   // triangles, made so that its outline stays: on the ground nobody can tell one from the other.
   shade(book:Company_,each:(add:(row:number,i:number)=>void)=>void){book.begin(1);each((row,i)=>{const {b,k}=of[i];if(books[b]===book)book.draw(1,row,k,b?3:1,[])});book.end(1);book.use(1)},

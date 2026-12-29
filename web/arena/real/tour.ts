@@ -66,7 +66,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
   // The long tent. The guests sit two steps over the sand and look at it from the shade, over a board and a row of green.
   tent(o:{side:1|-1,front:number,wide:number,long:number,mid:number,eave?:number,rise?:number,floor?:number,closed:readonly [number,number],text?:string,signs?:readonly (readonly [number,number])[],bars?:readonly (readonly [number,number])[],aisle?:number,dressed?:boolean}){
    const S=o.side,T=o.front,L=o.long,mid=o.mid,y=o.floor??.62,E=o.eave??4.15,yaw=-S*PI/2,X=(d:number)=>S*(T+d)
-   pavilion(k,{x:X(o.wide/2),z:mid,yaw,long:L,wide:o.wide,eave:E,rise:o.rise??1.45,shape:'arch',floor:y,deck:0x7a6a55,skirt:navy,sides:['open','white','white','white']})
+   pavilion(k,{x:X(o.wide/2),z:mid,yaw,long:L,wide:o.wide,eave:E,rise:o.rise??1.45,shape:'arch',welds:true,roof:site===20?0xdedfdb:0xe9e9e5,floor:y,deck:0x7a6a55,skirt:navy,sides:['open','white','white','white']})
    // The ends of the front that are closed: that is where the kitchens are. u runs along z on the right, against it on the left.
    const F=new Face(b,S*T,0,mid,yaw),[c0,c1]=o.closed,u0=-L/2+c0,u1=L/2-c1,v0=y+E-1.04,v1=y+E-.08
    if(o.text){/* Boards, not cloth: the sun over the roof shone through its upper edge in steps. It stands before the edge of the roof. */F.box(paint('fibre',0xb9c6d2),u0,u1,v0,v1,.135,.165,'k');const w=(v1-v0-.08)*42.7/2;show(F,-w,w,v0+.04,v1-.04,.175,k.print.face(tag+'fascia',2048,48,(c,W,h)=>{c.fillStyle='#b9c6d2';c.fillRect(0,0,W,h);c.fillStyle='#fbfcfc';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${round(h*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='6px';c.fillText(o.text!,W/2,h*.54)}))}
@@ -109,7 +109,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
    const D0=new Face(b,X(long/2),0,o.z+o.wide-.35,PI),U0=new Face(b,X(long/2),3.32,o.z+o.wide-.35,PI),q=(t:number)=>d>0?long/2-t:t-long/2,span=(a:number,c:number):[number,number]=>[Math.min(q(a),q(c)),Math.max(q(a),q(c))]
    {const [a,c]=span(gl+.4,long-.3);inside.drape(D0,a,c,2.75,.02,0x1f2126,3);inside.bar(D0,(a+c)/2-3.6,(a+c)/2+3.6,.25,{staff:3,guests:5});for(const e of [a+1,c-1.1]){const p=D0.at(e,0,1);inside.leafy(p[0],.0,p[2],.95)}inside.tv(D0,a+3.2,1.95,.9,1.4)}
    for(let i=0,n=Math.floor((long-gl-2)/(low?4.6:1.75));i<n;i++)k.person(X(gl+1.4+i*(low?4.6:1.75)+lot(i,7)),0,Z-1.6+2.2*lot(i,8),false,PI+.8*(lot(i,9)-.5),'loge')
-   pavilion(k,{...part(0,long-sh),bay:4.4,eave:2.75,rise:o.rise??1.7,shape:'arch',ground:3.3,sides:W('rail','rail','white','open'),rail:0xf0f0ec});pavilion(k,{...part(long-sh,long),bay:5.5,eave:2.75,rise:o.rise??1.7,shape:'arch',ground:3.3,sides:W('glass','open','white','glass')})
+   pavilion(k,{...part(0,long-sh),bay:4.4,eave:2.75,rise:o.rise??1.7,shape:'arch',welds:true,roof:site===20?0xdedfdb:0xe9e9e5,ground:3.3,sides:W('rail','rail','white','open'),rail:0xf0f0ec});pavilion(k,{...part(long-sh,long),bay:5.5,eave:2.75,rise:o.rise??1.7,shape:'arch',welds:true,roof:site===20?0xdedfdb:0xe9e9e5,ground:3.3,sides:W('glass','open','white','glass')})
    for(let i=0,n=Math.floor((long-3)/3.5)+1;i<n;i++){dine(X(2.6+i*3.5),Z-2.2+.6*lot(i,5),3.32,5,.8);if(!low||i%2)dine(X(4.1+i*3.5),Z+.9+.5*lot(i,15),3.32,5,.7)}
    {const [a,c]=span(.5,long-.5);inside.drape(U0,a,c,2.35,.02,0x2a2e36,4);inside.bar(U0,(a+c)/2-2.4,(a+c)/2+5,.2,{staff:3,guests:4});for(let i=0;i<5;i++){const p=U0.at(a+1.2+(c-a-2.4)*i/4,0,.9);if(abs(a+1.2+(c-a-2.4)*i/4-(a+c)/2-1.3)>4.6)inside.leafy(p[0],3.32,p[2],.8+.3*lot(i,5))}inside.tv(U0,a+4.2,1.85,1.1,1.4);inside.tv(U0,c-3.4,1.85,1.1,1.4)}
    // Panes stand in the white rail of the upper deck.
@@ -147,7 +147,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
   // The scaffold for the two cameras at the gate, in printed gauze from the grass to the platform. The tubes stand before it.
   gauze(o:{x:number,z:number,yaw:number,w:number,d:number,h:number}){
    const f=tower(k,{...o,decks:[o.h/2,o.h],crew:[[-o.w*.27,-.15,.35],[o.w*.22,-.1,-.25]],cameras:true}),M=paint('canvas',0x26376a),W=o.w/2-.05,D=o.d/2-.05
-   for(const e of [1,-1]){b.leaf(M,f.at(-W,.12,e*D),f.at(W,.12,e*D),f.at(W,o.h+.95,e*D),f.at(-W,o.h+.95,e*D),f.way(0,1));b.leaf(M,f.at(e*W,.12,D),f.at(e*W,.12,-D),f.at(e*W,o.h+.95,-D),f.at(e*W,o.h+.95,D),f.way(0,1))}
+   for(const e of [1,-1]){const D_=e*D-(e>0?.05:0);b.leaf(M,f.at(-W,.12,D_),f.at(W,.12,D_),f.at(W,o.h+.95,D_),f.at(-W,o.h+.95,D_),f.way(0,1));b.leaf(M,f.at(e*W,.12,D),f.at(e*W,.12,-D),f.at(e*W,o.h+.95,-D),f.at(e*W,o.h+.95,D),f.way(0,1))}
    printed(k.print,f,-W,W,.12,o.h+.95,D+.012,this.net(2*W,o.h+.83),{low,slack:1.8})
   },
   // A tower of hired scaffold behind printed gauze, as they stand left and right of a screen. The cloth lets the light through:
