@@ -144,6 +144,12 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=fals
   const c=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,e])=>[cx+a*ax-e*az,cz+a*az+e*ax])
   for(let i=0;i<4;i++){const [x0,z0]=c[i],[x1,z1]=c[(i+1)%4],l=Math.hypot(x1-x0,z1-z0);quad([[x1,y0,z1],[x0,y0,z0],[x0,y1,z0],[x1,y1,z1]],[(z1-z0)/l,0,-(x1-x0)/l],[[l,0],[0,0],[0,y1-y0],[l,y1-y0]],l,y1-y0,kind,layer,col,[])}
   const j=out.p.length/3;for(const [x,z] of c){out.p.push(x,y1,z);out.n.push(0,1,0);out.at.push(x*spread,z*spread,w,d);out.kind.push(-2,seed,storey*spread,0);out.tint.push(col.r*.8,col.g*.8,col.b*.8,9);out.trim.push(trim.r,trim.g,trim.b);out.far.push(spread)}
+  // A flat roof is where a house keeps what nobody should see from the street: the head of the stairs, a tank, coolers, an aerial.
+  // They stand where the pipes come up, some at the edge, and none is as wide as the next.
+  else if(!spare&&area>45*scale*scale&&h>5*scale)for(let i=0,k=1+Math.floor(r()*3);i<k;i++){const [x,z]=at(lo[0]+long*(.12+.76*r()),lo[1]+wide*(.15+.7*r())),t=r(),s=scale;if(!within(q,x,z))continue
+   if(t<.34)wallbox(x,z,(2+1.6*r())*s,(1.8+r())*s,y+h-parapet,y+h+(1.5+.8*r())*s,tint,wall[0],-3)
+   else if(t<.72)wallbox(x,z,(.8+.9*r())*s,(.5+.5*r())*s,y+h-parapet,y+h+(.25+.7*r())*s,linear(t<.5?0xb9b9b4:0x8b8d8c),2,-3)
+   else wallbox(x,z,.09*s,.09*s,y+h-parapet,y+h+(2+2*r())*s,linear(0x6a6c6e),2,-3)}
   out.i.push(j,j+2,j+1,j,j+3,j+2)
  }
  const mid=(lo[1]+hi[1])/2
@@ -224,7 +230,7 @@ const facadeMap=`
    float cor=style==4.?.12:style==5.?.2:.38;float shadow=smoothstep(-px,px,(H-.32-v)-cor*drop_.y);
    float band=inside(max(v-H,H-.32-v),px)*(1.-behind_);shadow=mix(shadow,1.,behind_);
    if(style>0.){sunlit*=mix(shadow,1.,band);wall=mix(wall,vTrim*(.9+.2*broad),band);}
-   float streak=noise(vec2(u*2.9+.5*noise(vec2(u*.6,v*.7)),v*.23)+seed*57.)*.6+noise(vec2(u*.55,v*.47)+seed*23.)*.4;wall*=mix(.88+.2*smoothstep(.25,.75,streak),.98,smoothstep(.10,.32,px)*.7);
+   float streak=noise(vec2(u*2.9+.5*noise(vec2(u*.6,v*.7)),v*.23)+seed*57.)*.6+noise(vec2(u*.55,v*.47)+seed*23.)*.4;wall*=mix(.92+.13*smoothstep(.25,.75,streak),.985,smoothstep(.10,.32,px)*.7);
    wall*=mix(vec3(.72,.70,.66),vec3(1.),smoothstep(0.,1.4,v+.5*noise(vec2(u*.9,3.))));
    // Rows and columns of windows.
    float pitch=style==1.?3.4:style==2.?3.3:style==3.?1.6:style==4.?1.5:style==5.?(h1(seed*83.)>.5?7.2:5.4):style==6.?6.:style==9.?5.6:PITCH;
@@ -232,11 +238,14 @@ const facadeMap=`
    float cu=floor(u/w),fu=u-(cu+.5)*w,cv=clamp(floor(v/s),0.,rows-1.),fv=v-cv*s,id=h1(cu*7.13+cv*37.7+seed*911.),id2=h1(cu*3.7+cv*11.3+seed*503.);
    float ww=.52,y0=.95,y1=2.25,frame=.055,bars=0.,recess=.16,shut=0.,blank=.0;
    bool low_=cv<.5;
+   // No two houses of a street were kept by the same people: one has iron balconies, one lost its shutters, one was painted last year.
+   float own_=h1(seed*37.3),own2_=h1(seed*61.7),rail_=0.;bool lived=(style==1.||style==2.)&&own_<.5;
    if(style==1.){ww=.62+.22*step(.55,h1(cu+seed*71.));y0=low_?.75:.9;y1=min(s-.35,2.2);bars=1.;blank=.22;}
    if(style==2.){ww=.58;y0=low_?.45:.55;y1=min(s-.42,low_?2.75:2.65);bars=2.;blank=.02;shut=1.;}
    if(style==3.){ww=w*.5-.05;y0=.95;y1=s-.45;frame=.05;recess=.12;}
    if(style==6.){ww=1.5;y0=min(s-1.9,3.4);y1=min(s-.9,4.3);blank=.25;frame=.07;}
    if(style==7.){ww=low_?w*.5-.22:.56;y0=low_?.35:.7;y1=low_?s-.75:min(s-.5,2.5);bars=low_?0.:2.;blank=.03;}
+   if(style==1.||style==2.){ww*=.90+.22*own2_;if(lived&&!low_&&(own_<.22||mod(cu,3.)<1.)){y0=.12;rail_=1.;}}
    float opened=1.;
    if(id<blank||L<1.7||(style==0.&&(id<.55||s<2.2)))opened=0.;
    if(style==0.){ww=.5;y0=1.;y1=min(s-.4,2.1);}
@@ -277,7 +286,13 @@ const facadeMap=`
     wall=mix(wall,vTrim*(.88+.2*broad),clamp(around*(style==1.?.55:.85)+sill,0.,1.));
     wall*=1.-.45*inside(max(abs(fu)-ww-.1,max(fv-(y0-.13),y0-.13-.10*drop_.y-fv)),px)*(1.-open_)*step(.1,l.z);
     // Shutters folded back against the wall.
-    if(shut>0.&&${'SHUTTERS'}>.5&&!low_){float e=abs(fu)-ww-.30;float sh=inside(max(abs(e)-.27,max(y0-fv,fv-y1)),px);vec3 col=shutter*(.8+.25*step(.5,fract(fv*14.))*(1.-far));wall=mix(wall,col,sh);}
+    float folded=0.;vec3 leaf_=shutter*(own2_<.22?vec3(.52):own2_<.40?vec3(1.9,1.75,1.6):own2_<.52?vec3(1.5,.86,.52):vec3(.82+.36*own_))*(.86+.28*id2)*(.8+.25*step(.5,fract(fv*14.))*(1.-far));
+    bool has_=shut>0.&&${'SHUTTERS'}>.5&&!low_&&own2_<.86;
+    // Who is out has closed them, who sleeps has closed one, and here and there a leaf hangs half open.
+    float sleeps=h1(cu*5.9+cv*17.3+seed*271.);
+    if(has_){float e=abs(fu)-ww-.30,w_=sleeps>.80&&sleeps<.88?.15:.27,sh=inside(max(abs(e+.27-w_)-w_,max(y0-fv,fv-y1)),px)*(sleeps<.14?0.:sleeps<.24?step(0.,fu):1.);wall=mix(wall,leaf_,sh);folded=sleeps<.14?1.:sleeps<.24?step(fu,0.):0.;}
+    // Rain runs off both ends of a sill and leaves its grey there.
+    wall*=1.-.20*(1.-smoothstep(.03,.17,abs(abs(fu)-ww-.05)))*smoothstep(y0-1.5,y0-.15,fv)*step(fv,y0-.1)*(.3+.7*id2)*step(style,2.5);
     // In the recess the lintel and one jamb throw their shadow.
     vec2 q=vec2(fu,fv)+recess*drop_;float litq=inside(max(abs(q.x)-ww,max(y0-q.y,q.y-y1)),px+.03);
     float hw=ww-frame,fd=max(abs(fu)-hw,max(y0+frame-fv,fv-(y1-frame)));float pane=inside(fd,px);
@@ -289,9 +304,28 @@ const facadeMap=`
     room=mix(room,vec3(.30,.29,.27),net*.75);room=mix(room,vec3(.26,.22,.18)*(.6+.8*id2),side_*.8);room=mix(room,vec3(.40,.38,.34),blind*.8);
     vec3 hole=mix(vTrim*.86,room*(.5+.5*litq),pane);
     wall=mix(wall,hole,open_);sunlit*=mix(1.,litq,open_);glassy=pane*open_;crease=mix(crease,.72,open_*(1.-pane));roughly=mix(roughly,.5,open_*(1.-pane));
+    if(folded>0.){float f_=open_*folded*(1.-.7*inside(abs(fu)-.012,px));wall=mix(wall,leaf_*.94,f_);glassy*=1.-f_;}
+    if(style<2.5){
+     // Cloth over a window on the sunny side, one paint for the whole house, faded where the sun has had it longest.
+     float cloth_=step(.80,h1(seed*19.1))*step(h1(cu*2.3+cv*9.1+seed*77.),.42)*step(.05,l.z),reach_=.45+.55*id2,drop=max(abs(fu)-ww-.12,max(y1-reach_-fv,fv-y1-.08)),on_=inside(drop,px)*cloth_;
+     vec3 dye=own_<.35?vec3(.50,.44,.33):own_<.6?vec3(.36,.10,.07):own_<.8?vec3(.10,.17,.13):vec3(.52,.50,.46);if(own2_>.5)dye=mix(dye,vec3(.55,.53,.48),step(.5,fract(fu*3.4))*(1.-smoothstep(.08,.25,px))+.5*smoothstep(.08,.25,px));
+     wall=mix(wall,dye*(.8+.3*id),on_);sunlit=mix(sunlit,smoothstep(-.6,.6,v-shadeTop),on_);glassy*=1.-on_;
+     sunlit*=1.-.75*cloth_*(1.-on_)*inside(max(abs(fu)-ww-.05,max(y1-reach_-.7*drop_.y-fv,fv-y1+reach_)),px+.05);
+     if(rail_>.5){
+      // Iron bars before the door, a slab underneath, and the shade of the slab on the wall below.
+      float wide=ww+.24,bar_=mix(inside(abs(fract(fu/.11)-.5)*.11-.011,px),.24,smoothstep(.03,.09,px)),iron=inside(max(abs(fu)-wide,max(.10-fv,fv-1.06)),px),topr_=inside(max(abs(fu)-wide,abs(fv-1.04)-.022),px)*min(1.,.05/px+.35),slab_=inside(max(abs(fu)-wide-.05,max(-.06-fv,fv-.10)),px);
+      float on=max(iron*bar_,topr_);wall=mix(wall,vec3(.035,.036,.038),on);glassy*=1.-on;wall=mix(wall,vTrim*.86,slab_);glassy*=1.-slab_;}
+     // A cooler on brackets under every tenth window.
+     float cool_=step(h1(cu*8.7+cv*3.9+seed*43.),.10)*(1.-rail_)*step(.5,cv),atc_=max(abs(fu-.1)-.40,abs(fv-.42)-.27),box_=inside(atc_,px)*cool_;
+     wall*=1.-.45*cool_*inside(max(abs(fu-.1+.3*drop_.x)-.40,abs(fv-.42+.3*min(1.5,drop_.y))-.27),px)*(1.-box_);wall=mix(wall,mix(vec3(.52,.51,.48),vec3(.07),inside(length(vec2(fu,fv-.42))-.21,px)*.8),box_);
+    }
     blur=smoothstep(.05,.4,px);lean=mix(lean,vec2(id-.5,id2-.5)*.045*(1.-.8*blur),glassy);mirror=.085;
     glow+=night*glassy*step(.55,id2)*step(1.-some,fract(id*57.3+id2*31.7))*vec3(1.,.76,.46)*(.18+.3*id);
    }
+   if((style==1.||style==2.)&&L>5.){
+    // Down pipes, from the gutter to the pavement, dark or in the paint of the wall, each with its line of shade.
+    float gap_=L>19.?L/floor(L/12.):L,e_=abs(mod(u,gap_)-.24-.12*own_),p_=inside(e_-.055,px)*min(1.,.11/px),s_=inside(abs(mod(u,gap_)-.24-.12*own_-.10*sign(drop_.x))-.05,px)*min(1.,.10/px);
+    wall*=1.-.35*s_*step(.05,l.z);wall=mix(wall,own2_<.6?vTint.rgb*.72:own2_<.8?vec3(.42,.42,.40):vec3(.13,.12,.11),p_*.8);glassy*=1.-p_;}
    // Halls are clad in panels: open joints, and streaks where the rain runs off the parapet.
    if(style==6.){float eu=3.-abs(fract(u/6.)-.5)*6.,ev=1.6-abs(fract(v/3.2)-.5)*3.2,rain=noise(vec2(u*1.7,v*.11+seed*9.));
     wall*=(1.-.42*max(inside(eu-.05,px),.7*inside(ev-.045,px)))*(1.-.20*rain*rain*smoothstep(0.,6.,v))*(.93+.14*h1(floor(u/6.)*3.7+floor(v/3.2)*7.9+seed*31.));}
@@ -326,7 +360,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
    .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=sunlit;reflectedLight.directSpecular*=sunlit*mix(.35,1.,glassy);reflectedLight.indirectDiffuse*=crease;reflectedLight.indirectSpecular*=mix(.3,1.,glassy);totalEmissiveRadiance+=glow'+(region.fronts?'*(night>.5&&night<1.1?4.5:1.)':'')+';')
    .replace('#include <fog_fragment>',veil(murk,!!region.fronts))
  }
- mat.customProgramCacheKey=()=>'estate'+murk+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')
+ mat.customProgramCacheKey=()=>'estate2'+murk+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')
  const m=new T.Mesh(g,mat);m.name=name;m.castShadow=scale===1;m.receiveShadow=scale===1;m.frustumCulled=false;sc.add(m)
  return m
 }
