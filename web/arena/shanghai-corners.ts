@@ -93,9 +93,10 @@ export function corners(s:Stage,q:Boards,panes:Glass,rooms:Glass):Wall[]{
   for(const [u,y,w,k] of [[-.95,1.3,.5,0x2c3440],[-.6,1.35,.42,0x8d2f2a]] as const)b.bar(paint('canvas',k),C(u,y-.5,-6.8),C(u,y+.5,-6.8),w,.25)
   const rib=paint('sheet',0x9da3a8),n=low?3:14;for(let i=0;i<n;i++){const a=i/n,c=(i+1)/n,P=(t:number,y:number)=>C(1.6+2.6*t,y,-5.5+5.6*t+(low?0:.05*(round(t*n)%2)));b.quad(rib,P(a,0),P(c,0),P(c,h),P(a,h))}
   const S=corner(24.4,-46.3,-.12),grey=paint('render',0x8a9096);plane(grey,S,-2.95,2.95,.02,1.72);plane(grey,corner(24.4,-46.42,Math.PI-.12),-2.95,2.95,.02,1.72);b.quad(pale(),S(-2.95,1.72,0),S(2.95,1.72,0),S(2.95,1.72,-.12),S(-2.95,1.72,-.12));for(const u of [-1.95,-.95,.1,1.35,2.2])plane(dim(),S,u,u+.025,.02,1.72,.012);for(const u of [.1,1.35])b.bar(rail(),S(u,.02,.05),S(u,1.95,.05),.07,.07)}
- // ---- the way in: a low broad opening under the upper seats of the gate end, a beam over it with a line of clay under it
+ // ---- the way in: a low broad opening under the upper seats of the gate end, a beam over it with a line of clay under it. Behind it lies
+ // the hall of shanghai-way.ts, as wide as the opening.
  {const G=corner(-20.2,45,PI);const x0=-8.2,x1=8.8,z0=-4.6
-  b.slab(wall(),-20.5,4.78,45-z0+.35,17,1.6,.9,'');b.slab(clay(),-20.5,3.85,45-z0+.4,17,.2,.7,'');b.quad(dim(),G(x1,3.75,z0),G(x0,3.75,z0),G(x0,3.75,z0-11),G(x1,3.75,z0-11));b.quad(deck(),G(x0,.03,.3),G(x1,.03,.3),G(x1,.03,z0-14),G(x0,.03,z0-14));plane(dark(),G,x0,-2.9,0,3.75,z0-7);plane(dark(),G,2.7,x1,0,3.75,z0-7);plane(paint('render',0x2b2e31),G,-2.9,2.7,2.9,3.75,z0-7)
+  b.slab(wall(),-20.5,4.78,45-z0+.35,17,1.6,.9,'');b.slab(clay(),-20.5,3.85,45-z0+.4,17,.2,.7,'');b.quad(dim(),G(x1,3.75,z0),G(x0,3.75,z0),G(x0,3.75,z0-11),G(x1,3.75,z0-11));b.quad(deck(),G(x0,.03,.3),G(x1,.03,.3),G(x1,.03,z0-14),G(x0,.03,z0-14))
   for(const [x,k] of [[x0,1],[x1,-1]] as const){const Q=[G(x,0,.2),G(x,0,z0-11),G(x,4.4,z0-11),G(x,1.78,.2)];b.quad(wall(),...(k<0?[Q[1],Q[0],Q[3],Q[2]]:[Q[0],Q[1],Q[2],Q[3]]) as [P3,P3,P3,P3])}
   // The gate the riders come through: a square frame of lit panels, 6.8 m wide and 5.3 high (505, 95 m away in a solved camera). Under the seats
   // beside it hangs a cloth in the same blue.
