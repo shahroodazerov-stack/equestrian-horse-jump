@@ -69,7 +69,7 @@ export const spots:Record<string,Spot>={
  // Five in the afternoon at the end of May, when the Grand Prix is ridden, measured beside a photograph from the far corner. The sun stands over
  // the road and rakes along the front of the clock house. Long streaks of high cloud in a blue that is darker than the lawn in the sun: that is
  // what lets the crowns of the pines stand out against it.
- rome:{plate:52,turn:-75,sun:[134,37],rig:day(6.4,[1.13,1,.82],1.7,1.60,.0006,{relief:1.7,glare:1.4,even:.6,round:1.15,milk:.06,body:1.2,clear:.95}),clouds:[.10,.70],mood:{most:.90,nook:.55,film:[.42,.95,.046,.88],leaf:.10,contrast:1.12,blue:150,canopy:[1.7,2.8,3,.003],gaps:[1.3,1.3],sap:[1,1,1],balance:[1.03,1,.94]}},
+ rome:{plate:52,turn:-75,sun:[134,37],rig:day(6.4,[1.13,1,.82],1.7,1.60,.0006,{relief:1.7,glare:1.4,even:.6,round:1.15,milk:.06,body:1.2,clear:.95}),clouds:false,mood:{most:.90,nook:.55,film:[.42,.95,.046,.88],leaf:.10,contrast:1.12,blue:150,canopy:[1.7,2.8,3,.003],gaps:[1.3,1.3],sap:[1,1,1],balance:[1.03,1,.94]}},
  // Three in the afternoon in March, under the glass roof, from the right and a little ahead:
  // the pair comes out of the lane into it, his shadow comes towards the lens and grazing light
  // gives the sand its shape. From sixty degrees a helmet put every face in the dark. The sun lies on the sand in
