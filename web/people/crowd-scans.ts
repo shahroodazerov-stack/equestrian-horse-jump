@@ -166,9 +166,12 @@ const posed=`
  float arms_;
  vec3 posed(){
   slot_=int(getIndirectIndex(gl_DrawID));vec4 set_=SLOT(54);on_=uv;tone_=vec4(tone.rgb,floor(tone.a*255./50.+.5));
-  rest_=position*UNIT;vec4 q=vec4(0.),d=vec4(0.),lead=SLOT(int(limb.x+.5)*2);vec3 mean_=vec3(0.);float arm_=0.,trunk_=0.;
-  for(int i=0;i<4;i++){float w=pull[i];if(w<=0.)continue;int b=int(limb[i]+.5);if(b==UPPER||b==UPPER+1)arm_+=w;else if(b==COLLAR||b==COLLAR+1||b==SPINE)trunk_+=w;b=b>25?68+2*(b-26):2*b;vec4 a=SLOT(b),e=SLOT(b+1);float s=dot(a,lead)<0.?-w:w;q+=a*s;d+=e*s;mean_+=w*(rest_+2.*cross(a.xyz,cross(a.xyz,rest_)+a.w*rest_)+2.*(a.w*e.xyz-e.w*a.xyz+cross(a.xyz,e.xyz)));}
-  float l=1./length(q);q*=l;d*=l;vec3 p=rest_+2.*cross(q.xyz,cross(q.xyz,rest_)+q.w*rest_)+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
+  rest_=position*UNIT;vec3 r_=rest_;
+  // A leg without trousers is slimmer than they were, most above the ankle.
+  {float bare_=floor(SLOT(64).w/4.),y=rest_.y;if(bare_>.5&&y<-.22&&abs(rest_.z)<.25){float w=bare_-1.,hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=smoothstep(hem_+.005,hem_-.02,y)*(mix(.18+.06*smoothstep(-.45,-.6,y),.14,w)+.20*smoothstep(-.60,-.76,y))*(1.-.45*smoothstep(-.80,-.86,y));r_.xz=mix(r_.xz,vec2(mix(mix(.004,-.015,smoothstep(-.35,-.7,y)),mix(-.022,-.063,smoothstep(-.35,-.6,y)),w),sign(rest_.z)*(.099-.045*(y+.42))),k_);}}
+  vec4 q=vec4(0.),d=vec4(0.),lead=SLOT(int(limb.x+.5)*2);vec3 mean_=vec3(0.);float arm_=0.,trunk_=0.;
+  for(int i=0;i<4;i++){float w=pull[i];if(w<=0.)continue;int b=int(limb[i]+.5);if(b==UPPER||b==UPPER+1)arm_+=w;else if(b==COLLAR||b==COLLAR+1||b==SPINE)trunk_+=w;b=b>25?68+2*(b-26):2*b;vec4 a=SLOT(b),e=SLOT(b+1);float s=dot(a,lead)<0.?-w:w;q+=a*s;d+=e*s;mean_+=w*(r_+2.*cross(a.xyz,cross(a.xyz,r_)+a.w*r_)+2.*(a.w*e.xyz-e.w*a.xyz+cross(a.xyz,e.xyz)));}
+  float l=1./length(q);q*=l;d*=l;vec3 p=r_+2.*cross(q.xyz,cross(q.xyz,r_)+q.w*r_)+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
   // A common screw keeps a limb thick and blows up the joint, the mean of the bones does the opposite. Cloth lies between.
   // At the shoulder it is all of the mean, and a finger lower: these were photographed with the arms held out, and with the arms
   // down a common screw gave them the shoulder pads of a footballer.
@@ -239,11 +242,15 @@ ${crowdLight}
    // Under a cap there is no hair, or it would come through.
    if(SLOT(66).w>.5){vec4 o=brim[me];vec2 h=rest_.xy-o.xy;float c=cos(o.z),d=sin(o.z);if(o.y+h.x*d+h.y*c+(cloth.b>.25&&h.x<-.01?.026:0.)>abs(o.w))discard;}
    {vec4 o=brim[me];if(o.w<0.)cloth.b*=1.-smoothstep(-.045,-.03,rest_.x-o.x)*smoothstep(.0,-.02,rest_.y-o.y);}
+   // Half a point of a pale hem that is not dyed shines on a navy shirt like chalk: the dye goes up to the very edge.
+   cloth.rg=smoothstep(.10,.46,cloth.rg);
    float l=dot(c_,vec3(.2126,.7152,.0722)),top_=mod(floor(own.w/2.),2.),low_=mod(own.w,2.);
    // Another colour of the same cloth. The folds and the wear of the picture stay, a dark cloth shows them less.
    // The light of the studio is in the picture, and ours comes on top of it: taken as it was, cotton shone like satin.
    float fold=max(.02,l/mean[me].x),crease=max(.02,l/mean[me].y);
    c_=mix(c_*mix(1.,pow(fold,-.18),cloth.r),SLOT(53).rgb*clamp(pow(fold,.80),.2,1.9),cloth.r*top_);c_=mix(c_*mix(1.,pow(crease,-.36),cloth.g*(1.-low_)),own.rgb*clamp(pow(crease,.60),.3,1.6),cloth.g*low_);
+   // On a hot day half of them are in shorts. Nobody in the library is, so below the hem the leg gets the skin of the face, with what is left of the folds as its shape.
+   if(own.w>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=textureLod(tiles,vec3(.82,.176,layer_),5.).rgb;c_=mix(c_,f_*1.05*clamp(pow(crease,.28),.84,1.12)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
    // And another colour of hair, for whoever has a double farther along the row.
    // Black curls that are dyed fair keep the shape of their locks and not the depth of the black between them.
    // The sheets have a white seam where a strand ends, and no hair is three times as light as the rest of the head.

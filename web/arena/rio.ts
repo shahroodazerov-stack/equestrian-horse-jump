@@ -82,7 +82,7 @@ function portal(k:Works,x:number,z:number,yaw:number,w:number,h:number){
 // A lorry of the stables: a white box, sun-bleached, with a flat cab before it.
 function truck(k:Works,x:number,z:number,yaw:number,long:number,c:number){const f=new Face(k.b,x,0,z,yaw),W=paint('fibre',0x1a1b1c),q=long/2;f.box(paint('sheet',0xdedcd2),-1.2,1.2,.95,3.5,-q,q-1.9,'');f.box(paint('steel',c),-1.12,1.12,.6,2.75,q-1.75,q,'');f.box(paint('glass',0x1d2529),-1.0,1.0,1.65,2.5,q,q+.02,'k');f.box(paint('steel',0x2c2f31),-1.0,1.0,.5,.95,-q,q-1.9,'t');for(const s of [-1,1])for(const o of [-q+1.4,-q+2.5,q-1.3])k.b.pipe(W,[f.at(s*.85,.48,o),f.at(s*1.15,.48,o)],.48,k.low?6:12,.48,true)}
 
-export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
+export const rio:Setting={fair:null,land:{worn:.45,earth:0xb08a68,plants:[
  ...trees.map(([x,z,w,h],i)=>({kind:'olive' as const,x,z,w:w*.52,h,yaw:lot(i,1)*6.28,tint:.62+.3*lot(i,2)})),
  // A young tree with light leaves, planted too near to the corner of the house.
  {kind:'olive' as const,x:-45.5,z:47.4,h:6.2,w:3.4,yaw:2.1,tint:1.55},{kind:'olive' as const,x:-45.9,z:46.2,h:5.1,w:2.8,yaw:4.4,tint:1.4},
