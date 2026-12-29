@@ -17,7 +17,7 @@ import {stamp,type At,type Works} from './works'
 
 const {PI,round,max,sin,cos}=Math
 // Wine, spirits, water: what a guest sees of a bar from thirty metres is its rows of coloured glass.
-const glass=[0x1f3a24,0x243f28,0x2b1a14,0x8a5a22,0xc9a24a,0xd9dcd4,0x9fc0c4,0x6d2a22,0xe8e4d2,0x2d5a4a]
+const glass=[0x17281b,0x1b2c1d,0x20140e,0x66431a,0x8f7032,0xa3aaa4,0x748f93,0x4c1b14,0xaba797,0x203f33]
 const bottle=(b:Works['b'])=>b.turn(paint('glass',0xffffff),0,0,[[.036,0],[.038,.19],[.014,.245],[.013,.31],[0,.312]],5)
 const bucket=(b:Works['b'])=>{const G=paint('glass',0x24402c);b.turn(paint('sheet',0xffffff),0,0,[[.080,0],[.086,.006],[.112,.205],[.117,.212],[.111,.214],[.106,.205],[.098,.17],[0,.168]],22)
  // Champagne: a shoulder that slopes, gold paper round the neck. It leans on the rim.
@@ -43,7 +43,7 @@ export function room(s:Stage,k:Works,g:ReturnType<typeof garden>){
    const W=paint('sheet',q.front??0xf1f0ec),w=u1-u0,c=(u0+u1)/2;f.box(W,u0,u1,.02,1.04,o+1.35,o+1.95,'b');for(let i=1,n=round(w/1.2);i<n;i++)f.box(paint('sheet',0xc9c9c5),u0+w*i/n-.006,u0+w*i/n+.006,.04,1.0,o+1.95,o+1.954,'k');f.box(paint('timber',0xe7e4dc),u0-.04,u1+.04,1.04,1.09,o+1.28,o+2.0,'')
    f.box(paint('steel',0x2a2c30),u0,u1,.02,.12,o+1.95,o+1.956,'k')
    if(q.shelves!==false){const a=c-w*.42,d=c+w*.42;for(let i=0,n=max(2,round(w/1.5));i<=n;i++){const u=a+(d-a)*i/n;for(const e of [.02,.34])b.pipe(paint('steel',0xf0f0ec),[f.at(u,0,o+e),f.at(u,2.26,o+e)],.018,4)}
-    for(const v of [1.10,1.52,1.94]){f.box(paint('sheet',0xf3f3ef),a-.02,d+.02,v-.025,v,o,o+.36,'');const n=round((d-a)/(low?.34:.125));for(let i=0;i<n;i++){const kind=Math.floor(lot(Math.floor(i/3),v,u0)*glass.length);if(lot(i,v,5)<.14)continue;const p=f.at(a+.06+(d-a-.12)*(i+.5+.3*(lot(i,v)-.5))/n,v,o+.12+.14*lot(i,v,2));bottles.push([...p,0,.86+.30*lot(kind,i%2),glass[kind]])}}}
+    for(const v of [1.10,1.52,1.94]){f.box(paint('sheet',0xf3f3ef),a-.02,d+.02,v-.025,v,o,o+.36,'');const n=round((d-a)/(low?.34:.125));for(let i=0;i<n;i++){const kind=Math.floor(lot(Math.floor(i/3),v,u0)*glass.length);if(lot(i,v,5)<.14)continue;const p=f.at(a+.06+(d-a-.12)*(i+.5+.3*(lot(i,v)-.5))/n,v,o+.12+.14*lot(i,v,2));bottles.push([...p,0,(.80+.34*lot(kind,i%2))*(.97+.06*lot(i,v,6)),glass[kind]])}}}
    for(let i=0,n=low?3:round(w*1.6);i<n;i++)if(lot(i,u0,8)<.6)bottles.push([...f.at(u0+.2+(w-.4)*(i+.5)/n,1.09,o+1.5+.3*lot(i,9)),0,.9,glass[Math.floor(lot(i,u1)*glass.length)]])
    for(let i=0,n=q.staff??1;i<n;i++)k.person(...f.at(u0+w*(i+.3+.4*lot(i,u0))/n,0,o+.86),false,f.yaw+.5*(lot(i,2)-.5),'waiter')
    for(let i=0,n=low?0:q.guests??3;i<n;i++)k.person(...f.at(u0+w*(i+.2+.6*lot(i,u0,4))/n,0,o+2.45+.35*lot(i,6)),false,f.yaw+(lot(i,7)<.6?PI:0)+1.2*(lot(i,8)-.5),'loge')

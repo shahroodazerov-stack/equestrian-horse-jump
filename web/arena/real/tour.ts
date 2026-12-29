@@ -21,8 +21,8 @@ export const navy=0x1b2c55,red=0xb3202c
 const navy_='#1b2c55',red_='#b3202c'
 export const cloth=(i:number)=>[navy,0xf0f0ec,navy,red,navy,0xf0f0ec,red][i%7]
 // What the tables wear and what is hired to sit on, and how close they stand: on photographs of Miami brown linen down to the floor and chairs of
-// white plastic, a hand's breadth between one party and the next; in Mexico light wood. `full`: how many of the chairs are taken, from the rail to the back.
-const hired:Record<number,{cloth?:number,petals?:readonly number[],shell?:number,wood?:number,pad?:number,gap?:number,full?:readonly number[]}>={20:{cloth:0x8f7f6c,petals:[0xf4f1e8,0xe8e4d2,0xc9d39a],shell:0xeceeee,gap:3.1,full:[.97,.92,.82]},21:{petals:[0xf3eef0,0xd9a9b8,0xb98bb0,0xf4f1e8],gap:3.3,full:[.95,.88,.76]},22:{cloth:0xdcd5c6,petals:[0xc2255c,0xe0702a,0xe8b53a,0xb0243c],wood:0xb39166,pad:0xe9e3d6},23:{petals:[0xd9542b,0xe58a3a,0xf0d9a8,0xc23a3a]}}
+// white plastic, a hand's breadth between one party and the next; in Mexico slats of red-brown wood. `full`: how many of the chairs are taken, from the rail to the back.
+const hired:Record<number,{cloth?:number,petals?:readonly number[],shell?:number,wood?:number,pad?:number,gap?:number,full?:readonly number[]}>={20:{cloth:0x8f7f6c,petals:[0xf4f1e8,0xe8e4d2,0xc9d39a],shell:0xeceeee,gap:3.1,full:[.97,.92,.82]},21:{petals:[0xf3eef0,0xd9a9b8,0xb98bb0,0xf4f1e8],gap:3.3,full:[.95,.88,.76]},22:{cloth:0xdcd5c6,petals:[0xc2255c,0xe0702a,0xe8b53a,0xb0243c],wood:0x7d4e36,pad:0x4a3c33},23:{petals:[0xd9542b,0xe58a3a,0xf0d9a8,0xc23a3a]}}
 export type Tour=ReturnType<typeof tour>
 export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:ReturnType<typeof garden>){
  const {b,low}=k,A=alloy(),tag='tour'+site,houses=boardsAt(site),tables:At[]=[],seats:At[]=[],inside=room(s,k,g)
