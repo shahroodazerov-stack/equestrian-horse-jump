@@ -182,7 +182,7 @@ const posed=`
   rest_=position*UNIT;vec3 r_=rest_;
   vec3 skin_n=normal;
   // A leg without trousers is slimmer than they were, most above the ankle.
-  {float bare_=floor(SLOT(64).w/4.),y=rest_.y;if(bare_>.5&&y<-.22&&abs(rest_.z)<.25){float w=bare_-1.,hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=smoothstep(hem_+.005,hem_-.02,y)*(mix(.18+.06*smoothstep(-.45,-.6,y),.14,w)+.20*smoothstep(-.60,-.76,y))*(1.-.45*smoothstep(-.80,-.86,y));vec2 mid_=vec2(mix(mix(.004,-.015,smoothstep(-.35,-.7,y)),mix(-.022,-.063,smoothstep(-.35,-.6,y)),w),sign(rest_.z)*(.099-.045*(y+.42))),o_=mix(r_.xz,mid_,k_)-mid_;
+  {float bare_=floor(mod(SLOT(64).w,16.)/4.),y=rest_.y;if(bare_>.5&&y<-.22&&abs(rest_.z)<.25){float w=bare_-1.,hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=smoothstep(hem_+.005,hem_-.02,y)*(mix(.18+.06*smoothstep(-.45,-.6,y),.14,w)+.20*smoothstep(-.60,-.76,y))*(1.-.45*smoothstep(-.80,-.86,y));vec2 mid_=vec2(mix(mix(.004,-.015,smoothstep(-.35,-.7,y)),mix(-.022,-.063,smoothstep(-.35,-.6,y)),w),sign(rest_.z)*(.099-.045*(y+.42))),o_=mix(r_.xz,mid_,k_)-mid_;
    // And it is round. The folds of the cloth they had on were left on it as wrinkles, from the knee to the ankle.
    float l_=max(length(o_),.004),round_=smoothstep(hem_,hem_-.05,y)*(1.-smoothstep(-.77,-.84,y)),thick_=(mix(.078,.057,smoothstep(-.28,-.46,y))+.005*exp(-pow((y+.59)/.085,2.))-.022*smoothstep(-.62,-.80,y))*(1.-.06*w);o_*=mix(1.,clamp(thick_/l_,.6,1.25),.7*round_);r_.xz=mid_+o_;skin_n=normalize(mix(normal,vec3(o_.x,.0,o_.y)/length(o_),.85*round_));}}
   vec4 q=vec4(0.),d=vec4(0.),lead=SLOT(int(limb.x+.5)*2);vec3 mean_=vec3(0.);float arm_=0.,trunk_=0.;
@@ -250,6 +250,25 @@ function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:num
  uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain;uniform vec4 mean[${layers}];uniform vec4 brim[${layers}];uniform vec4 look[${layers}];
  varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_,lines_,hair_,cap_,within_;
  float hash_(float n){return fract(sin(n*12.9898)*43758.5453);}float lane_(float x){float i=floor(x),f=x-i;return mix(hash_(i),hash_(i+1.),f*f*(3.-2.*f));}
+ vec2 sprig_(vec2 q,float who,float e){vec2 i=floor(q),f=q-i-.5;float h=hash_(i.x*1.7+i.y*57.3+who),g=hash_(i.x*37.1+i.y*9.7+who*3.);f-=(vec2(h,g)-.5)*.30;float a=h*41.,c=cos(a),d=sin(a),r=length(f);f=mat2(c,d,-d,c)*f;
+  float leaf=(.17*(1.-f.x*f.x*5.)-abs(f.y))*step(abs(f.x),.45),bloom=.25+.075*cos(atan(f.y,f.x+1e-4)*5.)-r;bool open_=g>.62;float in_=smoothstep(-e*.5,e*.5,open_?bloom:leaf);
+  return vec2(in_*(open_?.55+.45*smoothstep(.05,.09,r):1.-.55*smoothstep(.028,.010,abs(f.y))),open_?1.:0.);}
+ // What is printed or woven into a shirt, as it lies on the body: how much of the second colour, and in y which of two.
+ vec2 print_(float kind,float who,vec3 p,vec3 n,float px){
+  // Round the side the cloth runs from back to front, over the shoulder it lies flat: threads that turned about the spine met at the neck like the spokes of a wheel.
+  bool side_=abs(n.z)>.74;float u=side_?p.x:p.z,v_=abs(n.y)>.74?.9*p.x:p.y;
+  if(kind<1.5){float s=mix(.038,.074,fract(who*7.3)),a=fract(v_/s),b=fract(u/s+.3),f=smoothstep(s*.42,s*.14,px),v=smoothstep(.0,.06,a)*smoothstep(.54,.48,a),h=smoothstep(.0,.06,b)*smoothstep(.54,.48,b),line=max(smoothstep(.05,.02,abs(a-.75)),smoothstep(.05,.02,abs(b-.75)))*smoothstep(.010,.003,px);return vec2(mix(.36,.5*(v+h)*.72+.5*line,f),line*f);}
+  // Leaves and open blossoms, each turned its own way, a second lot between the first: large on a man's holiday shirt, small on a blouse.
+  if(kind<2.5){float s=mix(.030,.085,fract(who*7.3)),e=px/s+.02,f=smoothstep(.55,.20,px/s);vec2 a=sprig_(vec2(u,v_)/s,who*9.,e),b=sprig_(vec2(v_,-u)/s*1.18+.5,who*17.+5.,e);return vec2(mix(.30,max(a.x,b.x),f),b.x>a.x?b.y:a.y);}
+  if(kind<3.5){float s=mix(.011,.021,fract(who*7.3));return vec2(mix(.30,smoothstep(.34,.26,abs(fract(u/s)-.5)),smoothstep(s*.45,s*.15,px)),0.);}
+  // On the back a ring with a word across it, or two bars bent like a stripe of rank, or three lines of words, and a line below. On the chest only that line.
+  float back=step(n.x,-.15);vec2 q=back>.5?vec2(p.z,p.y-.35)/.095:vec2(p.z-.075,p.y-.375)/.040;float e=px/(back>.5?.095:.040),d=length(q),k=fract(who*11.3),low=q.y+1.32;
+  float band=k<.4?abs(q.y)/.24:k<.7?9.:abs(fract(q.y/.62+.5)-.5)*2./.58+9.*step(.93,abs(q.y)),row=k<.7?0.:floor(q.y/.62+.5),wide=k<.4?.62:.95-.25*hash_(row+who*7.);
+  if(back<.5||low<.25&&low>-.25){band=back<.5?abs(q.y)/.30:abs(low)/.15;row=9.;wide=back<.5?1.:.80;}
+  float word=smoothstep(1.+e*3.,1.-e*3.,band)*smoothstep(wide+e,wide-e,abs(q.x))*smoothstep(-.10,.10,lane_(q.x*(row>8.?13.:8.)+row*13.+who*50.)-.30)*(1.-.75*step(band,.35)*step(.55,lane_(q.x*(row>8.?9.:5.)+row*5.+who*21.))),art=0.;
+  if(back>.5&&k<.4)art=smoothstep(.085+e,.085-e,abs(d-.86));else if(back>.5&&k<.7)art=smoothstep(.16+e,.16-e,abs(abs(q.y+.62*abs(q.x)-.18)-.30))*smoothstep(.80+e,.80-e,abs(q.x));
+  return vec2(max(word,art)*step(abs(p.z),.17)*step(.12,abs(n.x))*.88,art>word?1.:0.);
+ }
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
 ${crowdLight}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
@@ -276,26 +295,37 @@ ${crowdLight}
     vec3 t_=o_<.36?vec3(.034,.047,.088):o_<.62?vec3(.078,.112,.190):o_<.78?vec3(.030,.031,.036):o_<.90?vec3(.150,.195,.270):vec3(.120,.116,.106);c_=mix(c_,t_*clamp(pow(crease,o_>.62&&o_<.78||o_>=.90?.42:.62),.35,1.6),j_);
     // What is left of a washed blue lies between red and blue, or shorts of old denim are turquoise in the sun.
     c_.g=mix(c_.g,min(c_.g,mix(c_.r,max(c_.b,.94*c_.g),.36)),cloth.g*smoothstep(1.04,1.18,max(c_.g,c_.b)/max(c_.r,.004))*smoothstep(1.30,1.12,c_.g/max(c_.b,.004)));}
+   // Half of any stand wears a check, a print or something on the back. The ink goes with the shirt: dark on a light one, chalk or a faded colour on a dark one.
+   if(own.w>15.5&&cloth.r>.05&&around.w<60.){float who_=fract(SLOT(58).w*73.1+.21),y_=dot(SLOT(53).rgb,vec3(.2126,.7152,.0722)),px_=length(fwidth(rest_));/* Which way the cloth faces while they stand with their arms out, not where they look in the ring. */vec3 g_=normalize(cross(dFdx(rest_),dFdy(rest_))+vec3(1e-9));if(g_.x*(rest_.x+.01)+g_.z*rest_.z<0.)g_=-g_;
+    vec2 w_=print_(floor(own.w/16.),who_,rest_,g_,px_);
+    vec3 dark_=who_<.34?vec3(.022,.036,.095):who_<.52?vec3(.115,.022,.024):who_<.70?vec3(.030,.070,.045):who_<.86?vec3(.030,.030,.034):vec3(.150,.070,.024),pale_=who_<.5?vec3(.50,.49,.45):who_<.75?vec3(.40,.30,.16):vec3(.27,.36,.46),ink_=mix(pale_,dark_,smoothstep(.10,.20,y_)),two_=mix(ink_.gbr*vec3(1.1,.9,.8),mix(ink_,vec3(.30,.10,.10),.6),step(.5,fract(who_*13.)));
+    c_=mix(c_,mix(ink_,two_,w_.y*.8)*clamp(pow(fold,.55),.35,1.5),cloth.r*w_.x*smoothstep(60.,40.,around.w));}
    // A shirt of one colour still hangs in folds: across from the arms and slack over the belt. From three metres one sees them, and closer the knit.
    if(cloth.r>.05&&around.w<14.){float w1_=lane_(dot(rest_,vec3(6.,17.,9.))+2.6*lane_(rest_.z*7.+own.x*11.)+own.x*5.),w2_=lane_(dot(rest_,vec3(-8.,26.,-14.))+2.1*lane_(rest_.y*6.+own.x*3.));
     c_*=1.+cloth.r*smoothstep(14.,5.,around.w)*(.42*(w1_*.6+w2_*.4-.5)+.10*(hash_(dot(floor(on_*1500.),vec2(1.,57.)))-.5)*smoothstep(3.2,1.6,around.w));}
    // On a hot day half of them are in shorts. Nobody in the library is, so below the hem the leg gets the skin of the face, with what is left of the folds as its shape.
-   if(own.w>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=textureLod(tiles,vec3(.82,.176,layer_),5.).rgb;c_=mix(c_,f_*vec3(.90,.89,.88)*clamp(pow(crease,.10),.93,1.06)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
+   if(mod(own.w,16.)>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=textureLod(tiles,vec3(.82,.176,layer_),5.).rgb;c_=mix(c_,f_*vec3(.90,.89,.88)*clamp(pow(crease,.10),.93,1.06)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
    // And another colour of hair, for whoever has a double farther along the row.
    // Black curls that are dyed fair keep the shape of their locks and not the depth of the black between them.
    // The sheets have a white seam where a strand ends, and no hair is three times as light as the rest of the head.
    vec4 mane=SLOT(65);float lock_=l/mean[me].z;c_=mix(c_*mix(1.,min(1.,1.7/max(lock_,.01)),cloth.b),mane.rgb*clamp(pow(max(lock_,.02),mix(.62,.34,smoothstep(.06,.26,dot(mane.rgb,vec3(.2126,.7152,.0722))))),.55,1.4),cloth.b*mane.a);
    // Hair mirrors the sky. In photographs of a stand in the sun a brown head has 1.1 to 1.2 parts of red to one of green; the film pulls that apart,
    // and every third head was ginger. One in thirty is.
-   c_=mix(c_,dot(c_,vec3(.2126,.7152,.0722))*vec3(1.02,1.,.95),cloth.b*(fract(SLOT(58).w*91.7)<.035?.08:.55));
+   c_=mix(c_,dot(c_,vec3(.2126,.7152,.0722))*vec3(1.02,1.,.95),cloth.b*(fract(SLOT(58).w*91.7)<.035?.30:.55));
    // Straw blond as the studio has it is the lightest thing in a ring under the sun, lighter than the sand. White hair stays white.
-   {float y_=dot(c_,vec3(.2126,.7152,.0722)),yellow_=smoothstep(.12,.36,1.-c_.b/max(c_.r,1e-3));c_*=mix(1.,min(1.,(.12+.28*max(0.,y_-.12))/max(y_,1e-3)),cloth.b*yellow_);}
+   {float y_=dot(c_,vec3(.2126,.7152,.0722)),yellow_=smoothstep(.12,.36,1.-c_.b/max(c_.r,1e-3));c_*=mix(1.,min(1.,(.12+.28*max(0.,y_-.12))/max(y_,1e-3)),cloth.b*yellow_);
+    // Nor is it brass. In the sun it has a sixth more red than green and two thirds as much blue.
+    y_=dot(c_,vec3(.2126,.7152,.0722));c_=mix(c_,y_*vec3(1.17,.99,.60),cloth.b*smoothstep(.35,.75,1.-c_.b/max(c_.r,1e-3))*smoothstep(.05,.14,y_)*.75);}
    // Single strands, from the whorl down. The library has a smooth bowl under the sheets, and that was a helmet.
    if(cloth.b>.02&&around.w<16.){vec4 o=brim[me];float a_=atan(rest_.z,o.x-.012-rest_.x),y_=rest_.y-o.y,w_=fwidth(rest_.z)+fwidth(rest_.x)+fwidth(rest_.y),s1=a_*21.+2.2*lane_(y_*17.+a_*3.),s2=a_*67.+2.*lane_(y_*31.+a_*5.);
     lines_=.62*(lane_(s1)-.5)*smoothstep(.014,.004,w_)+.55*(lane_(s2)-.5)*smoothstep(.0045,.0012,w_)
-     // The broad locks lie at no even distance, or a head is a pumpkin. On fair hair every shade shows twice as much.
+     // The broad locks lie at no even distance, or a head is a pumpkin. On fair hair every shade shows twice as much, and
+     // the picture has strands of its own that run back to the ponytail: both at full strength crossed each other like a tartan.
      +.80*(lane_(a_*7.+2.3*lane_(a_*2.3+own.x*9.)+1.4*lane_(y_*11.+a_*2.)+own.x*5.)-.5)*lane_(a_*1.7+y_*4.+own.x*13.)*smoothstep(.060,.018,w_);
-    c_*=1.+cloth.b*mix(1.15,.72,smoothstep(.10,.34,dot(c_,vec3(.2126,.7152,.0722))))*lines_;}
+    c_*=1.+cloth.b*mix(1.05,.30,smoothstep(.06,.26,dot(c_,vec3(.2126,.7152,.0722))))*lines_;
+    // No head of hair ends in a line. At its rim one looks past the outer strands, a lock at a time, and the edge is ragged by some millimetres. From an arm's length the scalp shows through there.
+    float rim_=abs(dot((viewMatrix*vec4(slope_,0.)).xyz,normalize(vViewPosition)))/max(length(slope_),1e-3);
+    if(cloth.b>.6&&rim_<(.10+.62*max(0.,lane_(s1*.83+own.x*3.)*.62+lane_(s2*.9+y_*40.)*.52-.44))*smoothstep(.0085,.003,w_)*smoothstep(1.8,2.8,around.w)*smoothstep(-.09,-.03,y_))discard;}
    float covered=max(cloth.r,max(cloth.g,cloth.b));
    skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));
    // Through the gap over the strap of a cap one looks into a hollow head, at the inner side of a brow with the sun on it. There is hair in there. Only there: some of them were scanned with the arms held out as high as the neck, and those are no heads.

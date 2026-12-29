@@ -262,7 +262,7 @@ export const evenings:Record<string,Spot>={
  falsterbo:{plate:38,sun:[70,9],rig:s(4.4,[1.27,.98,.64],1.22,1.58,.0004,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.12,cool:.04,sky:.92,contrast:1.16,balance:[.985,1.02,.995],canopy:[1.3,.55,1.5,.003],sap:[1.06,1,1.6]}},
  // The last class of the day in April, an hour and a half before sunset: the sky is still blue, the sun stands behind the hotels, and the
  // edge of their shadow runs down the middle of the ring from one end to the other.
- miami:{plate:49,turn:-20,crowd:[2.4,.95,1.1,.35,.5],sun:[-102,15.4],rig:s(5.0,[1.19,.99,.70],.72,1.36,.0002,{mist:.05,milk:.28,aureole:.55,clear:.02,even:.5,round:.01,pale:-.5,deep:.12}),clouds:false,row:'late',sand:[.555,.565,.60],mood:{fill:1,under:[1.7,1.55,1.05],contrast:1.08,blue:232,sap:[.80,.74,.76],bed:[1.25,1.1,1.15]}},
+ miami:{plate:49,turn:-20,crowd:[2.4,.95,1.1,.35,.5],sun:[-102,15.4],rig:s(5.0,[1.19,.99,.70],.72,1.36,.0002,{mist:.05,milk:.28,aureole:.55,clear:.02,even:.5,round:.01,pale:-.5,deep:.12}),clouds:false,row:'late',sand:[.50,.50,.515],mood:{fill:1,under:[1.7,1.55,1.05],contrast:1.08,blue:232,sap:[.80,.74,.76],bed:[1.25,1.1,1.15]}},
  // Five in the afternoon in April. The sun stands behind the red roofs and the gums, and their shadow has reached the first fences.
  mexico:{plate:26,turn:0,sun:[-95,25],back:.9,rig:s(5.1,[1.11,1,.84],.85,1.46,.0004),clouds:false,row:'late',mood:{bed:[1.25,1.1,1.15],canopy:[1.4,1.05,1.5,.005],sap:[.88,.82,.72]}}
 }

@@ -78,7 +78,7 @@ export function pavilion(k:Works,p:Tent){
    f.box(p.post===undefined?A:paint('steel',p.post),u-.06,u+.06,0,E,s*W-(s>0?.2:0),s*W+(s<0?.2:0),'b')
    for(let j=0;j<m;j++)b.bar(A,at(u,s*(1-j/m),.17),at(u,s*(1-(j+1)/m),.17),.1,.2,false)
    if(!low){
-    for(let j=0;j<m;j++)b.bar(p.welds?paint('zinc',0xa4abb0):white(),at(u,s*(1-j/m),-.012),at(u,s*(1-(j+1)/m),-.012),p.welds?.085:.05,.03,false)
+    for(let j=0;j<m;j++)b.bar(p.welds?paint('canvas',0xb6babe):white(),at(u,s*(1-j/m),-.012),at(u,s*(1-(j+1)/m),-.012),p.welds?.085:.05,.03,false)
     // Foot plate with its two pegs or bolts, and the strap that keeps the eave down.
     f.box(paint('zinc',0x9aa0a3),u-.16,u+.16,0,.02,s*W-.2,s*W+.2,'b');b.bar(paint('fibre',0x2b2e31),f.at(u,E-.2,s*(W-.22)),f.at(u,E-1.3,s*(W-.08)),.05,.006,false)
    }
