@@ -13,7 +13,7 @@ import {clear} from './parts'
 import {paint} from './surfaces'
 
 const {PI,abs,max,min,round,floor,sin,cos,exp,hypot}=Math,mix=(a:number,b:number,t:number)=>a+(b-a)*t
-export const stone=0x7f8588,navy=0x141f3b,post=0x4c5a66
+export const stone=0x7f8588,navy=0x141f3b,post=0x343b4a
 const navy_='#1c2848'
 export const bay=5.8
 export type Gallery={x:number,z:number,yaw:number,
@@ -24,18 +24,22 @@ export type Gallery={x:number,z:number,yaw:number,
  // How many of the tables are taken, step by step from the front.
  full?:readonly number[]}
 type Dine=(x:number,z:number,y:number,n?:number,full?:number)=>void
-// A band of cut paper in white on navy: two zigzags that cross to a row of rhombs, a small rhomb in each, points in the corners between them, and once
-// on every sheet a pale six-sided flower. So it was in April 2026, seen from close by behind the riders on the podium.
+// The band under the ledge, as it was printed for the week of 2026: white on navy, standing squares with a smaller one in them, and
+// between two of those a stepped fret that turns once to the left and once to the right. Every ten feet the letters of the field in a ring.
 // It lies in a field of navy as wide as a hand, so that from far off nothing of it runs into the picture beside it.
 export const lace=(k:Works)=>{const q=k.print.face('lace',512,160,(c,w,H)=>{
- const h=96,n=10,p=w/n,a=17,b=h-17,m=h/2,white='#e6e5e2';c.fillStyle=navy_;c.fillRect(0,0,w,H);c.save();c.translate(0,32)
- for(const y of [2,h-8]){c.fillStyle='#c9cad4';c.fillRect(0,y,w,6);c.fillStyle='#7d8096';for(let x=0;x<w;x+=6)c.fillRect(x+(y>9?3:0),y+1.5,2.4,3)}
- c.fillStyle=white;c.fillRect(0,10,w,2.2);c.fillRect(0,h-12.2,w,2.2)
- const rhomb=(x:number,y:number,r:number,e=r)=>{c.beginPath();c.moveTo(x-r,y);c.lineTo(x,y-e);c.lineTo(x+r,y);c.lineTo(x,y+e);c.closePath();c.fill()}
- c.strokeStyle=white;c.lineWidth=5.4;for(const s of [0,1]){c.beginPath();for(let i=-1;i<=2*n+1;i++)c.lineTo(i*p/2,(i+s)%2?a:b);c.stroke()}
- for(let i=0;i<=n;i++){c.fillStyle=white;rhomb(i*p,m,9.5,11);rhomb(i*p-p/2,m,9.5,11);c.fillStyle=navy_;rhomb(i*p,m,3.2,3.8);for(const y of [a+1,b-1]){c.fillStyle=white;rhomb(i*p+(y<m?0:p/2)-p/2+(y<m?p/2:0),y,4.4)}}
- const x=p*4.5,ring=(r:number)=>{c.beginPath();for(let i=0;i<6;i++)c.lineTo(x+r*Math.sin(i*PI/3),m+r*Math.cos(i*PI/3));c.closePath()};c.fillStyle=navy_;ring(27);c.fill();c.fillStyle='#8f97bd';ring(22);c.fill();c.fillStyle='#d9dbe6';ring(15);c.fill();c.fillStyle='#6f79a6';ring(9);c.fill();c.fillStyle=white;ring(4);c.fill()
- // Paper on board that has hung in the sun and the dust of a week.
+ const h=96,m=h/2,u=8.2,white='#e4e4e8',P=w/8;c.fillStyle=navy_;c.fillRect(0,0,w,H);c.save();c.translate(0,32)
+ c.fillStyle='#2a3058';c.fillRect(0,4,w,h-8);c.fillStyle=white;c.fillRect(0,2,w,4.5);c.fillRect(0,h-6.5,w,4.5)
+ // On a grid that stands on its corner: a along one side, b along the other.
+ const at=(x:number,a:number,b:number):[number,number]=>[x+(a+b)*u,m+(b-a)*u],line=(x:number,ps:readonly (readonly [number,number])[],shut=false)=>{c.beginPath();for(const [a,b] of ps)c.lineTo(...at(x,a,b));if(shut)c.closePath();c.stroke()},block=(x:number,r:number)=>{c.beginPath();for(const [a,b] of [[-r,-r],[r,-r],[r,r],[-r,r]])c.lineTo(...at(x,a,b));c.closePath();c.fill()}
+ c.strokeStyle=white;c.fillStyle=white;c.lineJoin='miter';c.lineCap='square'
+ for(let i=0;i<=8;i++){const x=i*P,s=i%4===1?1:-1
+  if(i%2===0){c.lineWidth=6.4;line(x,[[-1.9,-1.9],[1.9,-1.9],[1.9,1.9],[-1.9,1.9]],true);block(x,.78)}
+  else{c.lineWidth=5.6;const f=(ps:[number,number][])=>line(x,ps.map(([a,b]):[number,number]=>[a*s,b*s]));f([[-2.1,1.5],[-2.1,-2.1],[1.5,-2.1],[1.5,.55],[-.65,.55],[-.65,-.75],[.25,-.75]]);f([[2.35,-.9],[2.35,2.1],[-1.2,2.1]])}
+  // What is left at the edges is filled with the half of a small square.
+  for(const e of [-1,1]){c.beginPath();c.moveTo(x+P/2-8,m+e*(m-10));c.lineTo(x+P/2+8,m+e*(m-10));c.lineTo(x+P/2,m+e*(m-19));c.closePath();c.fill()}}
+ const x=P*4;c.fillStyle='#2a3058';c.beginPath();c.arc(x,m,37,0,2*PI);c.fill();c.strokeStyle=white;c.lineWidth=4.2;c.beginPath();c.arc(x,m,31,0,2*PI);c.stroke();c.lineWidth=1.5;c.beginPath();c.arc(x,m,25.5,0,2*PI);c.stroke();c.fillStyle=white;c.font='800 25px "Archivo Variable",Archivo,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('CM',x,m+1.5)
+ // Printed cloth that has hung in the sun and the dust of a week.
  for(let i=0;i<26;i++){c.fillStyle=i%2?'rgba(196,170,130,.07)':'rgba(20,26,52,.06)';c.fillRect(w*lot(i,3,9),0,8+60*lot(i,4,9),h)}
  c.restore()}),t=(q[3]-q[1])*.2;return [q[0],q[1]+t,q[2],q[3]-t] as typeof q}
 // What hangs from the edge of the roofs: white felt with the same zigzags in grey between two cords. At a glance it is a white seam.
@@ -92,7 +96,7 @@ export function sailcloth(low:boolean){
   }}
 }
 export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailcloth>){
- const {b,low}=k,n=p.cloth.length,long=n*bay,L=long/2,f=new Face(b,p.x,0,p.z,p.yaw),grey=[0x757d84,0x6d767e,0x7d858a],blue=0x25354f,rear=grey.map(c=>paint('render',c)),lining=paint('canvas',0x23262e),inner=paint('canvas',0x565c66),M=paint('steel',post),/* A pale strip of cloth lies over every frame. */E=paint('render',0xb4b9bd)
+ const {b,low}=k,n=p.cloth.length,long=n*bay,L=long/2,f=new Face(b,p.x,0,p.z,p.yaw),grey=[0x757d84,0x6d767e,0x7d858a],blue=0x25354f,rear=grey.map(c=>paint('render',c)),/* Brown on the inside: the sun is on the other side of it. */lining=paint('canvas',0x4f443d),inner=paint('canvas',0x5e5650),M=paint('steel',post),/* A pale strip of cloth lies over every frame. */E=paint('render',0xb4b9bd)
  const [sd,sh]=p.shade??[0,0],own=(i:number)=>p.cloth[i]==='n'?blue:grey[floor(3*lot(i,p.x,2))]
  // The height of the cloth over the depth: a quarter of an egg up to the ridge and a long fall behind it.
  const R=(d:number)=>d<p.crest?p.eave+(p.ridge-p.eave)*(1-(1-d/p.crest)**2.15):p.ridge-(p.ridge-p.back)*((d-p.crest)/(p.deep-p.crest))**1.22
@@ -109,17 +113,17 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
  }
  for(const [d,y] of [[0,p.eave],[p.crest,p.ridge-.2],[p.deep-.1,p.back]] as const)b.bar(M,f.at(-L,y-.06,-d-.1),f.at(L,y-.06,-d-.1),.1,.14,false)
  // The net before it: dark, on posts of its own, a hand lower at every seam.
- if(sd){const N=paint('render',0x4a4957),V=(u:number,t:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6));return f.at(-L+u*long,p.eave+.03+(sh-p.eave-.03)*t-(low?0:.16*sin(PI*e)*sin(PI*min(1,t*1.1))),sd*t)};const slit=low?0:.055/long;for(let i=0;i<n;i++){sail.bay((u,v)=>V(u,1-v),i/n+slit,(i+1)/n-slit,low?1:12,low?1:10,0x3b3a47,i+p.z+60,.5);if(!low)for(const e of [i/n+slit,(i+1)/n-slit])b.pipe(paint('canvas',0xb9b7b4),[0,.25,.5,.75,1].map(t=>{const a=V(e,t);return [a[0],a[1]+.012,a[2]] as P3}),.016,4)};membrane(b,N,(u,v)=>{const a=V(u,v);return [a[0],a[1]-.03,a[2]]},low?n:n*4,low?1:4,false)
+ if(sd){const N=paint('render',0x484d5a),V=(u:number,t:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6));return f.at(-L+u*long,p.eave+.03+(sh-p.eave-.03)*t-(low?0:.16*sin(PI*e)*sin(PI*min(1,t*1.1))),sd*t)};const slit=low?0:.055/long;for(let i=0;i<n;i++){sail.bay((u,v)=>V(u,1-v),i/n+slit,(i+1)/n-slit,low?1:12,low?1:10,0x373c49,i+p.z+60,.5);if(!low)for(const e of [i/n+slit,(i+1)/n-slit])b.pipe(paint('canvas',0xb9b7b4),[0,.25,.5,.75,1].map(t=>{const a=V(e,t);return [a[0],a[1]+.012,a[2]] as P3}),.016,4)};membrane(b,N,(u,v)=>{const a=V(u,v);return [a[0],a[1]-.03,a[2]]},low?n:n*4,low?1:4,false)
   for(let i=0;i<=n;i++){const u=-L+i*bay;f.box(M,u-.09,u+.09,0,sh,sd-.18,sd,'b');b.bar(M,f.at(u,p.eave-.2,0),f.at(u,sh-.06,sd-.1),.07,.12,false);if(!low){for(const t of [.34,.67])if(i)b.pipe(M,[f.at(u-bay,p.eave-.36+(sh-p.eave)*t,sd*t),f.at(u,p.eave-.36+(sh-p.eave)*t,sd*t)],.025,4);if(i%2===0)f.box(paint('fibre',0x1b1d20),u-.14,u+.14,sh-.95,sh-.7,.02+sd,.26+sd,'')}}
   b.bar(M,f.at(-L,sh-.04,sd-.09),f.at(L,sh-.04,sd-.09),.1,.12,false)}
- // ---- the floor: a wall of navy boards, the band of cut paper as its rail, and steps of decking with tables ----
+ // ---- the floor: cloth the colour of dust before the scaffold, the band of cut paper as its rail, and steps of decking with tables ----
  const o0=sd?sd-.45:-.28,W=paint('fibre',navy),T=(p.deep+o0-.5)/p.tiers,h=(i:number)=>1.24+.44*i,band=lace(k),wide=3.2,m=round(long/wide)
- f.box(W,-L,L,0,1.72,o0-.08,o0,'b')
- // The sheets of the wall meet every eight feet, and no two are quite in line.
- if(!low){const gap=paint('fibre',0x0a101f);for(let u=-L+.4+2*lot(p.z,3);u<L;u+=2.44)f.box(gap,u-.005,u+.004+.004*lot(u,p.z),.9,1.72,o0-.01,o0+.002,'bk')}
+ // It is stretched from post to post in lengths, each a little lighter or darker from the last show, and here and there a navy board stands before it.
+ for(let i=0;i<n;i++){const a=-L+i*bay,t=.94+.10*lot(i,p.z,31);b.hue=[t,t,t*.985];f.box(paint('canvas',0xa69e92),a+(i?.02:0),a+bay-(i<n-1?.02:0),0,1.72,o0-.08,o0-.02+.012*lot(i,p.z,32),'b');b.hue=undefined;if(lot(i,p.x,33)<.22)f.box(W,a+.14,a+bay-.14,.10,1.70,o0-.03,o0+.015,'b')}
+ f.box(W,-L,L,0,1.72,o0-.12,o0-.09,'b')
  for(let i=0;i<m;i++){const a=-L+i*long/m,c=a+long/m,v0=1.72,v1=2.32;f.box(W,a,c,v0,v1,o0-.06,o0-.02,'b');k.print.quad(f.at(a,v0,o0),f.at(c,v0,o0),f.at(c,v1,o0),f.at(a,v1,o0),band)}
- // The ledge: a grey plank on edge and one laid flat, broad enough for boxes of flowers and an elbow.
- f.box(paint('timber',0x66727d),-L,L,2.32,2.46,o0-.05,o0+.03,'b');f.box(paint('timber',0x5c6873),-L,L,2.46,2.49,o0-.30,o0+.05,'')
+ // The ledge: a navy plank on edge and one laid flat, broad enough for a glass and an elbow.
+ f.box(paint('timber',0x32394a),-L,L,2.30,2.46,o0-.05,o0+.03,'b');f.box(paint('timber',0x3b4252),-L,L,2.46,2.49,o0-.30,o0+.05,'')
  // White felt under the edge of the net, or under the bow of the cloth where there is none. It was put up bay by bay, and never quite level.
  if(!low){const felt=fringe(k);for(let i=0;i<n;i++)for(let j=0,m=4;j<m;j++){const v=(e:number)=>sd?f.at(-L+(i+e)*bay,sh-.03-.012*sin(PI*e)-.02*lot(i,p.z,8),sd+.02):(q=>[q[0],q[1]+.02-.02*lot(i,p.z,8),q[2]] as P3)(P(0)((i+min(.9995,e))/n,0)),a=v(j/m),c=v((j+1)/m),o=f.at(0,0,.025),z=f.at(0,0,0),x=o[0]-z[0],y=o[2]-z[2],h=sd?.24:.20,w=felt[2]-felt[0],pic=[felt[0]+w*j/m,felt[1],felt[0]+w*(j+1)/m,felt[3]] as typeof felt
   k.print.quad([a[0]+x,a[1]-h,a[2]+y],[c[0]+x,c[1]-h,c[2]+y],[c[0]+x,c[1],c[2]+y],[a[0]+x,a[1],a[2]+y],pic);k.print.quad([c[0],c[1]-h,c[2]],[a[0],a[1]-h,a[2]],[a[0],a[1],a[2]],[c[0],c[1],c[2]],pic)}}
@@ -132,7 +136,7 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
  const top=h(p.tiers-1);for(let i=0;i<long/(low?4:1.25);i++){const q=f.at(-L+1+(long-2)*lot(i,61,p.x),0,-p.deep+.7+1.4*lot(i,62));k.person(q[0],top,q[2],false,p.yaw+(lot(i,63)-.5)*2.2)}
  for(let i=0;i<long/(low?6:.74);i++){if(!low&&lot(floor(i/6),72,p.z)>.62)continue;const q=f.at(-L+.6+(low?(long-1.2)*lot(i,71,p.z):.74*i+.3*lot(i,71)),0,o0-.40-.12*lot(i,74));k.person(q[0],h(0),q[2],false,p.yaw+(lot(i,73)-.5)*.8,'loge')}
  // Behind them dark cloth from the floor to the roof, with the doors of the kitchen in it.
- const Q=new Face(b,...(f.at(0,0,-p.deep+.2) as [number,number,number]),p.yaw);Q.sheet(paint('canvas',0x1f2228),-L,.02,L,p.back-.05,.01,'v');const O=new Face(b,...(f.at(0,0,-p.deep-.02) as [number,number,number]),p.yaw+PI);for(let i=0;i<n;i++)O.sheet(rear[i%3],-L+i*bay,.02,-L+(i+1)*bay,p.back-.03,.02,'v')
+ const Q=new Face(b,...(f.at(0,0,-p.deep+.2) as [number,number,number]),p.yaw);Q.sheet(paint('canvas',0x2f2b2c),-L,.02,L,p.back-.05,.01,'v');const O=new Face(b,...(f.at(0,0,-p.deep-.02) as [number,number,number]),p.yaw+PI);for(let i=0;i<n;i++)O.sheet(rear[i%3],-L+i*bay,.02,-L+(i+1)*bay,p.back-.03,.02,'v')
  // The ends: a rail in front, then cloth that is laced to the last frame.
  for(const e of [-1,1]){const m=low?4:9,d0=3.4,V=(t:number,s:number):P3=>{const d=d0+(p.deep-d0)*t;return f.at(e*(L-.03),(R(d)-.12)*s,-d)};for(let i=0;i<m;i++){const q=[V(i/m,0),V((i+1)/m,0),V((i+1)/m,1),V(i/m,1)] as const,r=[q[3],q[2],q[1],q[0]] as const;b.quad(e>0?rear[1]:inner,...q,[0,1,0]);b.quad(e>0?inner:rear[1],...r,[0,1,0])}const s=(d:number,v:number)=>f.at(e*(L-.04),v,-d);b.quad(W,s(-o0,0),s(d0,0),s(d0,2.3),s(-o0,2.3));b.quad(W,s(d0,0),s(-o0,0),s(-o0,2.3),s(d0,2.3))
   steps(k,new Face(b,...(f.at(e*(L+.02),0,-p.deep*.62) as [number,number,number]),p.yaw+e*PI/2),0,1.5,h(p.tiers-2),0)}
