@@ -80,11 +80,11 @@ onHorse((way,course)=>{
   const own=rideOf(s),run=own??rideBehind<Run>(s)
   // At home, on the podium and in the walk round a course he has nothing on his mind and
   // does what horses do when they stand.
-  if(!run){way.told=way.crash=way.footed=way.landed=way.felt=way.surge=undefined;way.form=good;way.mood=s[4]<.05?stands(clock,way):calm;return}
+  if(!run){way.told=way.crash=way.footed=way.landed=way.felt=way.surge=way.push=undefined;way.form=good;way.mood=s[4]<.05?stands(clock,way):calm;return}
   // Whoever only rides in or goes round has nobody's name on his ride: he stays who he was.
   if(known!==run.rec){known=run.rec;if(own||known.c.entry)mannerOf(way,known.c,known.mount,known.horse)}
   way.learns=own&&game&&!game.app.cfg.hasBeat&&!own.replaying?1:0
-  way.crash=run.crash;way.footed=run.footing;const down=run===game?.app.ghost?.run?undefined:landingOf(run);way.landed=down?.footing;way.felt=down?.felt;way.surge=down&&run.felt?.surge
+  way.crash=run.crash;way.footed=run.footing;const down=run===game?.app.ghost?.run?undefined:landingOf(run);way.landed=down?.footing;way.felt=down?.felt;way.surge=down&&run.felt?.surge;way.push=down&&run.felt?.push
   follow(way,run.rec,s,clock,run.leanAt(s),run.lookAt(s).rider.head)
  }
 })
