@@ -172,7 +172,7 @@ function gateway(b:Body,lit_:Shine,low:boolean){
  lit_.quad([[x0,0,end],[x1,0,end],[x1,H,end],[x0,H,end]],[k(.8,0),k(.8,0),k(.7,1),k(.7,1)])
  // The photographs on them: a lawn with its stands, the ring of another year, a horse's neck close to.
  const pic=(x:number,a:number,c:number,sky:P3,mid:P3,ground:P3)=>{const X=x+(x<22?.05:-.05),q=(y0:number,y1:number,u:P3,v:P3)=>lit_.quad([[X,y0,a],[X,y0,c],[X,y1,c],[X,y1,a]],[u,u,v,v]);b.slab(foot,x+(x<22?.03:-.03),1.95,(a+c)/2,.04,1.46,c-a+.08);q(1.25,1.80,ground,ground.map(v=>v*1.3) as unknown as P3);q(1.80,2.12,mid,mid.map(v=>v*.7) as unknown as P3);q(2.12,2.65,sky.map(v=>v*1.2) as unknown as P3,sky)}
- pic(x1,z+3.2,z+6.0,[.16,.27,.46],[.10,.085,.08],[.075,.17,.045]);pic(x1,z+7.4,z+9.8,[.05,.05,.07],[.22,.06,.045],[.42,.38,.31]);pic(x0,z+3.8,z+6.8,[.30,.33,.36],[.045,.075,.04],[.40,.34,.24]);pic(x0,z+8.2,z+10.6,[.10,.045,.03],[.20,.085,.04],[.055,.03,.02])
+ pic(x1,z+3.2,z+6.0,[.17,.23,.34],[.075,.07,.065],[.055,.095,.035]);pic(x1,z+7.4,z+9.8,[.05,.05,.07],[.22,.06,.045],[.42,.38,.31]);pic(x0,z+3.8,z+6.8,[.30,.33,.36],[.045,.075,.04],[.40,.34,.24]);pic(x0,z+8.2,z+10.6,[.10,.045,.03],[.20,.085,.04],[.055,.03,.02])
  for(const x of [x0,x1])b.leaf(dark,[x+(x<22?-.04:.04),0,back],[x+(x<22?-.04:.04),0,end],[x+(x<22?-.04:.04),H+.05,end],[x+(x<22?-.04:.04),H+.05,back])
  b.leaf(dark,[x0,H+.05,z+1],[x1,H+.05,z+1],[x1,H+.05,end],[x0,H+.05,end]);b.quad(paint('concrete',0x8b8780),[x0+w,.012,back],[x1-w,.012,back],[x1-w,.012,z-.1],[x0+w,.012,z-.1])
  // From the portal to the long stand the grey wall goes on, and over it hangs black cloth from a pipe, so that nobody sees the yard.
@@ -189,7 +189,7 @@ function stage(s:Stage,b:Body,lit_:Shine){
  // A roof over the last floor, and a dark box behind.
  b.leaf(g,[12.5,4.5,67.6],[19.8,4.5,67.6],[19.8,4.5,70.6],[12.5,4.5,70.6]);b.leaf(black(),[12.5,1.9,70.5],[19.8,1.9,70.5],[19.8,4.5,70.5],[12.5,4.5,70.5]);b.bar(g,[12.5,4.5,67.6],[19.8,4.5,67.6],.12,.34)
  // In the evening its back wall is lit red from three cans on the floor, over which the lamps of the bar hang (0036).
- {const n=s.low?4:14,wall=(x:number,y:number):P3=>{let e=.10;for(const q of [13.8,16.1,18.4]){const d=(x-q)/(.42+.5*(y-1.9));e+=.95*Math.exp(-d*d)*Math.exp(-(y-1.9)*.42)}return [.40*e,.032*e,.016*e]};for(let i=0;i<n;i++)for(let j=0;j<3;j++){const x=(t:number)=>12.56+7.18*t/n,y=(t:number)=>1.95+2.5*t/3;lit_.quad([[x(i),y(j),70.42],[x(i+1),y(j),70.42],[x(i+1),y(j+1),70.42],[x(i),y(j+1),70.42]],[wall(x(i),y(j)),wall(x(i+1),y(j)),wall(x(i+1),y(j+1)),wall(x(i),y(j+1))])}
+ {const n=s.low?4:14,wall=(x:number,y:number):P3=>{let e=.10;for(const q of [13.8,16.1,18.4]){const d=(x-q)/(.42+.5*(y-1.9));e+=.95*Math.exp(-d*d)*Math.exp(-(y-1.9)*.42)}return [.21*e,.012*e,.008*e]};for(let i=0;i<n;i++)for(let j=0;j<3;j++){const x=(t:number)=>12.56+7.18*t/n,y=(t:number)=>1.95+2.5*t/3;lit_.quad([[x(i),y(j),70.42],[x(i+1),y(j),70.42],[x(i+1),y(j+1),70.42],[x(i),y(j+1),70.42]],[wall(x(i),y(j)),wall(x(i+1),y(j)),wall(x(i+1),y(j+1)),wall(x(i),y(j+1))])}
   for(let i=0;i<5;i++){const x=13.4+i*1.36,y=3.55+.12*(i%2);b.bar(st,[x,y+.1,69.3],[x,4.5,69.3],.012,.012,false);b.turn(paint('steel',0x191a1c),x,69.3,[[.15,y-.03],[.04,y+.12]],s.low?6:10);lit_.quad([[x-.10,y-.02,69.2],[x+.10,y-.02,69.2],[x+.10,y-.02,69.4],[x-.10,y-.02,69.4]],[[2.2,1.5,.75]])}}
  // The grey wall before them is made of boards two metres long, with a skirting and a rail of steel.
  for(let i=1;i<4;i++)b.slab(paint('render',0x34373c),12.6+i*1.79,1.3,60.115,.014,1.0,.006,'kbtlr')
