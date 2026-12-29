@@ -1,7 +1,8 @@
 // The stand in the Kralingse Bos: a wall of white brick, eight rows of grey seats that fold up, a white box in the middle of them,
 // the terrace with its hand rail of red wood, black columns, a long balcony before rooms of glass, and over it all a flat roof
 // that eleven bays of glued timber carry out to the first row. Heights were taken from the photographs, see rotterdam-plan.ts.
-import type {P3} from './body'
+import type {Body,P3} from './body'
+import {Face} from './joinery'
 import type {Cloths} from './rotterdam-cloth'
 import {stand} from './rotterdam-plan'
 import type {Stage} from './real/stage'
@@ -12,10 +13,25 @@ import {paint} from './surfaces'
 import {strolls} from './real/passing'
 
 const {PI,abs,asin,floor,hypot,max,min,round}=Math
-const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xbba78e,BEAM=0xbfa588,NIGHT=0x333d44
+const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xc49c7c,BEAM=0xc99668,NIGHT=0x333d44
 export const levels={walk:1.28,first:1.72,rise:.335,tread:.82,rows:8,terrace:4.45,balcony:8.86,eave:13.55} as const
 const {walk:W,first:Y0,rise,tread,rows,terrace:F,balcony:U,eave:R}=levels
 const bay=7.04,half=38.7,back=-20.7
+// The side of the house: rough boards upright, each with the grey of its own tree, black in the joints, on a foot of concrete that the
+// rain has splashed. A steel door for the caterers with a lamp over it, a pipe from the gutter, a grille of the kitchen, and what leans there in a show week.
+function cladding(b:Body,x:number,s:number,U:number,R:number,r:()=>number){
+ const f=new Face(b,x,0,(back-12.6)/2,s*PI/2),D=(-12.6-back)/2,m=paint('timber',0x596167),top=R+.06,zinc=paint('zinc',0x9ea4a5),A=-1.5,B=-.45,w=.142
+ for(let u=-D+.01;u<D-w;u+=w){const cut=2.4+(top-4)*r();for(const [v0,v1] of [[.42,cut],[cut+.006,top]] as const){const over=u+w>A&&u<B,from=over?max(2.32,v0):v0;if(v1<=from)continue;const k=(.74+.50*r())*(r()<.07?.72:1);b.hue=[k,k*(.98+.04*r()),k*(.97+.06*r())];f.box(m,u,u+w-.012,from,v1,.004,.022+.006*r(),'kb')}}b.hue=undefined
+ f.box(paint('concrete',0x9d9a92),-D,D,0,.42,0,.05,'k');for(let i=0;i<20;i++){const u=-D+.2+(2*D-1.2)*r(),k=.80+.14*r();b.hue=[k,k*.98,k*.92];f.box(paint('concrete',0xa59f8e),u,u+.3+.7*r(),.05,.14+.16*r(),.05,.054,'klrb')}b.hue=undefined
+ f.box(paint('steel',0x3b4348),A-.06,B+.06,.06,2.30,0,.045,'k');f.box(paint('steel',0x6b767b),A,B,.08,2.22,.045,.065,'k');f.box(zinc,B-.16,B-.12,1.0,1.18,.065,.11,'k');f.box(paint('steel',0x2f3436),A+.2,A+.62,2.46,2.58,0,.24,'k');b.hue=[3.4,3.1,2.4];f.box(paint('fibre',0xffffff),A+.23,A+.59,2.445,2.462,.03,.21,'t');b.hue=undefined
+ f.box(paint('concrete',0xa8a59c),A-.15,B+.15,0,.08,.05,.95,'kb')
+ b.pipe(zinc,[f.at(D-.35,top,.10),f.at(D-.35,.35,.10),f.at(D-.35,.14,.24)],.05,8);for(const v of [1.2,3.4,5.6,7.6,9.8,12])if(v<top)f.box(zinc,D-.43,D-.27,v-.02,v+.02,.02,.16,'k')
+ f.box(zinc,1.0,1.9,U-1.4,U-.8,.02,.09,'k');for(let i=0;i<7;i++)f.box(paint('steel',0x50585b),1.05,1.85,U-1.36+.08*i,U-1.325+.08*i,.09,.10,'k');f.box(paint('fibre',0xb7bbb8),.35,.80,1.15,1.85,.02,.20,'k');b.pipe(paint('fibre',0x8d9393),[f.at(.58,1.85,.06),f.at(.58,top,.06)],.02,5)
+ // Poles that were not needed today on two trestles, and gas for the kitchen behind its bars.
+ for(const u of [1.0,3.2]){for(const [a,c] of [[.35,.62],[.89,.62]] as const)b.bar(paint('timber',0xa98c62),f.at(u,0,a),f.at(u,.52,c),.05,.05);b.bar(paint('timber',0xa98c62),f.at(u,.52,.30),f.at(u,.52,.98),.06,.05)}
+ for(let i=0;i<9;i++){const row=i<5?0:1,o=.40+.115*(i-row*5)+row*.06,v=.60+row*.092,e=.06*(r()-.5),c=[0x1f3b74,0xe06a1b,0x1d6a45,0xb8262b,0xe0b21c][floor(5*r())];for(let j=0;j<7;j++)b.pipe(paint('sheet',j%2?c:0xf1efe8),[f.at(.35+e+.52*j,v,o),f.at(.35+e+.52*(j+1),v,o)],.049,7,.049,j===0||j===6)}
+ for(let i=0;i<3;i++){const p=f.at(-3.1+.34*i,0,.32);b.turn(paint('steel',i===1?0x3f6d8a:0x6f7a55),p[0],p[2],[[.14,.02],[.15,.06],[.15,1.02],[.12,1.12],[.05,1.17],[.05,1.27],[0,1.27]],12)}for(let u=-3.45;u<-2.05;u+=.115)f.box(zinc,u,u+.012,.05,1.6,.58,.592,'k');for(const v of [.08,.85,1.58])f.box(zinc,-3.46,-2.06,v-.015,v+.015,.575,.60,'')
+}
 export function grandstand(stage:Stage,cloth:Cloths){
  const L=hypot(stand.x0-stand.x1,stand.z0-stand.z1),t=new Tiers(stage,{x:(stand.x0+stand.x1)/2,z:(stand.z0+stand.z1)/2,yaw:PI-asin((stand.z0-stand.z1)/L)},17),{b,low,r}=t
  const white=paint('render',BRICK),joint=paint('render',0xcfcbc1),dark=paint('steel',NIGHT),boards=paint('timber',0x2a3033),concrete=paint('concrete',0xbdb9af),soffit=paint('sheet',0x4b5054),tint=(k:number)=>{b.hue=[k,k*.995,k*.98]},hang=(p:P3,q:P3,h:number,what:string,u0=0)=>{const a=t.world(p),e=t.world(q);cloth.quad(a,e,[e[0],e[1]+h,e[2]],[a[0],a[1]+h,a[2]],what,u0)}
@@ -123,7 +139,7 @@ export function grandstand(stage:Stage,cloth:Cloths){
   {const x=x0+(x1-x0)*.35;b.pipe(black(),[[x,top,-1.5],[x,top+1.35,-1.5]],.05,6);b.slab(black(),x,top+1.55,-1.4,.28,.32,.72,'')}
  }
  // ---- the back and the sides are closed with the same dark boards; there are the stairs, the kitchens and the offices
- for(const s of [-1,1]){const x=s*half,q=(p:P3[])=>b.quad(boards,p[0],p[1],p[2],p[3],[0,0,1]);const A=(z0:number,z1:number,y0:number,y1:number)=>q(s>0?[[x,y0,z1],[x,y0,z0],[x,y1,z0],[x,y1,z1]]:[[x,y0,z0],[x,y0,z1],[x,y1,z1],[x,y1,z0]]);A(back,-12.6,0,R+.1);A(-12.6,-11.4,U-.7,R+.1);b.quad(white,...(s>0?[[x-.02,F,-12.4],[x-.02,F,-12.6],[x-.02,U,-12.6],[x-.02,U,-12.4]]:[[x+.02,F,-12.6],[x+.02,F,-12.4],[x+.02,U,-12.4],[x+.02,U,-12.6]]) as [P3,P3,P3,P3])}
+ for(const s of [-1,1]){const x=s*half,q=(p:P3[])=>b.quad(boards,p[0],p[1],p[2],p[3],[0,0,1]);if(!low)cladding(b,x,s,U,R,r);const A=(z0:number,z1:number,y0:number,y1:number)=>q(s>0?[[x,y0,z1],[x,y0,z0],[x,y1,z0],[x,y1,z1]]:[[x,y0,z0],[x,y0,z1],[x,y1,z1],[x,y1,z0]]);A(back,-12.6,0,R+.1);A(-12.6,-11.4,U-.7,R+.1);b.quad(white,...(s>0?[[x-.02,F,-12.4],[x-.02,F,-12.6],[x-.02,U,-12.6],[x-.02,U,-12.4]]:[[x+.02,F,-12.6],[x+.02,F,-12.4],[x+.02,U,-12.4],[x+.02,U,-12.6]]) as [P3,P3,P3,P3])}
  b.quad(boards,[half,0,back],[-half,0,back],[-half,R+.2,back],[half,R+.2,back],[1,0,0]);b.quad(white,[-half,0,-12.62],[half,0,-12.62],[half,F,-12.62],[-half,F,-12.62],[1,0,0])
  void alu
  // Under the balcony it is always dusk, and under the roof the light comes in from the ring.

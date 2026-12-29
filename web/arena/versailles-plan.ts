@@ -168,7 +168,7 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
    c.fillStyle=c.strokeStyle='#f00';c.fillRect(-44.4,edge,88.8,122);c.fillRect(-58,58,100,8);for(const [t,w] of tracks)stroke(c,t,w)
    // Wheels have pressed two darker lines into the gravel, and grass creeps in from its edges.
    c.strokeStyle='rgba(150,60,40,.5)';for(const [t] of tracks.slice(0,3))stroke(c,t,.5)
-   c.fillStyle='#f00';for(const [a,b,d,e] of [[-50,-96,-32,-76],[30,-94,49,-74],[-58,66,-40,100],[38,66,70,98]])c.fillRect(a,b,d-a,e-b)
+   c.fillStyle='#f00';for(const [a,b,d,e] of [[-50,-96,-32,-76],[30,-94,49,-74],[-58,66,-40,100],[38,66,70,98],[30.2,60,35.8,114]])c.fillRect(a,b,d-a,e-b)
   },
   shade:c=>{
    for(const p of all){const q=p.w*2.1,g=c.createRadialGradient(p.x,p.z,0,p.x,p.z,q);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.6,'rgba(0,0,0,.3)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(p.x-q,p.z-q,2*q,2*q)}

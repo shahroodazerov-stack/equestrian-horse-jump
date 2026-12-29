@@ -67,7 +67,7 @@ function banners(b:Body,r:()=>number,low:boolean,flown:Flown[]){
 }
 function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const {sc,root,site,low,guests}=stage,ring=floorAt(site);live(site,low)
- const r=rand(4201),b=new Body(),l=new Leaves(low,41,low?.3:.62),print=new Print(1024,1024),glass=group(root),rooms=group(root),rail=walk(ring.outline!,true),L=rail.length,gateFrom=L-8-2.4,gateTo=L-8+2.6
+ const r=rand(4201),b=new Body(),l=new Leaves(low,41,low?.3:.62),print=new Print(1024,1024),glass=group(root),rooms=group(root),rail=walk(ring.outline!,true),L=rail.length,gateAt=rail.near(ring.gate,62).s,gateFrom=gateAt-2.5,gateTo=gateAt+2.5
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number,role?:Role)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.16-.28*r(),row:0,seated:sit,...(role?{role}:{})})}
  const kit:Kit={b,l,glass,low,r,person},work:Work={b,glass,rooms,print,low,r,open:()=>1,seats:[],person:()=>{}}
  ground(sc,rail,low)
@@ -98,8 +98,9 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   // A few of the crew and two riders on foot lean on them.
   for(let i=0;i<(low?3:7);i++){const [x,z]=rail.at(way[0]+.5+(way[1]-way[0]-1)*r(),.75+1.9*r()*r());person(x,rise(x,z),z,false,PI/2+(r()-.5)*1.2)}
  }
- // Two white bars close the way in.
- {const [x,z]=rail.at(gateFrom,.06),[X,Z]=rail.at(gateTo,.06),w=paint('steel',0xf1f1ec);for(const y of [.45,.98])b.pipe(w,[[x,y,z],[X,y,Z]],.05,low?5:9);for(const [u,v] of [[x,z],[X,Z]])b.pipe(w,[[u,0,v],[u,1.15,v]],.06,low?5:9,.06,true)}
+ // The way in: a white gate of two leaves, swung back along the board outside, on the straight that the riders come down.
+ {const w=paint('steel',0xf1f1ec),n=low?5:9;for(const [s,e] of [[gateFrom,-1],[gateTo,1]] as const){const [x,z]=rail.at(s,.10),a=e<0?.34:.52,q=(l:number,y:number):P3=>[x-e*l*cos(a),y,z+.05+l*sin(a)];b.pipe(w,[[x,0,z],[x,1.32,z]],.06,n,.06,true)
+  for(const y of [.30,.64,.98])b.pipe(w,[q(.08,y),q(2.36,y)],.028,n);for(const l of [.10,2.34])b.pipe(w,[q(l,.24),q(l,1.06)],.032,n,.032,true);b.pipe(w,[q(.12,.30),q(2.30,.96)],.022,low?4:7);b.pipe(paint('steel',0x8c9092),[q(2.42,.70),q(2.42,.60),q(2.42,.50)],.014,4)}}
  // ---- the seats: plastered in cream like the wall over them, with an edge of dark tufa that has crumbled here and there (photographs 1928 and 2759)
  const cream=paint('render',0xe2d3b0)
  const S={out:seat.out,rows:seat.rows,rise:seat.rise,go:seat.go,m:stone(),face:cream,low}
@@ -219,7 +220,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   for(const s of [marks.raffaello-12,marks.raffaello+3]){const [x,z]=outer.at(s,-3.4),y=rise(x,z),f=new Face(b,x,y,z,outer.way(s).yaw+PI),white=paint('canvas',0xf1efe8),P=(u:number,h:number,o:number)=>f.at(u,h,o);for(const u of [-1.45,1.45])for(const o of [-1.3,1.3])f.box(zinc,u-.03,u+.03,0,2.15,o-.03,o+.03);for(const [[a,c],[d,e]] of [[[-1.5,-1.35],[1.5,-1.35]],[[1.5,-1.35],[1.5,1.35]],[[1.5,1.35],[-1.5,1.35]],[[-1.5,1.35],[-1.5,-1.35]]] as [[number,number],[number,number]][]){b.tri(white,P(a,2.2,c),P(d,2.2,e),P(0,2.95,0));b.tri(white,P(d,2.2,e),P(a,2.2,c),P(0,2.95,0));b.leaf(white,P(a,1.98,c),P(d,1.98,e),P(d,2.2,e),P(a,2.2,c))}}
  }
  // Pots of the show beside the way in and along the boards on the short side.
- for(const [s,t] of [[-80.2,1.2],[-80.4,6.8],[-79.6,-10],[-77,-14.4],[-74.4,17.8]]){const p=Q(s,t);b.turn(paint('fibre',0xa9724e),p.x,p.z,[[.36,p.y],[.5,p.y+.42],[.52,p.y+.46],[.45,p.y+.44]],low?7:14);flowers(kit,p.x,p.y+.55,p.z,.62,.4,.62);flowers(kit,p.x+.2,p.y+.6,p.z-.1,.4,.5,.4)}
+ for(const [s,t] of [[-80.4,-2.6],[-80.6,9.6],[-79.6,-10],[-77,-14.4],[-74.4,17.8]]){const p=Q(s,t);b.turn(paint('fibre',0xa9724e),p.x,p.z,[[.36,p.y],[.5,p.y+.42],[.52,p.y+.46],[.45,p.y+.44]],low?7:14);flowers(kit,p.x,p.y+.55,p.z,.62,.4,.62);flowers(kit,p.x+.2,p.y+.6,p.z-.1,.4,.5,.4)}
  yield
  clockHouse(work,low);yield
  // Between and behind the terraces: the white gate on the road to the lake, lanterns along the ways, cars of the club where the road passes under the pines.
