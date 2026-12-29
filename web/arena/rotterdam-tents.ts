@@ -7,7 +7,7 @@ import {Face,membrane} from './joinery'
 import {petals} from './labaule-boxes'
 import {tall,type Cloths} from './rotterdam-cloth'
 import type {Flown} from './real/flag-cloth'
-import {C,D,south,southYaw,west,westYaw} from './rotterdam-plan'
+import {birches,C,D,south,southYaw,west,westYaw} from './rotterdam-plan'
 import {frame,open,pagoda,parasol} from './real/tent'
 import {black,galv} from './real/tiers'
 import {stamp,type At} from './real/works'
@@ -59,11 +59,8 @@ function*lodge(k:Kit,cloth:Cloths,room:Room,f:Face,u0:number,n:number,bay:number
  for(let i=0;i<n;i++){if(o.blank?.includes(i))continue;const a=u0+bay*i;for(const [v,rows] of [[U,[-2.0,-4.7]],[.12,[-1.7,-4.4]]] as const)for(const q of rows)for(const s of [.27,.73]){if(low&&q<-3)continue;const u=a+bay*s+.3*(r()-.5),w=q+.3*(r()-.5),p=f.at(u,v,w);room.tables.push([p[0],v,p[2],0,1]);for(let e=0;e<4;e++){const x=e*PI/2+.5+.5*r(),du=.86*sin(x),dq=.86*cos(x);if(!low||e%2)room.chairs.push([...f.at(u+du,v,w+dq),f.yaw+x+PI+.2*(r()-.5)]);if(r()<o.full*(q<-3?.26:.44))person(u+du,v,w+dq,true,x+PI)}}
   const g=low?5:15;for(let j=0;j<g;j++)if(r()<o.full)person(a+.45+(bay-.9)*(j+.2+.6*r())/g,U,-.42-(r()<.68?.25*r():.4+.9*r()),false);for(let j=0;j<(low?1:4);j++)if(r()<o.full)person(a+.5+(bay-1)*r(),.12,-.5-1.0*r(),false)}
 }
-// A young birch in a square black tub: a white stem, thin as a wrist, and leaves that never keep still.
-export function birch(k:Kit,x:number,z:number,h:number,y=0){
- const {b,l,r,low}=k,m=paint('timber',0xcfcac0),lean=.16*(r()-.5),turn=.16*(r()-.5),P=(s:number):P3=>[x+lean*h*s*s*.6,y+.5+h*s,z+turn*h*s*s*.6];b.slab(paint('fibre',0x26282a),x,y+.27,z,.62,.54,.62,'b');b.quad(paint('render',0x3a2e22),[x-.3,y+.5,z+.3],[x+.3,y+.5,z+.3],[x+.3,y+.5,z-.3],[x-.3,y+.5,z-.3])
- b.pipe(m,[P(0),P(.3),P(.62),P(1)],.034,low?3:6,.012);const n=low?18:120;for(let i=0;i<n;i++){const s=.30+.70*(i/n),q=P(s),a=i*2.4+r(),R=(.62*(1-s)+.16)*(.5+.8*r()),e:P3=[q[0]+R*cos(a),q[1]+.12+.28*R*r(),q[2]+R*sin(a)];if(!low&&i%4===0)b.pipe(m,[q,e],.010,3);l.card(i%2?'birchT':'birchS',e[0],e[1]-.1,e[2],low?.60:.27,low?.60:.27,{yaw:6.3*r(),pitch:.7*(r()-.5),sway:.5,ao:.8+.3*r()})}
-}
+// The square black tubs of the young birches; the trees in them come with all the others (trees() in the plan).
+export function birchTub({b}:Kit,x:number,z:number){b.slab(paint('fibre',0x26282a),x,.27,z,.62,.54,.62,'b');b.quad(paint('render',0x3a2e22),[x-.3,.5,z+.3],[x+.3,.5,z+.3],[x+.3,.5,z-.3],[x-.3,.5,z-.3])}
 // Leaves that hang over the edge of a dark tub, for the terraces: grasses, hostas, or petunias in violet.
 export function tub(k:Kit,x:number,y:number,z:number,w:number,what:'grass'|'violet'|'box'|'pink'|'white',size=.46){
  const {b,l,r,low}=k;b.slab(paint('fibre',0x25282a),x,y+size*.42,z,w,size*.84,size,'b');const Y=y+size*.84;if(what==='grass'){for(let i=0,n=max(1,round(w/.42));i<n;i++)l.tuft('sedge',x-w/2+w*(i+.5)/n,Y-.05,z,.70,.66+.2*r(),low?2:7)}
@@ -75,7 +72,7 @@ export function*tents(k:Kit,cloth:Cloths,stage:Stage,low:boolean){
  // ---- the south side
  yield*lodge(k,cloth,room,F.turned(0,0,-4.2,0),1.7,14,5,15,{upper:3.7,eave:6.5,rise:2.35,ink:'band',shift:.3,full:.86});yield
  for(let i=0;i<14;i++){const u=1.7+5*(i+.5)+.5*(r()-.5),p=south(u,-2.75+.3*(r()-.5));parasol(b,p[0],0,p[1],{...dark,size:1.95,h:2.72,shut:i===9});const q=F.at(u,0,-2.75);room.tables.push([q[0],0,q[2]]);for(let e=0;e<4;e++){const a=e*PI/2+.8*r(),s=F.at(u+.85*sin(a),0,-2.75+.85*cos(a));room.chairs.push([s[0],0,s[2],southYaw+a+PI]);if(r()<.5)person(s[0],0,s[2],true,southYaw+a+PI)}}
- for(let i=0;i<=14;i++)if(i%2===1||r()<.3){const [x,z]=south(1.9+5*i+.5*(r()-.5),-2.2-.4*r());birch(k,x,z,3.3+1.2*r())}
+ for(const [x,z] of birches)birchTub(k,x,z)
  for(let i=0;i<(low?22:96);i++){const [x,z]=south(2.5+69*r(),-1.05-.8*r()*r());person(x,0,z,false,southYaw+.7*(r()-.5))}
  // Violet petunias in long troughs stand along the back of the boards.
  for(let u=3;u<90;u+=2.6+1.8*r())if(r()<(low?.35:.62)){const f=F.turned(u,0,-.55,0),p=f.at(0,0,0);b.slab(paint('fibre',0x25282a),p[0],.62,p[2],.95,.26,.36,'b');l.dome('geranium',[p[0],.74,p[2]],[.62,.16,.34],low?3:7,.2,{from:-.3,shade:.4});l.dome('petunias',[p[0],.78,p[2]],[.66,.22,.36],low?3:10,.18,{from:-.4,bloom:true,tints:[plum,aubergine,plum],shade:.65})}
