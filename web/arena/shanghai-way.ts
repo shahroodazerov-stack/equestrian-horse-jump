@@ -23,6 +23,8 @@ export function way(s:Stage){
  {const high=(z:number)=>1.76+(z-59.8)/15.8*2.6,n=low?1:4,z0=60.1,z1=A;for(const f of [1,-1])for(let i=0;i<n;i++){const a=z0+(z1-z0)*i/n,c=z0+(z1-z0)*(i+1)/n,x=f>0?-28.96:-12.04,[p,q]=f>0?[c,a]:[a,c],k=.90+.16*hash(i,f);b.hue=[k,k,k];b.quad(band(),[x,.03,p],[x,.03,q],[x,1.25,q],[x,1.25,p]);b.quad(wall(),[x,1.25,p],[x,1.25,q],[x,min(3.75,high(q)),q],[x,min(3.75,high(p)),p])}b.hue=undefined
   b.quad(lid(),[-29,3.735,64.7],[-12,3.735,64.7],[-12,3.735,A],[-29,3.735,A],[1,0,0]);for(let i=0;i<n;i++){const a=60+(A-1-60)*i/n,c=60+(A-1-60)*(i+1)/n,k=.88+.14*hash(i,21);b.hue=[k,k,k];b.quad(paint('render',0x7f8183),[-29,.04,c],[-12,.04,c],[-12,.04,a],[-29,.04,a],[1,0,0])}b.hue=undefined
   for(const x of [-25.6,-21.6,-16.4,-13.4])for(const z of [67.2,71.6]){b.slab(steel(),x,3.66,z,.16,.07,1.55,'');lamp(lights,x,3.61,z,.10,.03,1.45)}}
+ // Between the way in and the end of the seats beside it a wall under the beam, and the floor goes on to it.
+ run([-9.4,0,64.8],[-12.04,0,64.8],1.25,5.7,wall);run([-9.4,0,64.8],[-12.04,0,64.8],0,1.25,band);b.quad(paint('render',0x7f8183),[-12,.036,64.9],[-9.4,.036,64.9],[-9.4,.036,60.02],[-12,.036,60.02],[1,0,0])
  // The slab over it with its beams, and a roof on top for whoever looks down from the last row.
  b.quad(lid(),[L,H,A],[R,H,A],[R,H,B],[L,H,B],[1,0,0]);b.quad(paint('concrete',0x8d8f8f),[L-.3,H+.3,B+.3],[R+.3,H+.3,B+.3],[R+.3,H+.3,A],[L-.3,H+.3,A],[1,0,0])
  for(const [p,q] of [[[L-.3,0,A],[L-.3,0,B+.3]],[[L-.3,0,B+.3],[R+.3,0,B+.3]],[[R+.3,0,B+.3],[R+.3,0,A]]] as [P3,P3][])run(p,q,0,H+.3,wall)
