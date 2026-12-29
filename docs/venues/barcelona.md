@@ -27,3 +27,7 @@ Pictures: 378 (`real/barcelona/sources.tsv`), the aerial picture of the Institut
 ## Buildings (29 December)
 
 The covered stand is open at the back and at its ends (0228): gangway with a rail behind the last row, scaffold stairs at the ends. Behind it a hall of cast concrete, 11.4 m high, with a strip of windows, and a lower wall with lamps (0228, 0268). How long that hall is cannot be seen on any photograph.
+
+## The rest of the club (29 December)
+
+The survey has houses of nineteen and seven metres where the club's two pools are, and gives the hall of the centenary and the pavilion in the garden about twice their height. `web/arena/real/polo-grounds.ts` takes the first two out, puts the pools there with their tiles and parasols, lowers the other two (8.2 m and 5.8 m, judged from their shadows, not measured), and lays the tennis courts between the stand and the avenue and the clay courts at the far end where the aerial picture has them (PNOA, IGN España, CC BY 4.0). Most of it is hidden from the ring by the stands; it shows in the gaps and from the camera in the air.

@@ -22,6 +22,15 @@ Pictures: 373 of the show and of the harbour (`/mnt/project-files/arenas/real/mo
 - The rows over the Moyenne Corniche, 700 to 1700 m off, stood as plain blocks with a grid of windows. Each is now a stack of light edges over dark rooms with a floor set back on top and the house of the lifts, stands eight to nine metres lower (the survey took roofs for ground there; the rows of 0183 are the measure), and has pines, holm oaks and cypresses of its garden before it.
 - Not certain: the paint of single houses that far up. The colours are the seven that occur there on 0183, not each on its own house.
 
+## Between the ring and Sainte-Dévote (29 December)
+
+The aerial picture of IGN was taken in the week of the show, so it has everything in its place: the pavilion, a second ring of sand 25 by 43 m on the quay, the upper ring on the terrace, the harbour pool, and two rows of horses' tents. How high all that stands is from the picture the show took from the air (gc/0058); the drone's place was found from nine points of the survey, and the pool, the poles and the tents then agree with the aerial picture within three metres. `web/arena/real/head-of-port.ts`:
+
+- The terrace of the boulevard 3.5 m over the quay, on a wall of concrete with open garages from the pool to the roundabout. The survey had an even slope there (it reads roofs and crowns as ground).
+- The pool, 48 by 18 m in the picture, with steps on the side of the town, a diving tower of two leaning fins with boards at three, five and ten metres, the pale blue slide, a bar under a black roof, and the changing rooms under a long white one.
+- Eight tents side by side behind it and eleven more along the boulevard to Sainte-Dévote; nine poles of 19 m between the pool and the tents carry the lilac flags of the host.
+- The road of the race round the pool with its white lines, the lorries, vans and cars where they stood, the heap of quarry stone before the bend.
+
 ## Light
 
 - The first picture of the place is at dusk: the Grand Prix starts at eight in the evening in July and ends under the lamps. Photo 0058 of the show's own gallery is the measure: bank 46, 50, 43, rock 78, 92, 116, sand 217, 209, 188 of 255, and the sky still light behind the palace.
