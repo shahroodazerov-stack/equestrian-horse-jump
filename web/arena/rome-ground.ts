@@ -78,7 +78,7 @@ const fresh=[-67,96,5.5,14,-70,110,9,17,-95,94,6.4,15,-103,108,6.4,16,-88,112,6.
 const avenue=[-103,-108,9,-101,-96,10,-102,-84,9.6,-100.5,-78,8.6,-102,-72,10,-104,-65,10,-103,-46,10.4,-104,-32,11,-103.5,-20,11.5,-104,-8,11,-103,3,12,-104,14,11,-103,26,11.6,-104,38,11,-103,54,11.6,-106,79,12,-105,90,12,-106,101,12,-91,-59,9,-92,-71,10,-92,-101,11]
 const wall=(r:()=>number)=>{const p:number[]=[];for(let t=-112;t<118;t+=7.4)for(let k=0;k<2;k++){const s=-113-k*8-4*r(),T=t+5*(r()-.5);if(T>22&&T<48&&s<-114)continue;p.push(s,T,4.4+2*r(),13.5+4.5*r()+k*1.5)}return p}
 // Holm oaks are greyer and browner than an oak in the north. On the flat crowns of the pines the sun lies nearly white.
-const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={olive:[1.36,1.52,1.24],cypress:[.86,1.0,.54],pine:[2.02,2.10,1.76]}
+const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={olive:[1.36,1.52,1.24],cypress:[1.95,2.10,1.36],pine:[2.02,2.06,2.10]}
 // Seen from the road: old pines and cypresses that stand by themselves on the rise behind the wood and look over all of it.
 // [s, t, height, width], the taller half of them bare up to the crown.
 const above=[126,46,29,13,131,41,30,11,133,26,33,10.5,128,6.5,30,10,131,-13,30,10,133,-55,30,12,128,-66,29,14,126,-75,28,13],dark=[129,-32,30,5.4,131,-37.5,27,4.6,133,-42,32,5.2]
@@ -86,13 +86,15 @@ const above=[126,46,29,13,131,41,30,11,133,26,33,10.5,128,6.5,30,10,131,-13,30,1
 const deep=[-66,-118,7,19,-52,-112,7.5,18.5,-45,-124,6.5,23.5,-38,-108,7,18,-27,-117,7.6,19.5,-20,-103,6.6,17,-15,-124,6.6,24.5,-8,-112,7.4,19,3,-124,7.6,20,12,-118,6.4,23,22,-126,7.6,20.5,33,-118,7,19,41,-128,6.6,24,52,-116,7.4,19.5,-70,-104,6.8,17.5]
 export function trees(){
  const list:(Omit<Plant,'y'>&{up?:number})[]=[],r=rand(1932),d=()=>0,put=(kind:Plant['kind'],name:string,s:number,t:number,h:number,w:number,tint:number,lean=0)=>{const [x,z]=at(s,t);list.push({kind,name,x,z,h,w:w/2,yaw:r()*6.283,tint,lean,up:0,dye:hue[kind]});return d}
- // The two broad ones on the side of the public stand before the wood and are nearly black against the light.
- cypresses.forEach(([s,t,h,w,n])=>{put('cypress',n,s,t,h,w,1.02+.32*r());if(h>26&&s>0)list.at(-1)!.dye=h>29?[.34,.37,.24]:[.50,.56,.42]})
+ // The two broad ones on the side of the public stand before the wood and are browner and a third darker than the others (photograph 868).
+ // Their boughs begin at the height of a man's hip, so they stand a little deeper than they were grown.
+ const sunk:Record<string,number>={cypress4:.045,cypress6:.09}
+ cypresses.forEach(([s,t,h,w,n])=>{const q=sunk[n]??0;put('cypress',n,s,t,h*(1+q),w,1.02+.32*r());list.at(-1)!.up=-h*q;if(h>26&&s>0)list.at(-1)!.dye=h>29?[1.42,1.38,.88]:[1.55,1.60,1.02]})
  // On the side of Raffaello the crowns run into each other, half as wide again as they are where the lawns behind the clock house begin.
  const P=['roman5','roman1','roman4','roman0'],O=['oak1+','oak0+','oak2+']
  // Between the public on the grass and the terrace of the clock house a few are no umbrellas: drawn up by their neighbours, grey-green
  // and thin, so that the house, its tiles and the wood behind it are seen through their crowns. All others round it are.
- for(let i=0;i<pines.length;i+=4){const [s,t,q,h]=pines.slice(i,i+4);if(t<-50&&t>-57.5&&s>-40&&s<30&&(i/4)%5!==2&&h<17.5){put('pine',(i/4)%2?'pine5':'pine6',s,t,h*(.96+.10*r()),Math.max(9.5,2.7*q)*(.92+.2*r()),.86+.26*r());list.at(-1)!.dye=[.66,.70,.44];continue}
+ for(let i=0;i<pines.length;i+=4){const [s,t,q,h]=pines.slice(i,i+4);if(t<-50&&t>-57.5&&s>-40&&s<30&&(i/4)%5!==2&&h<17.5){put('pine',(i/4)%2?'pine5':'pine6',s,t,h*(1.08+.10*r()),Math.max(9.5,2.7*q)*(.92+.2*r()),.86+.26*r());list.at(-1)!.dye=[.66,.70,.44];continue}
   const n=h>21.5?(i/4)%2?'roman0':'roman2':h<15.5?(i/4)%2?'roman3':'roman4':P[(i/4)%4];put('pine',n,s,t,h*(.94+.08*r()),(t<-44?3.05:2.62)*q,.86+.26*r())}
  for(let i=0;i<oaks.length;i+=4){const [s,t,q,h]=oaks.slice(i,i+4);put('olive',O[(i/4)%3],s,t,h*(.94+.12*r()),2*q,.40+.22*r())}
  for(let i=0;i<fresh.length;i+=4){const [s,t,q,h]=fresh.slice(i,i+4);put('olive',['maple2+','maple1+','oak2+','maple2+'][(i/4)%4],s,t,h*(.94+.14*r()),2*q,.78+.40*r());list.at(-1)!.dye=[1.62,1.66,.94]}

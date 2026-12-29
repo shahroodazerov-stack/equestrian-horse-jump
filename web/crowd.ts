@@ -26,6 +26,7 @@ import {near} from './people/crowd-near'
 import {neckAt,necks} from './people/crowd-necks'
 import {fidgetGL,fidgets} from './people/crowd-restless'
 import {alike,myLike,restCode,restGL,seatFirst} from './people/crowd-rest'
+import {seatHigh} from './people/on-grass'
 import {picture} from './view/textures'
 import {atTheOwnersRail,atWork,kit,promoted} from './people/crowd-jobs'
 import {meanCloth,weave} from './people/crowd-cloth'
@@ -57,6 +58,8 @@ export type Person={x:number,y:number,z:number,yaw:number,size:number,phase:numb
  dyed?:boolean,
  // A guest of the boxes, who has dressed for it, or whoever serves there.
  role?:Role,watches?:Watcher,
+ // Sits on the ground (web/people/on-grass.ts), and how far that falls on a metre before the feet.
+ lawn?:number,
  // Somebody who was scanned from life (web/people/crowd-scans.ts), by name: what they do, wear and carry, the colour
  // of the shirt and of the trousers, and those of a cap. Without a colour the clothes are their own.
  scan?:ScanName,does?:Does,job?:string,wears?:Wear[],hat?:[number,number],top?:number,legs?:number}
@@ -184,7 +187,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
  const place=new Float32Array(n*4),trait=new Float32Array(n*4),cloth=new Float32Array(n*4),lit=new Float32Array(n*4),tone=new T.Color(),box=new T.Box3(),at=new T.Vector3()
  list.forEach((p,i)=>{
   const who=p.who??0,v=toneOf(p.phase)
-  place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([who,p.phase,(p.mirror?-1:1)*scaleOf(p),p.follow??1],i*4)
+  place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([who,p.phase,(p.mirror?-1:1)*scaleOf(p),(p.follow??1)+(p.lawn!==undefined&&!p.stand?4:0)],i*4)
   tone.setHex(meanCloth(p));cloth.set([tone.r*v[0],tone.g*v[1],tone.b*v[2],(p.near?1:0)+(p.behind?2:0)+restCode(p)],i*4);lit.set([p.shade,p.sky,p.packed,p.tilt],i*4);box.expandByPoint(at.set(p.x,p.y,p.z))
  })
  for(const [name,data,size] of [['place',place,4],['trait',trait,4],['cloth',cloth,4],['lit',lit,4]] as const)g.setAttribute(name,new T.InstancedBufferAttribute(data,size))
@@ -209,7 +212,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     float hand_=mod(cloth.w,4.),back_=step(1.5,hand_);pose_=act(${seated?`${frontRow.toFixed(2)}*(1.-back_)`:'0.'},up_,rise_);rise_*=back_;arms_=step(4.5,pose_)*min(1.,up_);${seated?'pose_=min(pose_,4.);if(trait.x>27.5&&trait.x<30.5)pose_=0.;float rest_k=cloth.w>3.5?restAt(cloth.w,trait.y):0.;'+myLike:''}float first=${seated?seatFirst('rest_k'):'trait.x*8.'};
     // The shoulders give way a little and the head does the rest. Where a hand or
     // a veil joins the two, the whole person turns.
-    vec3 n0=neckOf(first);float whole=step(1.5,n0.y),reach=trait.w*keen*smoothstep(150.,35.,gap)${seated?'*(rest_k>2.5&&pose_<.5?.22:1.)':''};reach*=notices();
+    vec3 n0=neckOf(first);float whole=step(1.5,n0.y),grass_=step(3.,trait.w),reach=(trait.w-4.*grass_)*keen*smoothstep(150.,35.,gap)${seated?'*(rest_k>2.5&&pose_<.5?.22:1.)':''};reach*=notices();
     // Nobody sits still for a minute and a half: see crowd-restless.ts.
     vec4 own_=fidget(${seated?'1.':'0.'},easy(${kind==='rail'?'.45':'.85'}),flip);
     float aim=clamp(seen,-1.3,1.3),turned=aim*mix(.24,${seated?'.66':'.80'},whole)*reach+own_.z,view=atan(dot(eye,right),dot(eye,facing));
@@ -248,7 +251,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     float upper=smoothstep(.42,1.,position.y),high_=position.y*metres.y-${shape.foot.toFixed(3)};
     float bad=step(2.5,pose_)*step(pose_,3.5),jolt=close_(gasp,30.*wide)*step(0.,since(gasp,.2))*smoothstep(1.6,.1,since(gasp,.2)),bow=.05*mood.x+.07*mood.y+.16*jolt+.05*bad;
     ${seated?'':'high_+=.05*abs(sin(ride.y*(5.+2.*fract(trait.y*2.3))+trait.y*5.))*step(fract(trait.y*4.7),.5)*step(.3,mood.z)*(1.-smoothstep(4.,6.,mood.z));'}
-    vec3 transformed=place.xyz+eye*${shape.push.toFixed(3)}+facing*(stands*.16+upper*bow+own_.x*max(0.,high_))+right*((lit.w+own_.y)*max(0.,high_))+across*(position.x*metres.x*size*${girthGL('trait.y')}+upper*(.006*breath+.05*arms_*sin(ride.y*4.+trait.y*9.)))
+    vec3 transformed=place.xyz+vec3(0.,grass_*stands*${seatHigh.toFixed(2)}*size,0.)+eye*${shape.push.toFixed(3)}+facing*(stands*.16+upper*bow+own_.x*max(0.,high_))+right*((lit.w+own_.y)*max(0.,high_))+across*(position.x*metres.x*size*${girthGL('trait.y')}+upper*(.006*breath+.05*arms_*sin(ride.y*4.+trait.y*9.)))
      +vec3(0.,high_*size+upper*(.004*breath-.035*bad+.02*mood.y)-stands*(1.-min(1.,up_))*.42+max(0.,up_-1.)${seated?`+${cardRise.toFixed(2)}*rise_`:''},0.);
     crew_=${kind==='standing'?`step(${cast.crew[0]-.5},trait.x)*step(trait.x,${cast.crew[1]+.5})`:'0.'};if(crew_<.5${kind==='standing'?`&&trait.x<${cast.lens[0]-.5}`:''}){int who=int(trait.x+.5);float tone=who<${legs.length}?legs_[who]:0.,bare=${baredOf('trait.y','bared','tone')};crew_=bare>0.?-bare:-${trousersOf('trait.y')};}${seated?'claps_=stands;':''}mane_=${maneOf('trait.y')};around=vec4(lit.y,lit.z,high_,distance(cameraPosition,place.xyz));
     vec2 on=vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y);on_=on;`)
@@ -419,7 +422,6 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  const stood=low||shower?undefined:castPosed(course,list,jobs,cast.lens,cast.steward);if(stood){list=stood.list;jobs.splice(0,jobs.length,...stood.jobs)}
  // Where the horses come past close by real people take over from the drawn ones.
  if(!low&&!shower)list=recast(course,list,jobs,hasFigure)
- if(!low)seatPublic(course,list,goers,hasFigure,pairOf)
  if(!low)seatPublic(course,list,goers,hasFigure,pairOf,jobs)
  if(!low)loosen(list,course)
  // Light bounced off the floodlit ring reaches faces the masts miss.

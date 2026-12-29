@@ -182,13 +182,13 @@ function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  const steps_=(d:number)=>{const j=floor((d-3)/1.45);return d<3?0:min(9,j+1)*.42},cornerH=(x:number,z:number)=>{const d=out(x,z);return within(x,z)?-.06:min(4.1,max(0,(d-2.6)/1.45*.42))*ease(38.5,43,z)*ease(-18.4,-21.5,x)*(1-ease(19,26,d))-.06}
  mound(s.root,lawn,{x0:-74,x1:-18,z0:38,z1:88,nx:low?30:62,nz:low?26:56,h:cornerH,name:'Steps of turf'});void steps_
  {const plank=paint('timber',0x75654f),run=lineOf([[-19.5,61],[-25,61.4],[-38,60.8],[-47,56.3],[-51.4,47],[-53,40]]);for(let j=0;j<9;j++){const d=3+j*1.45,n=low?7:17;for(let i=0;i<n;i++){const a=run.length*i/n,c=run.length*(i+1)/n,A=run.at(a,d),C=run.at(c,d);if(A[2]<42||C[2]<42||A[0]>-20.5)continue;const y=max(.05,cornerH(A[0],A[2])),Y=max(.05,cornerH(C[0],C[2]));b.bar(plank,[A[0],y+.12,A[2]],[C[0],Y+.12,C[2]],.07,.34,false)}
-   for(const deep of low?[.55]:[.40,1.10]){const m=round((run.length+d*1.2)/(low?1.7:.50));for(let i=0;i<m;i++){const t=run.length*(i+.2+.6*r())/m,p=run.at(t,d+deep+.3*r()),o=run.out(t);if(p[2]<43||p[0]>-20.6||r()<.10||hypot(p[0]+44,p[2]-68)<4.6||hypot(p[0]+58,p[2]-55)<4||hypot(p[0]+26.5,p[2]-73)<2)continue;k.person(p[0],max(0,cornerH(p[0],p[2])),p[2],r()<.35,atan2(-o[0],-o[1])+(r()-.5)*.5)}}}
+   for(const deep of low?[.55]:[.40,1.10]){const m=round((run.length+d*1.2)/(low?1.7:.50));for(let i=0;i<m;i++){const t=run.length*(i+.2+.6*r())/m,p=run.at(t,d+deep+.3*r()),o=run.out(t);if(p[2]<43||p[0]>-20.6||r()<.10||hypot(p[0]+44,p[2]-68)<4.6||hypot(p[0]+58,p[2]-55)<4||hypot(p[0]+26.5,p[2]-73)<2)continue;const sits=r()<.35;k.person(p[0],max(0,cornerH(p[0],p[2])),p[2],sits,atan2(-o[0],-o[1])+(r()-.5)*.5,undefined,sits?0:undefined)}}}
   for(let i=0,m=round(run.length/(low?1.5:.52));i<m;i++){const t=run.length*(i+.5)/m,o=run.out(t),p=run.at(t,.7+.35*r());if(p[2]>42&&p[0]<-20)k.person(p[0],0,p[2],false,atan2(-o[0],-o[1])+(r()-.5)*.4)}}
  // On the right a lawn that climbs slowly to the trees, and people on it in rows that nobody drew.
  const rightH=(x:number,z:number)=>(2.05*ease(42.2,53.4,x)+.65*ease(53,66,x))*ease(-64,-55,z)*(1-ease(44,62,z))*(1-.5*ease(70,82,x))-.06+.05*sin(x*.9)*sin(z*.6)*ease(50,56,x);mound(s.root,lawn,{x0:43.6,x1:84,z0:-66,z1:64,nx:low?18:38,nz:low?36:84,h:rightH,name:'Slope of the public'})
  {const n=low?300:3300;for(let i=0;i<n;i++){
    // At the rail they stand shoulder to shoulder, six or seven deep; up the slope towards the trees there is room to sit.
-   const q=((i*.618034)%1),z=-61+103*((i*.7548777)%1),d=q<.86?.35+8.6*(q/.86)**1.08:8.6+10.5*((q-.86)/.14)**1.4,x=43.3+d+.3*r();if(hypot(x-66,z+12)<6)continue;k.person(x,max(0,rightH(x,z)),z,d>8.3&&r()<.6,-PI/2+(r()-.5)*(d>5?1.2:.5))}
+   const q=((i*.618034)%1),z=-61+103*((i*.7548777)%1),d=q<.86?.35+8.6*(q/.86)**1.08:8.6+10.5*((q-.86)/.14)**1.4,x=43.3+d+.3*r();if(hypot(x-66,z+12)<6)continue;const sits=d>8.3&&r()<.6;k.person(x,max(0,rightH(x,z)),z,sits,-PI/2+(r()-.5)*(d>5?1.2:.5),undefined,sits?max(0,rightH(x+.5,z)-rightH(x-.5,z)):undefined)}
   for(let i=0;i<(low?12:60);i++){const t=i/60*24;void t;const a=N(41.8,44),c=N(28,61),q=a+(c-a)*((i*.618)%1),p=line.at(q,.8+2.4*r()),o=line.out(q);k.person(p[0],0,p[2],false,atan2(-o[0],-o[1])+(r()-.5)*.5)}}
   // In the corner between the stand and the tent stand eight square parasols of the coffee roaster, five metres each, so close that
  // their edges touch. Each side has the round mark of the house in brown and its name along the hem.
@@ -250,7 +250,7 @@ const tree=(x:number,z:number,h:number,i:number,w=.72,name?:string):Plant=>({kin
 const row=(n:number,f:(i:number)=>[number,number,number])=>Array.from({length:n},(_,i)=>f(i))
 const trees:Plant[]=[
  // The old oak at the corner by the gate, whose branches hang over the rail; a maple beside the club.
- tree(46.4,55.6,19,1,1.02,'oak1+'),tree(22.4,71.6,12,2,.86,'maple1+'),tree(30.4,74,15,3,.8),
+ tree(46.4,55.6,19,1,1.02,'oak1+'),{...tree(22.4,71.6,12,2,.86,'maple1+'),tint:.84,dye:[.74,.86,1.15]},tree(30.4,74,15,3,.8),
  // Behind the stand, close to its back wall: a wood in new leaf with a few dark firs in it.
  ...row(17,i=>[-94-5*abs(sin(i*1.7))-(i%2)*6,44-i*8.6+2*sin(i*2.6),19+6*abs(sin(i*2.3))]).map(([x,z,h],i)=>tree(x,z,h,i+10)),...row(15,i=>[-112-8*abs(sin(i*2.1)),50-i*10.4+3*sin(i*1.6),21+6*abs(sin(i*1.3))]).map(([x,z,h],i)=>tree(x,z,h,i+30)),
  ...([[-90.4,33,17],[-92,-60,18],[-88,-69,15],[-84,-84,16]] as const).map(([x,z,h],i)=>({...tree(x,z,h,i+50,.36,'fir1'),kind:'cypress' as const})),

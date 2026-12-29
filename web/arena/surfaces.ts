@@ -159,7 +159,9 @@ function made(low:boolean){
     float k=1./tile_[kind_],l=kind_==${names.indexOf('blocks')}?${names.indexOf('render')}.:kind_>=${LAYERS}?${names.indexOf('precast')}.:float(kind_);vec3 px=dFdx(at_),py=dFdy(at_);
     vec2 uv=vec2(dot(at_,U),dot(at_,V))*k;gx_=vec2(dot(px,U),dot(px,V))*k;gy_=vec2(dot(py,U),dot(py,V))*k;
     vec3 c=textureGrad(finishA,vec3(uv,l),gx_,gy_).rgb,q=textureGrad(finishN,vec3(uv,l),gx_,gy_).rgb;
-    diffuseColor.rgb*=2.*c*c;slope_=(q.rg*2.-1.)*deep_[kind_];rough_=q.b;met_=metal_[kind_];
+    // Three coats of light paint fill the grain of a board: what is left of it is a breath of tone and the ridges a low sun finds. Bare, it was marble.
+    float coat_=0.;if(kind_==${names.indexOf('timber')}){float most_=max(vInk.r,max(vInk.g,vInk.b));coat_=smoothstep(.22,.50,dot(vInk,vec3(.3,.6,.1)))*(1.-smoothstep(.22,.45,(most_-min(vInk.r,min(vInk.g,vInk.b)))/max(most_,.01)));c=mix(c,vec3(.707),.76*coat_);}
+    diffuseColor.rgb*=2.*c*c;slope_=(q.rg*2.-1.)*deep_[kind_]*(1.-.62*coat_);rough_=mix(q.b,.52,.6*coat_);met_=metal_[kind_];
     // The same wall is never one colour over its whole length.
     vec2 far_=vec2(at_.x+at_.z*.83,at_.y+at_.z*.31);
     vec2 fx=dFdx(far_),fy=dFdy(far_);float wide=stain_(far_*.043,1.,fx*.043,fy*.043),mid=stain_(far_.yx*.17+.3,9.,fx*.17,fy*.17);

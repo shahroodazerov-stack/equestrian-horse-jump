@@ -20,7 +20,7 @@ import type {Sponsor} from '../sponsors'
 import {ease,mound,turfed} from '../sward'
 import {paint,type Open} from '../surfaces'
 import {atWork} from './at-work'
-import {chair,flying,glow,parasol,table} from './bits'
+import {campChairs,chair,flying,glow,parasol,table} from './bits'
 import {pickets} from './boards'
 import {lineOf,nearest,yawAt,type Line} from './bowl'
 import {hoarding,laid,legend,paling,pavement} from './edge'
@@ -123,7 +123,10 @@ function hill(s:Stage,screens:NonNullable<Built['screens']>){
  {const rut=paint('render',0xb0a893);for(const o of [11.9,13.1])for(let t=from-8;t<to-6;t+=low?5:2.2){const a=on(t,o-.28),c=on(t+(low?5:2.2),o-.28),d=on(t+(low?5:2.2),o+.28),e=on(t,o+.28);b.quad(rut,...[a,e,d,c].map(q=>[q[0],q[1]+.05,q[2]] as P3) as [P3,P3,P3,P3])}
   pavement(k,[[37,-72],[46,-66],[54,-56],[63,-46],[73,-34],[82,-20],[87,-8],[89,8],[100,8],[101,-24],[90,-52],[74,-74],[56,-88],[40,-90],[28,-88]],'render',0xa9a497,5.06)}
  // People on it. Close together below, looser towards the top, nobody on the path; a few rows have found each other.
- {const n=low?520:4000;for(let i=0;i<n;i++){const t=from-4+(L+2)*((i*.618034+.13*r())%1),q=(i*.7548777)%1,d=q<.50?.9+10.2*q*2:13.9+8.6*((q-.5)*2)**1.15,thick=.55+.45*sin(t*.21+d*.35)*sin(t*.083+1.2);if(r()>(.34+.66*thick)*(.46+.62*ease(0,.42,(t-from)/L)))continue;const p=on(t,d),o=run.out(t);k.person(p[0]+.3*(r()-.5),p[1]-.02,p[2]+.3*(r()-.5),r()<.93,atan2(-o[0],-o[1])+(r()-.5)*.5)}
+ {const n=low?520:5900,brought:At[]=[];for(let i=0;i<n;i++){const t=from-4+(L+2)*((i*.618034+.13*r())%1),q=(i*.7548777)%1,d=q<.50?.9+10.2*q*2:13.9+8.6*((q-.5)*2)**1.15,thick=.55+.45*sin(t*.21+d*.35)*sin(t*.083+1.2);if(r()>(.44+.56*thick)*(.50+.58*ease(0,.42,(t-from)/L)))continue;const p=on(t,d),o=run.out(t);const x=p[0]+.3*(r()-.5),z=p[2]+.3*(r()-.5),sits=r()<.93,yaw=atan2(-o[0],-o[1])+(r()-.5)*.5
+  // Most sit on the grass or on a rug, one in twenty has brought a folding chair along, and those come in twos and threes.
+  if(sits&&lot([floor(t*.55),floor(d*.5),3],2)<.13&&r()<.55){brought.push([x,Y(x,z)-.03,z,yaw,.98,[0x2a3a5c,0x23272c,0x3d5a44,0x8e2f2c,0x55585c,0x2f5f86][floor(6*r())]]);k.person(x,Y(x,z)-.02,z,true,yaw)}
+  else k.person(x,Y(x,z)-.02,z,sits,yaw,undefined,sits?max(0,Y(x+.5*o[0],z+.5*o[1])-Y(x-.5*o[0],z-.5*o[1])):undefined)}campChairs(s,brought)
   // Along the edge at the top they stand, and walk along the path with a beer.
   for(let i=0;i<(low?24:150);i++){const t=from+L*r(),p=on(t,24.2+2.6*r()),o=run.out(t);k.person(p[0],p[1],p[2],false,atan2(-o[0],-o[1])+(r()-.5)*.9)}for(let i=0;i<(low?6:38);i++){const t=from+L*r(),p=on(t,12.5+.8*(r()-.5)),o=run.out(t);k.person(p[0],p[1],p[2],false,atan2(-o[0],-o[1])+(r()<.5?1:-1)*PI/2+(r()-.5)*.5)}}
  // Rugs, bags, parasols of all colours.

@@ -330,6 +330,23 @@ def cord_shoot(r):
     s.leaf(main[-1], [0, 1, 0], [0, 0, 1], .13); return s
 
 
+def bunch_shoot(r):
+    """What the old cypresses of Rome are made of from ten steps away (photographs 101, 2171 and 2759): seven or eight tufts, each no larger than a
+    hand and pointed, one over the other round one dark place. Those in front look at whoever looks, those at the rim out to the sides, all of them up."""
+    s = Shoot(r); m = 8; turn = r.random() * 6
+    for i in range(m):
+        t = np.sqrt((i + .45) / m) * r.uniform(.88, 1.12); a = i * 2.39996 + turn + r.normal() * .25; x, y = np.sin(a) * t, np.cos(a) * t; front = np.sqrt(max(.04, 1 - .92 * t * t)); base = np.array([x * .31, .36 + y * .29, -.22 + .26 * front]); out = unit([x * .80, .85 + y * .45, front * .60]); big = r.uniform(.82, 1.18)
+        for h in range(7):
+            b_ = h * 2.39996 + r.random(); w_ = np.sqrt((h + .3) / 7) * .85; u1 = unit(np.cross(out, [.1, 0, 1.])); u2 = np.cross(out, u1); d = unit(out + (u1 * np.cos(b_) + u2 * np.sin(b_)) * w_); L = big * r.uniform(.17, .24) * (1.25 - .45 * w_); k = s.twig(base + d * .015, d, L, .004, .14, 5); side = unit(np.cross(d, [0, 0, 1.]) + 1e-6); up = unit(np.cross(side, d))
+            for j in range(1, 6):
+                e = unit(k[min(5, j + 1)] - k[j - 1])
+                for q in (-1, 1, r.normal() * .6):
+                    b = np.radians(r.uniform(20, 52)); v = unit(e * np.cos(b) + side * q * np.sin(b) + up * r.normal() * .40); w = s.twig(k[j], v, L * (.44 - .052 * j) * r.uniform(.6, 1.25), .002, .12, 2)
+                    for z in (1, 2): s.leaf(w[z - 1], v + [r.normal() * .22, r.normal() * .22, 0], [r.normal() * .5, r.normal() * .5, 1], .060 * r.uniform(.75, 1.25))
+            s.leaf(k[-1], e, [0, 0, 1], .066)
+    return s
+
+
 def plume_shoot(r):
     """A Monterey cypress: a brush that points up and out. Its side twigs lie close to it and are themselves feathered to the end, so that from
     across a lawn the crown is made of dark tufts and not of leaves."""
@@ -474,8 +491,15 @@ def dressed(s, sheets, shapes, bark_, fine):
         wide, foot, share = shapes[k]; X = unit(np.cross(d, face)); Z = np.cross(X, d); w = size * wide; fold = r.uniform(.05, .28); bend = r.uniform(.02, .30); x = (u * .5 + .5 - foot) * w
         V[i] = p + X * x[:, None] + d * (v * size)[:, None] + Z * ((abs(u) * fold * w * .5 - bend * size * v ** 2))[:, None]; N[i] = unit(Z - X * (u * fold)[:, None] + d * (2 * bend * v)[:, None]); U[i] = np.stack([(k % 4 + np.clip(u * .5 + .5, .01, .99)) / 4, (k // 4 + np.clip(1 - v, .01, .99)) / 4], 1); C[i] = V[i].mean(0); A[i] = size * w * share
     q = np.array([[0, 1, 3], [1, 4, 3], [1, 2, 4], [2, 5, 4], [3, 4, 6], [4, 7, 6], [4, 5, 7], [5, 8, 7]]); F = (np.arange(n)[:, None, None] * 9 + q[None]).reshape(-1, 3)
+    tw = s.twigs
+    if not fine and n > 700:                                                      # a whole tuft, drawn six thousand times over: every other blade, half as large again and flat
+        o = np.arange(n) % 2 == 0; M = V[o].mean(1, keepdims=True); V[o] = M + (V[o] - M) * 1.42; q2 = np.array([[0, 2, 6], [2, 8, 6]]); F = (np.flatnonzero(o)[:, None, None] * 9 + q2[None]).reshape(-1, 3); tw = tw[::19]
     out = [dict(v=V.reshape(-1, 3).astype('f4'), n=N.reshape(-1, 3).astype('f4'), uv=U.reshape(-1, 2).astype('f4'), f=F.astype('i4'), tex=sheets[0 if fine else 1], leaf=True)]; t = Tree()
-    for P, w in s.twigs: t.limb(P, w, bark_, 5 if fine else 3, .3)
+    if not fine and n > 700:                                                      # and what lies between two plumes lies in their shade
+        from scipy.spatial import cKDTree
+        near_ = cKDTree(C[:, :2]).query_ball_point(C[:, :2], .085); hid = np.array([np.mean(C[q, 2] > C[i, 2] + .035) for i, q in enumerate(near_)])[o]; out = []
+        for lo_, hi_, k in ((-1, .22, 1.30), (.22, .55, .80), (.55, 2, .30)): b = np.repeat((hid >= lo_) & (hid < hi_), 2); out.append(dict(v=V.reshape(-1, 3).astype('f4'), n=N.reshape(-1, 3).astype('f4'), uv=U.reshape(-1, 2).astype('f4'), f=F[b].astype('i4'), tex=np.dstack([sheets[1][..., :3] * k, sheets[1][..., 3:]]).astype('f4'), leaf=True))
+    for P, w in tw: t.limb(P, w, bark_, 5 if fine else 3, .3)
     return out + [i[0] for i in t.items], C, A
 
 
@@ -1091,7 +1115,12 @@ def palm_bark(n=512):
     r = np.random.default_rng(6); y, x = np.mgrid[:n, :n]; f = .5 * soft(r, n, 26, 5) + .5 * soft(r, n, 2, 9); wave = 3 * np.sin(x / n * 2 * np.pi * 2) + 2 * np.sin(x / n * 2 * np.pi * 5 + 1); ring = np.exp(-(((y + wave) % 64 - 32) / 4.2) ** 2); pale = np.clip(soft(r, n, 16, 12) * 1.8 - .7, 0, 1)[..., None]; b = np.array([.225, .208, .178]) * (1 + .26 * f)[..., None]; b = b * (1 - pale * .45) + np.array([.34, .335, .295]) * pale * .45; return b * (1 - .35 * ring)[..., None], np.clip(.80 + .12 * f - .45 * ring, 0, 1)
 
 
-PAINTED = {'olive': olive_bark, 'palm': palm_bark, 'beech': beech_bark, 'birch': birch_bark, 'cherry': cherry_bark, 'spruce': spruce_bark}
+def cypress_skin():
+    """What stands behind the tufts of an old cypress: more of them. BARK/cypress.webp, drawn by thatch.py from a sheet of this very tool."""
+    return lin(np.asarray(Image.open(f'{BARK}/cypress.webp').convert('RGB'), 'f4') / 255), np.ones((512, 512), 'f4')
+
+
+PAINTED = {'cypress': cypress_skin, 'olive': olive_bark, 'palm': palm_bark, 'beech': beech_bark, 'birch': birch_bark, 'cherry': cherry_bark, 'spruce': spruce_bark}
 
 abele = dict(split=(4, .54), thin=.25, shoot=birch_shoot, leaves=abele_leaves, bark='spruce', wood=(.115, .104, .086), twig=(.085, .068, .048), tile=1.3, size=1.02, sprays=4600, tilt=(.30, .75), light=.44, even=(.90, .92), crook=.050, way=.24, rise=66, firm=.60, flare=.34, belly=.40, skirt=-.55, square=2.2, taper=.34, ragged=.24, bough=1.25, clumps=7, clump=.70, twigs=6.5, holes=.14, weep=-.30, limbs=11000, base=5000)
 oak = dict(split=(4, .54), thin=.25, shoot=oak_shoot, leaves=oak_leaves, bark='tree_bark_03', wood=(.047, .039, .031), twig=(.075, .060, .048), tile=1.0, size=.82, sprays=5200, fray=1, limbs=13000, base=5000, tilt=(.45, .75), light=.54, even=(.80, .90), crook=.17, way=.42, rise=22, firm=.22, flare=.62, belly=.36, skirt=-.72, square=2.7, taper=0, ragged=.13, bough=2.1, clumps=10, clump=.80, twigs=8.5, holes=.12)
@@ -1178,6 +1207,9 @@ SPECIES = {
     # Lombardy poplars along a road: every bough goes up beside the stem and ends below the tip, so the crown is a flame with lesser flames at its sides.
     'poplar3': dict(poplar, height=15.5, width=5.0, bole=1.9, low=2.0, lead=.985, trunk=.14, boughs=40, lean=(.12, -.1), seed=541, turn=.50, tiers='flame', point=.22, taper=.26, gap=.44, ragged=.62, clump=.34, twigs=4.2, holes=.20, flat=1.5, weep=-2.2, outward=.10, rise=66, crook=.045, sprays=1900, limbs=6000),
     'poplar4': dict(poplar, height=14.5, width=5.2, bole=2.8, low=3.2, lead=.97, trunk=.13, boughs=34, lean=(-.2, .15), seed=547, turn=.55, tiers='flame', point=.20, taper=.22, gap=.46, ragged=.66, clump=.38, twigs=4.0, holes=.26, flat=1.5, weep=-2.2, outward=.12, rise=62, crook=.05, sprays=1700, limbs=5000),
+    # Young limes of an avenue, clipped to a cone when they were planted and left to grow since: broad below, one leader, twigs standing out of the sides.
+    'lime0': dict(poplar, height=11.2, width=5.6, bole=1.9, low=1.7, lead=.985, trunk=.12, boughs=86, lean=(.15, -.10), seed=601, turn=.50, tiers='flame', point=.26, taper=.74, gap=.44, ragged=.46, clump=.40, twigs=5.0, holes=.05, flat=1.35, weep=-1.0, outward=.36, rise=48, crook=.05, sprays=3300, limbs=7000, size=.86, sheet='poplar'),
+    'lime1': dict(poplar, height=10.2, width=5.8, bole=2.2, low=2.0, lead=.97, trunk=.11, boughs=74, lean=(-.20, .16), seed=607, turn=.55, tiers='flame', point=.34, taper=.60, gap=.48, ragged=.54, clump=.44, twigs=5.0, holes=.09, flat=1.35, weep=-1.0, outward=.40, rise=44, crook=.06, sprays=3000, limbs=7000, size=.86, sheet='poplar'),
     'birch1': dict(birch, height=15.5, width=7.6, bole=2.8, low=2.2, lead=.95, trunk=.15, boughs=26, heart=3, lean=(.5, -.2), seed=97, turn=.62),
     'birch2': dict(birch, height=12.0, width=6.4, bole=1.9, low=1.6, lead=.94, trunk=.11, boughs=20, heart=2, lean=(-.4, .3), seed=101, turn=.44),
     # The parks of Rome. Old stone pines have thrown off every bough but the top ones: a bare stem of twelve metres and more, seldom
@@ -1189,12 +1221,12 @@ SPECIES = {
     'roman3': dict(pinea, shoot=pom_shoot, leaves=brush_leaves, calm=.45, height=13.2, width=7.4, bole=5.0, low=8.9, lead=0.44, trunk=.24, lean=(-.6, -.5), seed=331, boughs=62, bough=1.02, size=.44, rise=46, ragged=.28, holes=.05, pads=(9600, .92, .18), thin=1.000, tufts=(3400, .80, .22, .25), clumps=4, umbrella=(0.84, 0.8, 0.05, 0.06), way=0.58, fill=.42),
     'roman4': dict(pinea, shoot=pom_shoot, leaves=brush_leaves, calm=.45, height=14.4, width=8.8, bole=5.8, low=10.4, lead=0.46, trunk=.27, lean=(1.3, .7), seed=419, crook=.10, boughs=84, bough=1.06, size=.44, rise=44, ragged=.30, holes=.05, umbrella=(0.76, 0.82, 0.05, 0.06), pads=(11000, .86, .14), thin=1.000, tufts=(4600, .80, .22, .25), clumps=4, way=0.6, fill=.42),
     'roman5': dict(pinea, shoot=pom_shoot, leaves=brush_leaves, calm=.45, height=18.2, width=9.8, bole=7.6, low=13.9, lead=0.5, trunk=.28, lean=(-1.2, .6), seed=431, crook=.07, boughs=92, bough=1.08, size=.44, rise=56, way=0.6, firm=.66, ragged=.24, umbrella=(0.72, 0.8, 0.04, 0.05), pads=(11500, .78, .10), thin=0.944, tufts=(5400, .80, .22, .25), clumps=4, holes=.05, fill=.42),
-    'cypress4': dict(cypress, sheet='cupressus', leaves=cupressus_leaves, even=(1.75, 1.75), shoot=cord_shoot, wood=(.062, .050, .040), point=.20, gap=.27, taper=.86, height=19.5, width=6.2, bole=1.6, low=1.2, lead=.975, trunk=.25, boughs=130, lean=(.3, -.2), seed=337, ragged=.30, size=.235, clump=.24, limbs=2600, base=2000, over=(2.6, 'beech', (.0170, .0195, .0085)), spire=.66, thin=0.24, plumes=(2100, 26, 0.85, 0.22, 0.3, 0.02), line=[(0, .45), (.05, .74), (.13, .98), (.22, 1), (.33, .90), (.48, .80), (.62, .76), (.75, .68), (.86, .61), (.94, .50), (.985, .36), (1, .16)], skirt_=2.0, hull=(.70, .17, 1.9, .20), fill=0.24),
+    'cypress4': dict(cypress, sheet='tufts', leaves=cupressus_leaves, even=(1.75, 1.75), shoot=bunch_shoot, wood=(.062, .050, .040), point=.20, gap=.27, taper=.86, height=19.5, width=6.2, bole=1.6, low=1.2, lead=.955, trunk=.25, boughs=130, lean=(.3, -.2), seed=337, ragged=.30, size=0.52, clump=.24, limbs=2600, base=2000, over=(2.6, 'cypress', (.030, .034, .015)), spire=.66, plumes=(2100, 26, 0.85, 0.22, 0.3, 0.02), line=[(0, .22), (.05, .55), (.12, .88), (.22, 1), (.38, .92), (.52, .80), (.66, .63), (.78, .50), (.88, .42), (.95, .35), (.985, .25), (1, .08)], skirt_=2.0, bunches=(3300, .52, .36, .03, 1.), hull=(.70, .17, 1.9, .20), fill=0.24),
     # No spires either: on photographs 100, 868 and 1740 of the Rome list they swell a man's height above the foot, stand as columns from there and end blunt.
     # The two broad old ones at the ends of the lawn have opened with age: one looks in between their boughs.
-    'cypress7': dict(cypress, sheet='cupressus', leaves=cupressus_leaves, even=(1.75, 1.75), shoot=cord_shoot, wood=(.062, .050, .040), point=.20, gap=0.3, taper=.86, height=27.0, width=10.2, bole=1.2, low=0.7, lead=.975, trunk=0.42, boughs=190, lean=(.3, -.2), seed=337, ragged=.36, size=.25, clump=0.24, limbs=4200, base=3000, over=(1.4, 'beech', (.0170, .0195, .0085)), spire=.60, thin=0.125, plumes=(4300, 26, 0.88, 0.27, 0.36, 0.035), line=[(0, .60), (.06, .88), (.16, 1), (.34, .97), (.50, .88), (.66, .76), (.80, .62), (.91, .46), (.98, .28), (1, .10)], skirt_=1.0, hull=(.80, .20, 1.9, .20), fill=0.24),
-    'cypress5': dict(cypress, sheet='cupressus', leaves=cupressus_leaves, even=(1.75, 1.75), shoot=cord_shoot, wood=(.062, .050, .040), point=.12, gap=.28, taper=.62, height=17.5, width=2.4, bole=.5, low=.3, lead=.985, trunk=.16, boughs=90, lean=(.15, .1), seed=347, size=.21, ragged=.21, limbs=2000, over=(.75, 'beech', (.0170, .0195, .0085)), spire=.42, thin=0.5, plumes=(1000, 15, .70, .12, .13, .012), skirt_=.4, hull=(.62, .30, 3.0, .12), fill=0.24),
-    'cypress6': dict(cypress, sheet='cupressus', leaves=cupressus_leaves, even=(1.75, 1.75), shoot=cord_shoot, wood=(.062, .050, .040), point=.15, gap=.28, taper=.80, height=16.5, width=5.4, bole=1.4, low=1.3, lead=.98, trunk=.22, boughs=120, lean=(-.2, .1), seed=349, ragged=.36, size=.235, clump=.20, limbs=3000, over=(3.0, 'beech', (.0170, .0195, .0085)), spire=.70, thin=0.26, plumes=(1900, 26, 0.85, 0.23, 0.36, 0.03), line=[(0, .50), (.05, .80), (.14, 1), (.30, .98), (.46, .93), (.60, .84), (.72, .66), (.84, .50), (.93, .40), (.98, .26), (1, .10)], skirt_=2.2, hull=(.66, .20, 2.5, .20), fill=0.24),
+    'cypress7': dict(cypress, sheet='tufts', leaves=cupressus_leaves, even=(1.75, 1.75), shoot=bunch_shoot, wood=(.062, .050, .040), point=.20, gap=0.3, taper=.86, height=27.0, width=10.2, bole=1.2, low=0.7, lead=.955, trunk=0.42, boughs=190, lean=(.3, -.2), seed=337, ragged=.36, size=0.62, clump=0.24, limbs=4200, base=3000, over=(1.4, 'cypress', (.030, .034, .015)), spire=.60, plumes=(4300, 26, 0.88, 0.27, 0.36, 0.035), line=[(0, .35), (.06, .72), (.16, 1), (.30, .95), (.45, .83), (.60, .68), (.75, .50), (.88, .33), (.96, .20), (1, .05)], skirt_=1.0, bunches=(6400, .62, .80, .04, 1.9), hull=(.80, .20, 1.9, .20), fill=0.24),
+    'cypress5': dict(cypress, sheet='tufts', leaves=cupressus_leaves, even=(1.75, 1.75), shoot=bunch_shoot, wood=(.062, .050, .040), point=.12, gap=.28, taper=.62, height=17.5, width=2.4, bole=.5, low=.3, lead=.955, trunk=.16, boughs=90, lean=(.15, .1), seed=347, size=0.4, ragged=.21, limbs=2000, over=(.75, 'cypress', (.030, .034, .015)), spire=.42, plumes=(1000, 15, .70, .12, .13, .012), skirt_=.4, bunches=(1500, .40, .15, .03, .8), hull=(.62, .30, 3.0, .12), fill=0.24),
+    'cypress6': dict(cypress, sheet='tufts', leaves=cupressus_leaves, even=(1.75, 1.75), shoot=bunch_shoot, wood=(.062, .050, .040), point=.15, gap=.28, taper=.80, height=16.5, width=5.4, bole=1.4, low=1.3, lead=.955, trunk=.22, boughs=120, lean=(-.2, .1), seed=349, ragged=.36, size=0.5, clump=.20, limbs=3000, over=(3.0, 'cypress', (.030, .034, .015)), spire=.70, plumes=(1900, 26, 0.85, 0.23, 0.36, 0.03), line=[(0, .18), (.05, .48), (.12, .82), (.22, 1), (.36, .95), (.50, .84), (.62, .67), (.74, .51), (.85, .39), (.93, .31), (.98, .20), (1, .06)], skirt_=2.2, bunches=(2800, .50, .32, .03, 1.), hull=(.66, .20, 2.5, .20), fill=0.24),
     # Markopoulo: the row behind the judges' house gets no water. Narrow spikes that go up and out one above the other, sky between them,
     # a bare foot. The second one has two leaders, the third is hardly more than a pole with tufts.
     'cypress8': dict(cypress, height=10.4, width=4.0, bole=.7, low=.4, lead=.985, trunk=.060, boughs=64, lean=(.25, -.15), seed=917, **dict(starved, sprays=3300, miss=.04)),
@@ -1251,6 +1283,7 @@ class Art:
             sheets, shapes = atlas(pool, r)
             for s in shoots: self.add(s, sheets, shapes, twig)
         self.stages = len(self.fine) // VARIANTS
+        self.crisp = 'bunches' in g
         for shoot, pool, *_ in g.get('guests', ()): self.add(shoot(np.random.default_rng(140)), *atlas(pool(), r), twig)
 
     def add(self, s, sheets, shapes, twig): a, C, A = dressed(s, sheets, shapes, twig, True); self.fine.append(a); self.far.append(dressed(s, sheets, shapes, twig, False)[0]); self.C.append(C); self.A.append(A)
@@ -1261,6 +1294,11 @@ class Art:
         for i, parts in enumerate(self.fine):
             zb = np.full((n, n), -1e9); q = np.zeros((n, n, 8), 'f4')
             for p in parts: v = p['v']; draw(np.stack([(v[:, 0] + .5) * n, (1 - (v[:, 1] + STEM)) * n, v[:, 2]], 1).astype('f8'), p['n'], p['uv'], p['f'], p['tex'], np.ones(3), float(p['leaf']), zb, q)
+            if self.crisp:                                                        # a tuft: what stands in front of a leaf, a twig or a plume away, takes light from it
+                from scipy.ndimage import gaussian_filter
+                z = np.maximum(zb, -.25).astype('f4'); sky = np.ones_like(z)
+                for s_, w_ in ((.017, 7.), (.055, 5.2), (.15, 3.2)): sky *= np.clip(1.08 - w_ * np.clip(gaussian_filter(z, s_ * n, mode='nearest') - z, 0, None), .10, 1.08)
+                own = q[..., 3] > 0; sky = sky ** 2.1 * (.55 + .62 * np.clip(q[..., 4:7] @ np.array([0, .64, .77]), 0, 1)); q[..., :3] *= np.minimum(2.2, sky / np.mean(sky[own]))[..., None]
             a = q[..., 3:4]; deep = np.where(a[..., 0] > 0, np.clip(zb / .5 + .5, 0, 1), 0)[..., None]; full = np.concatenate([q[..., :3], q[..., 4:7], deep], 2) * a; full, a = down(full), down(a); im = spread(full / np.maximum(a, 1e-6), a); y, x = i // 4 * CELL, i % 4 * CELL; out[y:y + CELL, x:x + CELL] = np.concatenate([im, a], 2)
         return out
 
@@ -1283,7 +1321,7 @@ def through(cloud, extinction):
 
 def shade(g, tree):
     """Nobody sees into an old cypress. Behind its leaves stands a dark body in place of all the dead wood in there."""
-    mid, prof = column(g, tree); lo = g['skirt_'] * 1.12 if 'plumes' in g else g['low'] * (1.1 if 'spire' in g else .5); u = np.linspace(.035, .965, 22); y = lo + (g['height'] - lo) * u; return mid(y) + np.stack([0 * y, y, 0 * y], 1), np.maximum(.03, g['width'] / 2 * prof(u) * (1 - .62 * g['ragged']) - g['hull'][3] - .10 * g['size'])
+    mid, prof = column(g, tree); lo = g['skirt_'] * 1.12 if 'plumes' in g else g['low'] * (1.1 if 'spire' in g else .5); u = np.linspace(.035, .965, 22); y = lo + (g['height'] - lo) * u; return mid(y) + np.stack([0 * y, y, 0 * y], 1), np.maximum(.03, g['width'] / 2 * prof(u) * (.93 - .36 * g['ragged']) - .55 * g['bunches'][2] - .06 if 'bunches' in g else g['width'] / 2 * prof(u) * (1 - .62 * g['ragged']) - g['hull'][3] - .10 * g['size'])
 
 
 def dress(g, tree, art):
@@ -1319,6 +1357,7 @@ def dress(g, tree, art):
     if 'tufts' in g: at, axis, Z, R, size, tile, tone, out = tufted(g, tree, art, r)
     elif 'pads' in g: at, axis, Z, R, size, tile, tone, out = padded(g, tree, art, r)
     if 'plumes' in g: at, axis, Z, R, size, tile, tone, out = plumed(g, tree, art, r)
+    if 'bunches' in g: at, axis, Z, R, size, tile, tone, out = bunched(g, tree, art, r)
     if 'guests' in g: at, axis, Z, R, size, tile, tone, out = visit(g, tree, art, r, (at, axis, Z, R, size, tile, tone, out))
     if 'split' in g: at, axis, Z, R, size, tile, tone, out = parted(g, r, (at, axis, Z, R, size, tile, tone, out))
     return at, axis, Z, R, size, tile, tone, out
@@ -1385,6 +1424,26 @@ def plumed(g, tree, art, r):
     rise = np.clip(v * 1.15, 0, 1); rise = rise * rise * (3 - 2 * rise); tone = (.27 + 1.24 * rise * (.45 + .55 * front)) * own[i] * np.where(gone[i], .35, 1) * np.exp(r.normal(size=n) * .16); turned = np.clip(.06 + .66 * rise * (.6 + .4 * front) + .12 * (own[i] - 1) + r.normal(size=n) * .10, 0, .999)
     tile = (turned * art.stages).astype(int) * VARIANTS + r.integers(VARIANTS, size=n); size = g['size'] * r.uniform(.72, 1.16, n) * np.clip(R_[i] / .6, .6, 1) * (1.06 - .30 * v)
     return at, axis, Z, np.stack([np.cross(axis, Z), axis, Z], 2), size, tile, np.clip(tone, .10, 2.1)[:, None] * (1 + r.normal(size=(n, 3)) * .03), unit(e[i] + [0, .35, 0])
+
+
+def bunched(g, tree, art, r):
+    """The skin of an old cypress as it is from ten steps: tufts, each a whole fan of plumes on two sheets that cross. They swell out of the
+    tree in bosses of a metre, light on top, and between them one looks into the dark.
+    `bunches`: how many, how large in metres, how far the bosses stand out, how many of the tufts are missing, how wide a boss is.
+    One in four lies deeper than its neighbours, in their shade: that is the dark one sees everywhere between them."""
+    many, big_, boss, miss, wave = g['bunches']; W, H, lo = g['width'] / 2, g['height'], g['skirt_']; mid, prof = column(g, tree); seed = g['seed'] % 97
+    t = np.linspace(0, 1, 400); s = np.cumsum(prof(t) + .03); y = lo + (H - lo) * np.interp((np.arange(many) + r.random(many)) / many, (s - s[0]) / (s[-1] - s[0]), t); a = np.arange(many) * 2.39996 + r.normal(size=many) * .5; e = np.stack([np.cos(a), 0 * a, np.sin(a)], 1)
+    y[-14:] = H + r.uniform(-.30, .16, 14) * min(1, big_ / .5)                      # the leader ends inside a tuft and not as a bare stick
+    ring = np.stack([e[:, 0] * W, y, e[:, 2] * W], 1); u = np.clip((y - lo) / (H - lo), 0, 1); big = lumps(ring * [.34, .20, .34], seed) - .5; lump = lambda p: lumps(p * [1.15 / wave, .80 / wave, 1.15 / wave] + 9, seed + 1); m0 = lump(ring); mids = m0 - .5; small = lumps(ring * [2.6, 1.9, 2.6] + 30, seed + 3) - .5
+    R_ = W * prof(u) * (1 + .55 * g['ragged'] * 1.3 * big) + boss * (1.5 * mids + .55 * small) * np.clip(W * prof(u), .3, 1); d = .12; slope = (lump(ring + [0, d, 0]) - m0) / d * boss * 1.5                    # a boss is light above and dark below
+    gone = r.random(many) < miss; back = r.random(many) < .27; deep = r.random(many) ** 2 * .06 + gone * .34 + back * r.uniform(.12, .30, many) * big_ / .5; own = np.exp(r.normal(size=many) * .08) * np.clip(1 + .70 * mids + .40 * small + .25 * big - .5 * slope, .45, 1.5)
+    size = big_ * r.uniform(.72, 1.30, many) * np.clip(R_ / 1.0, .55, 1); up = unit(np.array([0, 1., 0]) * (1 - .15 * r.random(many))[:, None] + e * np.clip(.42 - .55 * slope + r.normal(size=many) * .22, -.1, 1.1)[:, None] + r.normal(size=(many, 3)) * .20)
+    b = mid(y) + np.stack([0 * y, y, 0 * y], 1) + e * np.maximum(.02, R_ - deep - size * .22)[:, None] - up * (size * .42)[:, None]
+    # Two sheets for each: one looks out, one stands across it, so that the outline of the tree is tufted too.
+    i = np.concatenate([np.arange(many), np.arange(many)]); turn = np.concatenate([r.normal(size=many) * .42, np.sign(r.random(many) - .5) * r.uniform(1.05, 1.75, many)]); side = unit(np.cross(up, e)); face = np.cross(side, up); Z = side[i] * np.sin(turn)[:, None] + face[i] * (np.cos(turn) * np.sign((face * e).sum(1))[i])[:, None]; n = len(i)
+    axis = unit(up[i] + r.normal(size=(n, 3)) * .10); Z = unit(Z + np.array([0, .22, 0]) + r.normal(size=(n, 3)) * .12); Z = unit(Z - axis * (Z * axis).sum(1, keepdims=True)); size = size[i] * np.where(np.arange(n) < many, 1, .92); at = b[i] + axis * 0
+    turned = np.clip(.36 + .50 * mids[i] + .20 * small[i] + .16 * (own[i] - 1) + r.normal(size=n) * .07, 0, .749) + .25 * (r.random(n) < .006); tile = (turned * art.stages).astype(int) * VARIANTS + r.integers(VARIANTS, size=n); tone = own[i] * np.where(gone[i] | back[i], .36, 1.08) * np.exp(r.normal(size=n) * .08)
+    return at, axis, Z, np.stack([np.cross(axis, Z), axis, Z], 2), size, tile, np.clip(tone, .16, 1.9)[:, None] * (1 + r.normal(size=(n, 3)) * .03), unit(e[i] + [0, .35, 0])
 
 
 def padded(g, tree, art, r):
