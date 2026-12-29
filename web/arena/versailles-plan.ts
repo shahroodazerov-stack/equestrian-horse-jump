@@ -116,20 +116,20 @@ export const gone=(x:number,z:number)=>z<-553&&abs(x-5)<152
 export function avenue(){
  const r=rand(1668),list:(Omit<Plant,'y'>&{up?:number,on?:number})[]=[],names=['oak1+','oak2+','maple1+','oak1+']
  const tree=(x:number,z:number,h:number,sunk:number,w:number,tint=.58+.50*r())=>{
-  const g=climb(z),[X,Y,Z,k]=seen(x,g-sunk,z),p={kind:'olive' as const,name:names[Math.floor(4*r())],x:X,z:Z,h:h*k,w:h*w*k,yaw:6.283*r(),tint,away:1/k,dye:[1.10,.84,.52] as const}
+  const g=climb(z),[X,Y,Z,k]=seen(x,g-sunk,z),p={kind:'olive' as const,name:names[Math.floor(4*r())],x:X,z:Z,h:h*k,w:h*w*k,yaw:6.283*r(),tint,away:1/k,dye:[.86,.76,.50] as const}
   list.push({...p,on:Y})}
  const row=(l:readonly number[],step:number,h:number,sunk:number,w=.46)=>{for(let q=2;q<l.length;q+=2){const a=l[q-2],b=l[q-1],e=l[q]-a,f=l[q+1]-b,n=hypot(e,f);for(let s=step*r();s<n;s+=step*(.9+.2*r()))if(r()>.025)tree(a+e*s/n+.8*(r()-.5),b+f*s/n+.8*(r()-.5),h*(.94+.12*r()),sunk,w*(.92+.16*r()))}}
  const fill=(x0:number,z0:number,x1:number,z1:number,n:number,h:number)=>{for(let q=0;q<n;q++)tree(x0+(x1-x0)*r(),z0+(z1-z0)*(q+r())/n,h*(.86+.28*r()),1.5,.46+.12*r(),.62+.26*r())}
  for(const s of [-1,1]){const m=(...l:number[])=>l.map((v,q)=>q%2?v:s<0?v:10.6-v)
   // Before the arms cross.
-  row(m(-49.8,-651,-48.7,-1099),4.4,21,3.2,.27);row(m(-61.7,-664,-60.2,-1088),6.2,26,3,.36);row(m(-132.4,-586.7,-99.6,-587.2,-61.5,-651),4.4,21,3.2,.27);row(m(-143.3,-598.6,-106.4,-600,-71,-663),6.8,26,3)
+  row(m(-51.3,-651,-50.2,-1099),6.4,21,3.2,.44);row(m(-62.7,-664,-61.2,-1088),7.4,25,3,.46);row(m(-132.4,-588.2,-99.6,-588.7,-63,-651),6.4,21,3.2,.44);row(m(-143.3,-598.6,-106.4,-600,-71,-663),6.8,26,3)
   const f=(a:number,b:number,c:number,d:number,n:number,h:number)=>fill(s<0?a:10.6-a,b,s<0?c:10.6-c,d,n,h)
-  f(-76,-672,-145,-752,26,32);f(-68,-770,-102,-1085,44,33);row(m(-76,-1099,-76.4,-1131,-103,-1158),7,20,3)
+  f(-76,-672,-145,-752,26,29);f(-68,-770,-102,-1085,44,26.5);row(m(-76,-1099,-76.4,-1131,-103,-1158),7,20,3)
   // Behind them, as far as the last basin.
-  row(m(-102,-1283,-75.7,-1309,-76.3,-1341,-47.7,-1342,-44.3,-1777),4.8,21,3.2,.28);row(m(-58.5,-1356,-57.1,-1760),7,26,3);f(-66,-1360,-104,-1770,40,34)
-  f(-72,-1800,-128,-2040,34,31);f(-40,-2045,-105,-2125,16,24)
+  row(m(-102,-1283,-75.7,-1309,-76.3,-1341,-49.2,-1342,-45.8,-1777),6.6,21,3.2,.44);row(m(-58.5,-1356,-57.1,-1760),7,26,3);f(-66,-1360,-104,-1770,40,26.5)
+  f(-72,-1800,-128,-2040,34,24);f(-40,-2045,-105,-2125,16,24)
   // The green carpet between its groves, and the woods below the terrace.
-  row(m(-20.5,-2131,-19.5,-2465),9,19,1);f(-28,-2135,-120,-2460,50,20);f(-120,-2300,-300,-2560,40,27);f(-38,-2470,-190,-2650,26,17)
+  row(m(-20.5,-2131,-19.5,-2465),9,19,1);f(-28,-2135,-120,-2460,50,20);f(-120,-2300,-300,-2560,40,19);f(-38,-2470,-190,-2650,26,17)
  }
  return list
 }

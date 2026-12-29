@@ -25,16 +25,16 @@ const drift=(a:number,b:number)=>{const i=floor(a),j=floor(b),f=a-i,g=b-j,s=f*f*
 const pane=(c:CanvasRenderingContext2D,w:number,h:number)=>{
  const r=rand(311);c.fillStyle='#121314';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(112,126,138,.50)');g.addColorStop(.35,'rgba(80,88,94,.30)');g.addColorStop(1,'rgba(20,18,15,.2)');c.fillStyle=g;c.fillRect(0,0,w,h)
  const nx=6,ny=16;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const v=r();c.fillStyle=v<.5?`rgba(168,170,164,${.46*r()*r()})`:`rgba(10,9,8,${.32*r()})`;c.fillRect(i*w/nx,j*h/ny,w/nx,h/ny)}
- c.strokeStyle='#6a4d40';for(let i=0;i<=nx;i++){c.lineWidth=i%3?w*.022:w*.062;c.beginPath();c.moveTo(i*w/nx,0);c.lineTo(i*w/nx,h);c.stroke()}
- for(let j=0;j<=ny;j++){c.lineWidth=j===5||j===11?h*.020:h*.0062;c.beginPath();c.moveTo(0,j*h/ny);c.lineTo(w,j*h/ny);c.stroke()}
+ c.strokeStyle='#8a6552';for(let i=0;i<=nx;i++){c.lineWidth=i%3?w*.036:w*.078;c.beginPath();c.moveTo(i*w/nx,0);c.lineTo(i*w/nx,h);c.stroke()}
+ for(let j=0;j<=ny;j++){c.lineWidth=j===5||j===11?h*.026:h*.0100;c.beginPath();c.moveTo(0,j*h/ny);c.lineTo(w,j*h/ny);c.stroke()}
 }
 // The great door, painted in a red brown that has gone chalky: a wheel of iron in the field above it with foliage carved
 // round its foot, a carved rail, and two leaves with a trophy, a rosette and swags over a long plain panel. At its foot
 // the paint has come off in flakes.
 const door=(c:CanvasRenderingContext2D,w:number,h:number)=>{
- const r=rand(77),base='#b1806b';c.fillStyle=base;c.fillRect(0,0,w,h);for(let i=0;i<260;i++){c.fillStyle=`rgba(${r()<.55?'72,40,30':'222,178,156'},${.03+.08*r()})`;c.fillRect(w*r(),h*r(),1+2*r(),h*.04+h*.14*r())}
+ const r=rand(77),base='#a07060';c.fillStyle=base;c.fillRect(0,0,w,h);for(let i=0;i<260;i++){c.fillStyle=`rgba(${r()<.55?'72,40,30':'222,178,156'},${.03+.08*r()})`;c.fillRect(w*r(),h*r(),1+2*r(),h*.04+h*.14*r())}
  // Everything that is carved: its shade, its lit edge, and the wood itself.
- const cut=(p:(d:CanvasRenderingContext2D)=>void,o=1.3)=>{for(const [x,y,q] of [[o,o*1.3,'rgba(46,22,14,.85)'],[-o*.6,-o*.7,'rgba(240,206,186,.75)'],[0,0,'#b98a75']] as const){c.save();c.translate(x,y);c.fillStyle=q;c.beginPath();p(c);c.fill();c.restore()}}
+ const cut=(p:(d:CanvasRenderingContext2D)=>void,o=1.3)=>{for(const [x,y,q] of [[o,o*1.3,'rgba(46,22,14,.85)'],[-o*.6,-o*.7,'rgba(240,206,186,.75)'],[0,0,'#a97a68']] as const){c.save();c.translate(x,y);c.fillStyle=q;c.beginPath();p(c);c.fill();c.restore()}}
  const leaf=(d:CanvasRenderingContext2D,x:number,y:number,a:number,l:number,b=l*.36)=>{d.moveTo(x,y);d.ellipse(x+l*.5*cos(a),y+l*.5*sin(a),l*.5,b*.5,a,0,7)}
  const frame=(x:number,y:number,a:number,b:number)=>{for(const [d,q] of [[0,'rgba(58,28,20,.75)'],[1.6,'rgba(234,196,176,.55)'],[3.2,'rgba(58,28,20,.55)']] as const){c.strokeStyle=q;c.lineWidth=1.5;c.strokeRect(x+d,y+d,a-2*d,b-2*d)}}
  // The field over the leaves.
@@ -57,12 +57,12 @@ const door=(c:CanvasRenderingContext2D,w:number,h:number)=>{
  for(let i=0;i<170;i++){const y=1-.22*r()*r(),x=r();c.fillStyle=`rgba(236,214,200,${.35+.5*r()})`;c.fillRect(w*x,h*y,1+2.4*r()*r(),1+2.2*r())}c.fillStyle='rgba(60,36,26,.35)';c.fillRect(0,h*.975,w,h*.025)
 }
 export function ecuries(b:Body,print:Print,low:boolean,ground:number){
- const stone=paint('ashlar',0xd6bf9a) as M,trim=paint('ashlar',0xe3d1b2) as M,dim=paint('ashlar',0x8d7e6d) as M,old=paint('render',0x9c907c) as M,ashlar=paint('ashlar',0xe2cca8) as M,joint=paint('precast',0x54463a) as M,slate=paint('slate',0x66625c) as M,upper=paint('slate',0x1d1b19) as M,high=paint('slate',0x625e57) as M,flat=paint('zinc',0x83827e),lead=paint('zinc',0x5d5c58),edgeLead=paint('zinc',0x646c70),pale=paint('zinc',0x7f8280),ridgeLead=paint('zinc',0x86817f),cap=paint('zinc',0x77756f),timber=paint('timber',0x4a3029),glass=paint('glass',0x23292c),frame=paint('timber',0xd8cdb4)
+ const stone=paint('ashlar',0xd6bf9a) as M,trim=paint('ashlar',0xe3d1b2) as M,dim=paint('ashlar',0x7b6d5e) as M,old=paint('render',0x9c907c) as M,ashlar=paint('ashlar',0xe2cca8) as M,joint=paint('precast',0x3b2f25) as M,slate=paint('slate',0x66625c) as M,upper=paint('slate',0x1d1b19) as M,high=paint('slate',0x625e57) as M,flat=paint('zinc',0x83827e),lead=paint('zinc',0x5d5c58),edgeLead=paint('zinc',0x706d67),pale=paint('zinc',0x7f8280),ridgeLead=paint('zinc',0x89847c),cap=paint('zinc',0x77756f),timber=paint('timber',0x4a3029),glass=paint('glass',0x23292c),frame=paint('timber',0xd8cdb4)
  const f=new Face(b,front.x,ground,front.z,front.yaw),window_=print.face('stable window',128,300,pane),r=rand(1719)
  // Three hundred years of rain: dark under every ledge, grey where the wall has been washed, warm where it was mended.
  const tone=(u:number,v:number):P3=>{const s=drift(u*.23+9,v*.35),q=drift(u*1.7,v*.22+4),under=max(0,1-abs(v-13.6)/1.6),foot=max(0,1-(v-.6)/2.6),k=.95+.30*(s-.12)-.66*under*(.30+1.1*q*q)-.36*foot*(.3+1.0*q),wash=max(0,q-.45)*1.1,k_=max(.58,k);return [k_*(1-.05*wash),k_*(.985+.02*s),k_*(.93+.07*s+.10*wash)]}
  // The slates: long pale runs under the lead, moss where it stays damp, and blue where a storm took the old ones.
- const wet=(p:P3):P3=>{const [x,y,z]=p,s=drift(x*.55+z*.55,y*.10+3),q=drift(x*.13+z*.17+7,y*.21),e=mark(x*2.3+z,y*3.1),k=.80+.26*s+.16*q+.08*(e-.5);return [k*(1.02-.05*q),k,k*(1.03-.10*s)]}
+ const wet=(p:P3):P3=>{const [x,y,z]=p,s=drift(x*.55+z*.55,y*.10+3),q=drift(x*.13+z*.17+7,y*.21),e=mark(x*2.3+z,y*3.1),k=.60+.56*s+.26*q+.12*(e-.5);return [k*(1.02-.05*q),k,k*(1.03-.10*s)]}
  // One slope of the roof. The finish draws every slate, the faces only carry what the rain has done to them.
  const slope=(m:M,a:P3,c:P3,d:P3,e:P3)=>{const mix=(p:P3,q:P3,t:number):P3=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t],w=hypot(c[0]-a[0],c[1]-a[1],c[2]-a[2]),l=hypot(e[0]-a[0],e[1]-a[1],e[2]-a[2]),n=low?1:max(1,Math.round(w/2.4)),k=low?1:max(1,Math.round(l/1.7))
   for(let i=0;i<k;i++)for(let j=0;j<n;j++){const A=mix(a,e,i/k),B=mix(c,d,i/k),D=mix(a,e,(i+1)/k),C=mix(c,d,(i+1)/k),p=mix(A,B,(j+.5)/n);b.hue=wet(p);b.quad(m,mix(A,B,j/n),mix(A,B,(j+1)/n),mix(D,C,(j+1)/n),mix(D,C,j/n))}b.hue=undefined}
@@ -75,7 +75,7 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
   const V=SPRING,put=(m:M,l:[number,number][],o:number)=>{const turn=l.reduce((n,q,i)=>{const t=l[(i+1)%l.length];return n+q[0]*t[1]-t[0]*q[1]},0),p=turn<0?[...l].reverse():l;for(let i=2;i<p.length;i++)b.tri(m,g.at(p[0][0],p[0][1],o),g.at(p[i-1][0],p[i-1][1],o),g.at(p[i][0],p[i][1],o),g.way(1,0))}
   const block=(p:[number,number][],k=1)=>{const x=p.reduce((n,q)=>n+q[0],0)/p.length,y=p.reduce((n,q)=>n+q[1],0)/p.length,t=tone(x,y),q=k*(.93+.13*mark(x*3.1+u,y*7.7));b.hue=[t[0]*q,t[1]*q,t[2]*q*(.97+.05*mark(y,x))];put(ashlar,p,.06);b.hue=undefined}
   const edge=(t:number,q=0):[number,number]=>[u-(R+q)*cos(t),V+(RISE+q)*sin(t)],rim=(t:number):[number,number]=>{const c=-cos(t),n=sin(t),k=min(abs(c)<1e-4?99:W/2/abs(c),n<1e-4?99:(TOP-V)/n);return [u+c*k,V+n*k]}
-  const N=low?6:13,j2=low?0:.012,seam=low?0:.045
+  const N=low?6:13,j2=low?0:.012,seam=low?0:.055
   // The joints lie between the blocks and in one plane with them. A dark sheet behind them came through at this distance.
   if(!low){put(joint,[[u-W/2,3.2-seam],[u+W/2,3.2-seam],[u+W/2,3.2],[u-W/2,3.2]],.06);for(let i=0;i<=N;i++){const a=max(0,PI*i/N-j2),e=min(PI,PI*i/N+j2);put(joint,[edge(a),edge(e),rim(e),rim(a)],.06)}}
   if(low){block([[u-W/2,LOW],[u+W/2,LOW],[u+W/2,3.2],[u-W/2,3.2]]);for(const s of [-1,1])block([[u+s*W/2,3.2],[u+s*R,3.2],[u+s*R,V],[u+s*W/2,V]])}
@@ -121,7 +121,7 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
  }
  // Carving: a skin over the strokes of real/carving.ts.
  const chisel=(g:Face,list:Cut[],at:{u:number,v:number,o:number,s?:number,flip?:number,m?:T.Material})=>carved(b,g,at.m??old,list,{step:low?.30:.125,...at})
- const chimney=(g:Face,u:number,v:number,o:number,h:number,w=1.5)=>{b.hue=[1.02,1.0,.96];g.box(ashlar,u-w/2,u+w/2,v,v+h,o-.45,o+.45,'b');b.hue=undefined;g.box(trim,u-w/2-.12,u+w/2+.12,v+h-.5,v+h-.28,o-.57,o+.57);g.box(dim,u-w/2-.08,u+w/2+.08,v+h,v+h+.16,o-.53,o+.53,'b');if(!low&&mark(u,v)<.4)for(let i=0;i<2;i++){const [x,y,z]=g.at(u+(i-.5)*w*.36,v+h+.16,o);b.turn(paint('brick',0xa56a4a),x,z,[[.15,y],[.12,y+.5],[.15,y+.55]],6)}}
+ const chimney=(g:Face,u:number,v:number,o:number,h:number,w=1.5)=>{b.hue=[1.02,1.0,.96];g.box(ashlar,u-w/2,u+w/2,v,v+h,o-.45,o+.45,'b');b.hue=undefined;g.box(trim,u-w/2-.12,u+w/2+.12,v+h-.5,v+h-.28,o-.57,o+.57);g.box(dim,u-w/2-.08,u+w/2+.08,v+h,v+h+.16,o-.53,o+.53,'b');if(!low&&mark(u,v)<.75)for(let i=0;i<2;i++){const [x,y,z]=g.at(u+(i-.5)*w*.36,v+h+.16,o);b.turn(paint('brick',0xb9683f),x,z,[[.15,y],[.12,y+.5],[.15,y+.55]],6)}}
  const line=(m:T.Material,a:P3,c:P3,w:number)=>b.bar(m,a,c,w,w*.7,false)
  // ---- the two wings
  for(const [u0,u1,lean] of [[-72.7,-14.6,0],[15.3,74.1,1]] as const){
@@ -168,7 +168,7 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
   // A small vent of zinc between the slates, a triangle that stands up like a tent.
   const vent=(P:P3,U:P3,V:P3,out:(o:P3,k?:number)=>P3)=>{const l:P3=[P[0]-U[0]*.21,P[1]-U[1]*.21,P[2]-U[2]*.21],r_:P3=[P[0]+U[0]*.21,P[1]+U[1]*.21,P[2]+U[2]*.21],T_:P3=[P[0]+V[0]*.36,P[1]+V[1]*.36,P[2]+V[2]*.36];b.tri(pale,out(l,.22),out(r_,.22),out(T_,.03));b.tri(lead,out(l,.02),out(l,.22),out(T_,.03));b.tri(lead,out(r_,.22),out(r_,.02),out(T_,.03))}
   const unit=(p:P3,q:P3):P3=>{const l=hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])||1;return [(q[0]-p[0])/l,(q[1]-p[1])/l,(q[2]-p[2])/l]}
-  const steep:[number,number][]=[[13.7,CORNICE+.2],[12.9,18.5],[11.75,22.9],[11.45,24.35]]
+  const steep:[number,number][]=[[14.2,CORNICE+.2],[13.4,18.5],[12.2,22.9],[11.85,24.35]]
   for(let j=1;j<steep.length;j++)zone(high,steep[j-1][0],steep[j-1][1],steep[j][0],steep[j][1],(p,q,t,s,i)=>{
    if(low||i>2&&i<6)return
    // Cushions of lead over the corners, one on the other like the stones at the edge of a house.
@@ -179,8 +179,8 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
    const U=unit(p,q),V=unit(p,s),flat_=off(p,q,s,0),cols=i?2:7;for(let c=0;c<cols;c++)if(mark(c*5.1+j,i*3+1)<(i?.45:.72)&&!(i&&j===2)&&!(!i&&c>1&&c<5&&j<3))vent(mix(mix(p,q,.13+.74*(c+.5*(j%2))/cols),mix(s,t,.13+.74*(c+.5*(j%2))/cols),.35+.3*mark(c,j)),U,V,flat_)
   })
   // Under the edge a band of lead, a strip in the shade, and the roll of the gutter with its nosing.
-  zone(edgeLead,11.45,24.35,11.62,24.40);zone(edgeLead,11.62,24.40,11.60,24.68);zone(edgeLead,11.60,24.68,11.36,24.74);zone(high,11.36,24.74,11.28,25.18);zone(lead,11.28,25.18,11.95,25.30);zone(pale,11.95,25.30,12.12,25.52);zone(pale,12.12,25.52,12.02,25.78);zone(edgeLead,12.02,25.78,11.55,25.95)
-  const flats:[number,number][]=[[11.6,25.9],[7.9,28.0],[4.35,30.15]]
+  zone(edgeLead,11.85,24.35,12.02,24.40);zone(edgeLead,12.02,24.40,12.00,24.68);zone(edgeLead,12.00,24.68,11.76,24.74);zone(high,11.76,24.74,11.68,25.18);zone(lead,11.68,25.18,12.35,25.30);zone(pale,12.35,25.30,12.52,25.52);zone(pale,12.52,25.52,12.42,25.78);zone(edgeLead,12.42,25.78,11.95,25.95)
+  const flats:[number,number][]=[[12.0,25.9],[7.9,28.0],[4.35,30.15]]
   for(let j=1;j<flats.length;j++)zone(upper,flats[j-1][0],flats[j-1][1],flats[j][0],flats[j][1],(p,q,t,s,i)=>{
    const out=off(p,q,s,.10),W0=hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]),W1=hypot(t[0]-s[0],t[1]-s[1],t[2]-s[2]);
    // The hips lie under two rolls of lead, wide enough to walk on.
@@ -203,7 +203,7 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
     for(let k=0;k<6;k++){const t=.10+k*.15,h=30.1-(l*t)*.60,w=.40-.045*k;for(const [d,z] of [[0,.10],[-.24,.03],[.24,.03]] as const){const p=f.at(u+e*l*t-c*d*w*1.6,h+z+.06,o+c*l*t+e*d*w*1.6),n=f.at(u+e*l*(t+.12)-c*d*w*2.6,h-l*.12*.6+z*.4+.05,o+c*l*(t+.12)+e*d*w*2.6);b.pipe(k%2?ridgeLead:edgeLead,[p,n],w*.36,5,w*.10)}}}
    const g=new Face(b,...f.at(mid,0,O_+5.45),front.yaw);chisel(g,garland(1.1),{u:0,v:29.62,o:-.10,s:.78,m:edgeLead})}
   // Round windows of stone look out of the slates on the slanting sides, with a garland under each.
-  for(const i of [1,7]){const A=ring(13.4,1),[u,o]=A[i],[x,q]=A[(i+1)%8],g=new Face(b,...f.at((u+x)/2,0,(o+q)/2),front.yaw+(i===1?PI/4:-PI/4)),V=20.9,N=low?8:16;for(let j=0;j<N;j++){const a=2*PI*j/N,e=2*PI*(j+1)/N,P=(R:number,t:number,k:number)=>g.at(R*cos(t),V+R*1.42*sin(t),k-.62);b.quad(trim,P(1.05,a,.35),P(1.62,a,.35),P(1.62,e,.35),P(1.05,e,.35));b.quad(trim,P(1.62,a,.35),P(1.62,a,.0),P(1.62,e,.0),P(1.62,e,.35));b.quad(lead,P(1.60,a,.02),P(1.60,a,-1.8),P(1.60,e,-1.8),P(1.60,e,.02));b.quad(dim,P(1.05,e,.35),P(1.05,a,.35),P(1.05,a,.08),P(1.05,e,.08));if(!low){b.quad(timber,P(.50,a,.14),P(.58,a,.14),P(.58,e,.14),P(.50,e,.14));b.quad(timber,P(.96,a,.14),P(1.06,a,.14),P(1.06,e,.14),P(.96,e,.14));if(!(j%2)){const c=.035;b.quad(timber,P(.12,a-c*3,.13),P(1.05,a-c*.8,.13),P(1.05,a+c*.8,.13),P(.12,a+c*3,.13))}};b.tri(glass,g.at(0,V,.1-.62),P(1.05,a,.1),P(1.05,e,.1))}chisel(g,garland(1.25),{u:0,v:V+2.25,o:-.45,s:1.25});chisel(g,garland(.95),{u:0,v:V-2.7,o:-.28,s:.9});if(!low)for(const e of [-1,1])for(const [y,q] of [[1.1,.55],[.05,.62],[-1.0,.55]] as const)chisel(g,garland(.62),{u:e*(1.78-.18*abs(y)),v:V-.2+y,o:-.42,s:q})}
+  for(const i of [1,7]){const A=ring(13.85,1),[u,o]=A[i],[x,q]=A[(i+1)%8],g=new Face(b,...f.at((u+x)/2,0,(o+q)/2),front.yaw+(i===1?PI/4:-PI/4)),V=20.9,N=low?8:16;for(let j=0;j<N;j++){const a=2*PI*j/N,e=2*PI*(j+1)/N,P=(R:number,t:number,k:number)=>g.at(R*cos(t),V+R*1.42*sin(t),k-.62);b.quad(trim,P(1.05,a,.35),P(1.62,a,.35),P(1.62,e,.35),P(1.05,e,.35));b.quad(trim,P(1.62,a,.35),P(1.62,a,.0),P(1.62,e,.0),P(1.62,e,.35));b.quad(lead,P(1.60,a,.02),P(1.60,a,-1.8),P(1.60,e,-1.8),P(1.60,e,.02));b.quad(dim,P(1.05,e,.35),P(1.05,a,.35),P(1.05,a,.08),P(1.05,e,.08));if(!low){b.quad(timber,P(.50,a,.14),P(.58,a,.14),P(.58,e,.14),P(.50,e,.14));b.quad(timber,P(.96,a,.14),P(1.06,a,.14),P(1.06,e,.14),P(.96,e,.14));if(!(j%2)){const c=.035;b.quad(timber,P(.12,a-c*3,.13),P(1.05,a-c*.8,.13),P(1.05,a+c*.8,.13),P(.12,a+c*3,.13))}};b.tri(glass,g.at(0,V,.1-.62),P(1.05,a,.1),P(1.05,e,.1))}chisel(g,garland(1.25),{u:0,v:V+2.25,o:-.45,s:1.25});chisel(g,garland(.95),{u:0,v:V-2.7,o:-.28,s:.9});if(!low)for(const e of [-1,1])for(const [y,q] of [[1.1,.55],[.05,.62],[-1.0,.55]] as const)chisel(g,garland(.62),{u:e*(1.78-.18*abs(y)),v:V-.2+y,o:-.42,s:q})}
  }
  // The portal stands before the wall: a deep round arch on groups of pilasters, the door in it, and horses in the field above.
  {

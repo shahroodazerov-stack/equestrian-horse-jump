@@ -62,7 +62,7 @@ box(f,oak,0,4.05,6.3,12.6,.3,.3)
 // on its terrace above the long lawn and the clipped woods.
 export function chateau(root:T.Object3D,paint:Paint){
  // In the shade of the morning the front is the colour of a rose gone over, for between the pale columns the wall is built with brick-coloured mortar.
- const g=group(root),stone=0xc4a084,pale=0xdcc6ac,glass=0x5d5a5e,lead=0x7c8087
+ const g=group(root),stone=0xb0957a,pale=0xcab8a0,glass=0x5d5a5e,lead=0x7c8087
  const front=(x:number,z:number,w:number,bays:number)=>{
   box(g,stone,x,13,z-12,w,26,24);for(const [y,h,d] of [[8.7,.9,3.4],[20.5,1,3.8],[26.4,1.1,4.4],[28.5,.35,1.2]])box(g,pale,x,y,z+.4,w+.9,h,d)
   box(g,pale,x,27.6,z+.1,w,1.5,.3);box(g,lead,x,28.4,z-13,w-6,3.2,17)

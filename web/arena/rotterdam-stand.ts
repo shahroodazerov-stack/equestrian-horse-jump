@@ -6,6 +6,8 @@ import type {Cloths} from './rotterdam-cloth'
 import {stand} from './rotterdam-plan'
 import type {Stage} from './real/stage'
 import {Tiers,alu,black,galv} from './real/tiers'
+import {glazing,pane as room} from '../glazing'
+import {group} from '../mesh'
 import {paint} from './surfaces'
 
 const {PI,abs,asin,floor,hypot,max,min,round}=Math
@@ -41,10 +43,10 @@ export function grandstand(stage:Stage,cloth:Cloths){
   for(let i=0;i<(low?16:58);i++){const x=X0+1+(X1-X0-2)*r();if(abs(x)<5||aisles.some(q=>abs(q-x)<1))continue;t.person(x,F,z-.62-.2*r(),true)}
   for(let i=0;i<(low?7:17);i++){const x=X0+2.5+3.75*i*(low?2.3:1);if(x>X1-1||abs(x)<5)continue;b.slab(paint('fibre',0x2a2624),x,F+.73,z-.55,1.7,.05,.62,'');b.slab(dark,x,F+.36,z-.55,.08,.7,.08,'tb')}
   for(let i=0;i<(low?10:46);i++){const x=X0+1+(X1-X0-2)*r();if(abs(x)>5)t.person(x,F,z-1.5-2.3*r(),r()<.22)}}
- // One looks through some of the panes into the daylight on the other side of the building; the sand throws light up under the balcony.
- const through=()=>r()<.42?2.3+1.9*r():.8+.6*r()
+ // Behind the panes lie the rooms of the house, with the wood and the pale tents of the far side mirrored in them.
+ const rooms=group(t.root)
  // ---- the wall of the first floor: rooms of glass on the west, the open hall behind the box, white brick with slits of black glass on the east
- {const z=-12.6,pane=paint('glass',0x2b373d),top=U-.76,glaze=(p:number,q:number)=>{const n=max(1,round((q-p)/1.6));for(let i=0;i<n;i++){const u=p+(q-p)*i/n,v=p+(q-p)*(i+1)/n;tint(1.5*through());b.quad(pane,[u+.04,F+.12,z],[v-.04,F+.12,z],[v-.04,top-.1,z],[u+.04,top-.1,z],[1,0,0]);b.hue=undefined;b.slab(dark,u,(F+top)/2,z+.03,.09,top-F,.1,'tb')}b.slab(dark,(p+q)/2,F+2.55,z+.03,q-p,.07,.08,'lr',[1,0,0])}
+ {const z=-12.6,pane=paint('glass',0x2b373d),top=U-.76,glaze=(p:number,q:number)=>{const n=max(1,round((q-p)/1.6));for(let i=0;i<n;i++){const u=p+(q-p)*i/n,v=p+(q-p)*(i+1)/n;room(rooms,0x5d747c,(u+v)/2,(F+top)/2+.01,z-.03,v-u-.08,top-F-.22,.02);b.slab(dark,u,(F+top)/2,z+.03,.09,top-F,.1,'tb')}b.slab(dark,(p+q)/2,F+2.55,z+.03,q-p,.07,.08,'lr',[1,0,0])}
   const wall=(p:number,q:number)=>{tint(2.05+.09*r());b.quad(white,[p,F,z],[q,F,z],[q,top,z],[p,top,z],[1,0,0]);b.hue=undefined}
   for(const [p,q] of [[-37,-31.2],[-29.6,-24],[-22.6,-17],[-15.8,-10.8],[-9.6,-5.4]] as const)glaze(p,q);for(const [p,q] of [[-31.2,-29.6],[-24,-22.6],[-17,-15.8],[-10.8,-9.6],[-5.4,-3.3]] as const)wall(p,q);b.quad(paint('render',0x14181a),[-3.3,F,z-2.6],[3.3,F,z-2.6],[3.3,top,z-2.6],[-3.3,top,z-2.6]);for(const s of [-1,1])b.quad(white,...(s<0?[[-3.3,F,z],[-3.3,F,z-2.6],[-3.3,top,z-2.6],[-3.3,top,z]]:[[3.3,F,z-2.6],[3.3,F,z],[3.3,top,z],[3.3,top,z-2.6]]) as [P3,P3,P3,P3])
   b.slab(galv(),-1.4,(F+top)/2-.2,z-2.2,.12,3.4,.3,'');b.slab(galv(),1.2,(F+top)/2-.2,z-2.2,.12,3.4,.3,'')
@@ -60,8 +62,7 @@ export function grandstand(stage:Stage,cloth:Cloths){
  // One looks between the bars at those who sit up there. Only the first bay on the left has the name of the house on it.
  hang([-half+.6,U-.02,-8.64],[-half+7.0,U-.02,-8.64],1.0,'terrace',0)
  if(!low)for(let x=-half+1.4;x<half-1;x+=2.35)b.slab(paint('fibre',0xe9ecec),x,U-.77,-9.9+(floor(x)%2?1.2:-.5),.16,.05,.16,'t')
- {const z=-11.4,pane=paint('glass',0x37454c),day=paint('fibre',0xb4bebc),y1=U+3.5;for(let i=0;i<N;i++){const p=X(i)+.12,q=X(i+1)-.12,cut=[0,.265,.5,.735,1];for(let k=0;k<4;k++){const u=p+(q-p)*cut[k],v=p+(q-p)*cut[k+1],e=U+.9+1.1*r();if(r()<.62){// This room has windows on its other side: the wood below, and over it the white sky.
-     const g=1.15+.85*r();b.hue=[g*.16,g*.21,g*.14];b.quad(day,[u+.05,U+.06,z],[v-.05,U+.06,z],[v-.05,e,z],[u+.05,e,z],[1,0,0]);b.hue=[g*.78,g*.84,g*.88];b.quad(day,[u+.05,e,z],[v-.05,e,z],[v-.05,y1,z],[u+.05,y1,z],[1,0,0])}else{tint(1.6*through());b.quad(pane,[u+.05,U+.06,z],[v-.05,U+.06,z],[v-.05,y1,z],[u+.05,y1,z],[1,0,0])}b.hue=undefined;b.slab(dark,u,U+1.75,z+.04,k?.08:.2,3.5,.1,'tb')
+ {const z=-11.4,y1=U+3.5;for(let i=0;i<N;i++){const p=X(i)+.12,q=X(i+1)-.12,cut=[0,.265,.5,.735,1];for(let k=0;k<4;k++){const u=p+(q-p)*cut[k],v=p+(q-p)*cut[k+1];room(rooms,0x5d747c,(u+v)/2,(U+.06+y1)/2,z-.03,v-u-.1,y1-U-.06,.02);b.slab(dark,u,U+1.75,z+.04,k?.08:.2,3.5,.1,'tb')
      // Curtains hang behind the outer panes, drawn a little or not at all.
      if((k===0||k===3)&&r()<.7&&!low){const c=paint('canvas',0x8f8878),m=5;for(let j=0;j<m;j++){const w0=u+.1+(v-u-.2)*j/m*(.6+.3*r());tint(.55+.3*(j%2));b.quad(c,[w0,U+.1,z+.012],[w0+.20,U+.1,z+.012],[w0+.20,y1-.06,z+.012],[w0,y1-.06,z+.012],[0,1,0])}b.hue=undefined}}
    b.slab(dark,(p+q)/2,U+2.72,z+.04,q-p,.08,.09,'lr',[1,0,0]);b.slab(dark,(p+q)/2,y1+.03,z+.05,q-p,.12,.12,'lr',[1,0,0])
@@ -111,4 +112,5 @@ export function grandstand(stage:Stage,cloth:Cloths){
  void alu
  // Under the balcony it is always dusk, and under the roof the light comes in from the ring.
  t.end((x,y,z,nx,ny)=>{void x;void nx;if(z>-1.7)return y>R-.2?.62:1;const deep=max(0,min(1,(-z-1.7)/9.5));if(y>U-.9&&y<R+.2)return .80-.26*deep+(ny<-.5?-.04:0);if(y>=F-.3&&z<-8)return 1-.10*min(1,(-8-z)/4.5);return y>W-.1?.86-.22*deep:.9})
+ glazing(stage.sc,rooms,false,false,'Rooms of the stand',false,.10,{line:.17,far:[.15,.18,.115]});rooms.removeFromParent()
 }
