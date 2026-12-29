@@ -553,7 +553,7 @@ ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one
  buildings(root,near,region,axis,murk,lamps,'Near buildings')
  yield
  const town=buildings(root,rest,region,axis,murk,lamps,'Town');if(town)town.castShadow=town.receiveShadow=false
- buildings(root,own(d.far,true).concat(region.built??[]),region,axis,murk,lamps,'Skyline',2)
+ buildings(root,own(d.far,true).concat(region.built??[]),region,axis,murk,lamps,'Skyline',/* Trees stand between these houses, so they stand where they are and not drawn in. */region.uphill?r=>Math.min(1,1600/r):2)
  beyond(sc,root,d,region,axis,murk,lamps)
  // The hill over a harbour after sunset is made of lamps.
  if(night&&region.fronts)townLamps(root,lampRows([...stands,...own(d.far,true)],{from:95,every:low?46:28}))
@@ -599,6 +599,7 @@ ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one
   }
  }
  for(const p of region.plants??[])if(!low||p.kind!=='scrub')plan.push({...p,y:p.on??p.at??lie(p.x,p.z)+(p.up??0)-.12})
+ if(!low)for(const p of region.uphill?.(d.far)??[])plan.push({...p,y:p.at})
  if(d.marks?.some(m=>m.k==='rock'))theRock(root,sheet,low,night||evening,murk,plan,(x,z)=>lie(x,z))
  const stir=landmarks(root,region.mark?(d.marks??[]).flatMap(m=>region.mark!(m)??[]):d.marks??[],{sun:axis,murk},sheet,low,night||evening)
  if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half,region.quay),low,region.parasols,region.hut_??0)

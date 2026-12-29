@@ -21,3 +21,7 @@ Pictures: 149 (`real/cascais/sources.tsv`) and the aerial picture of the Direcao
 ## What is not as in the real place
 
 - Names are our own. The sea is about half a kilometre away behind houses and cannot be seen, so it is not in the picture.
+
+## Buildings (29 December)
+
+Five houses along the avenue and in the park (`streetHouses` in `web/arena/cascais.ts`) stand on the plans of the survey with the survey's heights; colour, shutters and windows are of the kind that stands along the avenue, not of each house.
