@@ -214,13 +214,13 @@ function shell(b:Body,low:boolean){
  wall([x1-2.6,-30],[x1-2.6,58],0,15);wall([x1-2.6,58],[border-6,60.6],0,15);wall([border-6,60.6],[border-8.4,66],0,17);wall([x1-2.6,-30],[border,-34],0,15);wall([border,-34],[border-3,z0],0,17)
  wall([border-3,z0],[x0,z0],0,16.5);wall([border-8.4,66],[23,z1],0,17.4);wall([23,z1],[-45,z1],0,17.4);wall([-45,z1],[x0,60],0,17);wall([x0,60],[x0,z0],0,16.5)
  // The pale wall over the opening, from the flags up to the roof.
- const pale=paint('canvas',0xd6d3cd),n=low?4:22;for(let i=0;i<n;i++){const a=-40+i*106/n,c=-40+(i+1)*106/n,q=1-.05*(i%3===1?1:0);b.hue=[q,q,q];b.leaf(pale,[border,under,a+.02],[border,under,c-.02],[border,deck,c-.02],[border,deck,a+.02]);b.hue=undefined}
+ const pale=paint('canvas',0xa09a96),n=low?4:22;for(let i=0;i<n;i++){const a=-40+i*106/n,c=-40+(i+1)*106/n,q=1-.05*(i%3===1?1:0);b.hue=[q,q,q];b.leaf(pale,[border,under,a+.02],[border,under,c-.02],[border,deck,c-.02],[border,deck,a+.02]);b.hue=undefined}
  b.slab(paint('steel',0x55524e),border-.06,under-.12,13,.5,.3,106)
 }
 // The roof of the hall: a deck of ribbed steel on long lattice girders, every one 9.6 m from the next, with purlins
 // on them, two great air ducts, and rows of white tubes that stay on during the show at half their light.
 function roof(b:Body,low:boolean){
- const rib=paint('sheet',0x8b8c8a),s=paint('steel',0x4a4d4e),dim=paint('steel',0x42464a),{x0,x1,z0,z1}=room,Z=z0-6
+ const rib=paint('sheet',0x5f605e),s=paint('steel',0x4a4d4e),dim=paint('steel',0x42464a),{x0,x1,z0,z1}=room,Z=z0-6
  b.leaf(rib,[x0-4,deck,Z],[x1,deck,Z],[x1,deck,z1+4],[x0-4,deck,z1+4],[0,0,1])
  if(!low){const n=150,w=(x1-x0+4)/n;for(let i=0;i<n;i++){const x=x0-4+i*w;b.quad(rib,[x,deck-.02,Z],[x,deck-.02,z1+4],[x+w*.32,deck-.15,z1+4],[x+w*.32,deck-.15,Z],[0,0,1]);b.quad(rib,[x+w*.32,deck-.15,Z],[x+w*.32,deck-.15,z1+4],[x+w*.68,deck-.15,z1+4],[x+w*.68,deck-.15,Z],[0,0,1])}}
  for(let z=-53;z<z1+2;z+=9.6){
@@ -230,7 +230,7 @@ function roof(b:Body,low:boolean){
  for(let x=x0+1.4;x<x1;x+=low?9.6:4.8)b.bar(dim,[x,deck-.28,Z],[x,deck-.28,z1+3],.12,.22,false)
  // Bracing in the plane of the lower chords, in every other bay.
  if(!low)for(let z=-53;z<z1-8;z+=19.2)for(let x=x0+2;x<border;x+=14.4)b.bar(dim,[x,chord+.1,z],[x+14.4,chord+.1,z+9.6],.07,.07,false)
- const tin=paint('zinc',0x959a90);for(const [x,r] of [[-14.5,.82],[-41,.72],[19,.70],[3.4,.46],[-28.5,.40]] as const){b.pipe(tin,[[x,19.5,Z],[x,19.5,z1+3]],r,low?8:14);if(!low)for(let z=-46;z<z1;z+=9.6){b.pipe(tin,[[x+.6,19.4,z],[x+2.4,19.2,z],[x+2.7,17.6,z]],.17,7);b.turn(tin,x+2.7,z,[[.17,17.65],[.44,17.42],[.44,17.38]],10)}}
+ const tin=paint('zinc',0x7e827a);for(const [x,r] of [[-14.5,.82],[-41,.72],[19,.70],[3.4,.46],[-28.5,.40]] as const){b.pipe(tin,[[x,19.5,Z],[x,19.5,z1+3]],r,low?8:14);if(!low)for(let z=-46;z<z1;z+=9.6){b.pipe(tin,[[x+.6,19.4,z],[x+2.4,19.2,z],[x+2.7,17.6,z]],.17,7);b.turn(tin,x+2.7,z,[[.17,17.65],[.44,17.42],[.44,17.38]],10)}}
 }
 // The rows of the show: black trusses along the hall with a white bell every few metres, and the red ones for the
 // public between them. What one sees and what gives light, both.

@@ -6,6 +6,7 @@
 //   peaks(k,{x,z,yaw,long:35,wide:9,eave:2.6,rise:2.6,n:5})
 import * as T from 'three'
 import {pane} from '../../glazing'
+import {roofOver} from '../../people/roofs'
 import {Face,membrane} from '../joinery'
 import {lot} from '../lived'
 import {clear,words} from '../parts'
@@ -44,6 +45,7 @@ const crease=(i:number,s:number,t:number,k:number)=>{const a=lot([i,t>0?1:2,5],6
 export function pavilion(k:Works,p:Tent){
  const {b,low}=k,y=(p.ground??0)+(p.floor??0),f=new Face(b,p.x,y,p.z,p.yaw),L=p.long/2,W=p.wide/2,n=max(1,round(p.long/(p.bay??5))),w=p.long/n,h=profile(p),C=cloth(p.roof),A=alloy(),over=p.over??.12,E=p.eave
  const sides=p.sides??['white','white','white','white'],arch=p.shape==='arch'
+ if(p.under??true)roofOver(k.stage.sc,p.x,p.z,p.yaw,L+over,W+over,y+E)
  // The roof. Between two frames the cloth lies a hand lower, and every frame shows as a seam.
  const F=low?0:p.folds??0,sag=low?0:.05*(1+.5*F),nu=low?n:n*(F?22:4),skin=(from:number,to:number,rows:number)=>{
   const lie=(u:number,t:number,lift:number):P3=>{const q=u*n,i=Math.floor(min(q,n-1e-6)),s=q-i,d=sag*sin(PI*s)**.8*(1-t**4)+(F?crease(i,s,t,F):0);return f.at(-L-over+(2*L+2*over)*u,E+h(min(1,abs(t)))-(abs(t)>1?(abs(t)-1)*p.rise*(arch?1.6:1):0)-d+lift,W*t)},P=(u:number,v:number)=>lie(u,from+(to-from)*v,0)
@@ -119,14 +121,22 @@ export function pavilion(k:Works,p:Tent){
  for(const [s,g] of [[1,right],[-1,left]] as const){
   const kind=p.gable?.[s>0?0:1]??'white',N=arch?(low?10:20):2,hp=(q:number)=>E+h(abs(q))-.02
   g.box(white(),-W,W,E-.14,E+.0,-.08,.02,'lr')
-  if(kind!=='open')for(let j=0;j<N;j++){const q0=-1+2*j/N,q1=-1+2*(j+1)/N,M=kind==='glass'?paint('glass',0x4f5f66):C;for(const [d,e] of [[-.01,1],[-.04,-1]]){const Q:[P3,P3,P3,P3]=[g.at(W*q0,E,d),g.at(W*q1,E,d),g.at(W*q1,hp(q1),d),g.at(W*q0,hp(q0),d)];if(e>0)b.quad(M,...Q,g.way(0,1));else b.quad(M===C?within():M,Q[1],Q[0],Q[3],Q[2],g.way(0,1))}}
+  // Cloth in a gable is held by the posts behind it: between two of them it hangs a little in or out, each bay in its own way, it is lapped at
+  // every post and once between, and its foot has a hem. A white end without any of that is a sheet of paper.
+  const sewn=kind==='white'&&!low;if(sewn){
+   const bay=(u:number)=>min(across-1e-6,max(0,u*across)),lie=(u:number,v:number,lift=0):P3=>{const q=-1+2*u,i=Math.floor(bay(u)),c=bay(u)-i,H=max(.02,hp(q)-E),a=.11*(lot([i,s,round(p.x)],3)-.38),r=.010*sin(u*across*19+i)*(1-v)**3*min(1,H/.8);return g.at(W*q,E+H*v,-.01+lift+min(1,H/1.4)*(a*sin(PI*c)**.7*(4*v*(1-v))**.6+r))}
+   const dim=(k:number)=>cloth(new T.Color(p.roof??0xf3f3ef).multiplyScalar(k).getHex()),lap=(u:number,wide:number,k:number)=>membrane(b,dim(k),(a,v)=>lie(u+(a-.5)*wide/(2*W),.01+.98*v,.007),1,6)
+   membrane(b,C,(u,v)=>lie(u,v),across*8,6);for(let i=0;i<across;i++){if(i)lap(i/across,.10,.74);lap((i+.5+.06*(lot([i,s,4],2)-.5))/across,.06,.84)}
+   for(let i=0;i<across;i++)membrane(b,dim(.80),(u,v)=>{const q=(i+.01+.98*u)/across;return lie(q,min(.9,.09/max(.1,hp(-1+2*q)-E))*v,.008)},6,1)
+  }
+  if(kind!=='open')for(let j=0;j<N;j++){const q0=-1+2*j/N,q1=-1+2*(j+1)/N,M=kind==='glass'?paint('glass',0x4f5f66):C;for(const [d,e] of [[-.01,1],[-.04,-1]]){if(sewn&&e>0)continue;const Q:[P3,P3,P3,P3]=[g.at(W*q0,E,d),g.at(W*q1,E,d),g.at(W*q1,hp(q1),d),g.at(W*q0,hp(q0),d)];if(e>0)b.quad(M,...Q,g.way(0,1));else b.quad(M===C?within():M,Q[1],Q[0],Q[3],Q[2],g.way(0,1))}}
   for(let j=1;j<across;j++){const q=-1+2*j/across;g.box(A,W*q-.05,W*q+.05,0,E+h(abs(q))-.12,-.2,-.06,'b')}
   // The edge of the cloth over the end.
   for(let j=0;j<(arch?N:2);j++){const c=arch?N:2,q0=-1+2*j/c,q1=-1+2*(j+1)/c;b.bar(white(),g.at(W*q0*edge,hp(q0)-.02-(abs(q0)===1?over*p.rise/W:0),over),g.at(W*q1*edge,hp(q1)-.02-(abs(q1)===1?over*p.rise/W:0),over),.05,.09,false)}
  }
  for(const q of p.sign??[]){
   const g=q.end>0?right:left,px=min(1024,round(q.wide*90)),py=round(px*q.h/q.wide),pic=k.cloth.face('tent'+q.text+q.face,px,py,q.draw??words(q.text,'#efefeb',q.ink,q.face,.7)),v=E+p.rise*(q.up??(arch?.34:.30))
-  k.cloth.quad(g.at(-q.wide/2,v-q.h/2,.012),g.at(q.wide/2,v-q.h/2,.012),g.at(q.wide/2,v+q.h/2,.012),g.at(-q.wide/2,v+q.h/2,.012),pic)
+  /* before the belly of the sewn cloth */const o=!low&&(p.gable?.[q.end>0?0:1]??'white')==='white'?.085:.012;k.cloth.quad(g.at(-q.wide/2,v-q.h/2,o),g.at(q.wide/2,v-q.h/2,o),g.at(q.wide/2,v+q.h/2,o),g.at(-q.wide/2,v+q.h/2,o),pic)
  }
  // The floor on its feet, with a skirt that hides them.
  if(p.floor){const S=paint('timber',p.skirt??0xe9e7df);f.box(S,-L-.06,L+.06,-p.floor,-.04,-W-.06,W+.06,'bt');f.box(paint('timber',p.deck??0x8d8a83),-L-.08,L+.08,-.05,0,-W-.08,W+.08,'b')}

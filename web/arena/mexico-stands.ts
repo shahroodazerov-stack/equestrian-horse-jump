@@ -3,6 +3,7 @@
 // other side the stands of the polo field with their roofs of red sheet, which are there all year.
 // The measures come from photographs of 2023 to 2026 and from the air.
 import * as T from 'three'
+import {roofOver} from '../people/roofs'
 import {flag} from '../flags'
 import type {P3} from './body'
 import {Face,membrane} from './joinery'
@@ -100,6 +101,7 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
  const [sd,sh]=p.shade??[0,0],own=(i:number)=>p.cloth[i]==='n'?blue:grey[floor(3*lot(i,p.x,2))]
  // The height of the cloth over the depth: a quarter of an egg up to the ridge and a long fall behind it.
  const R=(d:number)=>d<p.crest?p.eave+(p.ridge-p.eave)*(1-(1-d/p.crest)**2.15):p.ridge-(p.ridge-p.back)*((d-p.crest)/(p.deep-p.crest))**1.22
+ {const [x,,z]=f.at(0,0,-p.deep/2);roofOver(k.stage.sc,x,z,p.yaw,L,p.deep/2,p.eave)}
  const D=(v:number)=>v<.55?p.crest*(v/.55)**1.5:p.crest+(p.deep-p.crest)*(v-.55)/.45
  // Between two frames the hem is cut in a bow, and the cloth is drawn in a little.
  const P=(drop:number)=>(u:number,v:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6)),d=D(v),bow=4*e*(1-e);return f.at(-L+u*long,R(d)-drop+(low?0:(sd?.07:.30)*bow*max(0,1-d/1.5)-.07*sin(PI*e)*min(1,d/2)),-d)}
@@ -147,7 +149,7 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
 // The stand of the field: benches of concrete behind a low wall, black posts, a roof of corrugated sheet that was red once,
 // hipped at both ends, the flags of the nations hung under its edge and a white globe on every post. Looks to +x.
 export function redRoof(k:Works,p:{x:number,z0:number,z1:number,flags:readonly string[],full?:number,seed:number}){
- const {b,low}=k,long=p.z1-p.z0,mid=(p.z0+p.z1)/2,f=new Face(b,p.x,0,mid,PI/2),L=long/2,C=paint('render',0xdfe3dc),K=paint('steel',0x222528),n=round(long/3.6),w=long/n,S=[0x7e3527,0x733125,0x853f30].map(c=>paint('fibre',c)),rows=9,first=.95,up=.40,back=.84
+ const {b,low}=k,long=p.z1-p.z0,mid=(p.z0+p.z1)/2,f=new Face(b,p.x,0,mid,PI/2),L=long/2,C=paint('render',0xdfe3dc),K=paint('steel',0x222528),n=round(long/3.6),w=long/n,S=[0x7c4536,0x714032,0x854c3c].map(c=>paint('fibre',c)),rows=9,first=.95,up=.40,back=.84
  f.box(C,-L,L,0,1.02,-.16,0,'b');f.box(paint('concrete',0xb9b8b0),-L-.04,L+.04,1.02,1.1,-.2,.05,'');for(let i=0;i<=n;i+=2)f.box(C,-L+i*w-.16,-L+i*w+.16,0,1.24,-.2,.06,'b')
  bleacher(k,{x:p.x-1.25,z:mid,yaw:PI/2,long:long-1.2,rows,first,up,back,blocks:round(long/11),aisle:1.1,full:p.full??.9,rail:0x2b2e31,seat:(u:number,row:number)=>[0x9da19b,0x8f938e,0xa5a7a0,0x969a96][Math.floor(4*lot(round(u*3),row,p.seed))]})
  // The wall at the back is open under the roof, so the trees are seen through it.

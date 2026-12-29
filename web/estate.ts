@@ -115,7 +115,7 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=fals
  const gone=Math.hypot(q[0],q[1]),kin=style.kind%100,built=rich&&scale===1&&gone<560&&(depth[kin]!==undefined||kin===13),runs:{run:number[],L:number,deep:boolean}[]=[]
  for(let done=0;done<n;){
   const run=[(first+done)%n];while(run.length<n-done&&!bend((first+done+run.length)%n))run.push((first+done+run.length)%n)
-  const L=run.reduce((s,i)=>s+len[i],0),slim=kin!==13&&L<17&&top>L+1&&kin<12
+  const L=run.reduce((s,i)=>s+len[i],0),slim=kin!==13&&L<17&&top>L+1&&kin<12&&!(style.wrap&&L>8)
   runs.push({run,L,deep:built&&L>4.5&&!slim});done+=run.length
  }
  runs.forEach(({run,L,deep},m)=>{
@@ -374,7 +374,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
  const far_=scale!==1,own=region.distant,late=night===1.15
  // Light and air were measured on photographs taken by day. Under a low sun the same walls are half as light against the sky, and more air lies before the far ones.
  const dusk=!own?undefined:night===1?own.dusk&&[...own.dusk,far_?.45:.42]:late&&far_?'low':undefined,light=!own?1:late?own.low??1:night?1:far_?own.light:name==='Town'?own.near:1,air=far_&&own?.air||1
- const shades=Number(night)?Number(night)===1?region.gloaming:undefined:region.umbra,umbra=shades?`*(vKind.x>-.5||vKind.x<-2.5?vec3(${shades.map(v=>v.toFixed(3)).join()}):vec3(1.))`:''
+ const shades=Number(night)?Number(night)===1?region.gloaming:undefined:region.umbra,vec=(v:readonly number[])=>`vec3(${v.map(v=>v.toFixed(3)).join()})`,umbra=shades?`*(vKind.x>-.5||vKind.x<-2.5?${shades.length>3?`mix(${vec(shades.slice(3))},${vec(shades.slice(0,3))},smoothstep(170.,420.,length(vViewPosition)*spread))`:vec(shades)}:vec3(1.))`:''
  const mat=new T.MeshStandardMaterial({roughness:.9,metalness:0}),sheet=sheets,shutter=new T.Color(region.shutter??0x506458)
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{walls:{value:sheet[0]},wallsN:{value:sheet[1]},sunAt:{value:sun},night:{value:Number(night)},shutter:{value:shutter}})
@@ -516,7 +516,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
       // The wheels: two ruts, pressed flat, with the bars of the tyre across them.
       for(int i=0;i<3;i++){float at=i==0?31.5:i==1?36.2:43.4,o=shore-at-1.6*sin(q.y*.021+float(i)*2.)-.5*sin(q.y*.073+float(i)),e=abs(abs(o)-.82);float rut=smoothstep(.20,.12,e)*dry*smoothstep(95.,30.,d)*smoothstep(.25,.45,noise(vec2(q.y*.03+float(i)*9.,2.)));float bar=.5+.5*sin(q.y*34.+6.*abs(abs(o)-.82));col*=1.-rut*(.10+.16*bar*near_);slope_.y+=rut*near_*.22*cos(q.y*34.);slope_*=1.-.4*rut;}
 ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one torn line where the last high water ended, and wisps of it farther up.
-      {float line_=reach-3.4-2.1*noise(vec2(q.y*.061,3.))-.8*noise(vec2(q.y*.31,8.)),clot=noise(q*vec2(2.1,1.3))*.42+noise(q*5.3)*.34+noise(q*13.)*.24,lies=smoothstep(1.15,.15,abs(line_))*.36+.10*smoothstep(7.,1.,line_)*step(0.,line_);float heap_=clot+lies,weed=smoothstep(.70,.80,heap_),strand_=0.,fine_=smoothstep(30.,10.,d);
+      {float line_=reach-3.4-2.1*noise(vec2(q.y*.061,3.))-.8*noise(vec2(q.y*.31,8.)),clot=noise(q*vec2(2.1,1.3))*.42+noise(q*5.3)*.34+noise(q*13.)*.24,lies=smoothstep(1.15,.15,abs(line_))*.36+.10*smoothstep(7.,1.,line_)*step(0.,line_)-.10*smoothstep(3.,11.,abs(line_));float heap_=clot+lies,weed=smoothstep(.70,.80,heap_),strand_=0.,fine_=smoothstep(30.,10.,d);
        // Close by it is no blot but a tangle of dry stalks: the sand shows between them, the outer ones lie by themselves and are the colour of straw.
        if(fine_>.01&&heap_>.60){float a_=1.-abs(2.*noise(q*vec2(37.,29.)+2.6*noise(q*11.))-1.),b_=1.-abs(2.*noise(q.yx*vec2(58.,45.)+7.+2.*noise(q*17.))-1.);strand_=max(smoothstep(.70,.95,a_),smoothstep(.74,.96,b_));weed=mix(weed,clamp(strand_*smoothstep(.635,.73,heap_)+smoothstep(.78,.90,heap_+.16*(a_-.5)),0.,1.),fine_);slope_+=fine_*weed*.5*(vec2(a_,b_)-.5);}
        weed*=sand*step(.02,h.b);col=mix(col,mix(vec3(.060,.034,.014),vec3(.205,.122,.048),strand_*fine_*.75)*(.6+.9*noise(q*19.)),weed*.92);damp_*=1.-weed;}
@@ -524,7 +524,7 @@ ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one
      open_=mix(${low?'h.r':'1.'},${evening?'.30+.52*h.r':'h.r'},smoothstep(-9.,-1.,max(abs(q.x-shadeAt.w)-shadeAt.x,abs(q.y-shadeAt.z)-shadeAt.y)));float around=textureLod(shade,uv,4.5).g,near_=textureLod(shade,uv,2.5).g;cavity*=1.-.55*clamp(around*1.7,0.,1.)-.2*clamp(near_*1.5,0.,1.);${region.gloom===undefined?'':`{float dim_=mix(1.,${(region.gloom*.12).toFixed(3)},smoothstep(-6.,14.,max(abs(q.x-shadeAt.w)-shadeAt.x,abs(q.y-shadeAt.z)-shadeAt.y)));open_*=dim_;cavity*=mix(1.,dim_,.6);}`}
      {float tilt=1.-normalize(cross(dFdx(at3),dFdy(at3))).y;tilt=abs(tilt)>1.?2.-abs(tilt):abs(tilt);float wild_=smoothstep(.035,.10,tilt+.03*(big-.5))*${region.cliffs?'(1.-pave*step(tilt,.05))':'green'};
       float crown=noise(q*.16)*.5+noise(q*.37+5.)*.35+noise(q*.9)*.15;vec3 cloth=${region.crag?`vec3(${new T.Color(region.crag).toArray().map(v=>v.toFixed(4)).join(',')})*tone(15.,vec2(q.x+q.y,at3.y),m1)*(.6+.8*noise(vec2(at3.y*.35,q.x*.02)))`:'mix(vec3(.010,.022,.006),vec3(.052,.088,.022),smoothstep(.25,.8,crown))*(.7+.6*noise(q*.012))'};
-      ${region.cliffs?region.overgrown?cliffs.replace('fold+.16','.20*smoothstep('+region.overgrown.map(v=>v.toFixed(1)).join(',')+',q.y)+fold+.16'):cliffs:''}col=mix(col,cloth,wild_);}
+      ${region.cliffs?region.overgrown?cliffs.replace('fold+.16','.24*smoothstep('+region.overgrown.map(v=>v.toFixed(1)).join(',')+',q.y)+fold+.16')/* What is bare there is limestone, grey in the shade of the afternoon and not brown. */.replace('vec3(.30,.215,.13),.34*','vec3(.22,.215,.20),.34*').replace('mix(vec3(.150,.132,.078),vec3(.20,.178,.120)','mix(vec3(.098,.102,.090),vec3(.150,.152,.140)'):cliffs:''}col=mix(col,cloth,wild_);}
      diffuseColor.rgb=col;
     }`)
     .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(slope_.x,0.,-slope_.y));')
@@ -581,8 +581,8 @@ ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one
    if(fall<g.steep*(.8+.5*r())||fall>1.2||y<(g.over??2)||pave(x,z)>.3&&fall<.38&&!(g.rich&&r()<.4)||shore(x,z)>-4||!free(x,z)||taken.some(b=>within(b.p,x,z)))continue
    const k=r(),h=low_(x,z,y,k<.34?1.6+2.6*r():4.2+5.2*r()),bush=k<.34||h<3.6,spire=k>=.44&&k<.44+(g.spires??.06);if(h<1)continue
    // Holm oak and mastic that wind and shears keep low are crowns without a trunk: the tree stands in the ground up to its lowest leaves.
-   if(bush&&g.low){const H=1.9*h+1.2;plan.push({kind:'olive',name:g.low[Math.floor(r()*g.low.length)],x,y:y-H*.46,z,w:H*(.78+.30*r()),h:H,yaw:r()*6.283,tint:.52+r()*.42});continue}
-   plan.push({kind:bush?'scrub':k<.44?'pine':spire?'cypress':'olive',x,y:y-.4,z,w:h*(bush?1.1:k<.44?.8:spire?.24:.66+.3*r()),h:spire?h*1.3:h,yaw:r()*6.283,tint:.62+r()*.5})
+   if(bush&&g.low){const H=1.9*h+1.2;plan.push({kind:'olive',name:g.low[Math.floor(r()*g.low.length)],x,y:y-H*.46,z,w:H*(.78+.30*r()),h:H,yaw:r()*6.283,tint:.52+r()*.42,dye:g.dye});continue}
+   plan.push({kind:bush?'scrub':k<.44?'pine':spire?'cypress':'olive',x,y:y-.4,z,w:h*(bush?1.1:k<.44?.8:spire?.24:.66+.3*r()),h:spire?h*1.3:h,yaw:r()*6.283,tint:.62+r()*.5,dye:g.dye})
   }
  }
  for(const p of region.plants??[])if(!low||p.kind!=='scrub')plan.push({...p,y:p.on??p.at??lie(p.x,p.z)+(p.up??0)-.12})

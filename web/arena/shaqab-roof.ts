@@ -40,7 +40,7 @@ export function see(b:Body,m:T.Material,p:P3,q:P3,r:P3,s:P3,eye:P3,lay?:P3){
  n[0]*(eye[0]-p[0])+n[1]*(eye[1]-p[1])+n[2]*(eye[2]-p[2])>=0?b.quad(m,p,q,r,s,lay):b.quad(m,s,r,q,p,lay)
 }
 export function roof(b:Body,g:Glow,low:boolean){
- const white=paint('steel',0xdedbd1),panel=paint('steel',0xe8e3d6),joint=paint('render',0x1c1d20),skin=paint('zinc',0x8d9494),band=paint('steel',0xa3a6a6),dark=paint('render',0x0c0d10),lamps:Light[]=[]
+ const white=paint('steel',0xdedbd1),panel=paint('steel',0xd4d1c9),joint=paint('render',0x1c1d20),skin=paint('zinc',0x8d9494),band=paint('steel',0xa3a6a6),dark=paint('render',0x0c0d10),lamps:Light[]=[]
  const tube=(p:P3,q:P3,r:number,n=low?4:6)=>b.pipe(white,[p,q],r,n)
  // ---- The ceiling: smooth cream panels with open joints on all four sides (0588), dark behind. Between two girders runs a slot with
  // glass over it, black at night, small lamps along both its edges. Violet is only what the lamps behind the pillars throw on the panels.

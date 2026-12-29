@@ -17,7 +17,7 @@ const plain=-5,render=2,leaf=9
 const aloft=[-1000,-1000,-1000,-1000]
 const flat=(P:number[][],n:number[])=>{const [a,b,c]=P,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];return (u[1]*w[2]-u[2]*w[1])*n[0]+(u[2]*w[0]-u[0]*w[2])*n[1]+(u[0]*w[1]-u[1]*w[0])*n[2]<0?[...P].reverse():P}
 const face=(put:Put,P:number[][],n:number[],col:T.Color,layer=render,kind=plain)=>{const Q=flat(P,n);put(Q,n,abs(n[1])>.7?Q.map(p=>[p[0],p[2]]):Q.map(p=>[p[0]*abs(n[2])+p[2]*abs(n[0]),p[1]]),1,1,kind,layer,col,[])}
-const dyes=[[.030,.17,.50],[.80,.53,.05],[.70,.67,.60],[.62,.20,.05],[.04,.19,.11],[.46,.38,.26],[.60,.27,.27]] as const
+const dyes=[[.030,.17,.50],[.80,.53,.05],[.70,.67,.60],[.62,.20,.05],[.04,.19,.11],[.46,.38,.26],[.60,.27,.27],[.66,.65,.63],[.030,.17,.50]] as const
 const tone=(c:T.Color,k:number)=>c.clone().multiplyScalar(k)
 const green=(k:number)=>new T.Color(.040,.072,.022).multiplyScalar(k)
 
@@ -56,7 +56,7 @@ export function frontage(put:Put,f:Front){
   else pier(first?.15:end?L-.15:u,.3,pale,0,first?2:end?1:3)
  }
  // What stands at the edge of the floor, flat by flat.
- const kr=shut>2.5?.9:shut>1.5?.6:shut>.5?.1:own*.8,metal=new T.Color(.52,.52,.53),pane=new T.Color(.200,.225,.230),choice=awn>.5?awn:floor(lot(seed,7)*9),some=awn>.5?.27:.18
+ const kr=shut>2.5?.9:shut>1.5?.6:shut>.5?.1:own*.8,metal=new T.Color(.52,.52,.53),/* Panes of smoked glass with the room behind them: 86, 91, 105 for the front as a whole on 0183 of Monaco. */pane=new T.Color(.285,.300,.305),choice=awn>.5?awn:floor(lot(seed,7)*9),some=awn>7.5?.06:awn>.5?.27:.18
  for(let c=0;c<rows;c++)for(let k=floor(u0/w+.02);k<cols&&k*w<u1-.02;k++){
   const a=max(u0,k*w),b=min(u1,(k+1)*w),q=(i:number)=>lot(seed*31,c+1.5,k+2.5,i),v=c*s+edge,room=s-edge,head=(c+1)*s-(c===rows-1?.36:.03),mid=(a+b)/2,t=.93+.12*q(1)
   if(kin===front.frame){band(a+.15,b-.15,v,v+.86,-.16,tone(tint,t),f.layer);if(near)band(a+.15,b-.15,v+.86,v+.92,-.14,metal);continue}
