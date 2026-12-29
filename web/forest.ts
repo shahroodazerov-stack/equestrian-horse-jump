@@ -274,7 +274,7 @@ const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruc
 // where petals are white there is no telling.
 // The needles of an umbrella pine are themselves a little redder than green, its bark half as red again: what divides leaf and wood elsewhere
 // would take the shaded half of such a crown for wood and paint it in brown squares.
-const tawny=(name:string)=>/^(roman|stone|pine0)/.test(name),redness=(name:string)=>tawny(name)?'1.24,1.42':'.96,1.06'
+const tawny=(name:string)=>/^(roman|stone[23])/.test(name),redness=(name:string)=>tawny(name)?'1.24,1.42':'.96,1.06'
 const barked=(name:string)=>`float barkOf(vec3 b){float hi=max(b.r,max(b.g,b.b)),lo=min(b.r,min(b.g,b.b));return max(smoothstep(${redness(name)},b.r/max(b.g,.002))*(1.-smoothstep(.17,.23,b.r)),${petals(name)||name.startsWith('blossom')?'0.':'smoothstep(.44,.32,(hi-lo)/max(hi,.001))'});}\n`
 const known=new WeakMap<T.Object3D,((camera:T.Camera,limit:number,most:number)=>void)[]>()
 export function closeTrees(root:T.Object3D,camera:T.Camera,limit:number,most:number){
@@ -346,7 +346,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       vec2 half_=vec2(.5,1.);
       lit0=mix(${beam('vec2(seen.x*.5,1.-seen.y)')},${beam('vec2(seen.z*.5,1.-seen.w)')},share);
       lit1=mix(${beam('vec2(seen.x*.5+.5,1.-seen.y)')},${beam('vec2(seen.z*.5+.5,1.-seen.w)')},share);
-      lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;${name.startsWith('roman')?'lit0=mix(pow(lit0,vec3(.42))*.58,vec3(.38,.38,.44),.35);lit1.xy=mix(pow(lit1.xy,vec2(.42))*.58,vec2(.40),.35);':''}
+      lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;${name.startsWith('roman')?'lit0=mix(pow(lit0,vec3(.42))*.58,vec3(.38,.38,.44),.16);lit1.xy=mix(pow(lit1.xy,vec2(.42))*.58,vec2(.40),.16);':''}
       out_=normalize(vec3(lit0.x-lit0.y,.75*lit0.z+.02-.25*(lit0.x+lit0.y),lit1.x-lit1.y+.25));
       diffuseColor.rgb=mix(c0.rgb,c1.rgb,share);
       // A leaf in the sun beside a leaf in the shade is what the eye takes for a crown. The smaller copies and the packing
@@ -354,7 +354,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       float bark_=barkOf(diffuseColor.rgb);
       {const vec3 y_=vec3(.3,.6,.1);float round_=dot(mix(${wide('vec2(seen.x,1.-seen.y)')},${wide('vec2(seen.z,1.-seen.w)')},share),y_);
       vec2 texel=seen.xy*vec2(textureSize(wood,0))*.5;float grain=mix(rimOwn(texel,level),rimOwn(texel,level+1.),fract(level));
-      diffuseColor.rgb*=mix(clamp(pow(dot(diffuseColor.rgb,y_)/max(round_,.004),${dense(name)?'.40),.5,1.9)*(.80+.46*grain)':name.startsWith('roman')?'.62),.5,1.6)*(.86+.32*grain)':'1.5),.40,2.1)*(.74+.68*grain)'},1.,bark_);}
+      diffuseColor.rgb*=mix(clamp(pow(dot(diffuseColor.rgb,y_)/max(round_,.004),${dense(name)?'.40),.5,1.9)*(.80+.46*grain)':name.startsWith('roman')?'1.0),.36,2.1)*(.76+.52*grain)':'1.5),.40,2.1)*(.74+.68*grain)'},1.,bark_);}
       #ifdef DENSE
       // As in web/near-trees.ts: the plumes of an old cypress are of one dusty olive.
       diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(1.00,1.09,.62),.20);
@@ -362,9 +362,9 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       // Grey bark has almost as much blue as green, a leaf never has. Bark takes no dye, and it looks out sideways,
       // over the ground and into the wood, so that it counts less of the sky than a leaf in its place.
       float stem_=${dense(name)?'0.':twoTone(name)?'1.-smoothstep(1.9,2.8,diffuseColor.g/max(diffuseColor.b,.002))':`max(bark_,smoothstep(${tawny(name)?'1.24,1.42':'1.02,1.16'},diffuseColor.r/max(diffuseColor.g,.002)))`};
-      diffuseColor.rgb*=${twoTone(name)?'mix(dye,vec3(dot(dye,vec3(.3,.6,.1))),stem_)':name.startsWith('roman')?'mix(dye,vec3(.62,.60,.66)*dot(dye,vec3(.3,.6,.1)),stem_)':'dye'}*leaf*mix(.94+.11*stir.x/max(breath.z,.05),1.,stem_);diffuseColor.rgb=diffuseColor.rgb*mix(sap,vec3(1.),stem_)*mix(1.,bole,stem_)+canopy.w*leaf*(1.-stem_);
+      diffuseColor.rgb*=${twoTone(name)?'mix(dye,vec3(dot(dye,vec3(.3,.6,.1))),stem_)':name.startsWith('roman')?'mix(dye,vec3(1.),stem_)':'dye'}*leaf*mix(.94+.11*stir.x/max(breath.z,.05),1.,stem_);diffuseColor.rgb=diffuseColor.rgb*mix(sap,vec3(1.),stem_)*mix(1.,bole,stem_)+canopy.w*leaf*(1.-stem_);
       ${name.startsWith('maple3')?'// The white boughs of a sycamore lie in the shade of their own leaves; from far off they glimmer and do not shine.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.40,.385,.33),stem_);':''}
-      ${name.startsWith('roman')?'// The plates of an old umbrella pine are grey with a little red in them, not orange.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.44,.42,.45),stem_);':''}
+      ${name.startsWith('roman')?'// The plates of an old umbrella pine are grey with a little red in them, not orange.\n      diffuseColor.rgb*=mix(vec3(.62,.61,.50),vec3(.36,.50,.68),stem_);':''}
       ${name==='bush0'?'{float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.30,.26),smoothstep(.66,.34,(hi-lo)/max(hi,.001)));}':''}
       #if UMBRELLA
       // Mature needles are a deep, dusty green over grey-brown plates.
@@ -376,7 +376,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
     if(name.startsWith('roman'))shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',brushed('stem_','.71','-.34'))
    }
    Object.assign(mat,{defines:{...(dense(name)?{DENSE:1}:{}),...(spread(name)?{NEEDLES:spread(name)}:{}),THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
-   mat.customProgramCacheKey=()=>'crown12'+sides+tawny(name)+roof+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
+   mat.customProgramCacheKey=()=>'crown16'+sides+tawny(name)+roof+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);dissolve(m,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m);onlyWhere(m,s,g)
    if(!roof&&shade){
     m.castShadow=true

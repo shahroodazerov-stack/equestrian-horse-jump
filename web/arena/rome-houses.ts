@@ -9,7 +9,7 @@ import {at,houses} from './rome-ground'
 import {paint} from './surfaces'
 
 const {atan2,hypot,PI,round,sin,cos}=Math
-const blocks=()=>paint('blocks',0xd39c5e),deep=()=>paint('render',0xb5733c),travertine=()=>paint('stone',0xd8ccb2),band=()=>paint('render',0xe3d3b0),shutter=()=>paint('timber',0xa9aca6),glass=()=>paint('glass',0x28343a),clay=()=>[paint('fibre',0x8f6a52),paint('fibre',0xa07a60),paint('fibre',0x7b5d4b)],iron=()=>paint('steel',0x33383a),cream=()=>paint('render',0xead6b2),rose=()=>paint('render',0xc77f6a),pale=()=>paint('render',0xebe1cb),green=()=>paint('timber',0x2d4a3b)
+const blocks=()=>paint('blocks',0xd39c5e),deep=()=>paint('render',0xb5733c),travertine=()=>paint('stone',0xd8ccb2),band=()=>paint('render',0xe3d3b0),shutter=()=>paint('timber',0xa9aca6),glass=()=>paint('glass',0x28343a),clay=()=>[paint('fibre',0xa58a77),paint('fibre',0xb39a86),paint('fibre',0x92796a)],iron=()=>paint('steel',0x33383a),cream=()=>paint('render',0xead6b2),rose=()=>paint('render',0xc77f6a),pale=()=>paint('render',0xebe1cb),green=()=>paint('timber',0x2d4a3b)
 // A front from its left to its right corner as somebody in the ring sees it, both as (s, t).
 const front=(b:Body,l:[number,number],r:[number,number],y:number)=>{const [a,c]=at(...l),[d,e]=at(...r),w=hypot(d-a,e-c);return {f:new Face(b,(a+d)/2,y,(c+e)/2,atan2(-(e-c)/w,(d-a)/w)),w:w/2}}
 // Two leaves folded back, or drawn.

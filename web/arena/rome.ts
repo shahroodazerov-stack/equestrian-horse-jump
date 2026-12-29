@@ -45,7 +45,7 @@ function band(root:T.Object3D,rail:ReturnType<typeof walk>,from:number,to:number
  for(const i of [0,1]){g.save();g.translate(i*c.width/2,h);letter(g,s,c.width/2,h*.98,.5,.62);g.restore()}
  g.fillStyle='#e6ebe3';g.textAlign='center';g.textBaseline='middle';g.font=`600 ${h*.44}px "Barlow Condensed",Arial,sans-serif`;for(const i of [0,1,2])g.fillText('PIAZZA DI SIENA',(i+.5)*c.width/3,h*.52)
  // Panels of one metre, none of them quite as bright as its neighbour.
- const r=rand(12);for(let i=0;i<W;i++){g.fillStyle=`rgba(${r()<.5?'255,255,255':'0,0,0'},${.05*r()})`;g.fillRect(i*c.width/W,0,c.width/W,c.height);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(i*c.width/W,0,1.5,c.height)}
+ const r=rand(12);for(let i=0;i<W;i++){g.fillStyle=`rgba(${r()<.5?'255,255,255':'0,0,0'},${.05*r()})`;g.fillRect(i*c.width/W,0,c.width/W,c.height);g.fillStyle='rgba(0,0,0,.13)';g.fillRect(i*c.width/W,0,1.5,c.height)}
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8
  const p:number[]=[],uv:number[]=[],i:number[]=[],n=round((to-from)/1.2)
  for(let k=0;k<=n;k++){const s=from+(to-from)*k/n,[x,z]=rail.at(s,.02);p.push(x,.06,z,x,.96,z);uv.push(s/W,.004,s/W,.496);if(k){const a=2*k-2;i.push(a,a+2,a+3,a,a+3,a+1)}}
@@ -162,8 +162,8 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  }
  // Further up single bales, as somebody has turned them round to talk.
  for(let i=0;i<(low?6:19);i++){let s=from+6+(to-from-14)*r();const d=behind+13.4+7.5*r()*r();for(let k=0,n=1+floor(3*r());k<n;k++,s+=1.02+.35*r()){const e=d+.5*(r()-.5);if(lay(s,e,.7*(r()-.5),r()<.2))for(const o of [-.24,.23])if(r()<.72){const [x,z]=outer.at(s+o,e);person(x,rise(x,z),z,true,look(s,.8))}}}
- // At the top they stand three and four deep, thinner towards the road.
- for(let i=0,n=low?170:640;i<n;i++){const s=from+(to-from)*r(),d=behind+12.4+(r()<.66?3.2*r():3.2+13*r()*r()),[x,z]=outer.at(s,d);if(r()>banked(s)||!open_(s,d,x,z))continue;person(x,rise(x,z),z,false,look(s,r()<.85?.8:4))}
+ // At the top they stand three and four deep, thinner towards the road. Below the terrace of the guests nearly all of them sit, or nobody up there would see.
+ for(let i=0,n=low?170:640;i<n;i++){const s=from+(to-from)*r(),d=behind+12.4+(r()<.66?3.2*r():3.2+13*r()*r()),[x,z]=outer.at(s,d);if(r()>banked(s)||!open_(s,d,x,z))continue;const below=Math.abs(s-taken[2][0])<23&&d<behind+19.6&&r()<.80;person(x,rise(x,z)-(below?.30+.05*r():0),z,below,look(s,r()<.85?.8:4))}
  for(let i=0,n=low?14:46;i<n;i++){const s=from+8+(to-from-16)*r(),d=behind+17+13*r(),[x,z]=outer.at(s,d),y=rise(x,z);if(!open_(s,d,x,z))continue;for(let k=0,m=1+floor(3*r()),o=s-.4*m;k<m;k++,o+=.86+.2*r()){const e=d+.8*(r()-.5),yaw=look(s,1.1),[u,,v]=chair(o,e,yaw);person(u,rise(u,v),v,true,yaw);if(r()<.4)carried(o+.4,e+.3)}if(!low){const c=[0x9c3b34,0x3d5a7c,0xd9d2c0,0x56704a][floor(4*r())];b.slab(paint('canvas',c),x,y+.03,z,1.9,.03,1.5,'b')}}
  bales(stage,straw,rise);gear(stage,brought);packs(stage,bags,rise)
  // Ropes on wooden posts keep the ways up free.

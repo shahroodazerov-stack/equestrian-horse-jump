@@ -78,10 +78,12 @@ const fresh=[-67,96,5.5,14,-70,110,9,17,-95,94,6.4,15,-103,108,6.4,16,-88,112,6.
 const avenue=[-103,-108,9,-101,-96,10,-102,-84,9.6,-100.5,-78,8.6,-102,-72,10,-104,-65,10,-103,-46,10.4,-104,-32,11,-103.5,-20,11.5,-104,-8,11,-103,3,12,-104,14,11,-103,26,11.6,-104,38,11,-103,54,11.6,-106,79,12,-105,90,12,-106,101,12,-91,-59,9,-92,-71,10,-92,-101,11]
 const wall=(r:()=>number)=>{const p:number[]=[];for(let t=-112;t<118;t+=7.4)for(let k=0;k<2;k++){const s=-113-k*8-4*r(),T=t+5*(r()-.5);if(T>22&&T<48&&s<-114)continue;p.push(s,T,4.4+2*r(),13.5+4.5*r()+k*1.5)}return p}
 // Holm oaks are greyer and browner than an oak in the north. On the flat crowns of the pines the sun lies nearly white.
-const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={olive:[1.34,1.30,.90],cypress:[.90,1.02,.66],pine:[2.30,2.20,1.70]}
+const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={olive:[1.48,1.58,1.20],cypress:[1.20,1.28,.82],pine:[2.30,2.20,1.70]}
 // Seen from the road: old pines and cypresses that stand by themselves on the rise behind the wood and look over all of it.
 // [s, t, height, width], the taller half of them bare up to the crown.
 const above=[126,46,29,13,131,41,30,11,133,26,33,10.5,128,6.5,30,10,131,-13,30,10,133,-55,30,12,128,-66,29,14,126,-75,28,13],dark=[129,-32,30,5.4,131,-37.5,27,4.6,133,-42,32,5.2]
+// The wood of the villa closes behind the house of Raffaello and beside it: holm oaks nearly as high as the pines before them, [s, t, radius, height].
+const deep=[-66,-118,7,19,-52,-112,7.5,18.5,-45,-124,6.5,23.5,-38,-108,7,18,-27,-117,7.6,19.5,-20,-103,6.6,17,-15,-124,6.6,24.5,-8,-112,7.4,19,3,-124,7.6,20,12,-118,6.4,23,22,-126,7.6,20.5,33,-118,7,19,41,-128,6.6,24,52,-116,7.4,19.5,-70,-104,6.8,17.5]
 export function trees(){
  const list:(Omit<Plant,'y'>&{up?:number})[]=[],r=rand(1932),d=()=>0,put=(kind:Plant['kind'],name:string,s:number,t:number,h:number,w:number,tint:number,lean=0)=>{const [x,z]=at(s,t);list.push({kind,name,x,z,h,w:w/2,yaw:r()*6.283,tint,lean,up:0,dye:hue[kind]});return d}
  // The two broad ones on the side of the public stand before the wood and are nearly black against the light.
@@ -95,6 +97,7 @@ export function trees(){
  for(let i=0;i<above.length;i+=4)put('pine',i%8?'roman2':'roman0',above[i],above[i+1],above[i+2],above[i+3],.50+.3*r())
  for(let i=0;i<dark.length;i+=4)put('cypress',i%8?'cypress4':'cypress6',dark[i],dark[i+1],dark[i+2],dark[i+3],.72)
  for(let i=0;i<avenue.length;i+=3){put('olive',['maple1+','oak2+','maple2+'][(i/3)%3],avenue[i],avenue[i+1],avenue[i+2]*(.92+.34*r()),5+3.4*r(),.62+.46*r());list.at(-1)!.dye=[1.08,1.08,.88]}
+ for(let i=0;i<deep.length;i+=4){const pine=deep[i+3]>21;put(pine?'pine':'olive',pine?P[(i>>2)%4]:O[(i>>2)%3],deep[i],deep[i+1],deep[i+3],2*deep[i+2],pine?.50+.22*r():.36+.22*r())}
  return list
 }
 // ---------------------------------------------------------------- ground

@@ -123,12 +123,12 @@ export function sail(k:Kit,c:readonly [P3,P3,P3,P3],ground:(x:number,z:number)=>
 // white cloths, and over it a row of sails that hang from a tall mast in the middle of each and are tied down between them. Dark green
 // boards close it towards the trees. `left` is the end of it that has no house behind.
 export function marquee(k:Kit,f:Face,long:number,n:number,skirt:number,left:-1|1,ground:(x:number,z:number)=>number,sign?:(f:Face,u0:number,u1:number,v:number,h:number)=>void){
- const {b,low,r}=k,D=9.2,V=.45,L=long/2,w=long/n,S=paint('canvas',0xf6f3ea),mast=paint('steel',0xe9e8e4),rope=paint('steel',0xa9adad)
+ const {b,low,r}=k,D=9.2,V=.45,L=long/2,w=long/n,S=paint('canvas',0xeceae4),mast=paint('steel',0xe9e8e4),rope=paint('steel',0xa9adad)
  f.box(deck(),-L,L,V-.14,V,-D,.05,'b');f.box(paint('timber',0x4a2f22),-L,L,V-.34,V-.13,-.03,.07,'b');slats(f,-L,L,-skirt,V-.36,.0,low,0)
  const g=new T.Group();g.position.set(...f.at(0,V+.56,-.12));g.rotation.y=f.yaw;k.glass.add(g);pane(g,0xb9c8c6,0,0,0,long,.94,.012)
  for(let i=0,m=low?14:round(long/1.45);i<=m;i++){const u=-L+long*i/m;f.box(rope,u-.022,u+.022,V-.1,V+1.04,-.15,-.09,'k')}f.box(rope,-L,L,V+1.03,V+1.07,-.15,-.09)
  for(let i=0;i<n;i++){
-  const c=-L+(i+.5)*w,up=5.0+.5*r(),lo=2.55+.25*r(),lean=.5*(r()-.5),t=(u:number)=>Math.abs(2*u-1)
+  const c=-L+(i+.5)*w,up=4.1+.35*r(),lo=2.6+.25*r(),lean=.5*(r()-.5),t=(u:number)=>Math.abs(2*u-1)
   b.hue=[1-.04*r(),1-.04*r(),1-.05*r()]
   membrane(b,S,(u,v)=>{const q=t(u),h=lo+(up-lo)*(1-q)**1.32*(1-.34*sin(PI*v)),e=.9*sin(PI*q);return f.at(c+w*(u-.5)+lean*(1-q),V+h,1.7-e*.8-(D+2.6-1.6*e)*v)},low?8:18,low?3:7,true);b.hue=undefined
   for(const [z,a] of [[1.75,1],[-D-1.0,-1]] as const){
