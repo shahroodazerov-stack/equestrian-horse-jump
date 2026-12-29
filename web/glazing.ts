@@ -48,7 +48,7 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
     #if defined(TENT)
     // A tent of a show is one hall from end to end. Lamps on the floor wash the folds of the lining along the back, bulbs hang in
     // rows over the tables, and between those and the glass sit the guests, dark against the wall behind them.
-    vec3 d=vec3(dot(eye,along),eye.y,front),p=vec3(dot(place,along),place.y-tent.x,0.);
+    vec3 d=vec3(dot(eye,along),eye.y,front),p=vec3(dot(place,along),place.y-min(tent.x,place.y-pane.y-.05),0.);/* a hall that lies lower than the others has its floor where its own panes begin */
     float up=(tent.z-p.y)/max(d.y,1e-4),down=p.y/max(-d.y,1e-4),back=tent.y/d.z,t=min(back,min(up,down));vec3 q=p+d*t,cloth=vec3(.60,.585,.56),room;
     float bay=floor(q.x/2.7),u_=(fract(q.x/2.7)-.5)*2.7+.5*(h1(bay)-.5),wide_=.30+.30*max(q.y,0.),wash=exp(-u_*u_/(wide_*wide_))*exp(-max(q.y,0.)*.40)*(.55+.6*h1(bay+3.)),pleat=.80+.20*sin(q.x*31.+2.*sin(q.x*5.3));
     if(t==back){room=cloth*pleat*(warm*wash*.42+warm*.034);

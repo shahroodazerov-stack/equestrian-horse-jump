@@ -60,7 +60,7 @@ function coat(){
     vec3 c_=i_<.5?vec3(.86):i_<1.5?vec3(.74,.74,.715):i_<2.5?vec3(.22,.23,.24):vec3(.02);c_*=.90+.16*n_;c_=mix(c_,vec3(.36,.31,.24),.42*smoothstep(.42,.0,f_.y+.30*n_-.08));own_=vec4(c_,i_<.5?.5:1.);worn_.x=n_;diffuseColor.rgb=c_;}`)
    .replace('#include <color_fragment>','#include <color_fragment>\n if(own_.a>.9)diffuseColor.rgb=own_.rgb;')
    // The second picture: slope across and up, roughness, metal.
-   .replace('#include <roughnessmap_fragment>','if(own_.a>0.)worn_=vec2(.36+.22*worn_.x,0.);else worn_=texture2D(normalMap,vNormalMapUv).ba;float roughnessFactor=clamp(worn_.x,.09,1.);')
+   .replace('#include <roughnessmap_fragment>','if(own_.a>0.)worn_=vec2(.36+.22*worn_.x,0.);else worn_=texture2D(normalMap,vNormalMapUv).ba;float roughnessFactor=clamp(worn_.x,worn_.y<.3?.42:.09,1.);/* a garden chair is dull plastic: polished it showed the clouds like chrome */')
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=worn_.y;')
    .replace('#include <normal_fragment_maps>','if(own_.a<=0.){vec3 e_;e_.xy=texture2D(normalMap,vNormalMapUv).xy*2.-1.;e_.z=sqrt(max(.05,1.-dot(e_.xy,e_.xy)));normal=normalize(tbn*e_);}')
  }
