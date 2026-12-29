@@ -457,8 +457,9 @@ const trunks:Corner[]=[[-27.6,-38.2],[-21.8,-37.4],[-24.4,-32.2],[-28.2,-17.2],[
 const tree=(x:number,z:number,h:number,i:number,w=.62,name?:string):Plant=>({kind:'olive',x,y:0,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:.86+.16*abs(sin(i*4.1)),...(name??i%6?{name:name??['poplar0+','poplar2+','birch1+','poplar1+','maple2+'][i%5]}:{})})
 // Cottonwood leaves are paler than those of the poplars behind the stands, with grey backs that the wind turns up.
 const belt:[number,number,number]=[.66,.68,.72],side:[number,number,number]=[1.02,1.05,1.0]
-// Two kinds of picture stand for them, and one of them is painted half as light.
-const leafy=(p:Plant):Plant=>({...p,dye:p.name!.startsWith('poplar')?[2.15,2.20,1.80]:p.name!.startsWith('giant')?[1.80,1.64,1.95]:p.name!.startsWith('oak')?[1.30,1.42,1.34]:[1.12,1.22,1.16]})
+// Two kinds of picture stand for them, and one of them is painted half as light. In the photographs the crowns are the darkest green in the ring,
+// a median of 61 75 41 with leaves of 96 111 73 on it (0073, 0151 round the ring).
+const leafy=(p:Plant):Plant=>({...p,dye:p.name!.startsWith('poplar')?[2.35,2.20,2.35]:p.name!.startsWith('giant')?[1.80,1.64,1.95]:p.name!.startsWith('oak')?[1.30,1.42,1.34]:[1.12,1.22,1.16]})
 // Beyond the green wall and past the stables stand the halls where one rides in when it rains: white cloth over steel arches, a dark green band
 // round both ends, as the picture from the air has them (0823). The cloth hangs a hand deeper between two arches than on them.
 // Middle, turn, half the length, half the width and the ground of each, off the map.
