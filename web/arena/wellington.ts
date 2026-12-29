@@ -6,7 +6,7 @@
 import * as T from 'three'
 import {Color} from 'three'
 import {rand} from '../mesh'
-import {Face} from './joinery'
+import {Face,membrane} from './joinery'
 import type {Setting} from './places'
 import {lamp} from '../bulbs'
 import {floods} from '../light/floods'
@@ -34,7 +34,7 @@ import {turfed} from './sward'
 import {beyond,board,gazebo,lane,pineapple,terraces,way} from './wellington-gate'
 import {aloft} from './real/aloft'
 
-const {PI,abs,max,min,round,floor}=Math
+const {PI,abs,max,min,round,floor,sin}=Math
 type P2=readonly [number,number]
 const asphalt=()=>paint('concrete',0x55534f),slab=()=>paint('concrete',0xb9b4a8),turf=()=>turfed('florida',{wild:.12,mown:1.6}),navy=(u:number,j:number)=>[0x22355c,0x243962,0x1f3156,0x27406c][floor(lot(round(u*2),j)*4)]
 // The name on the gable of the first club: one large W written with a broad pen, the rest of the word beside its foot. Our own hand.
@@ -136,21 +136,30 @@ export const wellington:Setting={fair:null,land:{worn:.3,plants:[
  house(k,{x:-61.4,z:44.2,yaw:PI/2,w:11.6,d:10.4,h:3.5,rise:2,roof:0x8d9496,wall:0xd9cfb8,doors:[-2.2]});yield
  // ---- right: the long hall, its lower roof to the ring, the walk and the lawn ----
  pavilion(k,{x:66.2,z:9,yaw:-PI/2,long:102,wide:18.6,eave:4.6,rise:3.1,shape:'arch',welds:true,roof:0xdfe0dc,bay:5.1,floor:.5,deck:0x837d73,sides:['glass','white','white','white'],doors:5})
- const front=new Face(b,56.9,0,9,-PI/2),T=paint('zinc',0xb9bec1),cloth=paint('canvas',0xf2f2ee),n=20;for(let i=0;i<n;i++){const u0=-51+i*5.1,u1=u0+5.1,y0=4.9,y1=3.75,o1=7.9;b.quad(cloth,front.at(u0,y1,o1),front.at(u1,y1,o1),front.at(u1,y0,-.1),front.at(u0,y0,-.1),front.way(0,0,1));b.quad(cloth,front.at(u1,y1-.05,o1),front.at(u0,y1-.05,o1),front.at(u0,y0-.05,-.1),front.at(u1,y0-.05,-.1),front.way(0,0,1));front.box(cloth,u0,u1,y1-.42,y1+.02,o1-.03,o1,'');if(!low||i%2===0){b.bar(T,front.at(u0,y1-.12,o1-.05),front.at(u0,y0-.12,0),.09,.16,false);front.box(T,u0-.06,u0+.06,0,y1-.05,o1-.28,o1-.14,'b')}}
+ const front=new Face(b,56.9,0,9,-PI/2),T=paint('zinc',0xb9bec1),cloth=paint('canvas',0xf2f2ee),n=20;for(let i=0;i<n;i++){const u0=-51+i*5.1,u1=u0+5.1,y0=4.9,y1=3.75,o1=7.9;if(low){b.quad(cloth,front.at(u0,y1,o1),front.at(u1,y1,o1),front.at(u1,y0,-.1),front.at(u0,y0,-.1),front.way(0,0,1));b.quad(cloth,front.at(u1,y1-.05,o1),front.at(u0,y1-.05,o1),front.at(u0,y0-.05,-.1),front.at(u1,y0-.05,-.1),front.way(0,0,1));front.box(cloth,u0,u1,y1-.42,y1+.02,o1-.03,o1,'')}
+  else{
+   // One length of cloth from rafter to rafter: it lies a hand lower between them, two bands under it press through, and where it was welded it is double.
+   const sag=.055+.05*lot(i,33),on=(u:number,v:number,lift=0)=>front.at(u0+(u1-u0)*u,y1+(y0-y1)*v-sag*sin(PI*u)**.8*sin(PI*min(1,.12+.88*v))**.6+lift,o1+(-.1-o1)*v),own=(q:number)=>paint('canvas',tone(0xdcdcd6,q*(.965+.05*lot(i,34))))
+   membrane(b,own(1),(u,v)=>on(u,v),8,8,false,'v');membrane(b,own(.9),(u,v)=>on(1-u,v,-.02),8,8,false,'v')
+   const w=.5+.14*(lot(i,35)-.5);membrane(b,own(.87),(u,v)=>on(w+(u-.5)*.018,v,.006),1,8,false,'v');for(const v0 of [.30,.64])for(const [h,q] of [[.05,.965],[.018,.92]] as const)membrane(b,own(q),(u,v)=>on(.02+.96*u,v0+(v-.5)*h,.005),8,1)
+   b.bar(paint('zinc',0xa4abb0),front.at(u0,y1+.012,o1),front.at(u0,y0+.012,-.1),.085,.03,false)
+   // The valance is cut in scallops and swings a little.
+   const e=paint('canvas',0xc6c7c2);membrane(b,e,(u,v)=>front.at(u0+.05+(u1-u0-.1)*u,y1+.01-(.34+.06*abs(sin(PI*u*9)))*v,o1+.015+.03*v*sin(u*23+i*1.7)+.015*v*sin(u*61+i)),36,2,true)}
+  if(!low||i%2===0){b.bar(T,front.at(u0,y1-.12,o1-.05),front.at(u0,y0-.12,0),.09,.16,false);front.box(T,u0-.06,u0+.06,0,y1-.05,o1-.28,o1-.14,'b')}}
  k.shades.push((X,Y,Z,ny)=>{const o=56.9-X;if(o<0||o>7.86||abs(Z-9)>51||Y>4.95-.146*o-(ny>.02?.1:0))return;return min(.85,.16+.6*Math.exp(-(7.9-o)/3.4))})
  // Under it the seats of the patrons rise in four steps, and behind them stand the tables.
  bleacher(k,{x:48.7,z:9,yaw:-PI/2,long:100,rows:4,first:.36,up:.27,back:.95,blocks:8,aisle:1.5,pitch:.6,seat:()=>0x24272a,stair:0x5c5a56,rail:0x1b1d1f,full:.93});deck(k,new Face(b,52.5,0,9,-PI/2),{u0:-50,u1:50,o0:-4.4,o1:0,h:1.2,wall:0x4c4a46,floor:0x7b756b,rail:''});for(let i=0;i<(low?14:27);i++)dine(54.9,-39+i*(low?7:3.66),1.2,5,.7)
  railing(k,new Face(b,45.3,0,9,-PI/2),-50,50,.05,0);for(let i=0;i<(low?26:64);i++){const z=-40+i*(low?3.8:1.55)+lot(i,7);if(lot(i,9)<.72)k.person(45.9+.5*lot(i,8),.05,z,false,-PI/2)}
  // ---- the far end: the public ----
  bleacher(k,{x:-3,z:-57.2,yaw:0,long:68,rows:4,first:.5,up:.32,back:.78,blocks:5,aisle:1.4,seat:navy,stair:0xe6e4dc,rail:0x202325,front:0xdad5c6})
- pavilion(k,{x:7.8,z:-66.4,yaw:0,long:35.8,wide:11.6,bay:5.11,eave:3.8,rise:3.5,floor:1.5,deck:0x8b8479,sides:['rail','white','open','white']});pavilion(k,{x:8,z:-77.6,yaw:0,long:36.2,wide:10.6,bay:5.17,eave:3.8,rise:3.3,floor:1.5,deck:0x8b8479,sides:['open','white','window','white']})
+ pavilion(k,{x:7.8,z:-66.4,yaw:0,long:35.8,wide:11.6,bay:5.11,eave:3.8,rise:3.5,floor:1.5,deck:0x8b8479,sides:['rail','white','open','white'],welds:true,roof:0xdfe0dc});pavilion(k,{x:8,z:-77.6,yaw:0,long:36.2,wide:10.6,bay:5.17,eave:3.8,rise:3.3,floor:1.5,deck:0x8b8479,sides:['open','white','window','white'],welds:true,roof:0xdfe0dc})
  for(let i=0;i<8;i++)for(let j=0;j<3;j++)dine(-7.6+i*4.45,-62.6-j*3.3,1.5,6,.8)
- pavilion(k,{x:-18.4,z:-66.2,yaw:0,long:12.6,wide:10.6,bay:4.2,eave:3.2,rise:2.7,floor:1.2,sides:['room','window','white','window']});peaks(k,{x:-31.8,z:-63.6,yaw:0,long:10,wide:5.4,eave:2.6,rise:.7,n:2,guys:false,steep:1.1});peaks(k,{x:-37.6,z:-48.6,yaw:PI/4,long:5.2,wide:3.2,eave:2.4,rise:.6,n:1,guys:false,steep:1.1});yield
+ pavilion(k,{x:-18.4,z:-66.2,yaw:0,long:12.6,wide:10.6,bay:4.2,eave:3.2,rise:2.7,floor:1.2,sides:['room','window','white','window'],welds:true,roof:0xdfe0dc});peaks(k,{x:-31.8,z:-63.6,yaw:0,long:10,wide:5.4,eave:2.6,rise:.7,n:2,guys:false,steep:1.1});peaks(k,{x:-37.6,z:-48.6,yaw:PI/4,long:5.2,wide:3.2,eave:2.4,rise:.6,n:1,guys:false,steep:1.1});yield
  // The corner to the right: a hall across it, and the house with the brown tiles behind.
- pavilion(k,{x:51.6,z:-51,yaw:-PI/4,long:25,wide:11.4,eave:3.5,rise:3.1,floor:.6,sides:['room','white','white','white']});house(k,{x:66.5,z:-56.5,yaw:-PI/4,w:22,d:14,h:4.6,rise:3.4,roof:0x7a4a36,wall:0xe2d3b4,tile:true,doors:[-5,3]})
- pavilion(k,{x:52,z:66.4,yaw:-PI*.75,long:18,wide:10,eave:3.4,rise:2.7,floor:.5,sides:['rail','white','white','white']});house(k,{x:66,z:80.6,yaw:PI,w:17,d:14,h:4.3,rise:3.2,roof:0x6d4836,wall:0xddcdac,tile:true,doors:[-4,2]})
+ pavilion(k,{x:51.6,z:-51,yaw:-PI/4,long:25,wide:11.4,eave:3.5,rise:3.1,floor:.6,sides:['room','white','white','white'],welds:true,roof:0xdfe0dc});house(k,{x:66.5,z:-56.5,yaw:-PI/4,w:22,d:14,h:4.6,rise:3.4,roof:0x7a4a36,wall:0xe2d3b4,tile:true,doors:[-5,3]})
+ pavilion(k,{x:52,z:66.4,yaw:-PI*.75,long:18,wide:10,eave:3.4,rise:2.7,floor:.5,sides:['rail','white','white','white'],welds:true,roof:0xdfe0dc});house(k,{x:66,z:80.6,yaw:PI,w:17,d:14,h:4.3,rise:3.2,roof:0x6d4836,wall:0xddcdac,tile:true,doors:[-4,2]})
  // ---- the gate end ----
- board(k);terraces(k,g,salon,seats,night);beyond(k,night);way(k,0xc8baa4);house(k,{x:34,z:96.5,yaw:PI,w:8,d:20,h:3.6,rise:2.2,roof:0x84898a,wall:0xd6ccb6,front:'open'});pavilion(k,{x:27,z:84,yaw:PI,long:19,wide:7,eave:2.9,rise:2,sides:['open','white','white','white']});pavilion(k,{x:-39.4,z:90,yaw:PI,long:13,wide:14,eave:3.2,rise:2.8,sides:['window','white','white','white']});pavilion(k,{x:-22.4,z:89.4,yaw:PI,long:16,wide:7,eave:2.8,rise:1.9,sides:['open','white','white','white']});yield
+ board(k);terraces(k,g,salon,seats,night);beyond(k,night);way(k,0xc8baa4);house(k,{x:34,z:96.5,yaw:PI,w:8,d:20,h:3.6,rise:2.2,roof:0x84898a,wall:0xd6ccb6,front:'open'});pavilion(k,{x:27,z:84,yaw:PI,long:19,wide:7,eave:2.9,rise:2,sides:['open','white','white','white'],welds:true,roof:0xdfe0dc});pavilion(k,{x:-39.4,z:90,yaw:PI,long:13,wide:14,eave:3.2,rise:2.8,sides:['window','white','white','white'],welds:true,roof:0xdfe0dc});pavilion(k,{x:-22.4,z:89.4,yaw:PI,long:16,wide:7,eave:2.8,rise:1.9,sides:['open','white','white','white'],welds:true,roof:0xdfe0dc});yield
  // ---- screens on their towers ----
  const wall=(x:number,z:number,yaw:number,w:number,h:number,y:number,sign:boolean)=>{
   const q=new Face(b,x,0,z,yaw),K=paint('steel',0x1c1e20),Z=paint('zinc',0x9ca2a4);q.box(K,-w/2-.12,w/2+.12,y-h/2-.12,y+h/2+.12,-.62,-.12,'');if(sign){q.box(paint('fibre',0x0d6348),-w/2-.12,w/2+.12,y-h/2-1.9,y-h/2-.2,-.4,-.1,'');k.print.quad(q.at(-w*.32,y-h/2-1.55,-.09),q.at(w*.32,y-h/2-1.55,-.09),q.at(w*.32,y-h/2-.55,-.09),q.at(-w*.32,y-h/2-.55,-.09),k.print.face('screen',512,100,(c,W,H_)=>{c.fillStyle='#0d6348';c.fillRect(0,0,W,H_);c.fillStyle='#f2f4ef';c.textAlign='center';c.textBaseline='middle';c.font='600 56px "Archivo Variable",Archivo,sans-serif';c.fillText('Winter Circuit',W/2,H_*.54)}))}

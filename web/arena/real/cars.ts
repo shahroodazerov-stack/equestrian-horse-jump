@@ -22,7 +22,7 @@ const share=[.20,.38,.55,.68,.78,.86,.90,.93,.96,1]
 const area=(a:readonly number[],b:readonly number[],c:readonly number[])=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];return (u[1]*v[2]-u[2]*v[1])**2+(u[2]*v[0]-u[0]*v[2])**2+(u[0]*v[1]-u[1]*v[0])**2}
 // `real`: how many metres from the middle of the ring they are modelled ones (vehicles.ts). Farther out nobody sees more than a roof and glass.
 const models:readonly (readonly Body[])[]=[['Hatchback','Sedan','Hatchback'],['SUV','Wagon','Offroad','SUV','Wagon'],['minivan']]
-export function cars(s:Stage,all:readonly Parked[],y=0,real=0){
+export function cars(s:Stage,all:readonly Parked[],y=0,real=130){
  const pick=(q:Parked,i:number)=>q.kind??[0,1,1,0,1,2,0,1][floor(lot([i,q.x,3])*8)],own=(q:Parked,i:number,kind:number)=>{const k=lot([i,q.z,5]);return q.tone??(kind===2&&k<.7?0xd9dad8:coats[share.findIndex(v=>k<v)])}
  const near=(q:Parked)=>!s.low&&Math.hypot(q.x,q.z)<real
  const made=vehicles(aside(s),all.flatMap((q,i)=>near(q)?[{kind:models[pick(q,i)][floor(lot([i,q.x,q.z])*models[pick(q,i)].length)],x:q.x,y:q.y??y,z:q.z,yaw:q.yaw+.05*(lot([i,1,1])-.5),paint:own(q,i,pick(q,i)),dust:.2+.5*lot([i,4,4]),far:true}]:[]),{low:s.low})
