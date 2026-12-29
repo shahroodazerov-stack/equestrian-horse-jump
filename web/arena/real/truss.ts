@@ -88,7 +88,7 @@ function halo(list:readonly Lens[],level:number,spill=1){
   void main(){
    float r=length(q_);if(r>1.)discard;float a=atan(q_.y,q_.x),e=1.-r;
    float b=length(q_*vec2(.84,1.10))/k_.w,heart=exp(-pow(b*.92,2.6))*(1.+.10*cos(a*3.+k_.z)),veil=e*e/(1.+pow(b*.72,2.2)),rays=e*e*e*(.5+.5*cos(a*6.+k_.z))*(.5+.5*cos(a*10.-k_.z*2.));
-   gl_FragColor=vec4(level*k_.y*(k_.x*3.6*heart*vec3(1.,.985,.95)+(.05+.95*k_.x)*spill*spill*(1.05*veil*vec3(.86,.94,1.10)+.5*rays*vec3(.90,.96,1.06))),1.);}`})
+   gl_FragColor=vec4(level*k_.y*(k_.x*3.6*heart*vec3(1.,.985,.95)+(.05+.95*k_.x)*spill*spill*(1.05*veil*vec3(.86,.94,1.10)+.17*rays*vec3(.90,.96,1.06))),1.);}`})
  m.name='Halo of the lamps';m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Halo of the lamps';o.frustumCulled=false;o.renderOrder=41;o.castShadow=o.receiveShadow=false;o.userData.noShadow=true;return o
 }
 // ---------------------------------------------------------------- scaffold with seats

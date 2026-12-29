@@ -21,6 +21,9 @@ export const evening=():LampOf[]=>{
  for(const [u,o,p] of [[1.0,-3.0,1.2],[1.4,-8.6,1.5],[5.8,-12.4,1.3],[9.6,-12.4,.8]] as const)put([27.2-u,4.9,61.9-o],.0135*p,{tint:red,reach:12});for(const [u,o,y] of [[12.9,-4.8,7.5],[18.0,-8.2,5.4]] as const)put([27.2-u,y,61.9-o],.0040,{kelvin:2850,reach:9})
  // The lamps on the truss beside the gate stand open to the back: white rails, the hem of the tent and the first tables have it from them.
  for(const [x,z,ax] of [[-4,34,20],[30,38,14]] as const)out.push({at:[x,11,z],aim:[ax,5.5,61],power:.045,beam:46,field:88,kelvin:5400,size:.6,reach:52})
+ // The boards on the masts shine on their own truss first: it stands white against the dark houses (0059).
+ for(const [x,z,h,way] of [[1.4,61.6,11.4,2.5],[30.4,58.2,11.4,-2.4]] as const)out.push({at:[x+.9*Math.sin(way),h+1.0,z+.9*Math.cos(way)],aim:[x,h-7,z],power:.0125,beam:70,field:150,kelvin:5600,size:.6,reach:11})
+ for(const [t,y,o,n,power] of [[line([20.6,-9.6],[39.4,43.4]),up+6.95,1.6,5,.0085],[line([-12.7,20.6],[-24.2,-6.6]),11.2,-6.6,1,.0125]] as const)for(let i=0;i<n;i++){const u=n>1?t.L*(i+.55)/5.2:t.L*.70;out.push({at:t.at(u,y+1.0,o+.9),aim:t.at(u,y-6,o),power,beam:70,field:150,kelvin:5600,size:.6,reach:10})}
  // The way into the ring is lit from inside like a shop window.
  for(const o of [-2.6,-6.8])put([27.2-4.1,2.5,61.9-o],.0064,{kelvin:2150,reach:8})
  // The house at the other end.

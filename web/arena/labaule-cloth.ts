@@ -47,8 +47,19 @@ function strip(c:Pen,w:number,h:number,order:readonly Cell[],seed:number,edge=''
 }
 const G:Cell=['house',green,gold,7.6],S:Cell=['show',blue,white,5.4],T_:Cell=['town',blue,white,3.6],P:Cell=['firm',white,blue,4.4,2],Q:Cell=['firm',white,night,4.2,1],R:Cell=['firm',white,green,4.6,3],N:Cell=['firm',night,white,4.6,4],B:Cell=['firm',blue,white,4.6,3]
 const art:Record<string,(c:Pen,w:number,h:number)=>void>={
- // White with small names, a black batten along its top: what runs in front of the big stand.
- stand:(c,w,h)=>strip(c,w,h,[P,T_,R,Q,P,R,S,Q,P,Q,R],31,'#17191b'),
+ // One white cloth from end to end before the big stand, small marks on it in blue and sea green, and more white than print.
+ stand:(c,w,h)=>{
+  const r=rand(31),f=boardsAt(13),sea='#2a8f8a',sky='#1f63c4';box(c,0,0,w,h,'#f6f4f6')
+  const marks:((x:number)=>void)[]=[
+   x=>{box(c,x-h*1.25,h*.20,h*.62,h*.62,sky);c.strokeStyle='#f6f4f6';c.lineWidth=h*.06;c.beginPath();c.arc(x-h*.94,h*.51,h*.18,.4,5.6);c.stroke();word(c,f[2].name,x-h*.50,h*.49,h*.24,night,.02,'left','600');if(f[2].line)word(c,f[2].line,x-h*.50,h*.78,h*.22,sky,.02,'left','600')},
+   x=>{word(c,f[1].name.toLowerCase(),x,h*.60,h*.21,'#4a4f5c',.02,'center','500')},
+   x=>{c.strokeStyle=sky;c.lineWidth=h*.09;for(const o of [0,.22]){c.beginPath();c.arc(x-h*(1.02-o),h*.52,h*.34,-.9,.9);c.stroke()}for(const [y,t] of [[.40,f[3].name],[.70,f[3].line??'']] as const)word(c,t,x-h*.30,h*y,h*.20,night,.04,'left','600')},
+   x=>{c.fillStyle=sea;for(const v of [.22,.46,.70])c.fillRect(x-h*.92,h*v,h*.40,h*.15);word(c,f[4].name,x-h*.34,h*.66,h*.36,'#39434d',0,'left','600')},
+   x=>{town(c,x-h*1.3,h*.72,h*.25,blue,.17)}]
+  let x=h*2.2;for(let i=0;x<w-h*2;i++){marks[[0,3,1,2,0,3,1,4][i%8]](x);x+=h*(i%8===7?5.4:4.7)}
+  // Joins of the cloth, slack between the ties, and what the mower throws against its foot.
+  for(let X=h*3.4;X<w;X+=h*3.37)box(c,X,0,1,h,'rgba(60,60,80,.30)');for(let k=0;k<150;k++){const X=w*r(),q=6+30*r(),g=c.createLinearGradient(X-q,0,X+q,h*(r()-.5));g.addColorStop(0,'rgba(40,44,70,0)');g.addColorStop(.5,r()<.6?`rgba(40,44,70,${.03+.07*r()})`:`rgba(255,255,255,${.10+.2*r()})`);g.addColorStop(1,'rgba(40,44,70,0)');c.fillStyle=g;c.fillRect(X-q,0,2*q,h)}
+  const g=c.createLinearGradient(0,h*.72,0,h);g.addColorStop(0,'rgba(116,120,66,0)');g.addColorStop(1,'rgba(106,112,58,.34)');c.fillStyle=g;c.fillRect(0,h*.7,w,h*.3)},
  far:(c,w,h)=>strip(c,w,h,[S,G,G,G,S,Q,B,G],37),north:(c,w,h)=>strip(c,w,h,[G,T_,R,T_,G,G,T_,P],41),west:(c,w,h)=>strip(c,w,h,[G,G,G,N,G,G],43),
  band:(c,w,h)=>strip(c,w,h,[G,G,Q,Q,G,B,G,P],47),
  green:(c,w,h)=>{const r=rand(5);box(c,0,0,w,h,'#0d5238');for(let k=0;k<70;k++)box(c,w*r(),0,3+16*r(),h,r()<.5?`rgba(0,10,4,${.05+.12*r()})`:`rgba(255,255,255,${.02+.04*r()})`)},
@@ -60,11 +71,11 @@ const art:Record<string,(c:Pen,w:number,h:number)=>void>={
  tall:(c,w,h)=>{box(c,0,0,w,h,white);box(c,0,0,w,h*.10,blue);box(c,0,h*.94,w,h*.06,blue);c.save();c.translate(w*.64,h*.90);c.rotate(-PI/2);town(c,h*.07,-w*.06,w*.215,blue,.17);c.restore();stars(c,w*.27,h*.055,w*.035,white,5,3.4)},
  // The glass of the press box: the cypresses over the canal stand in its upper half, desks and screens behind it, and along its foot runs the pale band with the name.
  booth:(c,w,h)=>{
-  const r=rand(77),g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#b3cbd8');g.addColorStop(.5,'#a3bdcb');g.addColorStop(1,'#93adba');c.fillStyle=g;c.fillRect(0,0,w,h)
+  const r=rand(77),g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#bdd6e6');g.addColorStop(.5,'#abc9dc');g.addColorStop(1,'#9cbacb');c.fillStyle=g;c.fillRect(0,0,w,h)
   for(let k=0;k<420;k++){const x=w*(.13+.60*r()),y=h*(.02+.42*r()*r());c.fillStyle=`rgba(${20+18*r()},${32+22*r()},${34+16*r()},${.18+.3*r()})`;c.fillRect(x,y,3+14*r(),2+6*r())}
   for(let k=0;k<26;k++){const x=w*(.03+.94*r()),y=h*(.38+.08*r());box(c,x,y,8+22*r(),h*.60-y,r()<.5?'rgba(214,220,220,.55)':'rgba(24,30,34,.6)')}
   for(let k=0;k<11;k++){const x=w*(.06+.9*r());c.fillStyle='rgba(26,30,36,.75)';c.beginPath();c.arc(x,h*.37,h*.035,0,7);c.fill();box(c,x-h*.05,h*.40,h*.10,h*.2,'rgba(34,40,52,.7)')}
-  box(c,w*.045,h*.60,w*.915,h*.335,'#e2f0f2');word(c,'JUMPING INTERNATIONAL DE LA BAULE',w*.503,h*.865,h*.245,'#48607a',.12,'center','600')
+  box(c,w*.045,h*.60,w*.915,h*.335,'#e2f0f2');word(c,'JUMPING INTERNATIONAL DE LA BAULE',w*.503,h*.868,h*.262,'#31465c',.11,'center','700')
   for(let i=0;i<=10;i++)box(c,min(w-2,w*i/10),0,2,h,'rgba(28,36,42,.85)');const f=c.createLinearGradient(0,0,w,h*2);f.addColorStop(0,'rgba(255,255,255,.18)');f.addColorStop(.4,'rgba(255,255,255,0)');f.addColorStop(.7,'rgba(255,255,255,.14)');f.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=f;c.fillRect(0,0,w,h)},
  sign:(c,w,h)=>{box(c,0,0,w,h,green);const f=boardsAt(13)[0];helm(c,w/2,h*.30,h*.20,gold);word(c,f.name,w/2,h*.86,h*.30,gold,.10,'center','700');box(c,0,h*.96,w,h*.04,'rgba(0,0,0,.3)')},
  ramp:(c,w,h)=>{box(c,0,0,w,h,'#eef0f0');box(c,w*.08,h*.08,w*.84,h*.84,'#2a5c9e');c.fillStyle='#f2f4f4';c.beginPath();c.moveTo(w*.2,h*.74);c.lineTo(w*.8,h*.74);c.lineTo(w*.8,h*.34);c.closePath();c.fill()},
@@ -76,4 +87,4 @@ export const onFlags:Record<string,(c:Pen)=>void>={
  show:c=>{box(c,0,0,60,40,'#8fc4ad');shield(c,30,17,27,white,green);word(c,'LA BAULE',30,37,3.2,white,.12,'center')},plain:c=>{box(c,0,0,60,40,'#f4f4f0');shield(c,30,19,26,'#f4f4f0',blue)}
 }
 void floor;void max;void min
-export class Cloths extends Sheet{constructor(low:boolean){super({wide:W,high:H,at,art},low)}}
+export class Cloths extends Sheet{constructor(low:boolean){super({wide:W,high:H,at,art,gain:1.9},low)}}
