@@ -78,7 +78,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
  b.into(hall);settle(hall,{cell:low?0:46})
  hall.traverse(m=>{m.castShadow=false})
  yield
- pond(s,b,{rows,high:high-.75})
+ const ripple=pond(s,b,{rows,high:high-.75})
  yield
  const works=yard(s,8),G:Put[]=[],feet=atWork(works.k,G);works.end();gear(s,G)
  yield
@@ -110,7 +110,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
  lit(s.sc,lights_.burning)
  const things=[...(s.floor.stands??[]).map(([a,q,k])=>({x:a,z:q,r:k,h:k>5?.2:1.9})),...feet.map(([x,z,r])=>({x,z,r,h:1.8}))]
  return {
-  things,step:q=>led.tick(q[0]/120),
+  things,step:q=>{led.tick(q[0]/120);ripple(q[0]/120)},
   screens:[{x:S.x,y:S.y,z:z-.04,yaw:PI,w:S.w,h:S.h},...cube],
   board:hallScreen({aspect:S.w/S.h,side:.2,bright:1.9,dark:'#0c3322',colour:'#c9a24a',title:'Grand Prix de Genève',crest}),
   show:{
