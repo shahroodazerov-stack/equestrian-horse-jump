@@ -59,7 +59,7 @@ export const spots:Record<string,Spot>={
  athens:{plate:33,turn:0,sun:[79,62],rig:day(5.4,[1.05,1,.93],2.2,1.10,.0007,{pale:.4,milk:0,clear:.02,even:.8,round:1.1,deep:.36}),clouds:false,mood:{contrast:1.0,blue:150,open:1.0,nook:.46,film:[.52,.85,.036,.86],bed:[2.2,1.7,1.4],canopy:[.95,2.0,1.2,.003],gaps:[1.5,1.5],sap:[.80,.82,.88]}},
  // Half past six on an evening in July, as on the two best photographs of the place: the sun stands low over the vaults of the bow, every tuft and
  // every fence has its shade towards the gate, and white cumulus lies over the wooded hill.
- aachen:{plate:49,turn:77,sun:[6,17],crowd:2.0,rig:day(7.2,[1.20,1,.68],1.42,1.86,.0008,{relief:1,milky:true,glare:1.9,body:2.3,even:.3,round:1.15,milk:.16,aureole:.8,wooded:1}),clouds:[.30,.62,64],mood:{most:.90,nook:.55,canopy:[.95,2.4,2.4,.005],bole:.55,gaps:[1.4,1.3],fill:.46,balance:[1.03,.99,1.0],film:[.60,.85,.032,.86],blue:186}},
+ aachen:{plate:45,turn:110,sun:[6,17],crowd:2.0,rig:day(7.2,[1.20,1,.68],1.42,1.86,.0008,{relief:1,milky:true,glare:1.9,body:2.0,even:.3,round:1.15,milk:.16,aureole:.8,wooded:1}),clouds:[.30,.62,64],mood:{most:.90,nook:.55,canopy:[.95,2.4,2.4,.005],bole:.55,gaps:[1.4,1.3],fill:.46,balance:[1.03,.99,1.0],film:[.60,.85,.032,.86],blue:186}},
  // Three on a Sunday in September, when the second round of the Grand Prix begins: the hard, clear light of the prairie as on photographs 0275 and 0721.
  // A deep blue sky, small clouds with flat feet all the way to the mountains, short shadows, and the stripes of the mower on the lawn.
  calgary:{plate:14,turn:-90,sun:[-138,42],crowd:1.25,rig:day(5.9,[1.05,1,.91],2.1,1.60,.0006,{relief:1,glare:1.7,body:1.75,even:.3,round:1.15,milk:-.70}),clouds:false,mood:{most:.90,nook:.55,fill:.46,film:[.65,.85,.030,.86],blue:164,sap:[1.0,1.06,1.10],canopy:[1.0,4.0,2.3,.004],bole:.55,gaps:[1.3,1.2]}},
@@ -220,7 +220,7 @@ export const evenings:Record<string,Spot>={
  // Hamburg: behind the big stand on the left, so that half of the ring lies in its shade and the wood across it burns.
  hamburg:later('hamburg',39,0,[-88,17],{sun:5.4,tint:[1.25,.98,.66],sky:1.35,exposure:1.70,milk:.16},{blue:230}),
  // St. Gallen: from behind, on the bank, the arena and the hills over it.
- stgallen:later('stgallen',41,0,[141,15],{sun:5.4,tint:[1.27,.98,.64],sky:1.42,exposure:1.70,milk:.15},{blue:182},{crowd:.80}),
+ stgallen:later('stgallen',41,0,[141,15],{sun:5.4,tint:[1.27,.98,.64],sky:1.42,exposure:1.70,milk:.15},{blue:182},{crowd:.56}),
  // The heat is over and the day visitors have gone home. The sun stands just over the gums and lies flat across the sand.
  sydney:{plate:41,turn:0,pull:1.8,sun:[55,13],rig:s(4.8,[1.22,.98,.70],1.12,1.52,.0004,{polar:.05,clear:.3,even:.3}),clouds:false,row:'late',lamps:true,mood:{blue:190,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.92,canopy:[1.15,1.6,.6,.003],sap:[.90,.85,.96]}},
  // Seven in June. The sun stands over the roof on his right and has gone from half of the sand; the towers and the stand on the
