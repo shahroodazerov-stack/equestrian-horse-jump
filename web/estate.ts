@@ -293,7 +293,7 @@ const facadeMap=`
     wall=mix(wall,back,hole);glassy=hole*door*(1.-cur)*(1.-rail);crease=mix(1.,.72,hole*(1.-flush));sunlit*=mix(1.,lit,hole*(1.-slab));
     vec3 screen=mix(vec3(.24,.32,.33),vTrim*.95,.35+.6*kindr);float barsr=mix(.62,.9,kindr);wall=mix(wall,screen,rail*hole*barsr);sunlit=mix(sunlit,1.*smoothstep(-.6,.6,v-shadeTop),rail*hole*barsr);
     wall=mix(wall,vTrim*(.92+.16*broad),slab);sunlit=mix(sunlit,smoothstep(-.6,.6,v-shadeTop),slab);roughly=mix(.85,.5,rail*hole);
-    glow+=night*hole*mix(step(.6,id2)*step(1.-some,fract(id*57.3+id2*31.7))*(.35+1.1*fract(id*23.1+id2*5.7)),.36*some,calm)*vec3(1.,.74,.44)*.22;mirror=.12;lean=mix(lean,vec2(0.),glassy);blur=smoothstep(.05,.4,px);
+    glow+=night*hole*mix(step(.6,id2)*step(1.-some,fract(id*57.3+id2*31.7))*(.35+1.1*fract(id*23.1+id2*5.7)),.36*some,calm)*vec3(1.,.74,.44)*.22;ROOMS mirror=.12;lean=mix(lean,vec2(0.),glassy);blur=smoothstep(.05,.4,px);
    }FRONTS else if(opened>.5){
     float arch=style==8.?.6:0.;float d=max(abs(fu)-ww,max(y0-fv,fv-y1));
     if(style==8.){y0=1.6;y1=s*.72;ww=.6;d=max(max(abs(fu)-ww,y0-fv),fv>y1?length(vec2(fu,fv-y1))-ww:-1.);}
@@ -356,6 +356,10 @@ const facadeMap=`
   diffuseColor.rgb=wall*mix(1.,.55+.45*dark,step(style,-.5)*.6+.4);
  }
 `
+// A lit flat behind its balcony: the door is bright and the wall beside it is not, a lamp hangs somewhere in the room, a curtain covers half of it,
+// the rail stands dark before the light, and one in six has another lamp than the rest.
+const rooms=`{float in2_=inside(max(abs(in_.x)-party*.6,in_.y-2.35),px)*back_,lamp_=exp(-1.7*length(vec2(in_.x-(id-.5)*party,in_.y-2.1))),cloth_=step(.45,id)*smoothstep(-.08,.08,in_.x*(id>.72?1.:-1.)-party*(.35*id2-.1));
+     glow*=mix(mix(.10+.55*lamp_,(.42+1.9*lamp_)*mix(1.,.42,cloth_),in2_)*(1.-.72*rail),.62,calm*.7)*mix(vec3(1.),vec3(.84,1.06,1.55),step(.84,fract(id*31.3+id2*11.1)));}`
 export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vector3,murk:number,night:number|boolean,name:string,scale:number|((d:number)=>number)=1){
  if(!sheets||!list.length)return
  const out:Buffers={p:[],n:[],at:[],kind:[],tint:[],trim:[],far:[],i:[]},r=rand(4711)
@@ -376,14 +380,14 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
   Object.assign(s.uniforms,{walls:{value:sheet[0]},wallsN:{value:sheet[1]},sunAt:{value:sun},night:{value:Number(night)},shutter:{value:shutter}})
   s.vertexShader='attribute vec4 at_,kind_,tint_;attribute vec3 trim_;attribute float far_;varying vec4 vAt,vKind,vTint;varying vec3 vTrim,place_,wallN;varying float spread;\n'+s.vertexShader.replace('#include <project_vertex>',`vec3 rest_=transformed;transformed+=(1.-1./far_)*cameraPosition;\n#include <project_vertex>\nvAt=at_;vKind=kind_;vTint=tint_;vTrim=trim_;spread=far_;wallN=normal;place_=(modelMatrix*vec4(rest_,1.)).xyz;`)
   s.fragmentShader='uniform vec3 shutter;\n'+facade.replace('uniform vec3 murk_;','')+s.fragmentShader
-   .replace('#include <map_fragment>',facadeMap.replace("SHUTTERS",region.shutter===undefined?'0.':'1.').replace('FLUSH',(region.balconies??.7).toFixed(2)).replace('PITCH',region.fronts?bays:'3.2').replace('FRONTS',()=>region.fronts?fronts:'').replace('STREETS',region.fronts?streets:'')+(light===1?'':`\n if(vKind.x>-.5)diffuseColor.rgb*=${light.toFixed(2)};`))
+   .replace('#include <map_fragment>',facadeMap.replace("SHUTTERS",region.shutter===undefined?'0.':'1.').replace('FLUSH',(region.balconies??.7).toFixed(2)).replace('PITCH',region.fronts?bays:'3.2').replace('FRONTS',()=>region.fronts?fronts:'').replace('STREETS',region.fronts?streets:'').replace('ROOMS',region.rooms?rooms:'')+(light===1?'':`\n if(vKind.x>-.5)diffuseColor.rgb*=${light.toFixed(2)};`))
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughly,mix(.05,.34,blur),glassy);')
    .replace('#include <normal_fragment_maps>',`{vec3 t_=normalize(vec3(-wallN.z,0.,wallN.x)+vec3(1e-4,0.,0.)),b_=cross(wallN,t_);float k_=mix(.8*(1.-smoothstep(60.,220.,vViewPosition.z)),1.,glassy);normal=normalize(normal+mat3(viewMatrix)*(t_*lean.x+b_*lean.y)*k_);}`)
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor=mix(vec3(.03),vec3(mirror),glassy);material.specularF90=mix(.35,1.,glassy);')
    .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=sunlit;reflectedLight.directSpecular*=sunlit*mix(.35,1.,glassy);reflectedLight.indirectDiffuse*=crease'+umbra+';reflectedLight.indirectSpecular*=mix(.3,1.,glassy);totalEmissiveRadiance+=glow'+(region.fronts?'*(night>.5&&night<1.1?2.8:1.)':'')+';')
    .replace('#include <fog_fragment>',veil(murk,!!region.fronts,air,dusk))
  }
- mat.customProgramCacheKey=()=>'estate3'+murk+(scale===1?'':'c'+air)+(dusk==='low'?'l':dusk?'n'+dusk.join():'')+light+umbra+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')
+ mat.customProgramCacheKey=()=>'estate3'+murk+(scale===1?'':'c'+air)+(dusk==='low'?'l':dusk?'n'+dusk.join():'')+light+umbra+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')+(region.rooms?'r':'')
  const m=new T.Mesh(g,mat);m.name=name;m.castShadow=scale===1;m.receiveShadow=scale===1;m.frustumCulled=false;sc.add(m)
  return m
 }

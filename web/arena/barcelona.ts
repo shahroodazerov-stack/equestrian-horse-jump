@@ -24,6 +24,7 @@ import {cars,lane} from './real/cars'
 import {bushes,clipped,inTheRing,planting} from './real/olimpica'
 import {clock,fill,sans,serif,sign,slope,word,type Pen} from './real/craft'
 import {hallScreen} from './real/screen'
+import {townLamps,type Lit} from './real/town-lamps'
 import {curtain,deck,dining,front,hall,handrail,lattice,parasol,skin,stairs,tied} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
@@ -317,6 +318,7 @@ function* whole(asked:Stage){
  const blue=yard(s,317,open);blueStands(blue.k);blue.end();yield
  const side=yard(s,318,open);poplarSide(side.k,s);gate(side.k,s);behind(side.k);masts(side.k,lens);clock(side.k,33.0,-54.4,-.75);clock(side.k,29.0,58.6,PI+.6);side.end();lenses(s,lens);yield
  const van=yard(s,319,open);truck(van.k,-18,0,86,PI/2+.05,{c:0xe8ebef,cab:0x1f4a8c,band:0x1f4a8c});truck(van.k,6,0,88,PI/2-.04,{c:0xf1f1ee,cab:0x8c9399,horses:true});van.end()
+ if(s.night)townLamps(s.root,streetLamps(),.9)
  lodging(s);cars(s,[...lane([-48.6,-60],[-48.6,-6],1,.9),...lane([-30,-82],[30,-84],2,.5),...lane([-58,-96],[-10,-101],3,.8)],.02,100);herd(s.root,riders());yield
  const b=yard(s,320),p=(x:number,z:number)=>along(f,x,z)
  ribbon(s,b.k.b,f,{panels:marks(s),h:.98,mud:'#a99a7c',glow:s.night?.62:s.evening?.5:.4,runs:[
@@ -336,6 +338,9 @@ const hotel=[[51.2,10.7,0,[235,73,244,65,253,57,261,49,255,45,248,54,241,64,234,
 const lodging=(s:Stage)=>{const g=new T.Group();g.name='The hotel';s.root.add(g);const c=0xdad5ca,tower=(i:number,more:Partial<Tower>):Tower=>{const [h,y,,p]=hotel[i];return {p,y0:y-2,y1:y+h,storey:3.2,bay:2.55,win:[2.42,3.06],sill:.07,deep:.16,wall:c,frame:0x9da3a5,seed:70+i,bare:true,...more}}
  towers(g,[tower(0,{y1:63.4}),tower(1,{y1:63.1}),tower(2,{bare:false,hall:true,wall:0xaab0b1}),...[3,4,5,6].map(i=>tower(i,{})),{...tower(6,{}),p:[303,54,318,53,315,35,306,33],y0:72,y1:75.6,wall:0x8b8f8e},{...tower(5,{}),p:[285,54,295,55,297,46,287,44],y0:66,y1:69.2,wall:0x9a9c98}],{from:[0,0],night:s.night,dusk:s.evening,low:s.low})}
 // The survey's own block of it goes away; the low wings round its garden stay.
+// After dark one sees of the city between the poplars only its lamps, amber and small, a row in the street behind the lane and more on the Diagonal (0009, 0010).
+const streetLamps=():Lit[]=>{const L:Lit[]=[],r=(i:number,j:number)=>lot([i,j,87]),row=(a:Corner,c:Corner,step:number,y:number,seed:number)=>{const l=hypot(c[0]-a[0],c[1]-a[1]);let i=seed*100;for(let u=step*.4;u<l;u+=step*(.86+.28*r(i,1))){i++;if(r(i,2)<.12)continue;const led=r(i,3)<.22;L.push({at:[a[0]+(c[0]-a[0])*u/l+2*(r(i,4)-.5),y+.8*r(i,5),a[1]+(c[1]-a[1])*u/l+2*(r(i,6)-.5)],dye:led?[1,.84,.62]:[1,.52,.17],size:.62+.36*r(i,7)})}}
+ row([-112,-70],[-124,150],25,6.6,1);row([-190,-150],[-214,210],29,9,2);row([-230,-168],[230,-196],27,8.6,3);row([-230,-190],[230,-218],31,8.6,4);row([-90,158],[120,166],24,6.4,5);return L}
 const others=(b:Building)=>b.h>47&&b.p[0]>220&&b.p[0]<340&&b.p[1]>-10&&b.p[1]<75?undefined:b
 // ---------------------------------------------------------------- what grows
 function growth():Plant[]{
@@ -362,4 +367,4 @@ function growth():Plant[]{
  out.push(...bushes())
  return out
 }
-export const barcelona:Setting={fair:null,whole,land:{keep:(x,z)=>!(x>-54&&x<104&&z>-108&&z<122)&&!(x>-90&&x<-50&&z>62&&z<122),plants:growth(),soil:0x9c8a63,town:others}}
+export const barcelona:Setting={fair:null,whole,land:{keep:(x,z)=>!(x>-54&&x<104&&z>-108&&z<122)&&!(x>-90&&x<-50&&z>62&&z<122),plants:growth(),soil:0x9c8a63,rooms:true,town:others}}
