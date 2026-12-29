@@ -13,7 +13,7 @@ This branch, `claude/whole-final`, is the whole game in one piece: the new C++ e
 ## What is in it
 
 <!-- table -->
-Written 29 December 2026, 21:14 UTC. Times are UTC.
+Written 29 December 2026, 21:32 UTC. Times are UTC.
 
 ### Engine and riding
 
@@ -31,12 +31,12 @@ Written 29 December 2026, 21:14 UTC. Times are UTC.
 
 | Part | Pull request | Branch | Newest commit in the joined game | Not in it yet |
 | --- | --- | --- | --- | --- |
-| Paris and the halls. This branch also joins the arenas | [233](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/233) | [`claude/project-thread-wj3f1y`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-wj3f1y) | 59325924a, 29 Dec 20:55 | 2 newer |
-| Rome and the historic arenas | [223](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/223) | [`claude/project-thread-mgaf52`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-mgaf52) | 6844d024c, 29 Dec 20:52 | 1 newer |
-| New York and the Americas | [226](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/226) | [`claude/project-thread-gc3sp6`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-gc3sp6) | 04adc29d2, 29 Dec 20:59 | nothing |
-| Aachen and the classic grass arenas | [234](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/234) | [`claude/project-thread-2ggr26`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-2ggr26) | 5dae768a1, 29 Dec 20:45 | nothing |
-| Monaco and the seaside, through 233 | [233](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/233) | [`claude/project-thread-fcyoao`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-fcyoao) | c373a02d4, 29 Dec 20:47 | nothing |
-| Tokyo, Shanghai, Sydney and the desert, through 233 | [233](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/233) | [`claude/project-thread-l9akd0`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-l9akd0) | cfc87f90e, 29 Dec 21:02 | nothing |
+| Paris and the halls. This branch also joins the arenas | [233](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/233) | [`claude/project-thread-wj3f1y`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-wj3f1y) | 94391742d, 29 Dec 21:27 | nothing |
+| Rome and the historic arenas | [223](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/223) | [`claude/project-thread-mgaf52`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-mgaf52) | 808df9979, 29 Dec 21:08 | nothing |
+| New York and the Americas | [226](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/226) | [`claude/project-thread-gc3sp6`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-gc3sp6) | 7e856fbeb, 29 Dec 21:24 | nothing |
+| Aachen and the classic grass arenas | [234](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/234) | [`claude/project-thread-2ggr26`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-2ggr26) | 790ba9b16, 29 Dec 21:13 | nothing |
+| Monaco and the seaside, through 233 | [233](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/233) | [`claude/project-thread-fcyoao`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-fcyoao) | 8fda8c3cd, 29 Dec 21:24 | nothing |
+| Tokyo, Shanghai, Sydney and the desert, through 233 | [233](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/233) | [`claude/project-thread-l9akd0`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-l9akd0) | 30d21890e, 29 Dec 21:18 | 1 newer |
 <!-- end -->
 
 Commits whose message begins with `local:` were made only for the join. They settle places where two parts changed the same lines.
@@ -47,7 +47,7 @@ Commits whose message begins with `local:` were made only for the join. They set
 | --- | --- | --- |
 | Types, C++ tests, packing | c48d4a491 | passed |
 | Tests of the game, 922 | c48d4a491 | passed: 722 were run, and 200 had passed before with nothing changed for them since. One ran out of time on the busy machine and passed alone |
-| Tests of the game, once more on the last state | 3d202d77c | running until about 22:25 UTC. Types, packing, clock boards and split times passed |
+| Tests of the game, once more on the last state | 3fd11d9c4 | running until about 22:45 UTC. Types passed |
 | Loading of nine arenas, on Linux | c48d4a491 | 24 to 27 seconds each, about 18 of them the ride in |
 | Pictures on the graphics card, limit 600 MB | 2d66ebafa | Rome 589, Monaco 600, Barcelona 604, Stockholm 558, Aachen 533, Tokyo 491 |
 | Windows, loading alone (pull request 222) | 53f39a20f | passed. First ride after 12 seconds instead of 112, Paris after 17 instead of 97 |
