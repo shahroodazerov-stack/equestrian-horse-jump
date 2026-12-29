@@ -237,8 +237,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const push=air?ease(clip(arc/.467))*ease(clip((1-arc)/.372)):0,recovery=resume<.48?ease(clip(resume/.206))*ease(clip((.48-resume)/.258)):0
   const close=(.43*k+.57*push)*(1-.29*(air?ease(clip((arc-.57)/.384)):0))+.18*impact+.178*recovery
   const ready=air?ease(clip(1-arc/.236)):s[36]
-  // Seconds since the last landing. A prepared take-off in a short combination has ended the recovery.
-  const since=air?touchdown<.58?mix(touchdown,.58,ramp(prepared,.30,.99)):touchdown:resume
+  // Seconds since the last landing. A prepared take-off in a short combination ends the recovery, but not in its first tick: up two banks in a row he was still folded from
+  // the first, and his head flew up by seven centimetres.
+  const since=air?touchdown<.58?mix(touchdown,.58,ramp(prepared,.30,.99)*ramp(arc,0,.3)):touchdown:resume
   // What the horse has just done to him: ride-jolt.ts. Undefined when nothing is the matter.
   const way=root.userData.way as Way|undefined,told=way?.told,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):way?.falling?.thrown,stands=root.userData.afoot as Stands|undefined,letGo=fall?ramp(fall.t,0,.20):stands?1:0,goneFor=fall?.t??99
   const byWeight=fall||stands||dress?0:Math.max(way?.body??0,told?thrownAt(told.events,s[0],told.version):0),j_=told&&!dress?joltAt(told.events,s[0],s,told.version,byWeight):undefined,free=told?way?.fell&&fall?slipsOut(fall.t):ironsAt(told.events,s[0],s,told.version):undefined
@@ -279,7 +280,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const flying=1-(air?1-ramp(arc,0,.22):1)*(1+since/.9<1.63?ramp(1+since/.9,1.14,1.62):1)
   // Across the country he is down there already, and the light seat adds less.
   // A long leg stays on the horse when the aid is over: the calf springs off by less in the light seat.
-  const less=(x:number)=>x>0?x*(1-.65*crouch):x,does=aid?answerOf({...aid,hips:less(aid.hips),chest:less(aid.chest),calf:half&&aid.calf<0?aid.calf*(1-.6*clip(half.up)):aid.calf},who,phase,flying,gait.canter,bend):undefined
+  const less=(x:number)=>x>0?x*(1-.65*crouch):x,does=aid?answerOf({...aid,hips:less(aid.hips),chest:less(aid.chest),calf:half&&aid.calf<0?aid.calf*(1-.6*clip(half.up)):aid.calf},who,phase,flying,gait.canter,bend,
+   // In the air there is no stride. He may come down in the middle of one, and who still pulled then had back and arms of it in that tick, eight centimetres at the hands.
+   air?1-ramp(arc,0,.25):ramp(touchdown,0,.16)):undefined
   // One rein alone, seen from behind: he sits down into that side, and the shoulder goes back and down with the hand.
   let stands_=0
   if(does&&half&&aid){

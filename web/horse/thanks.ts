@@ -21,11 +21,17 @@ type Steps=Rode['steps']
 const last=(events:Rode['events'],tick:number,type:number)=>{for(let i=events.length-1;i>=0;i--)if(events[i].type===type&&events[i].tick<=tick)return events[i]}
 // Seconds for which both hands have been closed without a break. In a half halt that is less than one.
 export const TIGHT=.72
-export function heldFor(steps:Steps,s:Float32Array){
- if(!steps?.length||Math.min(s[St.ReinL],s[St.ReinR])<.5)return 0
- let i=steps.length-1;while(i>=0&&steps[i].tick>s[0])i--
- let from=s[0];while(i>=0&&steps[i].input[3]-Math.abs(steps[i].input[2])/2>=TIGHT&&s[0]-from<600)from=steps[i--].tick
- return (s[0]-from)/120
+export function heldFor(steps:Steps,s:Float32Array){return Math.min(s[St.ReinL],s[St.ReinR])<.5?0:holdOf(steps,s,0).lasts}
+// The same, and what is left of it, 0 to 1, in the ticks after the hands have opened. He does not shut his mouth and prick his ears in the tick in which the rider lets go: before
+// a fence that is the tick of the take-off, and his head went over by three degrees in it. It goes with the rein, and in a fifth of a second.
+const LETS=24
+function holdOf(steps:Steps,s:Float32Array,lets=LETS){
+ if(!steps?.length)return {lasts:0,left:0}
+ const shut=(i:number)=>steps[i].input[3]-Math.abs(steps[i].input[2])/2>=TIGHT
+ let i=steps.length-1,end=s[0];while(i>=0&&steps[i].tick>s[0])i--
+ while(lets&&i>=0&&!shut(i)&&s[0]-steps[i].tick<lets)end=steps[i--].tick
+ let from=end;while(i>=0&&shut(i)&&end-from<600)from=steps[i--].tick
+ return from===end?{lasts:0,left:0}:{lasts:(s[0]-from)/120,left:(1-smooth((s[0]-end)/LETS))*smooth(Math.min(s[St.ReinL],s[St.ReinR])/.7)}
 }
 // How much room there is before the next fence: 0 nearer than six strides, 1 from eight on.
 export function room(s:Float32Array,c:Course){const g=c.g[s[24]];return g?smooth((Math.hypot(g.p[0]-s[1],g.p[1]-s[2])-20)/7):1}
@@ -50,9 +56,9 @@ export function thanks(m:Mood,s:Float32Array,o:{c:Course,version:number,steps:St
    m.bend-=.40*look;m.face-=.44*look;m.tilt+=.07*look;m.neck+=.05*look;m.head-=.04*look;ears(.55,-.9,look);out.asks=look
   }
  }
- const held=heldFor(steps,s)
+ const {lasts:held,left}=holdOf(steps,s)
  if(held>1){
-  const w=go*smooth((held-1)/.9),pull=w*(.5-.5*Math.cos(2*Math.PI*1.05*(held-1))),chew=.5+.5*Math.sin(2*Math.PI*2.3*clock)
+  const w=go*left*smooth((held-1)/.9),pull=w*(.5-.5*Math.cos(2*Math.PI*1.05*(held-1))),chew=.5+.5*Math.sin(2*Math.PI*2.3*clock)
   m.jaw+=w*(.26+.24*chew);m.head+=.135*pull;m.neck+=.05*w-.07*pull;m.tilt+=.07*w*Math.sin(2*Math.PI*.55*(held-1));m.nostril+=.3*w;m.swish+=.5*smooth((held-1.9)/.4)*w*Math.sin(2*Math.PI*.8*(held-1.9))
   ears(-.30-.45*smooth((held-1.9)/.5),-.90,w*.95);out.hung=w
  }
