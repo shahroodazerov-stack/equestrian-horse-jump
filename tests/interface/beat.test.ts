@@ -33,7 +33,7 @@ function ride(off:number,known=false,seconds=26){
  }
  return {hits,change,seen,frames,own}
 }
-const right=ride(0),soon=ride(-.17),late=ride(.16),lost=ride(-.17,true)
+const right=ride(0),soon=ride(-.17),late=ride(.14),lost=ride(-.17,true)
 console.log('Beat:',JSON.stringify({right,soon,late,lost}))
 const all=(h:Record<Hit,number>)=>h.met+h.soon+h.late
 assert.ok(right.hits.met>=of&&right.hits.met/all(right.hits)>.85,'Together is right')
