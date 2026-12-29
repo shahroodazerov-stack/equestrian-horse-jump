@@ -29,20 +29,18 @@ const {PI,abs,floor,hypot,max,min,round,sin,cos}=Math
 const NAVY=0x2b4a7c
 // Every row rises a little more than the one before it: eight rows alike, then steeper.
 const climb=(k:number)=>[.24,.30,.36,.42,.48,.54,.56].map(v=>v*k),tread=.8
-// A stand of hired steel. Who sits hides the seat below, so that only a free one is drawn, and the first
-// rows whole, where one sees between the knees.
+// A stand of hired steel with shells of one piece, dark blue. The first rows are drawn whole, where one sees between the knees.
 class Hall extends Tiers{
  y:number[]=[];z:number[]=[]
  constructor(stage:Stage,at:{x:number,z:number,yaw:number},seed:number,readonly cloth:Cloths,z0:number,y0:number,rows:number,k=1){
   super(stage,at,seed);let y=y0;for(let j=0;j<rows;j++){this.z.push(z0-j*tread);this.y.push(y);y+=climb(k)[min(6,j>>3)]}
  }
- override seat(x:number,y:number,z:number,colour:number,open=1,turn=0){if(!this.low&&(open!==.55||y<this.y[5]))super.seat(x,y,z,colour,open,turn)}
  // Rows j0 to j1 between the edges, in groups of the same rise.
- block(j0:number,j1:number,edges:readonly number[],exits:readonly (readonly [number,number])[]=[],full=.97){
+ block(j0:number,j1:number,edges:readonly number[],exits:readonly (readonly [number,number])[]=[],full:number|((x:number,j:number)=>number)=.97){
   for(let a=j0;a<=j1;){
-   let b=a;const up=a+1<this.y.length?this.y[a+1]-this.y[a]:.5;while(b<j1&&(b+1>>3)===(a>>3))b++
+   let b=a;const a_=a,up=a+1<this.y.length?this.y[a+1]-this.y[a]:.5;while(b<j1&&(b+1>>3)===(a>>3))b++
    const cuts=exits.filter(([,j])=>j<=b&&j+4>=a).map(([x,j])=>({x0:x-1.35,x1:x+1.35,from:j-a,to:j+4-a}))
-   this.rows({edges,aisle:1.45,gap:this.low?1.06:.53,tier:{z:this.z[a],y:this.y[a],rows:b-a+1,tread,rise:up},cuts,colour:()=>NAVY,full,hoops:0,deck:0x6a625a,steps:0xdedfdb});a=b+1
+   this.rows({edges,aisle:1.45,gap:this.low?1.06:.53,tier:{z:this.z[a],y:this.y[a],rows:b-a+1,tread,rise:up},cuts,colour:()=>NAVY,shell:true,whole:j0+5-a,full:typeof full==='number'?full:(x,j)=>full(x,a_+j),hoops:0,deck:0x838990,steps:0xb2bfd0,back:0x6f7680});a=b+1
   }
   // On a slow machine a bank of seats is one long board for each row.
   if(this.low)for(let j=j0;j<=j1;j++)for(let i=1;i<edges.length;i++){const p=edges[i-1]+.6,q=edges[i]-.6,y=this.y[j],z=this.z[j]-.56;this.b.quad(paint('sheet',NAVY),[p,y+.42,z+.06],[q,y+.42,z+.06],[q,y+.82,z-.12],[p,y+.82,z-.12],[1,0,0])}
@@ -120,8 +118,11 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
  // ---- the stand across the end, before the yard of the riders
  const t=new Hall(stage,{x:0,z:63,yaw:PI},3,cloth,-.7,1.35,50,.93),y=t.y,z=t.z,Z=(j:number)=>z[j]-tread,front=[-27.6,-19,-5,7,21,28],wide=[-36.4,-29,-19,-5,7,21,31,38.4]
  {
-  const first=[-19,-5,7,21].map(x=>[x,6] as const),sides=[[-29,6],[31,6]] as const,second=[-29,-19,-5,7,21,31].map(x=>[x,31] as const)
-  t.block(0,4,front);t.block(5,42,wide,[...first,...sides,...second]);t.block(43,49,[-36.4,-29,-19,-5,1.6]);t.block(43,49,[11.2,21,31,38.4]);for(const [x,j] of [...first,...sides,...second])t.exit(x,j)
+  const desk=(x:number)=>x>-5?[44,46,48]:[46,48],first=[-19,-5,7,21].map(x=>[x,6] as const),sides=[[-29,6],[31,6]] as const,second=[-29,-19,-5,7,21,31].map(x=>[x,31] as const)
+  t.block(0,4,front);t.block(5,42,wide,[...first,...sides,...second]);t.block(43,49,[-36.4,-29,-19,-5,1.6],[],(x,j)=>x<-29||j<44?.97:desk(x).includes(j)?.62:.03)
+  // The last rows of three blocks have desks for the reporters, one behind the other, and only their heads look over the cloth (photograph 766).
+  for(const [p,q] of [[-28.2,-19.8],[-18.2,-5.8],[-4.2,1.5]] as const)for(const [i,j] of desk(p).entries()){const f=z[j-1]+.02,Y=y[j]+.66;t.hang([p,Y-.95,f],[q,Y-.95,f],.95,.95,i%2?'desk':'desks');t.b.slab(paint('timber',0x9a8f80),(p+q)/2,Y-.02,f-.24,q-p,.035,.46);if(!low)for(let x=p+.5;x<q-.3;x+=.55+.9*r())t.b.slab(r()<.6?black():paint('fibre',0xe4e2dc),x,Y+.10,f-.22,.30+.08*r(),.22,.03)}
+  t.block(43,49,[11.2,21,31,38.4]);for(const [x,j] of [...first,...sides,...second])t.exit(x,j)
   t.hang([-27.6,0,-.1],[28,0,-.1],1.95,1.95,'ring',7.3);t.hang([28,0,-.1],[28,0,z[5]],1.95,2.7,'plain');t.hang([-27.6,0,z[5]],[-27.6,0,-.1],2.7,1.95,'plain');for(const [p,q] of [[28,38.4],[-36.4,-27.6]] as const)t.hang([p,0,z[5]+.05],[q,0,z[5]+.05],2.75,2.75,'wall',p)
   for(const [p,q] of [[-27.6,28]] as const)t.guard([p,1.35,z[0]+.02],[q,1.35,z[0]+.02],1.05,{bars:low?9:.24});for(const [p,q] of [[28,38.4],[-36.4,-27.6]] as const)t.guard([p,y[5],z[5]+.02],[q,y[5],z[5]+.02],1.05,{bars:low?9:.24})
   for(const x of [-36.4,38.4]){t.hang(x>0?[x,0,z[5]]:[x,0,Z(20)],x>0?[x,0,Z(20)]:[x,0,z[5]],x>0?2.75:y[20],x>0?y[20]:2.75,'big',x>0?.3:0);t.scaffold([x,Z(20)],[x,Z(49)],q=>y[round(20+29*q)]-.3);for(let j=5;j<49;j+=8){const k=min(49,j+7);t.guard([x,y[j],z[j]],[x,y[k],Z(k)],1.1,{bars:low?9:.3})}}
@@ -133,7 +134,7 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
   flagpoles(b,print,Array.from({length:34},(_,i)=>t.world([i<17?-35.8+i*2.28:12+(i-17)*1.62,y[49],Z(49)-.1])),{r,low,h:6.6,w:1.7,turn:.5,force:.40,flown})
  }
  yield
- for(const s of [left,right,t]){s.end();yield}
+ for(const s of [left,right,t]){if(!low)s.shells();s.end();yield}
  // ---- the pool: a white deck, turquoise water with the lines of the lanes, a board of cloth on its far edge
  {
   const [wx0,wx1,wz0,wz1]=deck.water,{x0,x1,z0,z1}=deck,m=paint('fibre',0xeee7d8),top=.10,dark=paint('canvas',0x1f2b45),c=paint('sheet',0x7fd0dc)
@@ -144,7 +145,7 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
   for(const [p,q] of [[[wx0,wz0],[wx1,wz0]],[[wx1,wz0],[wx1,wz1]],[[wx1,wz1],[wx0,wz1]],[[wx0,wz1],[wx0,wz0]]] as const)b.quad(c,[p[0],-.12,p[1]],[q[0],-.12,q[1]],[q[0],top,q[1]],[p[0],top,p[1]])
   // In the week of the jumping it lay under its blue cover, with a corner of the bare tiles showing pale on the left. The lanes are seen
   // through it as thin darker lines, steps go down on the left, and on the right stand the five starting blocks under white hoods.
-  const w=pool(sc,{x0:wx0,x1:wx1,z0:wz0,z1:wz1,y:-.06,colour:0x085d92,dull:[.92,.30],name:'Water of the pool'}) as unknown as T.Mesh|undefined
+  const w=pool(sc,{x0:wx0,x1:wx1,z0:wz0,z1:wz1,y:-.06,colour:0x0a7193,dull:[.92,.30],name:'Water of the pool'}) as unknown as T.Mesh|undefined
   // The cover floats. Small waves of the wind lift it, so it lies in dark folds with the sky on their backs, and the folds wander.
   if(w&&!low){const m=w.material as T.MeshStandardMaterial,was=m.onBeforeCompile;m.onBeforeCompile=(s,r_)=>{was.call(m,s,r_);s.uniforms.lapping=lapping;s.fragmentShader='uniform float lapping;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    {vec2 q=at3.xz,d=vec2(.13,-.21)*lapping;float a=wn(q*vec2(.9,1.9)+d+1.4*wn(q*.55-d*.6)),c=wn(q*vec2(2.7,5.1)-d*1.9+2.*a),f=1.-smoothstep(.25,1.1,fwidth(q.y)*2.6);
@@ -222,5 +223,5 @@ function rowing(sc:T.Object3D,low:boolean){
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The garden front, 2,870 metres from the ring, on its terrace over the park.
-const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:1.8}}
-export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),lawn:0x7e9634,field:0x8e9636,carve:(x,z,y)=>{const e=Math.min(x-box[0],box[2]-x,z-box[1],box[3]-z);return e<5?y:Math.min(y,rise(x,z)-.5*Math.min(1,(e-5)/9))},mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,up:rise(p.x,p.z)})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}
+const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:1.4}}
+export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),lawn:0x84944a,field:0x99964e,carve:(x,z,y)=>{const e=Math.min(x-box[0],box[2]-x,z-box[1],box[3]-z);return e<5?y:Math.min(y,rise(x,z)-.5*Math.min(1,(e-5)/9))},mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,up:rise(p.x,p.z)})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}

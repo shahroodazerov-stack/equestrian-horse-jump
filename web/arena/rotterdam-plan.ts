@@ -50,7 +50,7 @@ export function trees():Tree[]{
  put(66.5,-31.5,30,'abele0',.40,'cypress');list.at(-1)!.dye=[.50,.60,.60]
  // What has come up by itself along the ditch, and the young limes along the red cycle path.
  for(let i=0;i<34;i++){const u=-34+132*r(),o=-27-11*r(),h=6+7*r();if(u>79&&u<88)continue;south_(u,o,h,['maple2+','oak2+','maple1+'][floor(3*r())],.58)}
- for(let i=0;i<30;i++){const [x,z]=south(-36+130*r(),-24-13*r());if(x>82||z<-41)continue;put(x,z,1.6+2.4*r(),'bush'+[0,2][floor(2*r())],.85,'scrub')}
+ for(let i=0;i<30;i++){const [x,z]=south(-36+130*r(),-24-13*r());if(x>82||z<-41)continue;put(x,z,1.6+2.4*r(),'hazel'+floor(2*r()),.85,'scrub')}
  for(let u=-30;u<96;u+=7.5+1.5*r())south_(u,-40.6+.6*r(),5.2+1.4*r(),'maple2+',.46)
  // The wood itself comes to within ten metres of the stand. Young trunks grew up thin in it, everything reaches for the light.
  const grow=(x0:number,z0:number,x1:number,z1:number,n:number,ok:(x:number,z:number)=>boolean,h0:number,h1:number)=>{for(let i=0;i<n;i++)for(let t=0;t<9;t++){const x=x0+(x1-x0)*r(),z=z0+(z1-z0)*r();if(!ok(x,z)||paths.some(([p,w])=>off(p,x,z)<w/2+1)||list.some(q=>q.h>6&&hypot(q.x-x,q.z-z)<4.6))continue;const h=h0+(h1-h0)*r();put(x,z,h,['maple1+','oak1+','maple2+','poplar2+','oak2+','maple1+','oak1+'][floor(7*r())],.44+.16*r());break}}
@@ -59,7 +59,7 @@ export function trees():Tree[]{
  // Past the end of the stand it goes on to the east, and closes the view over the tents.
  grow(-154,72,-66,130,60,(x,z)=>z>104||z>72&&x<-88,22,29)
  // Elder and bramble along its edge.
- for(let i=0;i<64;i++){const t=r(),k=r()<.45;const [x,z]:[number,number]=k?[-58+110*t,80.6+3.4*r()]:[84-46*t+4*r(),9.6+57.5*t+2+3*r()];if(paths.some(([p,w])=>off(p,x,z)<w/2+.7)||!k&&wood(x,z)<.9)continue;put(x,z,1.4+2.2*r()*r()+.8,'bush'+[0,2][floor(2*r())],.9,'scrub')}
+ for(let i=0;i<64;i++){const t=r(),k=r()<.45;const [x,z]:[number,number]=k?[-58+110*t,80.6+3.4*r()]:[84-46*t+4*r(),9.6+57.5*t+2+3*r()];if(paths.some(([p,w])=>off(p,x,z)<w/2+.7)||!k&&wood(x,z)<.9)continue;put(x,z,1.4+2.2*r()*r()+.8,'hazel'+floor(2*r()),.9,'scrub')}
  // A few on the grass between the lanes and the paddocks, and one by the stables.
  for(const [x,z,h] of [[58.6,42.8,9],[63.4,31.6,11],[66.2,-20.6,15],[-78.6,63.6,8.5],[-84,-18,17],[-73,-22,20],[-88,2,15]] as const)put(x,z,h,r()<.5?'maple2+':'oak2+',.55)
  birches.forEach(([x,z,h],i)=>list.push({kind:'olive',name:i%3?'birch1+':'birch2+',x,z,h,w:h*(.34+.05*(i%3)),yaw:i*2.4,tint:1.05+.12*(i%4)/3,dye:[1.12,1.14,.82],up:.47}))

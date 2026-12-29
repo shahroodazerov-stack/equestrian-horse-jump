@@ -41,8 +41,9 @@ export type Mood={
  // shade, how steep the middle is, what turns black, what turns white.
  film?:[number,number,number,number]
  // How dark it is under the roofs, from photographs of the place: 0 as the light works out, 1 twice as many stops under the ring. A
- // camera that is set for sand in the sun leaves a stand darker than the eye finds it.
- under?:number
+ // camera that is set for sand in the sun leaves a stand darker than the eye finds it. Three numbers count for red, green and blue, and only
+ // where there is a roof: the shaded side of a fence keeps its light. For a tent that stands in the shade of a town beside sand in the sun.
+ under?:number|readonly [number,number,number]
  toe?:number                       // how many stops under the plain picture the darkest shade may lie. 1.7 without it, more is blacker
 }
 const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:number,contrast:number,colour:number,open:number,sky:number,balance:Mood['balance']):Mood=>({fill,punch:[curve,black],calm,cool,leaf,contrast,colour,open,sky,balance})
@@ -129,7 +130,8 @@ export function moodFor(c:Course):Mood|undefined{
  // The clouds of a dry grey day are lighter than those of rain.
  if(mood&&name==='grey'&&skyKind(c)==='grey'){mood.sky*=.68;mood.open*=.78;mood.punch[1]*=1.5} // and the lens is shut a little: it opened as if it rained, and all was pale
  // What the shade gets more is for the shade beside the sun. Under clouds all leaves have the whole sky, and twice as much of it made them lime.
- if(mood&&name==='grey'){const b=mood.bed??[4,3,1.8];mood.bed=[Math.min(b[0],1.2),Math.min(b[1],1.1),Math.min(b[2],1.15)]}
+ // The crowns of the trees took four times as much in Calgary and stood white against the cloud: on photographs of a wet day they are the dark in the picture.
+ if(mood&&name==='grey'){const b=mood.bed??[4,3,1.8];mood.bed=[Math.min(b[0],1.2),Math.min(b[1],1.1),Math.min(b[2],1.15)];const t=mood.canopy;if(t)mood.canopy=[Math.min(t[0],1),Math.min(t[1],1.35),Math.min(t[2],1),t[3]]}
  // Wet ground is dark, and the camera leaves it dark: it would open and make dry
  // sand of it again. Rain takes the colour out of what lies behind it.
  if(mood&&(rain||wet)){

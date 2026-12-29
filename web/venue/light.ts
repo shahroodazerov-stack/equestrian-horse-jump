@@ -78,6 +78,6 @@ function showLight(sc:T.Scene,show:Show,o:{low:boolean,rich:boolean,finish?:()=>
  o.finish?.()
  sc.fog=new T.FogExp2(show.fog?.colour??0x050507,show.fog?.density??.0012)
  main.castShadow=true;main.shadow.mapSize.setScalar(o.low?512:o.rich?3072:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
- main.shadow.intensity=key.shadow??.6;main.shadow.radius=o.low?2:6;main.shadow.normalBias=.012;main.shadow.bias=-.00019
+ main.shadow.intensity=key.shadow??.6;main.shadow.radius=o.low?2:softRadius(key.soft??.15,main.shadow.camera);main.shadow.normalBias=.012;main.shadow.bias=-.00019
  return {main,sun:followSun(main,31,from.multiplyScalar(44))}
 }

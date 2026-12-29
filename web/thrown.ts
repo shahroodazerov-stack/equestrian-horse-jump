@@ -87,7 +87,12 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     if(kind==12.){vec2 q=fract((cut-vec2(0.,.0))*4.)*.92+.04;float torn=texture2D(thrownMap,(vec2(floor(fract(age_.z*5.)*4.),1.)+q)*.25).r*.62+texture2D(thrownMap,(vec2(floor(fract(age_.z*11.)*4.),1.)+fract(q*.71+age_.z))*.25).r*.38;
      body=pic.r*smoothstep(.02,.62+.3*a,pic.r*1.15-.18+.95*torn-.55*a)*smoothstep(0.,.10,a)*(1.-a)*(1.-a);}
     if(kind>12.5)body*=1.-smoothstep(.86,1.,a);
-    diffuseColor=vec4(dye_.rgb,dye_.a*body);
+    // A lump near the lens is crumb on crumb, with roots and pits in it and a torn rim.
+    float crumb_=1.;
+    if(kind==13.){float near_=smoothstep(.10,.02,fwidth(cut.x)*4.);if(near_>0.){vec2 q=cut*4.*7.+age_.z*31.,i=floor(q),f=q-i;f=f*f*(3.-2.*f);
+     vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.,0.),vec2(127.1,311.7)),dot(i+vec2(0.,1.),vec2(127.1,311.7)),dot(i+vec2(1.),vec2(127.1,311.7))))*43758.55);
+     float n=mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);crumb_=mix(1.,.42+1.15*n,near_);body*=mix(1.,smoothstep(.02,.20,pic.r-.55*n*(1.-pic.r)),near_);}}
+    diffuseColor=vec4(dye_.rgb*crumb_,dye_.a*body);
     // Thin films let the water behind show through. Beads are bright.
     // A sheet is glass with bright ribs: between them it is as dark as what it mirrors.
     film_=kind<4.?smoothstep(level+.06,level+.46,pic.r):kind<8.?smoothstep(level-.02,level+.36,pic.r):1.;
@@ -142,7 +147,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   tone.setXYZW(i,col.r*shade,col.g*shade,col.b*shade,alpha)
   since=Math.min(since,tick);until=Math.max(until,tick+life*120)
  }
- const foam=linear(200,210,213),pond=linear(158,160,146),murk=linear(170,162,148),loam=linear(74,61,49),leaf=linear(92,116,48)
+ const foam=linear(200,210,213),pond=linear(158,160,146),murk=linear(170,162,148),loam=linear(70,54,37),leaf=linear(92,116,48)
  const {red,green,blue,damp}=harrow(site,loose),// Sand in the air is as dyed as the floor and shades itself.
   grain=linear(red,green,blue).multiply(new T.Color(...light as [number,number,number])).multiplyScalar(.98),clump=grain.clone().multiplyScalar(.74-.16*damp)
  const share=low?.45:1

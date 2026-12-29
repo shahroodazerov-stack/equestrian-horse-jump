@@ -24,7 +24,7 @@ const tracks:readonly Road[]=[
 // Without its landscape (in a test of the stands alone) the ground is flat.
 const level_=(x:number,z:number)=>{const p=placeOf('alula');return p?height(p,x,z):0}
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
- const q=new Signs();crags(s.sc,'alula',{low:s.low,murk:1.3,suns:[[-61,33],[-38,14]],late:.26,stone:[.338,.238,.160],bare:[.254,.198,.117],top:[.40,.265,.15],scree:[.62,.48,.33]});yield
+ const q=new Signs();crags(s.sc,'alula',{low:s.low,murk:1.3,suns:[[-61,33],[-38,14]],late:.44,stone:[.338,.238,.160],bare:[.254,.198,.117],top:[.40,.265,.15],scree:[.62,.48,.33]});yield
  ring(s,q);yield
  const sails=terrace(s,q);yield
  const screens=yard(s,q);q.print.into(group(s.sc),'Boards and cloths');yield

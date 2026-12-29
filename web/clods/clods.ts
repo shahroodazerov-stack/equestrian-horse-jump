@@ -78,7 +78,7 @@ export function clods(scene:T.Scene,c:Course,low:boolean,sun:T.DirectionalLight)
  const lin=(r:number,g:number,b:number):C=>{const q=new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace);return [q.r,q.g,q.b]}
  const sand:C=c.land?[.52,.41,.27]:lin(dye.red,dye.green,dye.blue).map((v,i)=>v*light[i]*.80) as C
  // Earth under a dry lawn is paler than under a wet one.
- const dry=c.land?.25:turf.dry,earth:C=life?[.115*life.trailTint[0],.078*life.trailTint[1],.050*life.trailTint[2]]:[.080+.075*dry,.053+.052*dry,.034+.034*dry]
+ const dry=c.land?.25:turf.dry,earth:C=life?[.115*life.trailTint[0],.078*life.trailTint[1],.050*life.trailTint[2]]:[.056+.075*dry,.038+.052*dry,.023+.034*dry]
  const green:C=life?life.blade.base.map((v,i)=>.62*v+.38*life.blade.ripe[i]) as C:turf.green.map((v,i)=>v*(1-.5*dry)+.5*dry*turf.pale[i]) as C
  const before=strewn(c,low)
  const paint={earth:{value:new T.Vector3(...earth)},green:{value:new T.Vector3(...green)},sand:{value:new T.Vector3(...sand)},damp:{value:new T.Vector3(...before?before.rake.lump.map(v=>1-(1-v)*Math.max(before.rake.turned,before.rake.clod)) as C:[1,1,1])}}

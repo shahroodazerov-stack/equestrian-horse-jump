@@ -50,9 +50,12 @@ export const bouncedShader=`
  uniform highp sampler3D bouncedMap;uniform vec3 bouncedRing,bouncedUp,bouncedTall;uniform float bouncedHigh;
  // 1 where the light is worked out, 0 as long as there is only the count of the open sky.
  float bouncedTold(){return step(1e-5,abs(bouncedUp.x)+abs(bouncedTall.x));}
+ vec3 bouncedAt(vec3 p){return vec3((p.x-(${first(nx).toFixed(1)}))/${(step*nx).toFixed(1)}+${(.5/nx).toFixed(5)},(p.z-(${first(nz).toFixed(1)}))/${(step*nz).toFixed(1)}+${(.5/nz).toFixed(5)},(sqrt(clamp((p.y-${low.toFixed(1)})/bouncedHigh,0.,1.))*${(ny-1).toFixed(1)}+.5)/${(3*ny).toFixed(1)});}
+ // How much light there is at a point, from wherever it comes: one over the ring, a quarter under a deep roof.
+ float bouncedWhole(vec3 p){return bouncedHigh<=0.?1.:dot(texture(bouncedMap,bouncedAt(p)).rgb,vec3(.2126,.7152,.0722));}
  vec3 bouncedShare(vec3 p,vec3 n){
   if(bouncedHigh<=0.)return vec3(1.);
-  vec3 q=vec3((p.x-(${first(nx).toFixed(1)}))/${(step*nx).toFixed(1)}+${(.5/nx).toFixed(5)},(p.z-(${first(nz).toFixed(1)}))/${(step*nz).toFixed(1)}+${(.5/nz).toFixed(5)},(sqrt(clamp((p.y-${low.toFixed(1)})/bouncedHigh,0.,1.))*${(ny-1).toFixed(1)}+.5)/${(3*ny).toFixed(1)});
+  vec3 q=bouncedAt(p);
   vec2 in_=smoothstep(vec2(0.),vec2(9.)/vec2(${(step*nx).toFixed(1)},${(step*nz).toFixed(1)}),min(q.xy,1.-q.xy));
   vec4 a=texture(bouncedMap,q),b=texture(bouncedMap,q+vec3(0.,0.,${(1/3).toFixed(6)}));vec3 c=texture(bouncedMap,q+vec3(0.,0.,${(2/3).toFixed(6)})).rgb;float up=1.5*n.y*n.y-.5;
   vec3 share_=max(.05*a.rgb,a.rgb*(1.+a.w*n.x+b.w*n.z)+b.rgb*n.y+c*up)/max(vec3(.12),1.+bouncedRing.x*n.x+bouncedRing.z*n.z+bouncedUp*n.y+bouncedTall*up);

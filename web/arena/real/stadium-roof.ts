@@ -22,12 +22,14 @@ export type Roof={x0:number,x1:number,
  // A lattice beam along the stand at this depth, so many metres high.
  lattice?:{z:number,h:number},purlins:number,
  // Tubes in a row between two girders, and whether they burn.
- lamps?:number,lit?:boolean}
+ lamps?:number,lit?:boolean,
+ // What lies on top, where it is not ribbed sheet.
+ cover?:'tile'|'sheet'}
 export function stadiumRoof(k:Work,o:Roof){
  const {b,low}=k,{x0,x1}=o,steel=paint('steel',o.steel),trim=paint('steel',o.trim??o.steel),N=low?6:16,w=x1-x0
  const L=(t:number,d=0):[number,number]=>{const [y,z]=o.line(t),[y1,z1]=o.line(min(1,t+.01)),[y0,z0]=o.line(max(0,t-.01)),l=hypot(y1-y0,z1-z0);return [y-d*abs(z1-z0)/l,z+d*(y1-y0)/l*Math.sign(z1-z0)]}
  const tOf=(z:number)=>{let a=0,c=1;for(let i=0;i<30;i++){const m=(a+c)/2;o.line(m)[1]>z?a=m:c=m}return (a+c)/2}
- const top=paint('sheet',o.top),below=paint('sheet',o.under)
+ const top=paint(o.cover??'sheet',o.top),below=paint('sheet',o.under)
  // The sheet, both its sides, and the edge at the gables.
  for(let i=0;i<N;i++){
   const [y0,z0]=L(i/N,-.05),[y1,z1]=L((i+1)/N,-.05),[u0,v0]=L(i/N,.04),[u1,v1]=L((i+1)/N,.04),l=hypot(y1-y0,z1-z0),way:P3=[0,(y1-y0)/l,(z1-z0)/l]
@@ -79,7 +81,7 @@ export function stadiumRoof(k:Work,o:Roof){
 // the back one (C behind B). The sheet stands `rise` over the line of its feet, less at the back.
 export function vault(k:Work,A:P3,B:P3,C:P3,D:P3,rise:number,far:number,o:{top:number,under:number,rim:number}){
  const {b,low}=k,U=low?6:14,V=low?1:3,top=paint('sheet',o.top),under=paint('sheet',o.under),rim=paint('steel',o.rim)
- const F=(u:number,v:number,e=0):P3=>{const s=(u+1)/2,h=(rise+(far-rise)*v)*cos(u*PI/2*.94)**.82+e,q=(i:0|1|2)=>(A[i]*(1-s)+B[i]*s)*(1-v)+(D[i]*(1-s)+C[i]*s)*v;return [q(0),q(1)+h,q(2)]},U_=(i:number)=>-sin(PI/2*(1-2*i/U))
+ const F=(u:number,v:number,e=0):P3=>{const s=(u+1)/2,h=(rise+(far-rise)*v)*cos(u*PI/2*.97)**.60+e,q=(i:0|1|2)=>(A[i]*(1-s)+B[i]*s)*(1-v)+(D[i]*(1-s)+C[i]*s)*v;return [q(0),q(1)+h,q(2)]},U_=(i:number)=>-sin(PI/2*(1-2*i/U))
  const nrm=(u:number,v:number,s:number):P3=>{const a=F(max(-1,u-.02),v),c=F(min(1,u+.02),v),d=F(u,max(0,v-.02)),e=F(u,min(1,v+.02)),p=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],q=[e[0]-d[0],e[1]-d[1],e[2]-d[2]],n=[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],l=hypot(...n)*(n[1]<0?-1:1)*s||1;return [n[0]/l,n[1]/l,n[2]/l]}
  for(let i=0;i<U;i++)for(let j=0;j<V;j++){
   const [u,w,v,x]=[U_(i),U_(i+1),j/V,(j+1)/V],p=[F(u,v,.05),F(w,v,.05),F(w,x,.05),F(u,x,.05)],q=[F(u,v),F(w,v),F(w,x),F(u,x)],n=[nrm(u,v,1),nrm(w,v,1),nrm(w,x,1),nrm(u,x,1)],m=n.map(a=>a.map(c=>-c) as unknown as P3),way:P3=[p[1][0]-p[0][0],p[1][1]-p[0][1],p[1][2]-p[0][2]]

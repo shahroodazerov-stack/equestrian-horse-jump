@@ -41,6 +41,10 @@ export class Kit{
  tone=1
  // How much of the sky's light reaches the walls that have no sun: more where there is white sand and water before them.
  shade=1
+ // Times that in the evening, when haze is no lamp any more and the light comes from one side.
+ late=1
+ // At night, while the sky is not black yet: what its last light is worth on a wall, red, green and blue, and where in it the sun went down, x and z.
+ last?:readonly [number,number,number,number,number]
  // How much of its light hangs in the air on a floodlit evening. With the lens shut for white sand the sky over a town is black.
  town=1
  // What the lamps of the town make of the air over it, against the yellow of sodium light: a city with white lamps has a blue haze.

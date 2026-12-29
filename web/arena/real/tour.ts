@@ -80,7 +80,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
    // sand, and over the tables hang shades of three tiers of fringe.
    if(o.dressed){
     const n=round(L/5),w=L/n,W=paint('canvas',0xf1efe8),e=y+E-.20,heads:At[]=[],shades:At[]=[]
-    for(let i=0;i<=n;i++){const u=-L/2+i*w;if(u>u0-.1&&u<u1+.1)F.box(W,u-.14,u+.14,y,y+E-.14,-.30,.05,'b')}
+    for(let i=0;i<=n;i++){const u=-L/2+i*w;if(u>u0-.1&&u<u1+.1)F.box(W,u-.10,u+.10,y,y+E-.14,-.24,.03,'b')}
     for(const [v,d] of [[e,.20],[e,.49],[e-.26,.345]] as const)b.pipe(A,[F.at(u0,v,d),F.at(u1,v,d)],.024,low?3:5)
     if(!low)for(let u=u0,i=0;u<u1-.42;u+=.42,i++)b.pipe(A,[F.at(u,i%2?e:e-.26,i%2?.20:.345),F.at(u+.42,i%2?e-.26:e,i%2?.345:.49)],.011,3)
     for(let i=0;i<n;i++){

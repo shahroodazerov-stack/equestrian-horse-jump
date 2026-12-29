@@ -1,5 +1,6 @@
 // Tokyo: the equestrian park Baji Koen in Setagaya as it stood in the summer of 2021, when the championships were ridden there at
 // night under eight masts. Every measure comes from photos and an aerial picture of that June (arenas/real/tokyo/venue.md).
+import * as T from 'three'
 import {height,placeOf} from '../estate'
 import {glazing} from '../glazing'
 import {atWork} from './real/crew'
@@ -14,7 +15,7 @@ import {centre,hall,halls,judges,office,screens,sheets,windows} from './tokyo-ho
 import {poles,screenFrame,side,sides} from './tokyo-stands'
 import {lane} from './tokyo-lane'
 import {end,lanes,ring} from './tokyo-yard'
-import {built,plan} from '../skyline/tokyo'
+import {built,lastLight,plan} from '../skyline/tokyo'
 
 const {PI}=Math
 // Foot of each mast. All carry forty-five lamps at 33.5 m, of which a good half burns.
@@ -42,7 +43,9 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  masts(root,lampPosts.map(([x,z],i)=>({x,z,h:33.5,plain:true,foot:1.15,neck:.8,colour:0xb4b7ba,lamps:{cols:9,rows:5},aim:[0,8],dead:off(i),rod:3.4})),{lit:night||s.evening,low,level:night?1:.22})
  // Cars of the organisers in the lane under the walk, where the wide photograph has them.
  vehicles(s.sc,[{kind:'SUV',x:58.6,z:65.2,yaw:.42,paint:0xe9eaea,dust:.12},{kind:'minivan',x:61.8,z:71,yaw:.3,paint:0xc9ccce,dust:.15},{kind:'Hatchback',x:64.6,z:59.4,yaw:-2.7,paint:0x2b2f35,dust:.15}],{low})
- foldedSeats(root,seats,low);cloth.print.into(root,'Cloth of the stands')
+ // At six the sun is red: its light finds crimson in the cloth and next to nothing in navy shells, where the shade stays purple (photograph 1243).
+ foldedSeats(root,s.evening?seats.map(([x,y,z,t,c,o])=>[x,y,z,t,rust(c),o] as const):seats,low);const hung=cloth.print.into(root,'Cloth of the stands')
+ if(hung&&s.evening){const m=hung.material as T.MeshStandardMaterial;m.color.setScalar(.60);m.onBeforeCompile=w=>{w.fragmentShader=w.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse*=vec3(1.15,.42,.54);')};m.customProgramCacheKey=()=>'cloth at six'}
  const mid=(plan:'east'|'west')=>plan==='east'?{x:41.5+34.5-.42,y:24,z:7.95,yaw:-PI/2,w:22.1,h:6.8}:{x:-41.5-39.5+.42,y:25.8,z:.5,yaw:PI/2,w:22.8,h:7.4}
  strolls(sc,[{way:[[-41,76],[41,76]],y:5.2,n:6,wide:.8},{way:[[-49,70],[-49,-34]],y:.04,n:5},{way:[[49.4,56],[49.4,-34]],y:.04,n:4}],{low,seed:25})
  const go=traffic(sc,streets,{low,ground:(x,z)=>level_(x,z)+.08,lit:night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:25})
@@ -59,8 +62,10 @@ const middleOf=(p:readonly number[])=>{const n=p.length/2;let x=0,z=0;for(let i=
 const trees:readonly (readonly [name:string,x:number,z:number,h:number,w:number])[]=[['oak2+',-54,89,15.4,11],['oak0+',-64.5,85,13.2,10],['oak1+',49.5,-104,15.8,11],['oak2+',56,-110,17.0,12],['maple1+',63.5,-106,15.2,10.5],['oak0+',70.5,-112,16.4,12],['oak2+',84,-108,14.8,11],['oak1+',92,-101,16.0,12],['pine2',86.5,-61.9,25,9],['monterey2',82.1,-24.2,23,13]]
 // Towers on the horizon that the map has and that summer had not.
 const later=/麻布台ヒルズ|Sakura Stage|TAKANAWA GATEWAY|LINKPILLAR|BLUE FRONT|三田ガーデンタワー|Grid Tower|歌舞伎町タワー|田町タワー|Akasaka Green Cross|白金ザ・スカイ/
+const rust=(c:number)=>new T.Color(c).multiply(new T.Color(.60,.50,.36)).getHex()
 export const tokyo:Setting={fair:null,whole,land:{
- distant:{air:.45,light:1.55,near:1.3},
+ // The dusk from photograph 1063: grey towers before a grey sky, hardly a window lit in them. The low sun from 1259: flats dark before the west.
+ distant:{air:.45,light:1.55,near:1.3,dusk:lastLight,low:.5},
  plants:trees.map(([name,x,z,h,w],i)=>({kind:'olive' as const,name,x,z,h,w:w*.5,yaw:i*2.4,tint:name==='monterey2'?1:.80+.05*(i%4)})),
  city:plan,
  // Beyond the left end of the east stand the trees stay under the roof of the low house behind them.

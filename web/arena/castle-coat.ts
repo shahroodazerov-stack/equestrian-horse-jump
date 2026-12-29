@@ -88,8 +88,8 @@ const paintThing=(name:Thing,c:Pen,w:number,h:number)=>{
  else if(kind==='round'){frame(c,w,h,.35,.5,1.6,4.4,.97,r);lights(c,.35,.5,1.6,4.4,2,[0,.2,.6,1],.8,r,[.85,.2,.6][v])}
  else if(kind==='small'){frame(c,w,h,.27,.36,1.46,3.26,1-.03*v,r);lights(c,.27,.36,1.46,3.26,2,[0,.36,1],0,r,[.05,.2,.45,.08][v])}
  else if(kind==='dormer'){
-  // Its front rises from the wall: two posts, a round-headed light in three rows, a gable over it.
-  c.fillStyle=ink(SLATE,.5);c.fillRect(0,0,w,h);const m=w/2;block(c,.45,1.15,w-.9,h-1.15,PALE,.95,r);c.fillStyle=ink(PALE,1.0);c.beginPath();c.moveTo(0,1.2);c.lineTo(m,.05);c.lineTo(w,1.2);c.fill();c.fillStyle=ink(PALE,.62);c.beginPath();c.moveTo(.55,1.1);c.lineTo(m,.38);c.lineTo(w-.55,1.1);c.fill();c.fillStyle=ink(PALE,1.08);c.fillRect(0,1.12,w,.16);c.fillStyle=ink(SOOT,1,.6);c.fillRect(.4,1.28,w-.8,.14)
+  // Its front rises from the wall: two posts, a round-headed light in three rows, a flat arch over it.
+  c.fillStyle=ink(SLATE,.5);c.fillRect(0,0,w,h);const m=w/2;block(c,.45,1.15,w-.9,h-1.15,PALE,.95,r);c.fillStyle=ink(PALE,1.0);c.fillRect(0,.1,w,1.1);c.fillStyle=ink(PALE,.62);c.beginPath();c.ellipse(m,1.12,w/2-.36,.62,0,PI,2*PI);c.fill();c.fillStyle=ink(PALE,1.08);c.fillRect(0,1.12,w,.16);c.fillStyle=ink(SOOT,1,.6);c.fillRect(.4,1.28,w-.8,.14)
   c.fillStyle=ink(PALE,.6);c.beginPath();c.arc(m,.86,.17,0,7);c.fill();lights(c,m-.74,1.62,1.48,h-1.9,2,[0,.36,.68,1],.62,r,.10+.12*v);c.fillStyle=ink(SOOT,1,.35);c.fillRect(.45,1.4,.07,h-1.4);c.fillRect(w-.55,1.4,.10,h-1.4);c.fillStyle=ink(PALE,1.1);c.fillRect(.3,h-.3,w-.6,.16)}
  else if(kind==='chapel'){
   // The south light of the chapel: two lancets under a wheel of tracery.
