@@ -144,7 +144,7 @@ function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things
    // Without its turf the slope lies a hand lower, trodden into steps and hollows.
    return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)-face*open_*(.09+.20*(drift(x*1.9+3,z*2.9)-.35)+.13*(drift(x*4.6,z*5.6+8)-.5)+(low?0:.11*(drift(x*4.4+1,z*.9)-.5)+.085*(drift(x*10.5,z*9.4+3)-.5)+.045*(drift(x*21,z*19+5)-.5)))},net=low?undefined:{xs:lines(18.6,37.4,24.6,31.6,.34,.058),zs:lines(-58,-32.6,-40.4,-35.4,.30,.062)},hill=mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:20,nz:32,...net,h,name:'Derby wall'})
   if(!low)clods(s.root,lawn,h,r,{scar:torn,wide:4.6,z0:-40,deep:4.7,most:260})
-  if(!low)hang(s.root,h,r,hill,{scar:torn,box:[21.7,34.4,-40.7,-35.6],tufts:17500,at:[28,1.6,-38]})
+  if(!low)hang(s.root,h,r,hill,{scar:torn,box:[21.7,34.4,-40.7,-35.6],tufts:14500,at:[28,1.6,-38]})
   // Hornbeam down both sides, cut to follow the slope once a year and grown out since: no two metres of it have one height, and here and
   // there a shoot of the summer stands over the rest (0047, 0090). A white rail on the top and crossed flags at the edge.
   for(const e of [-1,1]){const lump=(q:number)=>drift(q*13+e*7,e*3+4)-.5,line=Array.from({length:low?13:88},(_,i)=>{const q=i/(low?12:87),z=-56.8+(e<0?21.6:20.9)*q,h=slope(z);return [28+e*(6.75+.12*sin(q*9+e)),z,-.08,2.35+.70*(drift(q*6+e*4,2.5)-.5)+.14*(drift(q*23+e,5.5)-.5),1.18+.92*h+.70*lump(q)+.34*(drift(q*29,e+9)-.5)] as const});g.bank(line,{loose:4.2,lift:1.25,tint:0xd2dc92,lit:1.2,heart:0x4b6428,soft:.30})}

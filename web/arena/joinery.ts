@@ -125,7 +125,7 @@ export function dial(k:Work,f:Face,u:number,v:number,r:number,low:boolean,rim:T.
  k.print.quad(f.at(u-r*.7,v-r*.7,.1),f.at(u+r*.7,v-r*.7,.1),f.at(u+r*.7,v+r*.7,.1),f.at(u-r*.7,v+r*.7,.1),[pic[0]+(pic[2]-pic[0])*.15,pic[1]+(pic[3]-pic[1])*.15,pic[2]-(pic[2]-pic[0])*.15,pic[3]-(pic[3]-pic[1])*.15])
  // The dial is round: the rest of the circle in eight slices.
  for(let i=0;i<n;i++){const a=2*PI*i/n,c=2*PI*(i+1)/n,s=(R:number,t:number):[P3,number,number]=>[f.at(u+R*cos(t),v+R*sin(t),.105),pic[0]+(pic[2]-pic[0])*(.5+.5*R/r*cos(t)),pic[1]+(pic[3]-pic[1])*(.5+.5*R/r*sin(t))],[p,pu,pv]=s(r*.62,a),[q,qu,qv]=s(r,a),[t,tu,tv]=s(r,c),[e,eu,ev]=s(r*.62,c);k.print.poly([p,q,t,e],[[pu,pv],[qu,qv],[tu,tv],[eu,ev]])}
- f.b.pipe(rim,ring(r+.06,.1),.085,low?4:7)
+ const w=.085*min(1,r/.85);f.b.pipe(rim,ring(r+.7*w,.1),w,low?4:7) // a small clock has a thin rim
 }
 export const yawTo=(x:number,z:number,u:number,v:number)=>atan2(u-x,v-z)
 // A curved sheet: P gives a point for u and v from 0 to 1. The side where u

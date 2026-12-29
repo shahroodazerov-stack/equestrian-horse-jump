@@ -169,8 +169,8 @@ ${crowdLight}
   // stone washed, black or grey, by the one who has them on. The seams and the worn knees stay.
   {float up_=around.z/around.y,jean_=(1.-cloth_)*(1.-skin_)*smoothstep(1.35,1.9,c_.b/max(c_.r,.004))*smoothstep(.60,.55,up_)*step(.045,up_),o_=brim_.z;
    vec3 t_=o_<.34?vec3(.034,.047,.088):o_<.60?vec3(.078,.112,.190):o_<.78?vec3(.030,.031,.036):o_<.90?vec3(.150,.195,.270):vec3(.120,.116,.106);c_=mix(c_,t_*clamp(pow(max(l_,.01)/.13,.80),.25,1.9),jean_);}
-  // What is left of a washed blue lies between red and blue, or shorts of old denim are turquoise in the sun.
-  {float up_=around.z/around.y;c_.g=mix(c_.g,min(c_.g,mix(c_.r,max(c_.b,.94*c_.g),.36)),(dye_.w>0.?1.-cloth_:1.)*(1.-skin_)*step(up_,.60)*smoothstep(1.04,1.18,max(c_.g,c_.b)/max(c_.r,.004))*smoothstep(1.30,1.12,c_.g/max(c_.b,.004)));}
+  // What is left of a washed blue gets the blue of jeans at the same lightness, or shorts of old denim are turquoise in a warm sun.
+  {float up_=around.z/around.y,w_=(dye_.w>0.?1.-cloth_:1.)*(1.-skin_)*step(up_,.60)*step(.045,up_)*smoothstep(1.04,1.18,max(c_.g,c_.b)/max(c_.r,.004))*smoothstep(1.30,1.12,c_.g/max(c_.b,.004));c_=mix(c_,dot(c_,vec3(.2126,.7152,.0722))*vec3(.79,1.0,1.55),.85*w_);}
   c_*=mix(.80,.92,skin_);
   // The studio lit them from everywhere. What lay in the shade there is a little deeper, and nobody's shoes are clean who stands on sand.
   c_*=mix(vec3(1.),vec3(.74,.68,.60),1.-smoothstep(.015,.10,around.z));

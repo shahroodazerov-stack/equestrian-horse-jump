@@ -20,19 +20,21 @@ import {behind,taken,ville} from './ville'
 const {hypot,max,min,round,floor,PI,cos,sin,abs}=Math
 const render=2,clay=7,gravel=9
 // By daylight the town is pale: on the photographs from the ring the plaster has a tenth of the colour one remembers, even the yellow flats.
-const calm=(c:number,k=.5)=>{const r=c>>16,g=c>>8&255,b=c&255,l=.3*r+.59*g+.11*b,m=(v:number)=>round((v+(l-v)*k)*.97);return m(r)<<16|m(g)<<8|m(b)}
+const calm=(c:number,k=.28)=>{const r=c>>16,g=c>>8&255,b=c&255,l=.3*r+.59*g+.11*b,m=(v:number)=>round((v+(l-v)*k)*.97);return m(r)<<16|m(g)<<8|m(b)}
 const plaster=(...c:number[]):Skin[]=>c.map(v=>[render,calm(v)] as const)
 const flat=(kind:number,awning:keyof typeof cloth|undefined,wall:number,trim:number,o:Partial<Style>={}):Partial<Style>=>({kind:kind+100*(awning?cloth[awning]:0),walls:plaster(wall),trim:[calm(trim)],roofs:[[gravel,0xb9b2a4]],deck:[gravel,0xb4ada0],storey:3.1,...o})
 const known:Record<string,Partial<Style>>={
  'Le Shangri-La':flat(front.long+parapet.glass,'white',0xe9e3d6,0xfbf8f1),
- 'Palais Héraclès':flat(front.loggia+parapet.solid,'blue',0xf0dfae,0xf2e6c4),
+ // Cream, the lightest front in the row, with dark rooms behind its loggias; hardly anybody has the awning down (0183).
+ 'Palais Héraclès':{...flat(front.loggia+parapet.solid,undefined,0xf0dfae,0xf2e6c4),walls:[[render,0xfbf3dc]],trim:[0xfffaea]},
  // Bands of terracotta before long balconies, the walls behind them a pale grey rose (0183).
  'Les Caravelles':flat(front.long+parapet.solid,undefined,0xc9b4ad,0x9c5f4e),
  'Ermanno Palace':flat(front.long+parapet.glass,'plain',0xb7a68a,0xd9cfb8),
  'Le Panorama':flat(front.long+parapet.solid,'plain',0xcdbfa4,0xe6e1d4),
  'Le Schuylkill':flat(front.glass+parapet.bars,undefined,0x57554f,0xc6c4bb),
- 'Le Beau Rivage':flat(front.loggia,'yellow',0xe6d3a0,0xefe3c0),
- 'Le Winch':flat(front.glass,undefined,0x8fb2c2,0xeff0ec),
+ 'Le Beau Rivage':flat(front.long+parapet.solid,'plain',0xe9dcb4,0xf0e6c6),
+ // An ochre house of the first years of the harbour, a cornice and a low top floor (0183).
+ 'Le Winch':{kind:2,walls:[[render,0xcda577]],trim:[0xe6d2ab],storey:4.1,deck:[gravel,0xb7a88e]},
  'Harbour Crest':flat(front.long,'white',0xefe9dc,0xf6f3ea),'Harbour Lights':flat(front.long,'white',0xf1ede2,0xf8f6f0),
  'Villa Stella':flat(front.long,'orange',0xe6d3b6,0xf4efe2),'Palais Cynthia':flat(front.long,'plain',0xe3cfae,0xf1e8d4),'Résidence Herakleia':flat(front.long,'blue',0xf2eee4,0xfaf8f2),
  'Les Jacarandas - Bât. 1':flat(front.long,'plain',0xd8c6a6,0xf0e9da),'Les Jacarandas - Bât. 2':flat(front.long,'plain',0xd8c6a6,0xf0e9da),
@@ -87,14 +89,14 @@ function placed(b:Building,far:boolean):Building|Building[]|undefined{
  // white round the windows.
  if(!far&&b.k===1&&!b.n&&spot(b,121,122))return {...b,s:undefined,own:{...flat(front.long+parapet.solid,'rose',0xd9b9aa,0xd8a798),roofs:[[clay,0x9d7a6c]],pitch:.30}}
  if(!far&&b.k===3&&!b.n&&spot(b,166,134))return {...b,s:undefined,own:old({walls:[[render,0x87403a]],trim:[0xe9dfd2],roofs:[[clay,0x94705f]],pitch:.30})}
- if(b.n==='Les Caravelles')b={...b,h:38};if(b.n==='Ermanno Palace')b={...b,h:39.5};if(b.n==='Le Schuylkill')b={...b,h:72}
+ if(b.n==='Les Caravelles')b={...b,h:38};if(b.n==='Ermanno Palace')b={...b,h:39.5};if(b.n==='Le Schuylkill')b={...b,h:72};if(b.n==='Le Winch')b={...b,h:21.5}
  // On the slope under the Jardin Exotique the floors of the Ligures step up from both sides to a point, every one with a balcony along it (0183).
  if(b.n==='Les Ligures')return terraced(b)
  const own=known[b.n];if(own)return Object.keys(own).length?{...b,own}:b
  const x=b.p[0],z=b.p[1],q=(s:number)=>lot([round(x),round(z),s])
  // Behind the terrace a round tower of bronze glass stands up to the skyline of the hill, darker than all the plaster round it, with an open rail
  // round its roof (0058, 0059). The survey has its plan right and half its height.
- if(b.k===1&&!b.n&&b.p.length===32&&b.y>78&&b.y<88)return {...b,h:61,r:0,own:{...flat(front.lattice,undefined,0x6d6a63,0xc4c3be),storey:3.2,parapet:2.4}}
+ if(b.k===1&&!b.n&&b.p.length===32&&b.y>78&&b.y<88)return {...b,h:61,r:0,own:{...flat(front.lattice,undefined,0xa9a59a,0xe2dfd6),storey:3.2,parapet:2.4}}
  // The chapel of Sainte-Dévote stands at the bottom of its gorge, under the viaduct: from the ring nobody sees it. The other houses of prayer
  // in the streets have no steeple either.
  if(b.n==='Chapelle Sainte-Dévote')return undefined
@@ -113,6 +115,10 @@ function placed(b:Building,far:boolean):Building|Building[]|undefined{
  const size=abs(area(b.p)),h=b.h
  // Below the station the old houses of the Condamine keep their tiles. OpenStreetMap gives nearly all of them the same height.
  if(b.k<2&&h<21&&b.y<34&&x>60&&z<230&&!far)return {...b,h:h*(.84+.46*q(1)),r:size<1400?2:0,own:old()}
+ // Above the station the front of one house is all pale blue glass between white floors (0183).
+ if(!far&&b.k===1&&spot(b,119.5,418.4))return {...b,h:19,own:flat(front.glass,undefined,0x8fb2c2,0xeff0ec)}
+ // What is scattered over the slope of Beausoleil are villas of two floors under trees. The map gives every one of them the height of a block of flats.
+ if(far&&b.y>40&&(b.k===0||b.k===1&&h<24&&q(5)<.34))return {...b,h:b.k?h*(.62+.2*q(4)):6.2+3.4*q(4),r:q(2)<.62?2:0,own:{kind:1,walls:[[render,[0xf1ece2,0xe9e2d5,0xf4f2ec,0xe2d3c2,0xe6dcc6][floor(5*q(6))]]],trim:[0xf4f1ea],roofs:[[clay,0x9a7361],[clay,0x8f6a5a]],pitch:.32,storey:3}}
  if(b.k===0||b.k===1&&h<11)return {...b,r:q(2)<.72?2:0,own:q(3)<.35?old():{walls:plaster([0xf0e2c4,0xf3ead6,0xe9c7a0,0xf4f1e8][floor(4*q(4))]),pitch:.34}}
  if(b.k===1||b.k===2&&h>18){
   const t=q(5),wall=[0xefe3c8,0xf1eee4,0xe7d3b2,0xecd9ac,0xe9c6a8,0xd9c7a8][floor(6*q(6))],trim=q(7)<.7?0xf6f3ea:0xe9dfca
