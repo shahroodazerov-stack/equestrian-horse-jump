@@ -16,4 +16,4 @@ def mend(path, s, top, q):
     soft = lambda v, x, y: cv2.GaussianBlur(wrap(v), (0, 0), sigmaX=x * s, sigmaY=y * s)[:, 600:-600]; m = soft(m, 16, 6)[..., None]
     a = a * (1 - m) + soft(a, 46, 11) * m + (np.random.default_rng(49).random((H, W, 1)) - .5) * m
     cv2.imwrite(path, np.clip(a.round(), 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, q])
-mend(R + 'fine/hay_bales.webp', 1, 0, 97); mend(R + '49.webp', .5, 1024 - 384, 97)
+mend(R + 'fine/hay_bales.webp', 1, 0, 99); mend(R + '49.webp', .5, 1024 - 384, 98)

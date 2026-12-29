@@ -19,7 +19,7 @@ colour the sky keeps: these were developed far bluer than a camera beside a ring
 `sun` brings a high sun down to so many degrees, and the clouds round it with it: up to eight degrees over the horizon nothing
 moves, above that the sky is drawn together. High thin cloud stands far up, where no lens in a ring looks. In a photograph taken
 towards a mountain it lies right over the ridge.
-    71 fransmanshoek_hill mirror sun=30 q=97        49 hay_bales sat=.9 q=97, then hay_bales.py
+    71 fransmanshoek_hill mirror sun=30 q=97        49 hay_bales sat=.9 q=100, then hay_bales.py
 
 Source: Poly Haven, CC0. NAME goes into content/skies.json by hand, with the elevation that is printed.
 """

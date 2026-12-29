@@ -44,8 +44,10 @@ export function at(kind:HatKind,t:number,q:number):P3{
  if(kind==='stetson'){
   // Three dents: one along the middle and two where a hand takes hold of it. The brim is rolled at the sides.
   if(v>0)return round_(1,.062*v*v*s*s-.020*v*v*max(0,c)-.008*v*v*max(0,-c),.092*v*c,.080*v*s*(1-.16*v*s*s))
-  const top=u<.52,r=top?.80*u/.52:.80+.20*((u-.52)/.48)**1.4,z=broad*r*s,x=long*r*c,pinch=top||u<.8?.10*exp(-(((c-.72)/.22)**2))*(1-abs((u-.52)/.52)):0
-  const y=top?.122+.012*c*(u/.52)-.034*exp(-((z/.026)**2))*(1-.35*u/.52):.122*(1-((u-.52)/.48)**1.15)+.012*c*(1-(u-.52)/.48);return [mid+x*(1-pinch*.4),band+y,z*(1-pinch*1.6)]
+  // Felt turns over in a curve as wide as a thumb. The long dent is deepest in the middle and has run out before the edge, in front it is
+  // narrower, and there the two others leave a ridge between them, like the bow of a boat.
+  const e=u*PI/2,h=cos(e)**.46,r=sin(e)**.80,x=long*r*c,z=broad*r*s*(1-.10*max(0,c)*h),top=ease((1-r)/.34),wide=.021+.007*ease(.5-x/.12),nip=exp(-(((x-.050)/.030)**2))*exp(-(((h-.80)/.26)**2))*ease(abs(z)/.05)
+  return [mid+x*(1-.05*h),band+.126*h+.012*c*r*h-.034*top*exp(-((z/wide)**2))-.006*nip,z*(1-.27*nip)]
  }
  if(kind==='sombrero'){
   if(v>0)return round_(1,-.010*sin(v*PI)+.085*v**3,.190*v*c,.185*v*s)
@@ -55,8 +57,8 @@ export function at(kind:HatKind,t:number,q:number):P3{
   // Straw that has been in the car and in the rain: the crown narrows and is pinched where it is taken off by, the brim
   // comes down in front and turns up a little behind, one side more than the other.
   if(v>0)return round_(1,v*v*(-.021*max(0,c)**2+.015*max(0,-c)+.007*s)-.003*v,.066*v*c,.069*v*s)
-  const top=u<.52,r=top?.80*u/.52:.80+.20*((u-.52)/.48)**1.3,z=broad*r*s,x=long*r*c,rise=1-max(0,(u-.52)/.48)**1.2,nip=exp(-(((c-.66)/.26)**2))*rise*(top?u/.52:1)
-  return [mid+x*(1-.05*nip),band+(top?.104+.011*c*u/.52-.024*exp(-((z/.024)**2))*(1-.3*u/.52):.104*rise+.011*c*rise),z*(1-.20*nip)]
+  const e=u*PI/2,h=cos(e)**.52,r=sin(e)**.82,x=long*r*c,z=broad*r*s,top=ease((1-r)/.36),nip=exp(-(((x-.052)/.030)**2))*exp(-(((h-.78)/.28)**2))*ease(abs(z)/.05)
+  return [mid+x*(1-.04*h),band+.105*h+.011*c*r*h-.024*top*exp(-((z/.022)**2))-.004*nip,z*(1-.22*nip)]
  }
  // A flat crown and a flat brim, of felt, as they wear it in Jerez.
  if(v>0)return round_(1,-.004*v,.070*v*c,.070*v*s)
@@ -70,10 +72,11 @@ export function body(kinds:HatKind[],rings:number[],n:number){
   const p:number[]=[],m:number[]=[]
   for(const t of rings)for(let j=0;j<=n;j++){
    const q=j/n*2*PI,e=.012,o=at(kind,t,q);p.push(...o)
-   // On the outer side of the band the cloth faces outwards, on the brim upwards.
+   // On the outer side of the crown the cloth faces outwards, on the brim upwards. The walls of a dent face inwards: turned about by a rule
+   // that looked where they face, they were lit from inside, dark leaves on top of every felt hat.
    const a=at(kind,max(0,t-e),q),b=at(kind,min(1,t+e),q),l=at(kind,max(t,.03),q-.05),r=at(kind,max(t,.03),q+.05),x=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],y=[r[0]-l[0],r[1]-l[1],r[2]-l[2]]
-   let u=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],f=hypot(...u);if(f<1e-9||t===0){u=[0,1,0];f=1}
-   const sign=(t<line?u[0]*cos(q)+u[2]*sin(q)+u[1]*.8:u[1])<0?-1:1;m.push(...u.map(v=>sign*v/f))
+   let u=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],f=hypot(...u);if(f<1e-9||t===0){u=[0,t<line?-1:1,0];f=1}
+   const sign=t<line||u[1]<0?-1:1;m.push(...u.map(v=>sign*v/f))
   }
   g.setAttribute(k?'shapeB':'position',new T.Float32BufferAttribute(p,3));g.setAttribute(k?'turnB':'turnA',new T.Float32BufferAttribute(m,3))
  }

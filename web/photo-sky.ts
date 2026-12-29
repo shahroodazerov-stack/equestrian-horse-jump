@@ -360,7 +360,11 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     // Clear air goes from pale to deep across them, and that is no cloud: there two points opposite each other have the light of the one
     // between them. Held to be alike all four, the squares of the packed picture stood in every cloudless sky, as wide as a hand.
     vec3 bent=max(abs(A+B-C-D)*.5,abs(m-a));
-    return mix(m,a,max(smoothstep(.014*MILD,.026*MILD,max(bent.r,max(bent.g,bent.b))),smoothstep(.07,.12,max(o.r,max(o.g,o.b)))));
+    float own_=max(smoothstep(.014*MILD,.026*MILD,max(bent.r,max(bent.g,bent.b))),smoothstep(.07,.12,max(o.r,max(o.g,o.b))));
+    // A packed picture keeps its hue in squares of sixteen points, one step apart, and under a long lens they lay on the sky like tiles. The light
+    // stays as it is, a difference in hue that is no more than two or three steps goes.
+    vec3 tint_=m-a;tint_-=dot(tint_,vec3(.2126,.7152,.0722));
+    return mix(m,a,own_)+own_*tint_*(1.-smoothstep(.008,.022,max(abs(tint_.r),max(abs(tint_.g),abs(tint_.b)))));
    }
    #else
    vec3 taken(sampler2D s,vec2 at){return drawn(s,at);}
