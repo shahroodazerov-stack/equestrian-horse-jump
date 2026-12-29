@@ -1,7 +1,7 @@
 // Where a ring has room between its lines, for any course. All in ring metres:
 // x across, z towards the gate. Nothing here knows what will stand there.
 import {entryOf} from './entry'
-import type {Course} from '../../content/courses'
+import {wayIn,type Course} from '../../content/courses'
 import {floorOf,inside,open,sheet} from '../../content/small'
 import {tracks} from '../show/plan'
 import {postPlace} from '../venue/line-place'
@@ -19,7 +19,7 @@ const stations=[[-14,34],[6,-20],[24,6]]
 // Two maps of the ring: how far a thing may reach at a place, and the same for
 // a thing that is taller than a pole and could hide the next fence.
 export function room(c:Course){
- const low=new Float32Array(W*H).fill(99),tall=new Float32Array(W*H),way=c.route.filter((_,i)=>i%2===0||i===c.route.length-1).map(p=>[p[0],-p[1]]),gx=entryOf(c),floor=floorOf(c),cx=floor.half-2,cz=floor.south-2,cn=2-floor.north
+ const low=new Float32Array(W*H).fill(99),tall=new Float32Array(W*H),way=[...c.route.filter((_,i)=>i%2===0||i===c.route.length-1),...wayIn(c)].map(p=>[p[0],-p[1]]),gx=entryOf(c),floor=floorOf(c),cx=floor.half-2,cz=floor.south-2,cn=2-floor.north
  const boxes:{x:number,z:number,dx:number,dz:number,l:number,w:number}[]=[],lines:[number[],number[],number][]=[]
  for(const g of c.g){
   const [x,z]=[g.p[0],-g.p[1]],[dx,dz]=[g.d[0],-g.d[1]],mid=(s:number)=>({x:x+dx*s,z:z+dz*s,dx,dz})

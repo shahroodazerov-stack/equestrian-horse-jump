@@ -97,16 +97,18 @@ export const designs:Record<number,Design[]>={5:[
   // Home along the boards: a double and five strides to the last.
   [ox(8,1,6,{part:1}),up(6,0,{strides:1,part:2}),ox(0,1.1,3,{strides:5})]]},
  // The other classes of the evening go over the same fences where they stand, as they do at a real show: some
- // are taken away, others are ridden from behind.
- {id:'gp332s',question:'Up the right side in six, round the end to the wall, and two strides in the double. Whoever turns short in front of 5 wins.',name:'Prix de Bercy',mode:3,home:7.2,wide:3,lines:[
-  [ox(12,.95,1),ox(6,1,6,{strides:6})],
+ // are taken away, others are ridden from behind. The gate end is short: from fourteen metres a horse that is no
+ // Grand Prix horse has the first pole down in most rounds. So the first fence of these moves up the hall towards
+ // the second, three strides in front of it, and he gets a proper canter to it.
+ {id:'gp332s',question:'Up the right side in three, round the end to the wall, and two strides in the double. Whoever turns short in front of 5 wins.',name:'Prix de Bercy',mode:3,home:7.2,wide:3,lines:[
+  [up(12,1),ox(6,1,6,{strides:3})],
   [up(4,3)],
   [up(9,1,{part:1}),ox(10,.95,1,{strides:2,part:2})],
   [up(4,5),ox(6,1,4,{strides:3})],
   [up(3,2,{bend:7})],
   [up(3,0),ox(0,1.04,3,{strides:5})]]},
- {id:'gp332m',question:'The left side is ridden from behind. Five strides to the double at 2, and six down to the last.',name:'Prix du Quai',home:12,wide:3,lines:[
-  [ox(12,1,3),up(9,0,{strides:5,part:1}),ox(10,.95,6,{strides:1,part:2})],
+ {id:'gp332m',question:'The left side is ridden from behind. Three strides to the double at 2, and six down to the last.',name:'Prix du Quai',home:12,wide:3,lines:[
+  [up(12,3),up(9,0,{strides:3,part:1}),ox(10,.95,6,{strides:1,part:2})],
   [up(5,2)],
   [ox(6,1,4),up(4,5,{strides:3})],
   [ox(10,1,1,{part:1}),up(8,1,{strides:2,part:2})],
@@ -131,7 +133,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(2,3)],
   [up(8,1,{part:1}),ox(5,1,1,{strides:2,part:2})]]},
  {id:'night332',question:'Eight fences with room to look at each. The last one is the widest, and it brings you back to the middle.',name:'First night',home:12,wide:3,lines:[
-  [ox(25,.75,1),ox(18,.8,6,{strides:6})],
+  [up(25,1),ox(18,.8,6,{strides:3})],
   [up(15,0),ox(14,.85,3,{strides:5})],
   [up(12,4)],
   [ox(10,.9,2),up(8,5,{strides:6})],
@@ -830,7 +832,7 @@ export const designs:Record<number,Design[]>={5:[
   [ox(2,1.04,3)],
   [ox(0,1.04,2)]]},
  {id:'gp309m',question:'Five right turns in a row and then two to the left. The treble at 7 is ridden towards the river end: two strides first, then one.',name:'Chelsea Trophy',home:7,wide:3.5,lines:[
-  [ox(12,1,5)],
+  [up(12,5)],
   [up(8,6)],
   [ox(8,1,0)],
   [up(7,2,{part:1}),ox(7,1,2,{strides:1,part:2})],
