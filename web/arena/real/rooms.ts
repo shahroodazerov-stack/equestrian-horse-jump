@@ -43,7 +43,7 @@ onVenue('rooms',({scene,low})=>{
  for(const [i,v] of near.hallLamps_.value.entries())all[i]?v.copy(all[i]):v.set(0,0,0,0)
  if(low||!all.length)return
  box.set(Math.min(...all.map(v=>v.x))-within,Math.min(...all.map(v=>v.z))-within,Math.max(...all.map(v=>v.x))+within,Math.max(...all.map(v=>v.z))+within);near.hallTone_.value.copy(here[0].tone)
- scene.traverse(o=>{if(!(o instanceof T.Mesh)||!/public|Ring crew|work with/i.test(o.name))return
+ scene.traverse(o=>{if(!(o instanceof T.Mesh)||!/public|Ring crew|Scanned people|What they (hold|work with)/i.test(o.name))return
   for(const m of [o.material].flat() as T.Material[]){if(reached.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))continue
    reached.add(m);lastLight(m,'-room-crew',asked,`totalEmissiveRadiance+=diffuseColor.rgb*hallLit_(cameraPosition-vViewPosition*mat3(viewMatrix),normalize(normal*mat3(viewMatrix)));`,near)}})
  return undefined
