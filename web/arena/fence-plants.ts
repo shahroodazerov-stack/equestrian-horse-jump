@@ -109,6 +109,12 @@ export const loads:Record<number,readonly Florist[]>={
  // small white flowers under a shrub nobody cut (0174).
  30:[load(1,'ficus','laurel','geranium','petunia','fern','terracotta',0x9a4c33,['red','white'],.66,.98),load(.8,'ficus','laurel','petunia','geranium','ivy','box',0xf0efe9,['pink','yellow'],.70,1.02),load(.7,'ficus','rose','daisy','petunia','sedge','terracotta',0x9c5236,['white','rose'],.66,1.0)],
 }
+// What the lorry of the florists brings besides, for a bed that is no fence: black pots straight from the nursery.
+// Chantilly, on three photographs of the pool: panicle hydrangeas and purple loosestrife, white agapanthus over orange, grey olive leaf and straps, red and pink before wine-red leaf.
+const lorry:Record<number,readonly Florist[]>={12:[
+ load(1,'lime','hydrangea','hydrangea','salvia','strap','grower',0x17181a,['white','violet'],.86,1.2),
+ load(1,'olive','agapanthus','salvia','dahlia','santolina','grower',0x17181a,['white','orange'],.86,1.2),
+ load(1,'privet','ti','hydrangea','geranium','sedge','grower',0x17181a,['pink','red'],.86,1.2)]}
 export const loadsOf=(site:number):readonly Florist[]=>loads[site]??[florists[site]??florists[0]]
 // ---- pots ----
 const soil=M('soil',undefined,{wear:0}),mulch=M('soil',0x9c7c62,{size:.45,rough:1,wear:0}),sunk=.025
@@ -740,7 +746,7 @@ const eye=new T.Vector3()
 // Two meshes for the whole ring: all pots and all leaves.
 export function setOut(to:T.Object3D,c:Course,low:boolean,feet:Foot[]=feetOf(c)){
  const site=c.circuit?.site??0,plants=feet.flatMap(f=>f.plants);if(!plants.length)return
- const own=loadsOf(site),which=(a:Pick<Plant,'g'|'load'>)=>(a.load??a.g.num)%own.length,every=own.map(f=>grown(site,low,f)),sum=(k:keyof Forms,n:'index'|'position')=>every.reduce((t,forms)=>t+roles.reduce((s,r)=>s+forms[r][k].reduce((q,g)=>q+(n==='index'?g.index!.count:g.getAttribute('position').count),0),0),0)
+ const usual=loadsOf(site),own=plants.some(p=>(p.load??0)>=usual.length)?[...usual,...lorry[site]??[]]:usual,which=(a:Pick<Plant,'g'|'load'>)=>a.load===undefined?a.g.num%usual.length:a.load%own.length,every=own.map(f=>grown(site,low,f)),sum=(k:keyof Forms,n:'index'|'position')=>every.reduce((t,forms)=>t+roles.reduce((s,r)=>s+forms[r][k].reduce((q,g)=>q+(n==='index'?g.index!.count:g.getAttribute('position').count),0),0),0)
  const cloth=greens(low),leaves=new T.BatchedMesh(plants.length,sum('leaf','position'),sum('leaf','index'),cloth.lit),pots=new T.BatchedMesh(plants.length,sum('pot','position'),sum('pot','index'),potMaterial(site,low))
  const both=[leaves,pots] as const,ids=every.map(forms=>new Map(roles.map(r=>[r,forms[r].leaf.map((g,i)=>[leaves.addGeometry(g),pots.addGeometry(forms[r].pot[i])] as const)])))
  // Under white lamps from four sides no leaf shades another, and in the photographs of those nights they are darker than ours were.

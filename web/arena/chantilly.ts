@@ -10,6 +10,7 @@ import {castle} from './castle'
 import {Cloths} from './chantilly-cloth'
 import {box,far,garden,ground,half,near,rise,sandIn,sandOut,trees,turfOut} from './chantilly-plan'
 import {houses,town} from './chantilly-town'
+import {islandsOf} from './real/islands'
 import {apron,stands,tribune} from './chantilly-tribune'
 import {ecuries} from './ecuries'
 import {Face} from './joinery'
@@ -178,6 +179,9 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   // The deer of rusty plate that watches over the terrace is cut from one sheet.
  }
  yield
+ // The pool between the fences: a blue skin over a kerb of planks, full to a hand below it.
+ for(const o of islandsOf(stage.c)){const w=o.bed.pool;if(!w)continue;const f=new Face(b,o.x,rise(o.x,o.z),o.z,o.ry),skin=paint('fibre',0x3f86c6),L=w.l,D=w.d
+  f.box(paint('glass',0x2c6ea6),-L,L,0,.10,-D,D,'b');for(const [u0,u1,o0,o1] of [[-L-.22,L+.22,D,D+.22],[-L-.22,L+.22,-D-.22,-D],[-L-.22,-L,-D,D],[L,L+.22,-D,D]] as const)f.box(skin,u0,u1,0,.17,o0,o1,'b')}
  const things=atWork(stage,b,r)
  const frame_=group(root);b.into(frame_);settle(frame_,{cell:70})
  yield
