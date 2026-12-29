@@ -46,7 +46,7 @@ const fall=.112,Hr=(p:Part,z:number)=>p.h+(z-p.front)*fall
 function stand(s:Stage){
  const open:Open=(x,y,z,_a,b)=>{const p=parts.find(q=>x>=q.u0-.5&&x<=q.u1+.5);if(!p||z>p.front+1.4||y>Hr(p,z))return 1;const t=1-ease(p.front-1,p.front-13,z);return max(.10,(b<-.3?.30:.24)+.70*t)}
  const {k,end,root}=rise(s,spot(s,-60.3,-17,PI/2+.067),open,211,.66),{b,low,r,print}=k
- const concrete=paint('concrete',grey),render=paint('render',0xe9e8e1),under=[paint('sheet',0x8f8676),paint('sheet',0x998f7e)],skin=paint('sheet',0xb2b1ab),rib=paint('timber',0x7f7768),post=paint('steel',0x7d7b77),pane=paint('glass',0x3b474c)
+ const concrete=paint('concrete',grey),render=paint('render',0xe9e8e1),under=[paint('sheet',0x7d725f),paint('sheet',0x867b67)],skin=paint('sheet',0xb2b1ab),rib=paint('timber',0x6d6352),post=paint('steel',0x7d7b77),pane=paint('glass',0x3b474c)
  const y0=1.35,up0=.36,back0=.80,n0=7,seat=(x:number,j:number)=>{const t=lot([round(x*2),j,6],5);return t<.03?0x3f7ac4:t<.05?0x1f4a86:blue},walk=y0+(n0-1)*up0+.05
  for(const [i,p] of parts.entries()){
   bank(k,{x0:p.u0,x1:p.u1,y:y0,z:-.6,rows:n0,up:up0,back:back0,blocks:p.blocks+(i===1?1:0),pitch:.5,aisle:1.3,full:.86,seat,wall:render,step:paint('precast',0xa8a59b)})
