@@ -59,7 +59,7 @@ function flying(k:Work,team:string,x:number,y0:number,z:number,h:number,wind:rea
 }
 // Half-timbering between two heights: pale stone, dark beams, a cross where the plan has one.
 function timbered(f:Face,u0:number,u1:number,v0:number,v1:number,o:{posts:number,cross?:readonly number[],o?:number}){
- const z=o.o??0,W=paint('brick',0xfffaf0),B=paint('timber',beam),n=o.posts,d=(u1-u0)/n;f.sheet(W,u0,v0,u1,v1,z)
+ const z=o.o??0,W=paint('stone',0xfffaf2),B=paint('timber',beam),n=o.posts,d=(u1-u0)/n;f.sheet(W,u0,v0,u1,v1,z)
  for(let i=0;i<=n;i++)f.box(B,u0+i*d-.13,u0+i*d+.13,v0,v1,z,z+.09,'kb');for(const v of [v0,v1-.24])f.box(B,u0,u1,v,v+.24,z,z+.10,'k')
  for(const i of o.cross??[])for(const s of [-1,1]){const m=u0+(i+.5)*d,a=f.at(m-s*d/2,v0+.12,z+.05),c=f.at(m+s*d/2,v1-.12,z+.05);f.b.bar(B,a,c,.12,.24,false)}
 }
@@ -418,11 +418,10 @@ const tree=(x:number,z:number,h:number,i:number,w=.62,name?:string):Plant=>({kin
 // Cottonwood leaves are paler than those of the poplars behind the stands, with grey backs that the wind turns up.
 const belt:[number,number,number]=[.66,.68,.72],side:[number,number,number]=[1.02,1.05,1.0]
 // Two kinds of picture stand for them, and one of them is painted half as light.
-const leafy=(p:Plant):Plant=>({...p,dye:p.name!.startsWith('poplar')?[1.62,1.74,1.50]:p.name!.startsWith('oak')?[1.30,1.42,1.34]:[1.12,1.22,1.16]})
+const leafy=(p:Plant):Plant=>({...p,dye:p.name!.startsWith('poplar')?[2.15,2.20,1.80]:p.name!.startsWith('oak')?[1.30,1.42,1.34]:[1.12,1.22,1.16]})
 const trees:Plant[]=([...trunks.map(([x,z],i)=>{const h=[22.6,24.4,21.0,23.4,21.8,20.4][i];/* A bare trunk to twice the height of a rider, then a crown one can see the sky through. */return {...tree(x,z,h,i,[.80,.72,.84,.76,.80,.74][i],['poplar0+','poplar2+','poplar1+'][i%3]),y:-.215*h}}).map(leafy),
  // They have two or three stems from one root, and the lower one carries its leaves almost down to the horses: five metres of trunk are free, not eight.
- ...trunks.map(([x,z],i)=>{const h=[17.8,18.6,17.0,18.4,16.8,17.2][i],a=i*2.3;return {...tree(x+1.5*cos(a),z+1.5*sin(a),h,i+3,.92,['poplar2+','poplar1+','poplar0+'][(i*2)%3]),y:-.245*h,tint:.98}}).map(leafy),
- ...trunks.slice(0,4).map(([x,z],i)=>{const h=[15.0,16.2,14.4,15.6][i],a=i*2.3+2.6;return {...tree(x+2.1*cos(a),z+2.1*sin(a),h,i+9,1.0,['poplar1+','poplar0+','poplar2+'][i%3]),y:-.25*h,tint:1.04}}).map(leafy),
+ ...trunks.map(([x,z],i)=>{const h=[17.8,18.6,17.0,18.4,16.8,17.2][i],a=i*2.3;return {...tree(x+1.1*cos(a),z+1.1*sin(a),h,i+3,.98,['poplar2+','poplar1+','poplar0+'][(i*2)%3]),y:-.33*h,tint:1.04}}).filter((_,i)=>i%3!==1).map(leafy),
  // Behind the grandstand and the clubhouses grows a belt of them, with spruces between.
  ...Array.from({length:22},(_,i)=>tree(97+6*sin(i*3.1)+(i%3)*5,-112+i*5.4,17+5*abs(sin(i*2.3)),i+10)),...Array.from({length:14},(_,i)=>tree(44+i*3.6+3*sin(i*2.2),-138+4*sin(i*1.7),14+5*abs(sin(i*1.9)),i+40)),...Array.from({length:32},(_,i)=>tree(20+i*2.2+2*sin(i*1.3),80+6*sin(i*2.9)-i*1.75+(i%2)*7,18+6*abs(sin(i*2.1)),i+60)),...Array.from({length:17},(_,i)=>tree(-46+i*4.1,86+6*sin(i*2.3),17+6*abs(sin(i*1.9)),i+100)),
  ...Array.from({length:9},(_,i)=>tree(-15+i*2.4+2*sin(i*2),-146-5*abs(sin(i*2.4)),9+5*abs(sin(i*1.7)),i+80)),...[[-14,-128],[-9.5,-137],[2,-130],[1.6,-141]].map(([x,z],i):Plant=>({kind:'pine',x,y:0,z,w:4.2,h:8.5+2.4*sin(i*2),yaw:i,tint:.9}))] as Plant[]).map(p=>({...p,dye:p.dye??(hypot(50-p.x,across-p.z+78)<26?side:belt),x:-p.x,z:across-p.z,yaw:(p.yaw??0)+PI}))
