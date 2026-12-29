@@ -20,7 +20,7 @@ const petals={white:[C(1.26,1.22,1.10),C(1.14,1.12,.94)],pink:[C(.80,.30,.44),C(
  // Hydrangeas as the florist forces them for a show in spring: the blue of a washed shirt, green in the youngest.
  powder:[C(.31,.44,.80),C(.52,.63,.90)]}
 export type Colour=keyof typeof petals
-type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo'|'plume'|'lime'|'citrus'|'holly'|'banana'|'grasstree'|'privet'|'trained'|'globe'|'topiary'|'ginger'|'ficus'
+type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo'|'plume'|'lime'|'citrus'|'holly'|'banana'|'grasstree'|'privet'|'trained'|'globe'|'topiary'|'ginger'|'ficus'|'pillar'
 type Bloom='cyclamen'|'petunia'|'daisy'|'geranium'|'mum'|'hydrangea'|'lavender'|'salvia'|'heather'|'rose'|'azalea'|'dahlia'|'cornflower'|'edelweiss'|'gentian'|'thrift'|'lantana'|'hibiscus'
 type Shrub=Bloom|'laurel'|'oleander'|'bougainvillea'|'agapanthus'|'paws'|'grass'|'ball'|'ti'
 type Filler='fern'|'hosta'|'sedge'|'ivy'|'thistle'|'agave'|'santolina'|'croton'|'strap'|'moss'|'cushion'
@@ -93,6 +93,9 @@ export const loads:Record<number,readonly Florist[]>={
  21:[load(1,'plume','hydrangea','hydrangea','hydrangea','fern','nursery',0xdfe0dc,['powder','white'],.9,1.22),load(.9,'cypress','hydrangea','hydrangea','hydrangea','fern','nursery',0xdfe0dc,['white','powder'],.86,1.16),load(.8,'plume','hydrangea','hydrangea','mum','fern','nursery',0xdfe0dc,['lilac','yellow'],.86,1.2),load(.8,'cypress','mum','mum','mum','fern','nursery',0xdfe0dc,['orange','rose'],.84,1.14)],
  22:[load(1,'cypress','mum','mum','mum','fern','nursery',0x7a4a35,['yellow','red'],.86,1.16),load(.8,'cypress','mum','mum','mum','fern','nursery',0x7a4a35,['red','orange'],.86,1.16),load(.8,'plume','hydrangea','hydrangea','mum','fern','nursery',0x7a4a35,['powder','yellow'],.86,1.16)],
  23:[load(1,'palm','ti','mum','mum','fern','canes',0x7d4a32,['wine','rose'],.92,1.30),load(1,'palm','ti','mum','mum','fern','canes',0x7d4a32,['yellow','orange'],.92,1.30),load(1,'palm','ti','mum','mum','fern','canes',0x7d4a32,['rose','white'],.92,1.30)],
+ // Cascais at night (0019, 0023, 0378): pillars of privet in white cubes, white drums with red and white flowers, laurel and lavender in
+ // black crates.
+ 29:[load(1,'pillar','laurel','daisy','geranium','ivy','cube',0xf4f4f1,['white','red'],.94,1.30),load(.9,'pillar','laurel','geranium','daisy','ivy','tub',0xf2f2ee,['red','white'],.94,1.30),load(.9,'bay','laurel','lavender','daisy','sedge','crate',0x202224,['violet','white'],.90,1.24)],
  // Vejer, spring: weeping figs in red clay (0182), long white boxes with laurel over whatever flowered at the market (0304), brown pots with
  // small white flowers under a shrub nobody cut (0174).
  30:[load(1,'ficus','laurel','geranium','petunia','fern','terracotta',0xab5c3c,['red','white'],.66,.98),load(.8,'ficus','laurel','petunia','geranium','ivy','box',0xf0efe9,['pink','yellow'],.70,1.02),load(.7,'ficus','rose','daisy','petunia','sedge','terracotta',0x9c5236,['white','rose'],.66,1.0)],
@@ -255,12 +258,14 @@ const talls:Record<Tall,(g:G,y:number)=>void>={
  plume:({l,r},y)=>{for(let i=0;i<18;i++)l.tuft(i%3===1?'sedge':'feathergrass',.10*cos(i*2.4)*(i/18+.2),y-.01,.10*sin(i*2.4)*(i/18+.2),.60+.2*r(),(i%3===1?.62:1.12)*(.78+.34*r()),3,{pitch:.06+.012*i,tint:[C(1,.96,.86),C(.86,.88,.74),C(1.06,1,.88)][i%3]})},
  grasstree:({k,l,r},y)=>{k.turn(M('bark',0x2c2420,{wear:0}),[[.085,0],[.10,.10],[.09,.30],[.05,.34]],0,y,0,{n:9});for(let i=0;i<34;i++)l.frond('grass',0,y+.32,0,.52+.12*r(),.16,i*2.4,1.45-1.75*i/34,1.0,{tint:C(.86,.95,.72),ao:1-.5*i/34});k.rod(M('bark',0x5a4430),[0,y+.35,0],[.03,y+1.22,.02],.013,.019,6)},
  banana:({k,l,r},y)=>{for(let i=0;i<11;i++){const b=i*2.4+r()*.5,q=i/11,h=.62-.42*q,e:P3=[.05*sin(b),y+h*.55,.05*cos(b)];k.rod(M('glaze',0x6f8a42,{rough:.6,wear:0}),[.03*sin(b),y,.03*cos(b)],e,.013,.009,5);l.folded('jungle',e[0],e[1],e[2],b,1.35-.95*q,.74-.22*q,.27-.05*q,1.25,.34,{ao:.55+.45*(1-q),tint:C(.86+.2*r(),.94+.1*r(),.74),sway:.7})}},
+ // Privet cut to a pillar as high as the upright beside it (Cascais, 0023): yellow green, its edges soft.
+ pillar:(g,y)=>column(g,y,1.30,.235),
  // A weeping fig as every garden centre in Andalusia sells it: three thin stems, a crown a little wider than an arm is long, its small dark leaves
  // hanging down in tiers with gaps between them, and lighter ones at the ends.
- ficus:({k,l,r},y)=>{const m=M('bark',0x8d8371,{wear:.05}),n=k.low?110:l.fine<.4?240:430,lobe=[r()*6,r()*6,r()*6];for(let i=0;i<3;i++){const a=i*2.1+r();k.rod(m,[.03*cos(a),y-.03,.03*sin(a)],[.12*cos(a+.5),y+.95,.12*sin(a+.5)],.013,.006,k.low?3:5)}
-  k.turn(inside,[[0,.30],[.13,.36],[.21,.62],[.20,.90],[.09,1.14],[0,1.18]],0,y,0,{n:k.low?6:9})
-  for(let i=0;i<n;i++){const v=((i+.5)/n)**.9,a=i*2.39996+.8*r(),deep=r(),R=.38*sqrt(max(.02,1-((v-.46)/.60)**2))*(1+.20*sin(a*2+lobe[0]+4*v)+.17*sin(a*3+lobe[1]-9*v)+.10*sin(a*5+lobe[2]+15*v)),q=R*(1-.50*deep*deep),tip=(1-deep)*(1-deep),f=(.50+.40*r())*(.72+.40*v)*(.8+.5*tip);
-   l.twig('bayT',q*cos(a),y+.28+1.02*v+.05*sin(a*3+lobe[2]),q*sin(a),[cos(a)+(r()-.5)*.7,-.35+1.1*v*v+(r()-.5)*.6,sin(a)+(r()-.5)*.7],.17+.09*r(),r()*PI,{ao:min(1,.30+.34*v+.42*(1-deep)),sway:.16+.2*v,n:[cos(a)*.8,.35+.5*v,sin(a)*.8],tint:C(f*(.92+.30*tip),f*(1.02+.16*tip),f*.80)})}
+ ficus:({k,l,r},y)=>{const m=M('bark',0x8d8371,{wear:.05}),n=k.low?110:l.fine<.4?240:470,lobe=[r()*6,r()*6,r()*6];for(let i=0;i<3;i++){const a=i*2.1+r();k.rod(m,[.03*cos(a),y-.03,.03*sin(a)],[.12*cos(a+.5),y+.95,.12*sin(a+.5)],.013,.006,k.low?3:5)}
+  k.turn(inside,[[0,.34],[.07,.40],[.13,.66],[.12,.92],[.05,1.10],[0,1.12]],0,y,0,{n:k.low?6:9});const wide=k.low?1.9:n<300?1.4:1.12
+  for(let i=0;i<n;i++){const v=((i+.5)/n)**.9,a=i*2.39996+.8*r(),deep=r(),R=.34*sqrt(max(.02,1-((v-.46)/.60)**2))*(1+.20*sin(a*2+lobe[0]+4*v)+.17*sin(a*3+lobe[1]-9*v)+.10*sin(a*5+lobe[2]+15*v)),q=R*(1-.62*deep*deep),tip=(1-deep)*(1-deep),f=(.80+.55*r())*(.74+.40*v)*(.85+.55*tip);
+   l.twig('bayT',q*cos(a),y+.28+1.02*v+.05*sin(a*3+lobe[2]),q*sin(a),[cos(a)+(r()-.5)*.7,-.35+1.1*v*v+(r()-.5)*.6,sin(a)+(r()-.5)*.7],.5*wide*(.55+.30*r()),r()*PI,{ao:min(1,.36+.32*v+.42*(1-deep)),sway:.16+.2*v,n:[cos(a)*.8,.35+.5*v,sin(a)*.8],tint:C(f*(.92+.30*tip),f*(1.02+.16*tip),f*.80)})}
   skirt({k,l,r} as G,y,.14,8)},
  // Red ginger, bought in flower: a dozen canes from one root, leaves like oars in two rows, and on some a cone of scarlet scales.
  ginger:({k,l,r},y)=>{const cane=M('glaze',0x5c7a38,{rough:.55,wear:0}),wax=M('glaze',0xb3121a,{rough:.42,wear:0});for(let j=0;j<(k.low?6:11);j++){const a=j*2.4+.5*r(),h=(.50+.42*r())*(1-.02*j),q=.03+.012*j,lean=.10+.16*r(),e:P3=[q*cos(a)+lean*h*cos(a),y+h,q*sin(a)+lean*h*sin(a)],yaw=Math.atan2(cos(a),sin(a));k.rod(cane,[q*cos(a),y-.02,q*sin(a)],e,.0075,.0055,5)

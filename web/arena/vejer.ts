@@ -157,7 +157,7 @@ function hedges(s:Stage){
   // The mower does not reach its foot.
   for(let j=0;j<(s.low?0:26);j++){const a=2*PI*j/26,w=e*3.45+1.12*cos(a),q=p(w,.66*Math.sign(sin(a))*Math.abs(sin(a))**.5);near.l.tuft('grass',q[0],0,q[1],.20,.10+.10*lot([j,i,e+40]),2,{ao:.85,tint:new T.Color(1.35+.3*lot([j,i,e+44]),1.22+.2*lot([j,i,e+45]),.55)})}}near.end(s.root)
  // The low one on the right, clipped on Fridays, and the tall one on the left, which nobody can reach any more.
- L.push([38.75,-74,37.95,-21,0,1.30,.85],[37.75,41,37.5,60,0,1.30,.85],[37.4,62,37.4,92,0,1.6,1.0],[-36.9,37,-29.4,48.4,0,1.2,.8],[-29.4,48.4,-21,58.6,0,1.2,.8],[-43.0,-103,-43.0,-93.6,0,3.9,1.9],[-43.4,-75.6,-43.1,30,0,3.9,1.9],[-43.1,33.6,-43.1,94,0,3.8,1.9],[36.7,-86.4,39.6,-80,0,2.6,2.2])
+ L.push([38.75,-74,37.95,-21,0,1.30,.85],[37.75,41,37.5,60,0,1.30,.85],[37.4,62,37.4,92,0,1.6,1.0],[-36.9,37,-29.4,48.4,0,1.2,.8],[-29.4,48.4,-21,58.6,0,1.2,.8],[36.7,-86.4,39.6,-80,0,2.6,2.2])
  hedgerow(aside(s),L,s.low)
  // The wall of cypresses behind the flags, open where the stands and the way to the stables are. The rows round the other rings, sixty metres off, have fewer boughs.
  cypressWall(aside(s),[{line:[[-42.6,-103],[-42.5,-95]],h:6.3,side:1,seed:3},{line:[[-42.5,-75],[-42.4,-20],[-42.3,29.2]],h:6.5,side:1,seed:5,young:[[21.5,4.4],[63,5.0]]},{line:[[-42.3,34.6],[-42.4,97]],h:6.4,side:1,seed:8,young:[[40,4.7]]}],s.low)

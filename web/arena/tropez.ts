@@ -246,8 +246,8 @@ function growth():Plant[]{
  for(let i=0;i<44;i++){const h=3.1+1.3*r(i,31);out.push({kind:'scrub',name:['bush0','macro1','olive3','bush0'][i%4],x:2+39*i/44,y:-.3,z:-138.4-1.2*r(i,32),w:h*(i%4===1?.9:1.05),h,yaw:i*1.7,tint:.75+.3*r(i,33)})}
  // One closed wood on the side of the stand and round the ring where they warm up (0077, 0088, 0107): a stem every seven or eight
  // metres, crowns that touch, none in line with the next, and single bays where a car stands.
- const pine=(x:number,z:number,i:number)=>{const h=8.4+3.6*r(i,61);out.push({kind:'pine',x,y:0,z,w:h*(1.02+.30*r(i,62)),h,yaw:i*2.3,tint:.74+.36*r(i,63)})}
- let n=0;for(let i=0;i<30;i++)for(let j=0;j<15;j++){const x=-33.6-7.2*j-(i%2?3.6:0)+3.4*(r(n,64)-.5),z=-66+7.3*i+3.4*(r(n,65)-.5);if(r(++n,66)<.92-.02*j)pine(x,z,n)}
+ const pine=(x:number,z:number,i:number)=>{const h=6.6+6.4*r(i,61)**1.6;/* A few old ones stand well above the rest, and beside them one sees through (0089, 0032). */out.push({kind:'pine',x,y:0,z,w:h*(.88+.42*r(i,62)),h,yaw:i*2.3,tint:.62+.46*r(i,63)})}
+ let n=0;for(let i=0;i<30;i++)for(let j=0;j<15;j++){const x=-33.6-7.2*j-(i%2?3.6:0)+3.4*(r(n,64)-.5),z=-66+7.3*i+3.4*(r(n,65)-.5);if(r(++n,66)<.84-.02*j)pine(x,z,n)}
  for(let i=0;i<17;i++)for(let j=0;j<10;j++){const x=40.6+7.2*j+(i%2?3.6:0)+3.4*(r(n,64)-.5),z=36+7.3*i+3.4*(r(n,65)-.5);if(r(++n,66)<.90)pine(x,z,n)}
  for(let i=0;i<6;i++)for(let j=0;j<9;j++){const x=-30+7.4*j+(i%2?3.7:0)+3.4*(r(n,64)-.5),z=117+7.3*i+3.4*(r(n,65)-.5);if(r(++n,66)<.90&&abs(x-(27+.55*(z-112)))>5)pine(x,z,n)}
  return out

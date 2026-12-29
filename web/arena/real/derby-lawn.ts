@@ -21,7 +21,7 @@ const thuja=(g:ReturnType<typeof garden>,x:number,z:number,h:number,w:number,see
 function wall(k:Work,l:Leaves,f:Face,s:Stage){
  const {b,low}=k,W=2.02,r=(i:number,j:number)=>lot([i,j,1813]);fieldWall(aside(s),f,low)
  for(const e of [-1,1])for(const o of [-.42,.42])f.box(paint('timber',0x4a3b2d),e*(W+.10)-.06,e*(W+.10)+.06,0,1.56-.06*(o>0?1:0),o-.06,o+.06,'b')
- for(let i=0;i<(low?16:150);i++){const e=i%2?1:-1,p=f.at(-W-.15+(2*W+.3)*r(i,20),0,e*(.31+.17*r(i,21)**1.4));l.tuft('grass',p[0],p[1]-.02,p[2],.13+.10*r(i,22),.08+.17*r(i,23)**2.2,low?2:3,{tint:new T.Color(.74+.30*r(i,24),.80+.16*r(i,25),.46)})}
+ for(let i=0;i<(low?16:150);i++){const e=i%2?1:-1,p=f.at(-W-.15+(2*W+.3)*r(i,20),0,e*(.31+.17*r(i,21)**1.4));l.tuft('grass',p[0],p[1]-.02,p[2],.13+.10*r(i,22),.08+.17*r(i,23)**2.2,low?2:3,{tint:r(i,26)<.3?new T.Color(1.55+.3*r(i,24),1.18,.62):new T.Color(1.02+.34*r(i,24),.92+.16*r(i,25),.44)})}
 }
 // A ditch that nobody jumps today: a frame of railway sleepers, and boards over it. They have been wet and dry so often that none lies flat.
 function covered(k:Work,f:Face,l:number,w:number,seed:number){

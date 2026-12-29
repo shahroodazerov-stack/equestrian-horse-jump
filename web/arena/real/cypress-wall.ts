@@ -36,17 +36,17 @@ export function cypressWall(root:T.Object3D,rows:readonly Row[],low:boolean,name
    const v=crown?.985:over*.97,a=at(s),p=P(s,v),back=crown?(over-1)*H/(D*.9)*D*1.25*r(3):0,[id,f]=tree(s),own=lot([id,seed,5]),near=min(f,1-f),dark=near<.13?.62:1
    if(crown){p[0]-=a.ox*back;p[2]-=a.oz*back}
    const lift=crown?1.15:.30+.75*max(0,v-.55)-.28*(v<.2?1:0)+.35*(r(4)-.5),way=(r(5)-.5)*.9,long=(.62+.55*r(6))*(gap>1?1.25:1),dir=new T.Vector3(a.ox*.85+a.ux*way,lift,a.oz*.85+a.uz*way).normalize(),sunny=(.74+.52*r(7))*dark*(.86+.28*own)*(.80+.24*v)
-   const N:P3=[a.ox*(crown?.35:.9)+a.ux*way*.4,crown?.95:.42,a.oz*(crown?.35:.9)+a.uz*way*.4],q_=low?2:6
+   const N:P3=[a.ox*(crown?.35:.9)+a.ux*way*.4,crown?.95:.42,a.oz*(crown?.35:.9)+a.uz*way*.4],q_=low?2:10
    for(let e=0;e<q_;e++){const t=(e+.35+.4*r(10+e))/q_,wide=(r(20+e)-.5)*.62*(1.1-.5*t)*gap,sink=-.30*t*t*(crown?.3:1),x=p[0]+dir.x*long*(t-.55)+a.ux*wide,y=p[1]+dir.y*long*(t-.55)+sink-.10,z=p[2]+dir.z*long*(t-.55)+a.uz*wide
     const d:P3=[dir.x*.75+a.ux*wide*1.2,dir.y+(crown?.55:.42-.75*t)+(r(30+e)-.5)*.5,dir.z*.75+a.uz*wide*1.2],hue=.90+.20*r(40+e)
     // Blue green where it is old, yellow at the ends of this spring, and one tree is never quite the colour of the next.
-    tint.setRGB(sunny*hue*(1.06+.34*t+.16*own),sunny*hue*(1.16+.26*t),sunny*(.80+.10*(1-own)-.12*t))
-    l.twig('cypressT',x,max(.02,y),z,d,(low?4.6:1.75+.95*r(50+e))*(gap>1&&!low?1.45:1),(r(60+e)-.5)*1.3,{out:N,n:N,ao:min(1,(.34+.66*t)*(crown?1:.80+.20*v)),sway:.10,tint})}
+    tint.setRGB(sunny*hue*(2.35+.95*t+.35*own),sunny*hue*(2.45+.60*t),sunny*(1.50+.25*(1-own)-.35*t))
+    l.twig('cypressT',x,max(.02,y),z,d,(low?4.6:1.15+.75*r(50+e))*(gap>1&&!low?1.45:1),(r(60+e)-.5)*1.3,{out:N,n:N,ao:min(1,(.34+.66*t)*(crown?1:.80+.20*v)),sway:.10,tint})}
    // Tips that have grown since the saw.
-   if(crown&&r(8)<.55){const g=.45+.75*r(9)**2;for(let e=0;e<(low?1:3);e++)l.twig('cypressT',p[0]+(r(70+e)-.5)*.22,p[1]+g*e*.30-.1,p[2]+(r(73+e)-.5)*.22,[(r(76+e)-.5)*.35,1,(r(79+e)-.5)*.35],(low?3.4:g*1.7*(1-.22*e)+.7),r(82+e)*PI,{n:[a.ox*.5,.8,a.oz*.5],ao:.72+.14*e,sway:.28,tint:tint.setRGB(1.25*sunny,1.32*sunny,.80*sunny)})}
+   if(crown&&r(8)<.55){const g=.45+.75*r(9)**2;for(let e=0;e<(low?1:3);e++)l.twig('cypressT',p[0]+(r(70+e)-.5)*.22,p[1]+g*e*.30-.1,p[2]+(r(73+e)-.5)*.22,[(r(76+e)-.5)*.35,1,(r(79+e)-.5)*.35],(low?3.4:g*1.7*(1-.22*e)+.7),r(82+e)*PI,{n:[a.ox*.5,.8,a.oz*.5],ao:.72+.14*e,sway:.28,tint:tint.setRGB(2.9*sunny,2.8*sunny,1.35*sunny)})}
   }}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals()
- const core=new T.Mesh(g,new T.MeshStandardMaterial({color:0x10170c,roughness:1,side:T.DoubleSide}));core.name=name+', inside';core.castShadow=core.receiveShadow=true;root.add(core)
+ const core=new T.Mesh(g,new T.MeshStandardMaterial({color:0x18200f,roughness:1,side:T.DoubleSide}));core.name=name+', inside';core.castShadow=core.receiveShadow=true;root.add(core)
  const m=l.build();m.name=name;m.castShadow=false;root.add(m);return m
 }

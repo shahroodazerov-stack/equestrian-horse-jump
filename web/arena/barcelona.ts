@@ -7,6 +7,7 @@ import type {Corner} from '../../content/small'
 import type {Plant} from '../groves'
 import type {Pony} from '../village'
 import {hedgerow,type Hedge} from '../nature/hedge-face'
+import {leafHedge,type Clipped} from './real/leaf-hedge'
 import {lamp} from '../bulbs'
 import type {P3} from './body'
 import {herd} from './far-end'
@@ -204,11 +205,13 @@ function masts(k:Work,lens:Lens[]){
   for(let j=0;j<3;j++){const p=f.at(0,H-2.6+1.4*j,.28);lampBar(k,lens,p[0],p[1],p[2],{yaw,w:3.7,n:low?2:4,aim:[-x*.2,0,z*.3],size:.60,seed:296+i*4+j})}})
 }
 function hedges(s:Stage){
- const o=outlineOf(s.floor,1.45),n=outlineOf(s.floor,.70),L:Hedge[]=[],h=1.52,w=.95,put=(a:Corner,c:Corner,t=h,d=w,y=0)=>{L.push([a[0],a[1],c[0],c[1],y,t,d])}
- put([-36.9,56.8],o[1],2.15,1.05);for(let i=1;i<o.length-2;i++)put(o[i],o[i+1],i===1?2.05:i===5?1.62:h);put(o[o.length-2],[o[o.length-1][0],60.2]);put([31.6,61.5],[-23.6,61.5]);put([-27.3,61.6],[-27.9,61.6])
+ const o=outlineOf(s.floor,1.45),n=outlineOf(s.floor,.70),L:Clipped[]=[],h=1.52,w=.95,put=(a:Corner,b:Corner,t=h,d=w,from=.88,ends?:string)=>{L.push({a:[a[0],a[1]],b:[b[0],b[1]],h:t,w:d,from,ends})}
+ put([-36.9,56.8],o[1],2.15,1.05);for(let i=1;i<o.length-2;i++)put(o[i],o[i+1],i===1?2.05:i===5?1.62:h);put(o[o.length-2],[o[o.length-1][0],60.2]);put([31.6,61.5],[-23.6,61.5],h,w,.05,'ab');put([-27.3,61.6],[-27.9,61.6],h,w,.05,'ab')
  // Beside the gate no boards are lit. There a second, lower hedge stands in front, behind the letters.
- put([n[0][0]-.15,57.2],[-36.35,47.2],.92,.55)
- hedgerow(aside(s),[...L,...clipped()],s.low)
+ put([n[0][0]-.15,57.2],[-36.35,47.2],.92,.55,.05,'ab')
+ // Pittosporum: small blunt leaves with a shine, yellow green where they are new. Under the lamps one looks between them into the dark (0339).
+ leafHedge(aside(s),L,s.low,{twig:'bayT',s:.44,every:.145,tint:[.80,.88,.62],seed:31,shoots:.13,name:'Hedge round the ring'})
+ hedgerow(aside(s),clipped(),s.low)
 }
 function ground(k:Work,s:Stage){
  const {b}=k,A=outlineOf(s.floor,.1),E=outlineOf(s.floor,2.6),n=A.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(i===n-1){slabs(b,paint('render',0x7d6c51),[A[i],[-27.6,60.1],[-27.6,62.6],E[i]],.02,{w:3,d:2,tone:(p,q)=>grey(.9+.2*lot([p,q,5]))});continue}slabs(b,paint('render',0x7d6c51),[A[i],A[j],E[j],E[i]],.02,{w:3,d:2,tone:(p,q)=>grey(.9+.2*lot([p,q,i]))})}

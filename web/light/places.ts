@@ -161,7 +161,7 @@ export const spots:Record<string,Spot>={
  cascais:{plate:16,turn:0,sun:[92,44],sand:[.65,.65,.67],rig:day(5.8,[1.05,1,.94],1.15,1.66,.0004,{relief:1,glare:1.1,even:.5,round:1.1,milk:.15}),clouds:false,mood:{most:.90,nook:.45,blue:176,film:[.50,.85,.036,.88],contrast:1.12,fill:.62,open:1.20,sky:1.0,canopy:[1.55,1.6,1.5,.003],sap:[1.02,1,1.4]}},
  // Two hours before sunset in March, the wind off the strait: pale blue with a few small clouds low over the wood, as on nine of
  // its photographs (0204, 0207, 0304). The thin cloud of plate 35, seen away from its sun, was slate and brown and looked like smoke.
- vejer:{plate:51,turn:0,sun:[33,38],rig:day(5.8,[1.06,1,.92],1.15,1.64,.0004,{relief:1,glare:1.1,even:.6,round:1.05,milk:.30}),clouds:false,mood:{most:.90,nook:.45,blue:190,film:[.50,.85,.036,.87],contrast:1.12,open:1.22,fill:.66,sky:.96,canopy:[1.5,1.3,1.5,.003],sap:[1.02,1,1.4]}},
+ vejer:{plate:43,turn:-25,sun:[50,27],rig:day(5.6,[1.12,1,.84],1.35,1.60,.0005,{relief:1,glare:1.25,even:.6,round:1.05,milk:.12}),clouds:false,mood:{most:.90,nook:.45,blue:200,film:[.50,.85,.036,.87],contrast:1.10,open:1.20,fill:.72,sky:1.05,canopy:[1.5,1.3,1.5,.003],sap:[1.02,1,1.4]}},
  // Three in the afternoon in the first week of October: the sun stands over the grandstand, no cloud, pale sand and a dark hedge.
  barcelona:{plate:16,turn:0,sun:[72,39],sand:[.56,.55,.555],rig:day(5.8,[1.06,1,.92],1.5,1.70,.0004,{relief:1,glare:1.1,even:.5,round:1.1,milk:.48}),clouds:false,mood:{most:.90,nook:.45,blue:186,film:[.50,.85,.036,.86],contrast:1.08,fill:.76,open:1.22,sky:1.0,canopy:[1.45,1.8,2.4,.003],sap:[1.0,1,1.35]}},
 }
@@ -190,7 +190,7 @@ export const evenings:Record<string,Spot>={
  cascais:{plate:25,sun:[116,13],rig:s(5.0,[1.26,1,.62],.90,1.60,.0003,{even:.5}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:164,canopy:[1.3,.50,1.5,.003],sap:[1.08,1,2.0]}},
  // Half past seven at the start of July. The sun stands over the Tete de Chien, behind him on the right: the sand is cream and gold between long
  // shadows, the fronts along the harbour have it full, and the lamps on the masts are already on (photograph 0058, half an hour later).
- monaco:{plate:15,turn:0,sun:[113,15],sand:[.61,.585,.555],rig:s(5.1,[1.23,1,.67],1.15,1.58,.0004,{even:.5}),clouds:false,row:'late',lamps:true,mood:{fill:.95,toe:1.2,cool:.05,blue:172,film:[.50,.85,.036,.87],canopy:[1.3,.6,1.5,.003],sap:[1.06,1,1.5],contrast:1.06}},
+ monaco:{plate:15,turn:0,sun:[113,15],sand:[.61,.585,.555],rig:s(5.1,[1.21,1,.70],1.55,1.58,.0006,{even:.5,pale:.55,glare:1.2}),clouds:false,row:'late',lamps:true,mood:{open:1.18,sky:1.40,fill:1.0,toe:1.2,cool:.05,blue:205,film:[.50,.85,.036,.87],canopy:[1.3,.6,1.5,.003],sap:[1.06,1,1.5],contrast:1.05}},
  // Half past seven at the end of May. The sun goes down behind the road, in the back of whoever rides in, and the shells and the
  // white peaks towards the sea have it full.
  // In fact it stands 25 degrees farther round, straight behind, where every fence would be flat.
