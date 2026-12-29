@@ -32,7 +32,7 @@ export const lawns:Record<string,Lawn>={
  // and goes through the leaves.
  aachen:{toward:[1.86,1.80,.56],away:[3.08,2.68,1.28],shade:1.62,tips:.85},
  calgary:{toward:[.52,.55,.29],away:[1.34,1.16,.58],shade:1.6,tips:.80},
- stgallen:{toward:[1.20,1.12,.64],away:[1.62,1.50,.82],shade:1.5,tips:.80},
+ stgallen:{toward:[1.12,1.12,.64],away:[1.62,1.50,.82],shade:1.5,tips:.80},
  hamburg:{toward:[1.15,1.01,.65],away:[1.48,1.28,.82],shade:1.45,tips:.76},
  labaule:row(1,1.15,1.10),
  mexico:row(1.2,1.5,1.16),
