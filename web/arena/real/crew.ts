@@ -57,7 +57,7 @@ const rings:Partial<Record<number,Row>>={
  0(k,G,at){
   tv(k,G,...at(48.9,4,1.7,.25),3,{kind:'camera',shade:true});tv(k,G,...at(47.6,-34,1.6,-.2),8,{kind:'tripod',shade:true});tv(k,G,...at(-45.4,-6,2.2,.2),12,{kind:'camera',shade:true})
   crewCorner(k,G,...at(-43.4,29.5,3.0),6,{poles:[0x1f5fa8,0xf2f1ec]});crewCorner(k,G,...at(46.6,33,3.4),14,{people:2,poles:[0xc2392e,0xf2f1ec],barrow:false})
-  press(k,G,17.2,62.0,PI+.15,3,4);press(k,G,...at(44.6,38,1.0,.3),2,9);steward(k,G,31.0,62.4,PI-.3,7,{shade:0xe9e4d6});steward(k,G,...at(43.4,-60,2.4),11)
+  press(k,G,17.2,62.0,PI+.15,3,4);press(k,G,...at(44.6,38,1.0,.3),2,9);steward(k,G,27.7,62.3,PI-.3,7,{shade:0xe9e4d6});steward(k,G,...at(43.4,-60,2.4),11)
   for(const [x,z] of [[49,-14],[47.8,22],[-45.2,-22],[-44.2,24],[-8,-62.4],[14,-62.4]] as const)mike(k,...at(x,z,.55))
   G.push({kind:'golf',x:46.2,z:-58.8,yaw:2.5},{kind:'quad',x:-48.4,z:16.6,yaw:.2},{kind:'ambulance',x:36.6,z:74.2,yaw:-2.75},{kind:'cone',x:29.8,z:70.4,yaw:1},{kind:'cone',x:26.6,z:70.1,yaw:2},{kind:'carton',x:-25.4,z:63.2,yaw:.7},{kind:'extinguisher',x:52.9,z:-20.6,yaw:0})
   tap(G,-41.6,-46.2,1.2);for(const [x,z,yaw] of [[52.6,-42.8,PI/2],[51.8,31.2,PI/2]] as const)speaker(k,G,x,z,yaw)
@@ -69,7 +69,7 @@ const rings:Partial<Record<number,Row>>={
   crewCorner(k,G,...at(-22.3,33,2.8),6,{poles:[0x1c1d20,0xf2f1ec]});crewCorner(k,G,-19.6,-57.4,.35,14,{people:2,poles:[0x7a3b2a,0xf2f1ec],barrow:false})
   press(k,G,19.8,-56.8,-.6,3,4);backstage(k,G,-29.4,16.2,PI/2+.1,5)
   for(const [x,z] of [[-22.3,20],[-22.3,-24],[22.3,-18],[22.3,26],[3,-60.6]] as const)remote(k,...at(x,z,.12),1.18,z);for(const [x,z] of [[-22.3,0],[-22.3,-46],[8,-60.6]] as const)mike(k,...at(x,z,.7))
-  G.push({kind:'golf',x:-27.6,z:44.4,yaw:.3},{kind:'quad',x:-28.8,z:-30.4,yaw:-2.6},{kind:'ambulance',x:-30.6,z:58.2,yaw:-.7},{kind:'can',x:-25.0,z:9.8,yaw:1},{kind:'cone',x:-12.8,z:64.6,yaw:1},{kind:'cone',x:-3.6,z:64.2,yaw:2})
+  G.push({kind:'golf',x:-27.6,z:44.4,yaw:.3},{kind:'quad',x:-28.8,z:-30.4,yaw:-2.6},{kind:'ambulance',x:-30.6,z:58.2,yaw:-.7},{kind:'can',x:-25.0,z:9.8,yaw:1},{kind:'cone',x:-15.7,z:64.6,yaw:1},{kind:'cone',x:-3.6,z:64.2,yaw:2})
   poles(k,-25.6,40.4,.1,5,[0x2d6a8c,0xf2f1ec],3);cable(k,[at(-22.3,7,2.3),at(-22.3,-6,2.9),at(-22.3,-20,2.4),at(-22.3,-37,2.3)].map(p=>[p[0],p[1]] as const),{seed:5,y:.02})
   return [{x:-19.4,z:-57.2,r:3.2,h:1.8},{x:19.8,z:-56.8,r:1.9,h:1.8}]
  }

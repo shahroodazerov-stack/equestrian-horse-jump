@@ -25,7 +25,7 @@ const deep=()=>paint('concrete',0x4c4a45),nosing=()=>paint('precast',hues.nosing
 // ---------------------------------------------------------------- print
 // Every word and picture of a venue on one sheet, drawn in one call.
 export class Print{
- private c:CanvasRenderingContext2D|null=null;private x=0;private y=0;private tall=0
+ private c:CanvasRenderingContext2D|null=null;private x=0;private y=0;private tall=0;private row:number[][]=[];private rows:{y:number,h:number,at:number[][]}[]=[]
  private faces=new Map<string,number[]>();private p:number[]=[];private n:number[]=[];private uv:number[]=[]
  private jobs:((c:CanvasRenderingContext2D)=>void)[]=[]
  // Set when a sign on this sheet is letters alone: what it leaves clear one looks through.
@@ -33,12 +33,20 @@ export class Print{
  // What found no room any more. Such a sign hangs there as a grey card, so tests/arenas/real.test.ts wants this empty.
  static lost:string[]=[]
  constructor(readonly w=2048,readonly h=2048){}
+ // Each row holds [where, how wide, how deep it is used]. The first run of neighbours that is wide enough and leaves h free takes the picture.
+ private gap(w:number,h:number):[number,number]|undefined{
+  for(const {y,h:H,at} of this.rows)for(let i=0;i<at.length;i++)for(let j=i,W=0,top=0;j<at.length;j++){
+   top=max(top,at[j][2]);if(top+h>H)break;W+=at[j][1];if(W<w)continue
+   const x=at[i][0],rest=W-w,e=at[j];at.splice(i,j-i+1,[x,w,top+h+4],...(rest>0?[[x+w,rest,e[2]]]:[]));return [x,y+top]}
+  return undefined
+ }
  // Room for a picture of w by h dots. Asked for twice it is drawn once.
  face(key:string,w:number,h:number,draw:(c:CanvasRenderingContext2D,w:number,h:number)=>void){
   const old=this.faces.get(key);if(old)return old
-  if(this.x+w+4>this.w){this.x=0;this.y+=this.tall+4;this.tall=0}
-  if(this.y+h>this.h){Print.lost.push(`${key} (${w} x ${h} on ${this.w} x ${this.h})`);return [0,0,.001,.001]}
-  const x=this.x,y=this.y;this.x+=w+4;this.tall=max(this.tall,h)
+  if(this.x+w+4>this.w){this.rows.push({y:this.y,h:this.tall,at:[...this.row,[this.x,this.w-this.x,0]]});this.row=[];this.x=0;this.y+=this.tall+4;this.tall=0}
+  // A full sheet still has room under its lower pictures and at the ends of its rows.
+  const at=this.y+h>this.h?this.gap(w+4,h):undefined;if(!at&&this.y+h>this.h){Print.lost.push(`${key} (${w} x ${h} on ${this.w} x ${this.h})`);return [0,0,.001,.001]}
+  const [x,y]=at??[this.x,this.y];if(!at){this.row.push([x,w+4,h+4]);this.x+=w+4;this.tall=max(this.tall,h)}
   this.jobs.push(c=>{c.save();c.translate(x,y);c.beginPath();c.rect(0,0,w,h);c.clip();draw(c,w,h);c.restore()})
   const f=[(x+.5)/this.w,1-(y+h-.5)/this.h,(x+w-.5)/this.w,1-(y+.5)/this.h];this.faces.set(key,f);return f
  }

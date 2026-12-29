@@ -33,6 +33,8 @@ export type Block={
  pitch?:number
  // What stands before the first row: a wall down to the ground, and a railing on it. Without `wall` nothing.
  wall?:number,rail?:false|'bars'|'glass'
+ // Where the horses go through under that wall: from and to along x in metres of the world, and how high.
+ door?:readonly [number,number,number]
  // Rows that are a bare step: for a camera, for wheelchairs.
  bare?:(at:number,row:number)=>boolean
  // Nobody can tell seats from the ring in the dark up there.
@@ -110,8 +112,8 @@ export function tribune(s:Stage,b:Body,blocks:readonly Block[],look:Look={}){
   if(block.wall!==undefined){
    const m=paint('canvas',block.wall),y=block.y,o=.02,p=(t:number,v:number,d=0):P3=>{const q=at(0,t,v);return [q[0]+n[0]*(o+d),v,q[2]+n[1]*(o+d)]}
    // A drape has folds. Two metres of it are never one plane.
-   const c=low?max(1,round(w/8)):max(2,round(w/.55)),fold=(i:number)=>low?0:.035*sin(i*2.4+k)+.03*sin(i*.7)
-   for(let i=0;i<c;i++)face(b,m,p(i/c,-.02,fold(i)),p((i+1)/c,-.02,fold(i+1)),p((i+1)/c,y,fold(i+1)*.4),p(i/c,y,fold(i)*.4),[n[0],0,n[1]])
+   const c=low&&!block.door?max(1,round(w/8)):max(2,round(w/.55)),foot=(i:number)=>{const d=block.door,a=p(i/c,0)[0],e=p((i+1)/c,0)[0];return d&&Math.max(a,e)>d[0]&&Math.min(a,e)<d[1]?d[2]:-.02},fold=(i:number)=>low?0:.035*sin(i*2.4+k)+.03*sin(i*.7)
+   for(let i=0;i<c;i++)face(b,m,p(i/c,foot(i),fold(i)),p((i+1)/c,foot(i),fold(i+1)),p((i+1)/c,y,fold(i+1)*.4),p(i/c,y,fold(i)*.4),[n[0],0,n[1]])
    if(block.rail){
     const bars=low?[1.08]:block.rail==='glass'?[1.08,.12]:[1.08,.74,.42,.12],posts=round(w/(low?4:2))
     for(const v of bars)b.bar(steel,p(0,y+v),p(1,y+v),v>1?.055:.03,v>1?.045:.03,false)

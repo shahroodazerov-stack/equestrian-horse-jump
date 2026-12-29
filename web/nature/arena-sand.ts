@@ -669,16 +669,16 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
      lump_=lump_>0.?.55*lump_:1.05*lump_;sandLow=vec3(max(.35,1.+far_*rough_*lump_));}}`:''}
    ${rake.chips&&near?`// Felt, cut small, holds this sand together. The flakes come to the top and lie there like leaves: pale, each at its own slant,
    // with its shadow on one side. From twenty metres they are one colour with the sand.
-   {float seen_=1.-smoothstep(.006,.020,px),over_=0.,foot_=0.;vec2 tip_=vec2(0.);
+   {float seen_=1.-smoothstep(.006,.020,px),over_=0.,foot_=0.,pale_=1.;vec2 tip_=vec2(0.);
     if(seen_>0.)for(int i=0;i<3;i++){
      float s_=i==0?17.:i==1?25.:37.,k_=.61+float(i)*1.27;mat2 m_=mat2(cos(k_),sin(k_),-sin(k_),cos(k_))*s_;vec2 c_=m_*at_+float(i)*7.31,id_=floor(c_);float h1=groundHash(id_+3.),h2=groundHash(id_+51.),h3=groundHash(id_+97.);
      if(h3>${n(rake.chips)}*(.30+.65*a3_))continue;
      float t_=h1*43.98,co_=cos(t_),si_=sin(t_),thin_=.10+.15*h2,soft_=clamp(px*s_*3.,.08,.7),in_=0.,by_=0.;vec2 o_=c_-id_-.5-.34*(vec2(h2,fract(h1*17.3))-.5);
      for(int j=0;j<2;j++){vec2 u_=j==0?o_:o_+m_*vec2(${n(felt_[0],5)},${n(felt_[1],5)})*(.5+h1),e_=vec2(co_*u_.x+si_*u_.y,co_*u_.y-si_*u_.x);e_.y+=(h2-.5)*2.2*e_.x*e_.x;e_/=vec2(.33,thin_);
       float r_=max(abs(e_.x)*.94+abs(e_.y)*(.18+.5*h1),abs(e_.y)+.35*e_.x*(fract(h1*31.)-.5)),x_=1.-smoothstep(1.-soft_,1.+.4*soft_,r_);if(j==0)in_=x_;else by_=x_;}
-     foot_=max(foot_,by_)*(1.-in_);over_=max(over_,in_*(.45+.55*fract(h2*9.7)));tip_=mix(tip_,vec2(co_,si_)*(h1-.5)*.34+vec2(-si_,co_)*(h2-.5)*.42,in_);
+     foot_=max(foot_,by_)*(1.-in_);over_=max(over_,in_*(.45+.55*fract(h2*9.7)));pale_=mix(pale_,step(fract(h1*53.),.72),in_);tip_=mix(tip_,vec2(co_,si_)*(h1-.5)*.34+vec2(-si_,co_)*(h2-.5)*.42,in_);
     }
-    diffuseColor.rgb*=(1.-.50*foot_*seen_)*(1.-.09*seen_);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.36+vec3(.030,.030,.028),over_*seen_);groundSlope=mix(groundSlope,groundSlope*.45+tip_,over_*seen_);groundCavity=mix(groundCavity,1.,over_*seen_*.7);
+    diffuseColor.rgb*=(1.-.50*foot_*seen_)*(1.-.09*seen_);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(.78,1.36,pale_)+vec3(.030,.030,.028)*pale_,over_*seen_);groundSlope=mix(groundSlope,groundSlope*.45+tip_,over_*seen_);groundCavity=mix(groundCavity,1.,over_*seen_*.7);
    }`:''}
    ${rake.given&&g.sun&&!g.lamps&&!many?`// The side of a crumb that looks away from the sun still sees the bright sand round it. It is a third as light as that, and never black.
    {const vec2 low_=vec2(${n(g.sun.x/Math.max(.2,g.sun.y))},${n(g.sun.z/Math.max(.2,g.sun.y))});float away_=dot(groundSlope,low_);if(away_>0.)groundSlope-=low_*((away_-${n(rake.given)}*(1.-exp(-away_/${n(rake.given)})))/max(.01,dot(low_,low_)));${rake.glint?`else groundSlope-=low_*((away_+${n(rake.glint)}*(1.-exp(away_/${n(rake.glint)})))/max(.01,dot(low_,low_)));`:''}}`:''}
@@ -701,7 +701,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand6',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,rake.grit,rake.low?1:0,rake.trails,rake.rides,rake.apron,trod?rake.marks:0,upright,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.soaked,rake.shade.join(),rake.pits,rake.given,rake.glint,rake.near?1:0,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand7',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,rake.grit,rake.low?1:0,rake.trails,rake.rides,rake.apron,trod?rake.marks:0,upright,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.soaked,rake.shade.join(),rake.pits,rake.given,rake.glint,rake.near?1:0,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
  mat.needsUpdate=true
  return true
 }

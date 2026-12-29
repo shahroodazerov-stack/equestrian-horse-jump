@@ -113,7 +113,7 @@ export function crags(root:T.Object3D,place:string,o:Look){
   if(o.bareAt){const s=new Uint16Array(v.buffer);for(let q=0;q<p.n;q++)if(v[16*q+15]&&!o.bareAt(p.at[0]+p.s*s[8*q],p.at[2]+p.s*s[8*q+2]))v[16*q+15]=0}
   if(o.calm){const q=new Uint16Array(v.buffer),near=new Map<number,number[]>();for(let k=0;k<p.n;k++)if(o.calm.some(c=>Math.hypot(p.at[0]+p.s*q[8*k]-c[0],p.at[2]+p.s*q[8*k+2]-c[1])<c[2]))near.set(k,[])
    if(near.size){const f=new Uint32Array(i.buffer);for(let k=0;k<f.length;k+=3)for(let a=0;a<3;a++){const n=near.get(f[k+a]);if(n)n.push(f[k+(a+1)%3],f[k+(a+2)%3])}
-    for(let turn=0;turn<8;turn++)for(const [k,n] of near)if(n.length)for(let a=0;a<3;a++){let sum=0;for(const j of n)sum+=q[8*j+a];q[8*k+a]=Math.round(.3*q[8*k+a]+.7*sum/n.length)}}}
+    for(let turn=0;turn<40;turn++)for(const [k,n] of near)if(n.length)for(let a=0;a<3;a++){let sum=0;for(const j of n)sum+=q[8*j+a];q[8*k+a]=Math.round(.3*q[8*k+a]+.7*sum/n.length)}}}
   const g=new T.BufferGeometry(),short=new T.InterleavedBuffer(new Uint16Array(v.buffer),8),byte=new T.InterleavedBuffer(v,16)
   g.setAttribute('position',new T.InterleavedBufferAttribute(short,3,0));g.setAttribute('rise',new T.InterleavedBufferAttribute(byte,2,6,true));g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new Int8Array(v.buffer),16),3,8,true));g.setAttribute('lit',new T.InterleavedBufferAttribute(byte,4,12,true))
   g.setIndex(new T.BufferAttribute(new Uint32Array(i.buffer),1));const e=new T.Mesh(g,m);e.name='Cliffs';e.position.set(...p.at);e.scale.setScalar(p.s);g.computeBoundingSphere();e.castShadow=e.receiveShadow=false;e.userData.noShadow=true;root.add(e)
