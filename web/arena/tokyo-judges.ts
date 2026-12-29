@@ -11,7 +11,7 @@ import {yard} from './tokyo-houses'
 
 const {PI,abs,cos,sin,hypot}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)}
-const slate=()=>paint('render',0x4b4f58),joint=()=>paint('render',0x25282d),pale=()=>paint('render',0xaeb1b4),lid=()=>paint('sheet',0x5f656b),tube=()=>paint('zinc',0x8c9296),black=()=>paint('steel',0x1b1d20),room=()=>paint('render',0xd6d7d2)
+const slate=()=>paint('render',0x676a72),joint=()=>paint('render',0x25282d),pale=()=>paint('render',0xaeb1b4),lid=()=>paint('sheet',0x5f656b),tube=()=>paint('zinc',0x8c9296),black=()=>paint('steel',0x1b1d20),room=()=>paint('render',0x9a9b98)
 // A round lamp of the hired sort: a black drum with ribs on its back and a pale lens, looking from p towards q.
 function lamp(b:Body,p:P3,q:P3,r:number,low:boolean,lit:boolean){
  const l=hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]),d=[0,1,2].map(i=>(q[i]-p[i])/l),at=(t:number):P3=>[p[0]+d[0]*t,p[1]+d[1]*t,p[2]+d[2]*t],n=low?7:12
