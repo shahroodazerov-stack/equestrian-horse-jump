@@ -7,7 +7,7 @@ import {hallName} from '../../content/hall-name'
 type C=CanvasRenderingContext2D
 const hallTitle=hallName.toUpperCase(),halves=hallTitle.split(' ')
 const night='#15161b',orange='#f0401f',red='#e23122',ink='#f4f3ef',wide="'Saira Variable','Barlow Condensed',Arial,sans-serif"
-const say=(c:C,s:string,x:number,y:number,size:number,o:{weight?:number,colour?:string,align?:CanvasTextAlign,gap?:number,max?:number,stretch?:CanvasFontStretch}={})=>{
+export const say=(c:C,s:string,x:number,y:number,size:number,o:{weight?:number,colour?:string,align?:CanvasTextAlign,gap?:number,max?:number,stretch?:CanvasFontStretch}={})=>{
  c.font=`${o.weight??700} ${size}px ${wide}`;c.fontStretch=o.stretch??'expanded';c.letterSpacing=(o.gap??0)+'px';c.textAlign=o.align??'left';c.textBaseline='alphabetic';c.fillStyle=o.colour??ink;c.fillText(s,x,y,o.max)
 }
 // The mark of the show: a fence of three rails seen from the side of the wing.
@@ -51,18 +51,6 @@ export const letters=(c:C,w:number,h:number)=>{
  say(c,a,x,h*.64,size,{weight:600,gap});say(c,b,x+wa+k,h*.64,size,{weight:600,gap})
  // The slanted letter between the two words.
  c.fillStyle='#e8d24a';c.beginPath();const X=x+wa+k*.12;c.moveTo(X,h*.68);c.lineTo(X+k*.42,h*.22);c.lineTo(X+k*.60,h*.22);c.lineTo(X+k*.68,h*.68);c.lineTo(X+k*.50,h*.68);c.lineTo(X+k*.45,h*.42);c.lineTo(X+k*.18,h*.68);c.fill()
-}
-// The frame of the gate: its head in the first half, its two feet in the second. And the cloth of the stage.
-export const banner=(c:C,w:number,h:number)=>{
- c.save();{
-  const W=slim(c,w,h,20.8,.74),m=W/20.8;{const g=c.createLinearGradient(0,0,W/2,h*2);g.addColorStop(0,'#b81a26');g.addColorStop(.35,'#d92c33');g.addColorStop(.75,'#cf242e');g.addColorStop(1,'#a81520');c.fillStyle=g;c.fillRect(0,0,W/2,h)}
-  // Two slanting panes of a lighter red on it, and a hair line between them.
-  c.fillStyle='rgba(255,120,110,.16)';c.beginPath();c.moveTo(3.35*m,0);c.lineTo(5.3*m,0);c.lineTo(5.3*m,h*.955);c.lineTo(3.05*m,h*.955);c.fill();c.fillStyle='rgba(255,220,210,.5)';c.beginPath();c.moveTo(3.35*m,0);c.lineTo(3.365*m,0);c.lineTo(3.065*m,h*.955);c.lineTo(3.05*m,h*.955);c.fill()
-  c.fillStyle='#f3f1ec';c.fillRect(0,h*.955,W/2,h*.045)
-  mark(c,.32*m,h*.17,h*.66);mark(c,5.72*m,h*.17,h*.66);say(c,'GRAND PRIX',1.10*m,h*.36,h*.24,{weight:600,max:1.7*m});say(c,'PARIS',1.10*m,h*.82,h*.50,{weight:800,max:1.7*m});say(c,'1,60 m',5.45*m,h*.66,h*.34,{weight:800,align:'right',max:1.2*m})
- }c.restore()
- c.fillStyle=night;c.fillRect(w/2,0,w/2,h);c.translate(w/2,0)
- const W=slim(c,w,h,20.8,3.57),m=W/20.8;c.fillStyle=red;c.fillRect(0,0,.74*m,h);c.fillStyle='#101116';c.fillRect(.05*m,h*.02,.64*m,h*.96);mark(c,.17*m,h*.40,.42*m)
 }
 // The cloth of the stage, 8.4 m wide: the name of the show in rows on dark blue, its mark in red beside each, and once large in
 // the middle, where the first three stand before it.
