@@ -186,7 +186,7 @@ export const evenings:Record<string,Spot>={
  // Athens: the classes of July go on after eight, when it is cool, and the prizes are given when the sun has just gone. Pictures of 2019
  // and 2021 show a mauve sky, the hills dark under it, and the lawn even and green under the four masts. The one on the left behind the
  // gate throws the shadows. The glow lies where the sun went down, over the horse box park.
- athens:{plate:7,turn:0,glow:[145,9],sun:[-146,38],rig:{dusk:true,sun:2.05,tint:[1,.99,.95],sky:.62,exposure:1.7,haze:.0004,disc:false,polar:0,pale:.3},clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1,cool:.05,sky:.78,nook:.42,canopy:[.30,.9,.3,.001]}},
+ athens:{plate:7,turn:0,glow:[145,9],sun:[-146,38],rig:{dusk:true,sun:2.05,tint:[1,.99,.95],sky:.62,exposure:1.7,haze:.0004,disc:false,polar:0,pale:.3},clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1,cool:.05,sky:.78,nook:.42,canopy:[.52,1.5,.7,.002]}},
  rome:{plate:24,sun:[149,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
  alula:{plate:35,turn:0,sun:[-38,14],pull:2.8,round:[.40,.32,.23],rig:s(5.4,[1.27,1,.70],.95,1.58,.0009,{polar:.05,clear:.35,even:.45}),clouds:false,row:'late',mood:{blue:188,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.88,canopy:[.8,.8,.5,.002],sap:[.8,.72,.72]}},
  cascais:{plate:25,sun:[116,13],rig:s(5.0,[1.26,1,.62],.90,1.60,.0003,{even:.5}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:164,canopy:[1.3,.50,1.5,.003],sap:[1.08,1,2.0]}},
@@ -205,14 +205,14 @@ export const evenings:Record<string,Spot>={
  // burns, and the lawn is green gold between long bars of shade. From ahead on the left the whole start lay in the shade of the stand.
  calgary:{plate:37,sun:[72,12],rig:s(4.6,[1.28,.97,.64],1.08,1.54,.0005,{pale:-1}),clouds:false,row:'late',mood:{open:1.10,cool:.05,sky:.76}},
  // The heat is over and the day visitors have gone home. The sun stands just over the gums and lies flat across the sand.
- sydney:{plate:38,turn:0,pull:6,sun:[55,13],rig:s(4.8,[1.22,.98,.70],1.12,1.52,.0004,{pale:-.1,polar:.05,clear:.4,even:.35}),clouds:false,row:'late',lamps:true,mood:{blue:190,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.92,canopy:[1.15,1.6,.6,.003],sap:[.90,.85,.96]}},
+ sydney:{plate:41,turn:0,pull:1.8,sun:[55,13],rig:s(4.8,[1.22,.98,.70],1.12,1.52,.0004,{polar:.05,clear:.3,even:.3}),clouds:false,row:'late',lamps:true,mood:{blue:190,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.92,canopy:[1.15,1.6,.6,.003],sap:[.90,.85,.96]}},
  // Seven in June. The sun stands over the roof on his right and has gone from half of the sand; the towers and the stand on the
  // left glow under a blue sky, and the lamps are on because the last class ends at nine.
  stockholm:{plate:41,sun:[69,15],rig:s(5.2,[1.17,1,.79],1.10,1.46,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,sand:[1.02,.90,.79],mood:{open:1.08,cool:.05,sky:.84,contrast:1.16}},
  // A clear evening after a windy day, the usual one there in March: the long house on the right already lays its shade over a part of the
  // ring. A sky with rose clouds made every tree milky and looked like a painting.
  vejer:{plate:25,sun:[58,12],rig:s(5.0,[1.25,1,.64],1.15,1.58,.0003),clouds:false,row:'late',mood:{fill:.85,toe:1.2,cool:.05,blue:170,canopy:[1.3,.48,1.5,.003],sap:[1.10,1,1.9]}},
- tokyo:{plate:37,turn:0,sun:[-62,9],rig:s(3.4,[1.26,1,.68],1.05,1.52,.0008,{polar:.1}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:.97,cool:.05,sky:.86}},
+ tokyo:{plate:37,turn:0,sun:[-62,9],rig:s(3.4,[1.26,1,.68],1.05,1.52,.0008,{polar:.05,clear:.5,even:.3}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:.97,cool:.05,sky:.86}},
  // Half past six on the same day in May. The haze has eaten the sun but for a warm light from the right, the flaps in the edge of
  // the roof are open, and the boxes with the floods stand in the gaps before the towers.
  shanghai:{sand:[.76,.67,.62],plate:38,sun:[72,12],rig:s(3.0,[1.13,1,.86],2.6,1.46,.0012,{pale:.35}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.08,cool:.04,sky:.92}},

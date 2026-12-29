@@ -140,7 +140,8 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   rim.position.copy(axis_);sc.userData.twoMasts=rich?[bank(sc,rim,axis_)]:[]
   sc.userData.exposure=1.55
   sc.userData.ambient=rig.sky/Math.PI
-  return new T.FogExp2(horizonColour(plate,rig.sky).multiplyScalar(spotFor(c)?.dusk?.85:.55),(own?spotFor(c)?.dusk?9:8:2)+rig.haze)
+  // Where only one side of the sky still glows, its mean would whiten the woods on the dark side.
+  return new T.FogExp2(horizonColour(plate,rig.sky).multiplyScalar(spotFor(c)?.dusk?.85:spotFor(c)?.glow?.13:.55),(own?spotFor(c)?.dusk?9:8:2)+rig.haze)
  }
  if(row==='lamps'){
   // Four masts. The one behind the television cameras gives two thirds of the light, as at a
