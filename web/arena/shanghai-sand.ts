@@ -30,7 +30,7 @@ export function bedding(c:Course){
  const [car,clock]=spots(c),out:(readonly ['low'|'filler'|'mass'|'shrub',number,number,number,number?,number?,number?,number?])[]=[]
  if(car)for(const [u,v,l,across] of troughs)for(let k=0,n=across?5:7;k<n;k++){const t=(k+.5)/n*2-1,a=across?u:u+t*l*.94,b=across?v+t*l*.94:v,s=sin(a*7.3+b*3.1);out.push([k%4===1&&s>.3?'filler':'low',...placed(car,a+.03*s,b-.03*s),1.12+.2*s] as const)}
  // White petunias from the white boards' load, close enough to hang over the rim.
- if(clock)for(const [u,v,l,across] of foot)for(let k=0;k<5;k++){const t=((k+.5)/2.5-1)*l*.88,s=sin(k*5.1+u*7+v*3),o=.05*sin(k*3.7+v*5);out.push(['low',...placed(clock,across?u+o:u+t,across?v+t:v+o),.74+.14*s,undefined,.10+.02*s,undefined,1] as const)}
+ if(clock)for(const [u,v,l,across] of foot)for(let k=0;k<5;k++){const t=((k+.5)/2.5-1)*l*.88,s=sin(k*5.1+u*7+v*3),o=.05*sin(k*3.7+v*5);out.push(['low',...placed(clock,across?u+o:u+t,across?v+t:v+o),.84+.14*s,undefined,.17+.02*s,undefined,1] as const)}
  // The boxes on the rails of the guests' side: height and which way they lie.
  // Violet ones and white ones by turns.
  boxes(rim_(!!c.night||c.circuit?.hour==='evening')).forEach(([x,z,y,yaw],i)=>{out.push(['mass',x,z,.86+.14*sin(i*2.7),undefined,y+.10,yaw,(i>>1)%2] as const)})
