@@ -30,7 +30,9 @@ EQ_TEST(whatever_is_asked_of_him_he_stays_a_horse) {
     const auto any = [&](f32 a, f32 z) { return a + (z - a) * f32((dice = dice * 1664525u + 1013904223u) >> 8) / 16777216.f; };
     b = {}, rider = {}, treads = {}, around.clear();
     const f32 up = any(0, 1) < .3f ? any(-.25f, .25f) : 0;
-    treads.lies(phys::Footing(int(any(0, .99f) * f32(phys::footings))), any(0, 1), any(0, 1));
+    // One after the other: which argument is worked out first is up to the compiler.
+    const f32 soil = any(0, .99f), wet = any(0, 1), firm = any(0, 1);
+    treads.lies(phys::Footing(int(soil * f32(phys::footings))), wet, firm);
     if (any(0, 1) < .2f) around.water({{{-500, -9, -500}, {500, any(.1f, 1.4f), 500}}});
     Block blocks[3];
     const u32 many = u32(any(0, 3.99f));
