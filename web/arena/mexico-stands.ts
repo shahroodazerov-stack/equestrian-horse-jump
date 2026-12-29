@@ -3,6 +3,7 @@
 // other side the stands of the polo field with their roofs of red sheet, which are there all year.
 // The measures come from photographs of 2023 to 2026 and from the air.
 import * as T from 'three'
+import {roofOver} from '../people/roofs'
 import {flag} from '../flags'
 import type {P3} from './body'
 import {Face,membrane} from './joinery'
@@ -100,6 +101,7 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
  const [sd,sh]=p.shade??[0,0],own=(i:number)=>p.cloth[i]==='n'?blue:grey[floor(3*lot(i,p.x,2))]
  // The height of the cloth over the depth: a quarter of an egg up to the ridge and a long fall behind it.
  const R=(d:number)=>d<p.crest?p.eave+(p.ridge-p.eave)*(1-(1-d/p.crest)**2.15):p.ridge-(p.ridge-p.back)*((d-p.crest)/(p.deep-p.crest))**1.22
+ {const [x,,z]=f.at(0,0,-p.deep/2);roofOver(k.stage.sc,x,z,p.yaw,L,p.deep/2,p.eave)}
  const D=(v:number)=>v<.55?p.crest*(v/.55)**1.5:p.crest+(p.deep-p.crest)*(v-.55)/.45
  // Between two frames the hem is cut in a bow, and the cloth is drawn in a little.
  const P=(drop:number)=>(u:number,v:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6)),d=D(v),bow=4*e*(1-e);return f.at(-L+u*long,R(d)-drop+(low?0:(sd?.07:.30)*bow*max(0,1-d/1.5)-.07*sin(PI*e)*min(1,d/2)),-d)}
