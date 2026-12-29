@@ -12,6 +12,7 @@ import type {RideEvent} from './sim'
 import {Answers,biggest} from './sound/answers'
 import {smooth} from './sound/place'
 import {doubtOf} from './ride/doubt'
+import type {Own} from './horse/own-feet'
 import {St,Happens as H} from '../content/ride-events'
 import {mix as shuffle} from './sound/takes'
 import {Beats,Ear,against,between,fading,going,leap,strain,tense,together,told} from './sound/ear'
@@ -207,7 +208,8 @@ export class Impacts{
   const side=e.side??0,on=sandy(c)?'sand' as const:'grass' as const
   if(e.type===12)this.touch=e.tick
   if(e.type===1){
-   if(!(s[15]&(1<<e.limb)))return
+   const own=(e as Partial<Own>).own
+   if(own===undefined&&!(s[15]&(1<<e.limb)))return
    this.feet[e.limb]=e
    const mix=pasture(c,e.u,e.v)
    const kind=wet(c,e.u,e.v)?'water':sandy(c)?'sand':c.mode===2&&mix<1?'earth':'grass'
@@ -224,7 +226,7 @@ export class Impacts{
    const outside=(e.limb>=2?-1:1)*turn
    const push=e.limb%2?0:(lead?.082:-.111)
    const supportShift=landing?1:1+gallop*(push+.114*outside-.067*clamp(s[13]))
-   const load=(.074+.143*speed)*(landing?1.59:1)*support*supportShift
+   const load=(.074+.143*speed)*(landing?1.59:1)*support*supportShift*(own===undefined?1:.75+.35*own)
    const fore=!!(e.limb%2)
    const pace=kind==='water'?.95+speed*.11:.85+speed*.11+(fore?.029:-.046)+(lead?.013:-.013)
    // Neighbouring contacts sample similar firmness. Two scales in

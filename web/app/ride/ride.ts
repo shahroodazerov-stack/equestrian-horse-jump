@@ -68,6 +68,7 @@ import {fenceEnds,fenceRow,fencing,quick} from '../../interface/fence-again-page
 import {afterwards} from '../../career/watch/page'
 import {guestIn} from '../../career/home/guest'
 import {groundEvent} from './replay'
+import {OwnFeet} from '../../horse/own-feet'
 import {bestOf} from '../../interface/clock'
 import {aim,clockDone} from '../../interface/clock-page'
 import {wildDone} from '../../interface/wild-page'
@@ -186,12 +187,13 @@ function offerAgain(){if(pressed<2&&mayGiveUp())notify(tr`${hint('retry')} Ride 
 function record(e:RideEvent){
  const s=app.run.s
  groundEvent(e)
+ const own=feet.silent(e,app.run.landed?.felt)
  tell.event(e,app.run)
  if(e.type===6||e.type===5||e.type===14)app.view.jolt(e.type===5?.35:e.type===6?.8:1)
  if(!app.run.replaying){
   // At home no bell rings, and where he has saluted it has rung already.
   const bell=e.type===Happens.Start||e.type===Happens.Finish,rings=bell&&!atHome(app.course)&&!(e.type===Happens.Start&&app.audio.rung)
-  if(!bell||rings)play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
+  if((!bell||rings)&&!own)play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
   if(e.type===Happens.Step&&s[6]>=3&&e.limb===(s[8]>0?3:1))beat()
   if(rings)caption(e.type===Happens.Start?tr`Bell`:tr`Bell and applause`)
   if(e.type===3&&app.course.mode!==1)app.streak=wellMet(e)?app.streak+1:0
@@ -213,10 +215,12 @@ function record(e:RideEvent){
   if(e.type===Happens.WrongWay&&e.value){const g=app.course.g[s[24]];notify(tr`${eventLabel(e)}, ${e.value} faults.`+(g?.k?' '+tr`Ride back to ${label(g)}.`:''),4)}
   else if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)
  }
- if(!app.run.replaying||app.seekSpeed<=1)app.audio.play(e,app.course,s,app.horse)
+ if(!own&&(!app.run.replaying||app.seekSpeed<=1))app.audio.play(e,app.course,s,app.horse)
 }
 // What the horse gives back to hands and seat: web/hands/pulse.ts.
 const pulse=new Pulse()
+// And what his own feet say after a fence.
+const feet=new OwnFeet()
 const play=(f:Felt|undefined)=>{if(f)rumble(input.motor,f.kind,app.cfg.rumble,f.hands,f.much)}
 // A blink beside the strap for every stride, for riders who cannot hear them.
 function beat(){
@@ -317,6 +321,7 @@ export function advanceRide(live:boolean,until=between(performance.now())){
    if(app.carry<2)motion.previous.set(s)
    const prev=app.run.judge?.index
    app.run.step(rep?empty():aidsNow(now-(app.carry-1)*1000/120),record);if(!rep&&app.run.version>=realAids)play(pulse.step(s))
+   const own=feet.step(s,app.run.landed?.felt);if(own){if(!rep&&app.run.version>=realAids&&!app.run.judge)play(pulse.takes(own.own));if(audible)app.audio.play(own,app.course,s,app.horse)}
    tell.step(app.run)
    if(audible)app.audio.impacts.step(app.course,s,app.run.rails)
    if(live&&app.run.judge&&app.run.judge.index!==prev){const a=app.run.judge.marks.at(-1)!;markOf(a.name,a.mark)}

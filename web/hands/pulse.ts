@@ -76,6 +76,8 @@ export class Pulse{
    case Happens.RiderFall:case Happens.Solid:return {kind:'stop',much:1}
   }
  }
+ // After a fence his hind feet take him, a third of a second behind the forefeet: by so much of his weight. Softer than the landing, for it comes from behind the seat.
+ takes(weights:number):Felt{return {kind:'hind',much:clip(.8+.55*weights,0,1.9)}}
  private after(ticks:number,f:Felt){this.late=ticks;this.then=f}
  private foot(e:RideEvent,s:Float32Array,aids:boolean):Felt|undefined{
   const canter=s[6]>=3,leads=canter&&e.limb===(s[8]!>0?3:1),hind=(e.limb??1)%2===0
