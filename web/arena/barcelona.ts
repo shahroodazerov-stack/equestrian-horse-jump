@@ -35,7 +35,7 @@ import {boardsAt} from './sponsors'
 import {paint} from './surfaces'
 import {passers} from './real/ways'
 
-const {sin,cos,PI,max,min,round,floor,abs,hypot}=Math
+const {sin,cos,PI,max,min,round,floor,ceil,abs,hypot}=Math
 const navy='#1d2a57',graphite='#273052'
 const cream=()=>paint('render',0xece7db),mint=()=>paint('steel',0xc2d0cb),timber=()=>paint('timber',0xc09762),white=()=>paint('steel',0xefeee8),zinc=()=>paint('sheet',0x8b9399),step=()=>paint('concrete',0xc6beaf),alu=()=>paint('zinc',0xaeb4b6)
 const grey=(t:number):P3=>[t,t,t]
@@ -79,21 +79,23 @@ function terraces(k:Work){
  f.box(S,-60,58,-.05,.05,-11,-1.7,'b')
  for(const [a,c] of [[-54,-gap],[gap,54.5]] as const){
   // Slats of grey-green metal close the space below the floors, the printed cloth hangs over them.
-  if(low)f.sheet(paint('steel',0x99a195),a,.08,c,2.68,-3.05);else{f.sheet(paint('steel',0x3f463e),a,.08,c,2.68,-3.13);for(let u=a+.05;u<c;u+=.17)washed(b,grey(.92+.12*lot([round(u*9),3,31])),()=>f.box(paint('steel',0x959d8d),u,u+.105,.06,2.60,-3.10,-3.03,'kbt'))}f.box(paint('steel',0xd3d8d2),a,c,2.60,2.70,-3.14,-2.98,'k')
-  band(k,f,a,c,2.72,3.74,-3.02)
+  if(low)f.sheet(paint('steel',0x99a195),a,.08,c,2.90,-3.05);else{f.sheet(paint('steel',0x3f463e),a,.08,c,2.90,-3.13);for(let u=a+.05;u<c;u+=.17)washed(b,grey(.92+.12*lot([round(u*9),3,31])),()=>f.box(paint('steel',0x959d8d),u,u+.105,.06,2.82,-3.10,-3.03,'kbt'))}f.box(paint('steel',0xd3d8d2),a,c,2.82,2.92,-3.14,-2.98,'k')
+  band(k,f,a,c,2.94,3.78,-3.02)
   // The second floor has a low wall in front, painted the pale green of the whole terrace; one leans on it.
   floors.forEach(([v,o0,o1],j)=>{f.box(S,a,c,v-.16,v,o1,o0,'kb');if(j===1)f.box(M,a,c,floors[0][0],v+.64,o0-.12,o0,'b');else f.box(C,a,c,j?floors[j-1][0]:0,v-.14,o0-.06,o0,'kbt');if(!j)glassy(k,f,a,c,v,o0-.05,.46);if(j<2)chairs(k,f,a,c,v,o0-.35,1,[.95,.88][j],240+j+(a<0?0:9));else for(let i=0;i<(low?7:26);i++){const r=(q:number)=>lot([i,q,a<0?250:251]);k.person(...f.at(a+1+(c-a-2)*r(1),v,o0-.5-1.2*r(2)),false,-PI/2+(r(3)<.7?.6*(r(4)-.5):6*r(4)),r(5)<.5?'loge':undefined)}})
-  for(const u of [a,c]){f.box(M,u-.07,u+.07,0,3.74,-5.6,-3.1,'b');f.box(M,u-.07,u+.07,0,ground0+1.02,-8.4,-5.6,'b')}f.box(paint('steel',0xf0f0ea),a<0?c-.16:a-.16,a<0?c+.16:a+.16,0,2.7,-3.2,-2.96,'b')
+  for(const u of [a,c]){f.box(M,u-.07,u+.07,0,3.78,-4.15,-3.1,'b');f.box(M,u-.07,u+.07,0,ground0+1.02,-8.4,-4.15,'b')}f.box(paint('steel',0xf0f0ea),a<0?c-.16:a-.16,a<0?c+.16:a+.16,0,2.94,-3.2,-2.96,'b')
  }
  // The white gate in the gap of the hedge: three lengths of rail with crossed bars, somebody always leans on it.
- {const g=new Face(b,...f.at(-3.05,0,-1.22),f.yaw),W=white();for(let i=0;i<3;i++){const u=-2.55+1.7*i;g.box(W,u-.04,u+.04,0,1.36,-.04,.04,'b');for(const v of [.32,1.30])g.box(W,u,u+1.7,v-.03,v+.03,-.03,.03,'');b.pipe(W,[g.at(u,.34,0),g.at(u+1.7,1.29,0)],.02,5);b.pipe(W,[g.at(u+1.7,.34,0),g.at(u,1.29,0)],.02,5)}g.box(W,2.51,2.59,0,1.36,-.04,.04,'b')}
- // The steps in the open bay: up to a landing where the photographers stand, then on the right half of the bay to the floor of the house.
- const L0=1.6,lower=(o:number)=>L0*(-1.5-o)/2.7,upper=(o:number)=>L0+(entry-L0)*(-5.1-o)/3.6,flight=(u0:number,u1:number,v0:number,v1:number,o0:number,o1:number)=>{const n=max(2,round((v1-v0)/.17));for(let i=0;i<n;i++)f.box(S,u0,u1,i?v0+(v1-v0)*i/n-.02:max(0,v0-.3),v0+(v1-v0)*(i+1)/n,o0+(o1-o0)*(i+1)/n,o0+(o1-o0)*i/n,'kblr')},w=gap-.08
- flight(-w,w,0,L0,-1.5,-4.2);f.box(S,-w,w,L0-.16,L0,-5.1,-4.2,'b');flight(-.35,w,L0,entry,-5.1,-8.7);f.box(S,-w,w,entry-.16,entry,-10.7,-8.7,'b')
- f.box(M,-w,-.35,0,4.22,-5.22,-5.1,'b');f.box(M,-.47,-.35,L0,4.22,-8.7,-5.22,'');f.box(S,-w,-.47,ground0+.22,ground0+.38,-8.7,-5.22,'b')
- for(const u of [-w+.04,w-.04])handrail(k,[f.at(u,.06,-1.6),f.at(u,L0,-4.2)],.96,white(),low?1.2:.17,[1]);handrail(k,[f.at(w-.04,L0,-5.1),f.at(w-.04,entry,-8.7)],.96,white(),low?1.2:.17,[1])
- for(const [u,o,sits,turn] of [[-1.35,-4.75,0,.5],[-.45,-4.6,0,.9],[-1.75,-3.3,1,.4],[1.25,-5.0,0,.2],[1.75,-4.65,0,-.5],[.9,-2.7,1,-.2],[-.9,-2.4,1,.1],[.55,-7.0,0,-2.6],[1.0,-8.8,0,.1]] as const)k.person(...f.at(u,o>-4.2?lower(o)-(sits?.16:0):o>-5.1?L0:o>-8.7?upper(o):entry,o),!!sits,-PI/2+turn)
- for(const [u,o] of [[-4.6,-1.62],[-3.7,-1.70],[-1.5,-5.75],[-.9,-5.70]] as const)k.person(...f.at(u,o<-5?ground0+.38:0,o),false,-PI/2+.4*(lot([round(u*9),4,241])-.5))
+ {const g=new Face(b,...f.at(-2.55,0,-1.22),f.yaw),W=white();for(let i=0;i<3;i++){const u=-2.55+1.7*i;g.box(W,u-.04,u+.04,0,1.36,-.04,.04,'b');for(const v of [.32,1.30])g.box(W,u,u+1.7,v-.03,v+.03,-.03,.03,'');b.pipe(W,[g.at(u,.34,0),g.at(u+1.7,1.29,0)],.02,5);b.pipe(W,[g.at(u+1.7,.34,0),g.at(u,1.29,0)],.02,5)}g.box(W,2.51,2.59,0,1.36,-.04,.04,'b')}
+ // The steps in the open bay climb in one go from the gate past the printed cloth, so that whoever stands on them is seen over the hedge from the
+ // knees up; behind the low wall in the left half of the bay they are only half as wide (0246).
+ const go=.225,rise=.170,foot=-1.55,turn=-4.25,tread=(o:number)=>min(entry,rise*max(0,floor((foot-o)/go)+1)),w=gap-.08,G=paint('steel',0xaab0a2),Q=paint('steel',0xd9ddd6)
+ for(let i=0;rise*(i+1)<entry;i++){const o=foot-go*i,left=o>turn?-w:-.35;f.box(S,left,w,i?rise*i-.02:0,rise*(i+1),o-go,o,'kb');if(!low)washed(b,grey(.80),()=>f.box(S,left,w,rise*(i+1)-.028,rise*(i+1)-.002,o,o+.012,'kb'))}
+ const top=foot-go*ceil(entry/rise-1);f.box(S,-.35,w,entry-.16,entry,-10.7,top,'b');f.box(S,-w,-.35,entry-.16,entry,-10.7,-8.7,'b');f.box(S,-w,-.47,ground0+.22,ground0+.38,-8.7,turn-.12,'b')
+ f.box(M,-w,-.35,0,ground0+1.02,turn-.12,turn,'b');f.box(M,-.47,-.35,1.6,ground0+1.02,-8.7,turn-.12,'')
+ for(const [u,o] of [[-w+.04,-3.05],[w-.04,turn]] as const)handrail(k,[f.at(u,.06,foot-.05),f.at(u,tread(o),o)],.96,Q,low?1.2:.125,[1]);handrail(k,[f.at(w-.04,tread(turn),turn),f.at(w-.04,entry,top)],.96,Q,low?1.2:.125,[1])
+ for(const [u,o,sits,to] of [[-1.35,-3.95,0,.5],[-.40,-3.72,0,.9],[-1.72,-2.95,1,.4],[1.05,-4.75,0,.2],[1.70,-4.35,0,-.5],[1.15,-2.25,1,-.2],[.35,-5.65,0,-2.6],[1.0,-7.2,0,.1]] as const)k.person(...f.at(u,tread(o)-(sits?.16:0),o),!!sits,-PI/2+to)
+ for(const [u,o] of [[-3.75,-1.62],[-3.15,-1.70],[-1.5,-4.85],[-.9,-4.78]] as const)k.person(...f.at(u,o<-4?ground0+.38:0,o),false,-PI/2+.4*(lot([round(u*9),4,241])-.5))
 }
 function clubhouse(k:Work,s:Stage){
  const {b,low}=k,f=clubFace(k),C=cream(),W=white(),G=paint('glass',0x323f46),S=step()
@@ -136,8 +138,8 @@ function bigRoof(k:Work,s:Stage){
  // By day the sun never comes under it: the boards are a dim brown, lightest where the sand throws light up at them (0270).
  const day=!s.night&&!s.evening,{b,low}=k,f=clubFace(k),T_=day?paint('timber',0x7a6750):timber(),W=white(),at=(o:number)=>11.5+(o+2.1)*.05
  slope(k,f,-61,59.5,[-2.1,11.5],[-13.5,at(-13.5)],zinc(),paint('timber',day?0xb39b7c:0xcba673),{rib:.55,edge:W,deep:day?[.74,.34]:undefined})
- // Awnings of corrugated metal hang from the edge over the half that has the evening sun, one to a bay and each a little askew. The bay beside the mast has none (0270).
- const awn=paint('sheet',0xb3bfc7),P=posts();P.forEach((u,i)=>{if(u<-58||u>-7||i===6)return;const t=.03*(lot([i,1,248])-.5),y1=11.40,y0=9.90+t,o0=-2.62+t,a=u+.06,c=u+bay-.06,n=low?1:23,w=(c-a)/n;b.quad(awn,f.at(c,y0,o0-.05),f.at(a,y0,o0-.05),f.at(a,y1,-2.27),f.at(c,y1,-2.27));for(let j=0;j<n;j++){const q=low?0:j&1?.03:0,x=a+j*w;washed(b,grey(j&1?1.04:.90),()=>b.quad(awn,f.at(x,y0,o0+q),f.at(x+w,y0,o0+q),f.at(x+w,y1,-2.22+q),f.at(x,y1,-2.22+q)))}f.box(W,a,c,y0-.03,y0+.03,o0-.05,o0+.05,'')})
+ // Awnings of corrugated metal hang from the edge over the half that has the evening sun, one to a bay and each a little askew. The bay with the mast in it has none (0270).
+ const awn=paint('sheet',0xb3bfc7),P=posts();P.forEach((u,i)=>{if(u<-58||u>-7||i===10)return;const t=.03*(lot([i,1,248])-.5),y1=11.40,y0=9.90+t,o0=-2.62+t,a=u+.06,c=u+bay-.06,n=low?1:23,w=(c-a)/n;b.quad(awn,f.at(c,y0,o0-.05),f.at(a,y0,o0-.05),f.at(a,y1,-2.27),f.at(c,y1,-2.27));for(let j=0;j<n;j++){const q=low?0:j&1?.03:0,x=a+j*w;washed(b,grey(j&1?1.04:.90),()=>b.quad(awn,f.at(x,y0,o0+q),f.at(x+w,y0,o0+q),f.at(x+w,y1,-2.22+q),f.at(x,y1,-2.22+q)))}f.box(W,a,c,y0-.03,y0+.03,o0-.05,o0+.05,'')})
  // Beams of glued spruce, posts of white steel, and struts from one to the other.
  for(const u of P)for(const e of low?[0]:[0,bay/2])if(u+e<59)b.bar(T_,f.at(u+e,at(-2.5)-.42,-2.5),f.at(u+e,at(-13.2)-.40,-13.2),.14,.44)
  for(const u of P){if(u>59)continue;for(const [o,y,g] of [[-3.62,abs(u)<54.6?ground0:0,.10],[-10.35,6.42,.09]] as const){const top=at(o)-.5;f.box(W,u-g,u+g,y,top,o-.018,o+.018,'b');for(const e of [-1,1])f.box(W,u+e*g-.012,u+e*g+.012,y,top,o-g,o+g,'b')};if(!low){b.pipe(W,[f.at(u,9.6,-3.66),f.at(u,at(-6.2)-.55,-6.2)],.045,5);b.pipe(W,[f.at(u,9.4,-10.3),f.at(u,at(-7.8)-.55,-7.8)],.045,5)}}
@@ -236,7 +238,7 @@ function behind(k:Work){
 }
 
 // ---------------------------------------------------------------- light, hedges, floors
-const stands=[[37.4,-36,-.98],[36.1,-6.6,-PI/2],[33.9,45,-2.1],[-32.7,-56.6,.72],[-36.6,6.0,PI/2],[-38.4,50.5,2.2]] as const
+const stands=[[37.4,-36,-.98],[36.4,-11.6,-PI/2],[33.9,45,-2.1],[-32.7,-56.6,.72],[-36.6,6.0,PI/2],[-38.4,50.5,2.2]] as const
 function masts(k:Work,lens:Lens[]){
  const {b,low}=k,H=22.5;stands.forEach(([x,z,yaw],i)=>{const f=new Face(b,x,0,z,yaw),Z=paint('steel',0xb2bcc4),m=paint('steel',0xb9c0c5)
   // Three tubes of steel a foot thick that stand a stride apart and lean to each other as they go up, a ladder on the middle one, and a frame of twelve lamps (0246).
@@ -249,7 +251,7 @@ function hedges(s:Stage){
  const o=outlineOf(s.floor,1.45),n=outlineOf(s.floor,.70),L:Clipped[]=[],h=1.52,w=.95,put=(a:Corner,b:Corner,t=h,d=w,from=.88,ends?:string)=>{L.push({a:[a[0],a[1]],b:[b[0],b[1]],h:t,w:d,from,ends})}
  put([-36.9,56.8],o[1],2.15,1.05);for(let i=1;i<o.length-3;i++)put(o[i],o[i+1],i===1?2.05:i===5?1.62:h)
  // Before the clubhouse it is as high as a rider's boot in the stirrup, with one gap at the foot of the stairs that a white gate closes (0246).
- const [p,q,e]=[o[6],o[7],[o[8][0],60.2] as Corner],on=(z:number):Corner=>[p[0]+(q[0]-p[0])*(z-p[1])/(q[1]-p[1]),z];put(p,on(-3.6),1.98,1.05,.86,'b');put(on(.6),q,1.98,1.05,.86,'a');put(q,e,1.98,1.05,.86)
+ const [p,q,e]=[o[6],o[7],[o[8][0],60.2] as Corner],on=(z:number):Corner=>[p[0]+(q[0]-p[0])*(z-p[1])/(q[1]-p[1]),z];put(p,on(-2.8),1.98,1.05,.86,'b');put(on(1.2),q,1.98,1.05,.86,'a');put(q,e,1.98,1.05,.86)
  put([31.6,61.5],[-23.6,61.5],h,w,.05,'ab');put([-27.3,61.6],[-27.9,61.6],h,w,.05,'ab')
  // Beside the gate no boards are lit. There a second, lower hedge stands in front, behind the letters.
  put([n[0][0]-.15,57.2],[-36.35,47.2],.92,.55,.05,'ab')
