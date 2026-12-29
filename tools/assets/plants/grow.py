@@ -180,6 +180,20 @@ def pom_shoot(r):
     return s
 
 
+def airy_shoot(r):
+    """Pinus halepensis: thin grey twigs that fork, and only their last hand's breadth has needles, soft and fine, so that the crown is a haze with the sky in it."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.60, .74), .008, .09, 6)
+    def brush(a, b, n):
+        d = unit(b - a)
+        for i in range(n): t = 1 - .70 * i / n; f = i * 2.39996 + r.normal() * .4; w = r.uniform(.35, .85) * (1.15 - .5 * t); x = unit(np.cross(d, [.31, .17, .93])); y = np.cross(d, x); s.leaf(a + (b - a) * t, unit(d + (x * np.cos(f) + y * np.sin(f)) * w), x * np.sin(f) - y * np.cos(f), .165 * r.uniform(.70, 1.25))
+    for i in (1, 2, 3, 4, 5):
+        for q in (-1, 1):
+            if r.random() < .16: continue
+            e = np.radians(r.uniform(34, 66)); k = s.twig(main[i], [q * np.sin(e), np.cos(e), r.uniform(-.6, .7)], (.40 - .05 * i) * r.uniform(.7, 1.2), .0045, .10, 4); brush(k[1], k[-1], 9)
+            if i < 4: e += np.radians(r.uniform(-34, 34)); l = s.twig(k[2], [q * np.sin(e), np.cos(e), r.uniform(-.8, .8)], .15 * r.uniform(.7, 1.2), .0035, .10, 3); brush(l[0], l[-1], 7)
+    brush(main[4], main[-1], 11); return s
+
+
 def tuft_shoot(r):
     """Pinus pinea: the end of a bough is a round tuft, brushes of long needles standing out of it on all sides but the lower."""
     s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.40, .50), .010, .10, 5)
@@ -932,6 +946,22 @@ def brush_leaves(season):
     return pools
 
 
+def aleppo_leaves(season):
+    """Pencils of eight fine needles, grey and light, with air between them."""
+    from PIL import ImageDraw
+    pools = []
+    for deep, tip in (([.040, .054, .030], [.128, .156, .084]), ([.050, .066, .038], [.160, .190, .106]), ([.062, .080, .046], [.196, .226, .130]), ([.034, .046, .026], [.108, .134, .070])):
+        pool = []
+        for k in range(6):
+            r = np.random.default_rng(3700 + k); n = 384; w = n // 3; im = Image.new('RGBA', (w, n), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+            for i in range(9):
+                a = r.normal() * .15; o = np.array([w / 2 + r.normal() * 5, n - 6 - 40 * r.random()]); l = n * r.uniform(.62, .95); e = o + l * np.array([np.sin(a), -np.cos(a)]); f = r.random(); c = lambda q: tuple(im8(srgb(np.array(deep) * (1 - q) + np.array(tip) * q))) + (255,)
+                for j in range(5): t0, t1 = j / 5, (j + 1) / 5; d.line([tuple(o + (e - o) * t0), tuple(o + (e - o) * t1)], fill=c((.25 + .75 * t1) * (.6 + .4 * f)), width=5 if j < 3 else 4)
+            a = np.asarray(im, 'f4') / 255; t = np.dstack([lin(a[..., :3]), a[..., 3]]); i = distance_transform_edt(t[..., 3] < .5, return_distances=False, return_indices=True); t[..., :3] = t[..., :3][i[0], i[1]]; pool.append((t.astype('f4'), .5))
+        pools.append(pool)
+    return pools
+
+
 def scots_leaves(season):
     """The same pencils in the bluish green of a Scots pine."""
     return [[(np.dstack([np.clip(t[..., :3] * [.80, .98, 1.42], 0, .8), t[..., 3:]]).astype('f4'), f) for t, f in p] for p in brush_leaves(season)]
@@ -1066,6 +1096,7 @@ poplar = dict(shoot=poplar_shoot, leaves=poplar_leaves, bark='tree_bark_03', woo
 poplar = dict(split=(4, .54), thin=.25, shoot=poplar_shoot, leaves=poplar_leaves, bark='tree_bark_03', wood=(.065, .056, .040), twig=(.120, .098, .072), tile=1.0, size=.82, sprays=2700, fray=1, limbs=10000, base=4200, tilt=(.45, .75), light=.42, even=(.86, .94), crook=.070, way=.30, rise=56, firm=.50, flare=.34, belly=.40, skirt=-.62, square=2.2, taper=.22, ragged=.50, bough=1.35, clumps=5, clump=.58, twigs=6.5, holes=.42)
 birch = dict(shoot=birch_shoot, leaves=birch_leaves, bark='birch', wood=(.40, .385, .350), twig=(.060, .042, .036), tile=.9, size=.95, sprays=2500, tilt=(.25, .75), light=.44, even=(.90, .95), crook=.075, way=.26, rise=58, firm=.55, flare=.22, belly=.36, skirt=-.62, square=2.1, taper=.42, ragged=.20, bough=1.05, clumps=6, clump=.62, twigs=6.5, holes=.20, weep=1.25, fine=(.030, .20))
 pine = dict(cell=384, shoot=pom_shoot, leaves=scots_leaves, bark='pine_bark', wood=(.092, .070, .055), twig=(.070, .050, .036), tile=1.2, size=.50, sprays=5190, tilt=(.70, .45), light=.30, even=(.92, .92), crook=.050, way=.20, rise=14, firm=.60, flare=.22, belly=.40, skirt=-.70, square=2.1, taper=.30, ragged=.30, bough=1.15, clumps=6, clump=.50, twigs=3.4, holes=.18, turn=.5)
+aleppo = dict(pine, sheet='aleppo', shoot=airy_shoot, leaves=aleppo_leaves, wood=(.057, .047, .0435), twig=(.080, .068, .058), size=.80, sprays=3400, boughs=34, heart=4, rise=38, way=.22, firm=.40, taper=.34, belly=.42, skirt=-.80, square=1.6, ragged=.62, bough=1.10, clumps=9, clump=.40, twigs=4.6, holes=.46, crook=.085, tilt=(.75, .45), light=.46, limbs=12000, base=6500)
 cherry = dict(shoot=cherry_shoot, leaves=cherry_leaves, cell=384, bark='cherry', wood=(.058, .046, .042), twig=(.060, .038, .036), tile=.9, size=.86, sprays=3600, tilt=(.60, .55), light=.21, even=(1.10, 1.10), crook=.125, way=.34, rise=30, firm=.30, flare=.55, belly=.42, ragged=.10, clumps=3, clump=.62, twigs=5.4, holes=.10, gap=.92, fan=1.75, dip=.62, flat=.42, weep=.10, turn=.52)
 spruce = dict(shoot=spruce_shoot, leaves=spruce_leaves, bark='spruce', wood=(.066, .052, .042), twig=(.050, .034, .024), tile=1.1, size=1.0, sprays=3700, tilt=(.62, .52), light=.40, even=(.90, .90), crook=.030, way=.30, rise=-8, firm=.4, flare=.20, belly=.36, tiers='whorls', cone=.84, drop=.30, gap=.66, ragged=.22, clump=.28, twigs=2.7, holes=.03, flat=.40, weep=.95, outward=.65, turn=.50)
 olive = dict(shoot=olive_shoot, leaves=olive_leaves, cell=384, bark='olive', wood=(.112, .100, .084), twig=(.140, .130, .100), tile=.9, size=.66, sprays=3500, tilt=(.55, .60), light=.34, even=(.95, .95), crook=.20, way=.34, rise=40, firm=.30, flare=.60, foot='hollow', belly=.36, skirt=-.55, square=2.2, taper=.05, ragged=.34, bough=.95, clumps=9, clump=.42, twigs=7.0, holes=.20, weep=.30, turn=.55)
@@ -1169,6 +1200,9 @@ SPECIES = {
     'abele0': dict(abele, height=22.0, width=8.4, bole=1.6, low=1.8, lead=.985, trunk=.30, boughs=112, lean=(.35, -.1), seed=571, tiers='flame', point=.34, taper=.34, gap=.55, ragged=.60, clump=.42, twigs=3.6, holes=.09, flat=1.5, weep=-1.9, outward=.12, turn=.50, side=.26, rise=70, sprays=4700, limbs=8000),
     'abele1': dict(abele, height=20.0, width=9.0, bole=4.4, low=3.2, lead=.95, trunk=.28, boughs=44, heart=5, lean=(.6, .3), seed=577, turn=.60),
     'abele2': dict(abele, height=18.0, width=8.0, bole=3.2, low=2.4, lead=.93, trunk=.24, boughs=36, heart=4, lean=(-.7, .4), seed=587, turn=.50, holes=.22, ragged=.32),
+    # Rome, round the clock house: pines of forty years, drawn up between the others, forked, with grey stems and airy crowns one looks through.
+    'pine5': dict(aleppo, height=16.5, width=11.0, bole=5.0, low=4.6, lead=.96, trunk=.20, lean=(1.5, .5), seed=601),
+    'pine6': dict(aleppo, height=14.5, width=10.0, bole=4.0, low=3.8, lead=.94, trunk=.18, lean=(-1.0, .9), seed=613, rise=46, crook=.11, holes=.54, clump=.37),
     'pine1': dict(pine, height=23.0, width=11.0, bole=9.4, low=8.4, lead=.93, trunk=.29, boughs=25, heart=3, lean=(.3, .1), seed=113),
     'pine2': dict(pine, size=.52, clump=.44, height=18.0, width=8.4, bole=4.6, low=3.8, lead=.95, trunk=.22, boughs=30, heart=3, lean=(-.2, .2), seed=127, taper=.55, belly=.28),
     # The Scots pine of the old Caledonian wood: a bare stem that turns fox red half way up, and a flat, broken crown.

@@ -31,4 +31,4 @@ export const ridesShader=(bed:Bed,[dark,pale]:readonly [number,number],apron:num
    {vec2 t_=texture2D(sandRides,vec2(q.x/${bed.width.toFixed(1)},(q.y-(${bed.mid.toFixed(1)}))/${bed.length.toFixed(1)})+.5).rg*(.62+.76*groundNoise(q*3.7+61.))*(.30+.70*smoothstep(.006,.030,px));
     diffuseColor.rgb*=(1.-${dark.toFixed(3)}*t_.x*vec3(.225,.24,.27))*(1.+${pale.toFixed(3)}*.17*t_.y);${apron?`
     // Round the foot of a fence the drag never comes: there the sand of the first morning lies, dry and nearly white.
-    float foot_=smoothstep(.22,.62,-lay.a+.34*(groundNoise(q*1.3+17.)-.5)+.22*(groundNoise(q*4.1)-.5));diffuseColor.rgb*=1.+${apron.toFixed(3)}*foot_*vec3(.20,.23,.27);`:''}}`
+    float foot_=smoothstep(.30,.62,-lay.a+.30*(groundNoise(q*.9+17.)-.5)+.12*(groundNoise(q*4.1)-.5));diffuseColor.rgb*=1.+${apron.toFixed(3)}*foot_*vec3(.18,.24,.31);`:''}}`
