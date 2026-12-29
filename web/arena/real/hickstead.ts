@@ -18,6 +18,7 @@ import type {Sponsor} from '../sponsors'
 import {bareAt,drift,ease,lines,mound,turfed} from '../sward'
 import {paint,shelter,type Open} from '../surfaces'
 import {crafted} from './carved'
+import {birches} from './weeping'
 import {M} from '../fences-craft'
 import {noise} from '../isles-a-kit'
 import {limb,spruce} from '../planters-trees'
@@ -267,8 +268,11 @@ function field_(s:Stage,screens:NonNullable<Built['screens']>,wet:ReturnType<typ
  for(const x of [-35.4,-27.6]){block(x,-39,x,-25,.95,1.05);for(const z of [-40,-24])g.dome(x,z,.95,1.45,{tint:0xf2e27a,lit:1.5,gap:1.2})}for(const x of [-35.4,-27.6])for(const e of [-1,1]){const f=new Face(b,x,0,-32,PI/2);f.box(P.white(),e*7.2-.05,e*7.2+.05,0,1.9,-.05,.05,'b')}things.push({x:-31.5,z:-37,r:6,h:1.5},{x:-31.5,z:-31.5,r:5.6,h:1.2},{x:-31.5,z:-27,r:6,h:1.5})
  // The water: fourteen feet of blue between two rocks, a white lath before it, box at both ends.
  {const x0=34.6,x1=47.6,z0=-1.7,z1=2.6;pavement(k,[[x0-.3,z0-.3],[x1+.3,z0-.3],[x1+.3,z1+.3],[x0-.3,z1+.3]],'render',0x8f9a9c,.02);wet.lay([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],{bed:'blue',tone:trays.hickstead,depth:.18,slope:.2,near:9});b.slab(P.white(),(x0+x1)/2,.06,z0-.18,x1-x0,.12,.3,'b');for(const [x,z,R,H] of [[32.6,-.4,1.2,1.25],[33,2,1.0,1.0],[49.4,-.2,1.25,1.3],[49.2,2.2,.95,1.0]] as const){g.dome(x,z,R,H,{tint:x<40?0xe9dd86:0xffffff,gap:1.2});b.hue=[.8,.8,.76];b.turn(paint('stone',0x7f786c),x+(x<40?1.2:-1.2),z-.7,[[.5,0],[.52,.3],[.3,.6],[0,.7]],7);b.hue=undefined}things.push({x:34,z:.5,r:3,h:1.3},{x:41,z:.5,r:3.2,h:.3},{x:48,z:.5,r:3,h:1.3})}
- // Before the open stand the birches with the two ditches: posts of clipped yew, white rails and blue water between.
- for(const [x,z,t] of [[13.4,-93.6,.35],[20.6,-88.4,.2]] as const){const f=new Face(b,x,0,z,t);for(const u of [-3.1,3.1]){const p=f.at(u,0,0),q=f.at(u,0,-2.6);block(p[0],p[2],q[0],q[2],1.35,1.75)}f.box(paint('render',0x74b4da),-2.3,2.3,.0,.05,-2.4,-.2,'b');for(const v of [.55,.95,1.3])f.box(P.white(),-2.5,2.5,v,v+.1,.05,.12,'');f.box(P.white(),-2.5,2.5,.02,.14,-2.6,-2.42,'b')}
+ // Before the open stand the two ditches one after the other, as far apart as in the photographs from its rows (0001, 0006): two blocks of clipped yew,
+ // three white rails, blue water behind them and a white lath to land over. Weeping birches grow beside the blocks, and one leans out of the rocks of the island.
+ for(const [x,z] of [[5.6,-98.1],[12.0,-96.3]] as const){const f=new Face(b,x,0,z,PI/2);for(const u of [-3.35,3.35]){const p=f.at(u,0,.25),q=f.at(u,0,2.25);block(p[0],p[2],q[0],q[2],1.35,1.75,u<0?0xe8d98a:0xf0de88)}pavement(k,[[x-2.32,z-2.62],[x-.02,z-2.62],[x-.02,z+2.62],[x-2.32,z+2.62]],'render',0x74b4da,.03);wet.lay([[x-2.2,z-2.5],[x-.14,z-2.5],[x-.14,z+2.5],[x-2.2,z+2.5]],{bed:'blue',tone:trays.hickstead,depth:.15,slope:.2,near:8});for(const u of [-2.55,2.55])f.box(P.zinc(),u-.05,u+.05,0,1.62,.02,.1,'b');for(const v of [.55,.95,1.35])f.box(P.white(),-2.6,2.6,v,v+.1,.05,.12,'');f.box(P.white(),-2.6,2.6,.02,.16,-2.44,-2.26,'b')}
+ block(15.6,-90.9,13.8,-90.9,1.3,1.6)
+ birches(s,g,[{at:[6.7,-102.0],h:6.4,stems:[[-1.1,.7,1]],wide:2.5,seed:11,full:.8,from:.34},{at:[13.6,-100.3],h:10.8,stems:[[1.75,3.0,.86],[-1.2,1.3,1]],wide:2.7,seed:23},{at:[14.7,-88.8],h:10.2,stems:[[1.2,1.3,.9],[-1.6,1.9,1]],wide:2.7,seed:37},{at:[17.4,-61.6],h:8.6,stems:[[1.3,1.7,1]],wide:1.9,seed:5,from:.52}])
  // On the other side of the open stand a clipped loaf of yellow yew, a low hedge that bends round towards the seats, and a ditch of blue water.
  if(near(-26.5,-94)>4.4){block(-25.6,-93.9,-25.6,-91.6,1.75,1.85,0xf6e484,1.9);g.bank([[-24.4,-95.4,-.04,1.1,1.05],[-23.7,-96.8,-.04,1.15,1.1],[-23.3,-98.4,-.04,1.15,1.12],[-23.2,-100.2,-.04,1.1,1.05]],{tint:0xf0e694,lit:1.6,soft:.1});pavement(k,[[-31.0,-94.2],[-26.6,-94.2],[-26.6,-90.2],[-31.0,-90.2]],'render',0x74b4da,.03);wet.lay([[-30.8,-94],[-26.8,-94],[-26.8,-90.4],[-30.8,-90.4]],{bed:'blue',tone:trays.hickstead,depth:.15,slope:.2,near:8});things.push({x:-27,z:-92.6,r:4.4,h:1.9},{x:-23.6,z:-98,r:2.6,h:1.2})}
  block(-51.6,-63.8,-44,-63.8,1.0,1.15,0xe9dd86);for(const x of [-52.4,-43.2])g.dome(x,-63.8,1.0,1.6,{tint:0xf2e27a,lit:1.5,gap:1.2});things.push({x:-47.8,z:-63.8,r:5.2,h:1.6})
@@ -283,7 +287,7 @@ function field_(s:Stage,screens:NonNullable<Built['screens']>,wet:ReturnType<typ
    for(const [t,d] of [[0,-1],[1,1]] as const)q.skin(t?wood:butt,low?9:32,low?3:22,(u,v)=>{const a=2*Math.PI*u*(t?1:-1),p=at(t),e=face(a,t),r=.01+1.05*v,c=Math.cos(a),k=Math.sin(a),o=d*(.010*(noise(c*v*3+4,k*v*3,2+t)-.5)+.004*(1-v)-(t?0:.012));return [p[0]+(e[0]-p[0])*r+o*nz,p[1]+(e[1]-p[1])*r,p[2]+(e[2]-p[2])*r-o*nx]},{t:.01,back:false,shade:(u,v)=>{const w=v+.03*noise(2*Math.cos(2*Math.PI*u)+3,2*Math.sin(2*Math.PI*u),1),crack=Math.min(...[.13,.58].map((a,i)=>{const f=Math.abs(((u-a+1.5)%1)-.5);return f*v*2.6/(.035*(1-v*(i?1.25:1.02))+1e-3)}));return (t?1:1.3)*((t?.80:.74)+.14*Math.sin(w*(t?64:92))+.08*Math.sin(w*23+1)+(t?0:.22*(noise(u*9,v*3,5)-.5)))*(v>.94?.62:1)*(crack>0&&crack<1?.35:1)}})
    for(const [p,r0,r1] of [[[[-11.7,.66,19.1],[-11.45,.98,18.8],[-11.05,1.14,18.35]],.115,.06],[[[-13.9,.62,20.9],[-14.1,.86,21.2],[-14.05,1.0,21.45]],.09,.07],[[[-9.6,.5,17.4],[-9.9,.62,16.95],[-10.5,.60,16.5]],.08,.03]] as [[number,number,number][],number,number][])limb(q,bark,p,r0,r1,low?5:9)
   });things.push({x:-10,z:17.8,r:2.6,h:1.6},{x:-14.6,z:21.6,r:2.8,h:1.6});block(-22.2,37.6,-18.6,34.6,1.0,1.2);things.push({x:-20.4,z:36.1,r:2.8,h:1.3})}
- for(const [x,z,q] of [[-31,29,3.9],[10.6,-99.2,2.2],[17,-99,5.4],[19,-91,5.6],[23.5,-85.5,2]] as const)things.push({x,z,r:q,h:12})
+ for(const [x,z,q] of [[-31,29,3.9],[6.6,-98.1,4.2],[13,-96.3,4.4],[14.5,-90,2.6]] as const)things.push({x,z,r:q,h:12})
  // The screen on its trailer, among the cars, and a second clock on the grass.
  {const f=new Face(b,-52.4,0,-13.6,PI/2-.12);screens.push({x:f.at(0,0,.2)[0],y:5.2,z:f.at(0,0,.2)[2],yaw:f.yaw,w:7.2,h:4.05});f.box(P.dark(),-3.75,3.75,3.05,7.35,-.45,.12,'');for(const u of [-3,3])f.box(P.zinc(),u-.12,u+.12,0,7.2,-.7,-.45,'tb');f.box(paint('steel',0xd9dbd8),-4.2,4.2,.45,1.0,-2.2,.1,'');for(const u of [-2.6,2.6])f.turned(u,.36,.0,0).box(P.dark(),-.36,.36,0,.7,-.2,.14,'');const n=print.face('screenboard',512,90,words('HICKSTEAD','#eef0ea','#27405f','600',.66));f.box(P.white(),-3.7,3.7,1.5,2.7,0,.06,'k');print.quad(f.at(-3.65,1.55,.08),f.at(3.65,1.55,.08),f.at(3.65,2.65,.08),f.at(-3.65,2.65,.08),n)}
  g.end(s.root);end('Field',true);return things
@@ -307,9 +311,9 @@ const tree=(x:number,z:number,h:number,i:number,w=.68,name?:string):Plant=>({kin
 // No two trees of the Weald have the same green: oak, ash, field maple, willow, thorn.
 const shades:readonly (readonly [number,number,number])[]=[[1.24,1.18,.90],[.84,.88,.76],[1.78,1.62,.86],[1.02,1.04,.96],[1.46,1.34,1.0],[.92,.96,.70],[1.30,1.34,1.08]]
 const trees:Plant[]=[
- // In the ring: three maples at the corner by the gate, the weeping birches before the open stand, a thorn by the bank.
+ // In the ring: three maples at the corner by the gate, a thorn by the bank. The weeping birches are built limb by limb (weeping.ts).
  ...[tree(-33.6,30.4,10.2,1,.96,'birch9+'),tree(-28.0,28.0,9.0,2,1.0,'birch8+'),tree(-30.6,34.2,8.8,3,.9,'birch9+')].map((t,i)=>({...t,y:-.13*t.h,dye:[1.34,1.22,.86-.06*i] as [number,number,number]})),
- ...[tree(16.6,-101.0,14.2,4,.52,'birch8+'),tree(21.6,-96.4,12.6,5,.48,'birch8+'),tree(10.4,-99.2,13.0,6,.58,'birch8+'),tree(23.4,-91,9.2,7,.44,'birch8+'),tree(17.2,-90.4,8.6,8,.42,'birch8+')].map(t=>({...t,tint:.62*t.tint!})),tree(-49.6,-81.6,8.6,9,.60,'birch8+'),
+ tree(-49.6,-81.6,8.6,9,.60,'birch8+'),
  // Behind the houses and the terrace.
  ...[[93,-56,16],[101,-44,15],[106,-60,17],[82,-29,11],[92,-15,14],[105,-12,12],[88,-86,13],[108,16,17],[103,-30,14],[97,-72,15],[112,-46,16],[116,0,17],[100,34,13],[112,40,16],[90,54,14],[96,66,15],[86,80,13],[104,84,16],[122,-26,18],[124,24,18]].map(([x,z,h],i)=>tree(x,z,h,i+20)),
  // Two copper beeches between the gate and the bent stand.
@@ -317,7 +321,7 @@ const trees:Plant[]=[
  // Tall thin poplars in threes and fours behind the bent stand and past the gate.
  ...[[30,116,24],[34.5,117,25],[39,115.6,23],[43,118,24],[58,112,22],[62,113,24],[2,128,26],[7,129,24],[-6,126,25],[74,110,21],[86,103,20.5],[93.5,101,19.2],[99.6,102,21],[107,98,20.2],[113.6,99,18.8],[124,94,20.4],[-58,121,20],[-52,123,21.4],[-46.4,120,20.6]].map(([x,z,h],i)=>({...tree(x,z,h*.90,i+50,.40,i%3?'abele1':'abele0'),y:-.07*h,tint:1.12+.12*(i%3),dye:[1.12,1.04,.98] as [number,number,number]})),
  // The wood past the road, and the oaks behind the gate.
- ...Array.from({length:62},(_,i)=>tree(-98-3.4*abs(sin(i*1.9))-(i%2)*5.6,182-i*5.2+1.6*sin(i*2.6),26+4.6*abs(sin(i*2.3)),i+70,.50,['maple1+','abele1','oak2+','maple2+','abele2'][i%5]!)).map((t,i)=>({...t,tint:t.tint!*(.62+.12*(i%3))})),
+ ...Array.from({length:62},(_,i)=>tree(-98-3.4*abs(sin(i*1.9))-(i%2)*5.6,182-i*5.2+1.6*sin(i*2.6),26+4.6*abs(sin(i*2.3)),i+70,.50,['maple1+','abele1','oak2+','maple2+','abele2'][i%5]!)).map((t,i)=>({...t,tint:t.tint!*(.76+.12*(i%3))})),
  // Its edge: young ash and thorn that close it down to the grass.
  ...Array.from({length:55},(_,i)=>tree(-93.6-1.6*abs(sin(i*2.7)),178-i*5.6+1.4*sin(i*1.7),8.5+4.5*abs(sin(i*1.3)),i+400,1.0,['maple2+','oak1+','maple1+'][i%3]!)).map((t,i)=>({...t,tint:t.tint!*(.58+.14*(i%2)),y:-.10*t.h})),
  // Behind it and over the fields towards the downs more of the same, belt after belt.
@@ -327,9 +331,8 @@ const trees:Plant[]=[
  // The Weald goes on behind it, a field and a hedge with old oaks in it, a field and a hedge, to the blue line.
  ...[[300,24,9.6],[385,26,10.4],[500,28,11.2],[660,30,12.4],[880,30,13.4]].flatMap(([z,n,h],q)=>Array.from({length:n},(_,i)=>{const w=(z+124)*2.1/n;return tree(-.62*(z+124)+i*w+w*.8*sin(i*2.3+q),z+.05*z*sin(i*.37+q*2),h*(.62+.42*abs(sin(i*1.9+q))),i+500+q*40,1.25)}).filter((_,i)=>(i*7+q*3)%9>1).map((t,i)=>({...t,y:-.12*t.h,dye:shades[(i+q)%7]!}))),
  // Two old poplars over the bent stand, as they stand over it on every picture from the open one.
- {...tree(25.4,99,25.0,320,.46,'abele2'),y:-2.6,tint:.66},{...tree(17.6,103,26.5,321,.44,'abele1'),y:-2.4,tint:.60},
- // The slim tree that grows out of the rocks of the island and leans to the pond.
- {...tree(17.4,-61.6,9.6,322,.46,'birch8+'),tint:.66},...Array.from({length:14},(_,i)=>tree(-86+i*8.6+3*sin(i*2.1),104+7*abs(sin(i*1.4)),i>10?14+3*abs(sin(i*2.9)):9.6+3.6*abs(sin(i*2.9)),i+100,1.1,['oak1+','maple1+','birch9+','oak2+','maple2+','birch8+'][i%6]!)).map((t,i)=>({...t,y:-.13*t.h,dye:shades[i%7]!})),
+ {...tree(25.4,99,25.0,320,.46,'abele2'),y:-2.6,tint:.98},{...tree(17.6,103,26.5,321,.44,'abele1'),y:-2.4,tint:.92},
+ ...Array.from({length:14},(_,i)=>tree(-86+i*8.6+3*sin(i*2.1),104+7*abs(sin(i*1.4)),i>10?14+3*abs(sin(i*2.9)):9.6+3.6*abs(sin(i*2.9)),i+100,1.1,['oak1+','maple1+','birch9+','oak2+','maple2+','birch8+'][i%6]!)).map((t,i)=>({...t,y:-.13*t.h,dye:shades[i%7]!})),
  // Close behind the two stands of the far end.
  ...[[76,-112,15],[83,-104,13],[92,-98,16],[70,-122,14],[79,-121,17],[60,-128,15],[50,-131,13],[100,-108,15],[94,-116,18],[38,-150,15],[29,-153,13],[21,-150,16],[12,-154,14],[3,-151,15],[-7,-153,17],[-16,-150,13],[-26,-152,16],[-36,-149,14],[-47,-146,16],[-57,-141,14],[-66,-134,17],[-75,-126,15],[-82,-115,17]].map(([x,z,h],i)=>tree(x,z,h,i+140,.78)),
  // Beyond the open stand: a hedgerow with oaks in it, then fields.
