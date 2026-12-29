@@ -248,7 +248,7 @@ function* whole(asked:Stage){
  herd(s.root,riders());cars(s,[...lane([-73,17],[-112,17],1,.9),...lane([-73,27.5],[-112,27.5],2,.96),...lane([-73,32.6],[-112,32.6],3,.9),...lane([-73,43.5],[-112,43.5],4,.94),...lane([-73,52],[-112,52],5,.9),...lane([-73,64],[-112,64],6,.82),...lane([34,-107],[62,-93],7,.9)],.02)
  vehicles(group(s.root),[{kind:'Hatchback',x:-20.6,z:51.2,yaw:.73+PI/2,paint:0x9d1418,dust:.05},{kind:'Hatchback',x:-13.4,z:56.6,yaw:1.21+PI/2,paint:0xe6e8e7,dust:.08}],{low:s.low});yield
  const b=yard(s,299),p=(x:number,z:number)=>along(f,x,z),L=p(34,43),R=p(33,-22)
- ribbon(s,b.k.b,f,{panels:marks(s),glow:s.night?1.1:s.evening?.5:.18,runs:[
+ ribbon(s,b.k.b,f,{panels:marks(s),mud:'#5f5a3c',glow:s.night?.60:s.evening?.4:.18,runs:[
   {from:.2,to:p(-33.6,5),show:[0,1,2,1,3]},{from:p(-33.6,5),to:p(-29,-38.5),show:[1,0,1,2]},{from:p(-29,-38.5),to:R-.6,show:[0,2,4,0,5,3]},
   {from:L+.5,to:p(22,60),show:[2,0]},{from:p(9.2,60),to:p(2.2,60),show:[1,5]}]});b.end()
  return {screens:at,seldom:(t:number)=>wind(t/60),things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}

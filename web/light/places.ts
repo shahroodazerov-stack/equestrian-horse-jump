@@ -80,7 +80,7 @@ export const spots:Record<string,Spot>={
  // Ten in the morning in June, beside the water. The sun comes from the left over the harbour and makes the hulls
  // almost too white, and the face of the Rock stands in clean blue shade. His shadow is longer than he is high.
  // Thin cloud drawn out by the wind (0194), pale over the mountain: fat cumulus stood there that looked like thick paint.
- monaco:{plate:35,turn:0,sun:[-42,55],sand:[.50,.512,.56],rig:day(5.2,[1.05,1,.93],1.5,1.45,.0008,{relief:1,glare:1.1,even:.5,round:1.1,pale:.4}),clouds:false,mood:{most:.90,nook:.50,blue:168,film:[.50,.85,.036,.87],sky:1.04,contrast:1.06,fill:.70,open:1.14}},
+ monaco:{plate:52,turn:0,sun:[-42,55],sand:[.50,.512,.56],rig:day(5.2,[1.05,1,.93],1.5,1.45,.0008,{relief:1,glare:1.1,even:.5,round:1.1,pale:.4}),clouds:false,mood:{most:.90,nook:.50,blue:168,film:[.50,.85,.036,.87],sky:1.04,contrast:1.06,fill:.70,open:1.14}},
  // A February night. The lamps and what they do to the sand are in web/arena/shaqab.ts: here is only the sky over the hole
  // in the roof, navy with a little of the light of the town in it. The lens stands as fixed as in a hall.
  doha:{plate:11,rig:{sun:0,sky:.013,haze:.0004,disc:false,polar:0,air:[.0120,.0115,.0250]},mood:{aim:[.29,.80]}},
@@ -186,11 +186,14 @@ export const evenings:Record<string,Spot>={
  rome:{plate:24,sun:[149,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
  alula:{plate:2,turn:0,sun:[-38,12],rig:s(4.4,[1.20,.98,.74],1.15,1.50,.0004,{pale:-.1,polar:.05,clear:.4,even:.35}),clouds:false,row:'late',lamps:true,mood:{blue:188,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.88,canopy:[.8,.8,.5,.002],sap:[.8,.72,.72]}},
  cascais:{plate:25,sun:[116,13],rig:s(5.0,[1.26,1,.62],.90,1.60,.0003,{even:.5}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:164,canopy:[1.3,.50,1.5,.003],sap:[1.08,1,2.0]}},
+ // Half past seven at the start of July. The sun stands over the Tete de Chien, behind him on the right: the sand is cream and gold between long
+ // shadows, the fronts along the harbour have it full, and the lamps on the masts are already on (photograph 0058, half an hour later).
+ monaco:{plate:15,turn:0,sun:[113,15],sand:[.61,.585,.555],rig:s(5.1,[1.23,1,.67],1.15,1.58,.0004,{even:.5}),clouds:false,row:'late',lamps:true,mood:{fill:.95,toe:1.2,cool:.05,blue:172,film:[.50,.85,.036,.87],canopy:[1.3,.6,1.5,.003],sap:[1.06,1,1.5],contrast:1.06}},
  // Half past seven at the end of May. The sun goes down behind the road, in the back of whoever rides in, and the shells and the
  // white peaks towards the sea have it full.
  // In fact it stands 25 degrees farther round, straight behind, where every fence would be flat.
  // The sky is still bright and blue, so the long shadows on the pale sand are blue grey and not black.
- ramatuelle:{plate:25,sun:[-150,14],rig:s(5.0,[1.25,1,.62],1.45,1.62,.0002,{even:.7}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:162,canopy:[1.3,.50,1.5,.003],sap:[1.03,1,1.1]}},
+ ramatuelle:{plate:52,turn:0,sun:[-150,14],rig:s(5.0,[1.25,1,.62],1.45,1.62,.0002,{even:.7}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:162,canopy:[1.3,.50,1.5,.003],sap:[1.03,1,1.1]}},
  // Behind the gate over the water, as at half past five in September: the towers of the city have it on the side they turn to
  // the island, and on the other the windows are lit. The camera is set for the horse, not for the city.
  newyork:{plate:52,turn:0,sun:[-150,18],rig:s(5.7,[1.19,1,.73],1.12,1.42,.0003),clouds:false,row:'late',lamps:true,sand:[1.06,.98,.97],mood:{open:1.22,fill:.56,blue:285,bed:[1.25,1.1,1.15],canopy:[1.6,1.1,1.6,.010],sap:[.74,.66,.64]}},
@@ -247,9 +250,13 @@ nights.shanghai.sand=[.77,.745,.665]
 // Lamps on posts along the road light the middle and leave the banks to themselves.
 nights.sydney.sand=[.66,.60,.49]
 // White lamps on the sand of Barcelona: 201, 196, 161 in the middle of 26 pictures of the final, by day 218, 202, 176.
-nights.barcelona={plate:33,sand:[.785,.79,.565],rig:{sun:0,sky:.22,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.94,fill:.26,contrast:1.12,sky:.16},floods:floods.barcelona}
-// Monaco rides its Grand Prix when the sun is behind the Tete de Chien: the sky still blue over the harbour, the lamps already lit.
-nights.monaco={plate:33,sand:[.76,.715,.585],dusk:true,rig:{sun:0,sky:1.35,haze:.0004,disc:false,polar:-.5,pale:.5},row:'blue',mood:{open:.60,fill:.26,contrast:1.10,sky:.86,balance:[1.07,1,.89],canopy:[2.6,2.8,2.6,.02]},floods:floods.monaco}
+nights.barcelona={plate:61,turn:0,sun:[125,8],sand:[.785,.79,.60],rig:{sun:0,sky:.26,haze:.0004,disc:false,pale:.2},row:'blue',mood:{open:.80,fill:.26,contrast:1.12,sky:.30},floods:floods.barcelona}
+// Cascais rides on the Saturday from nine, and in June the last light stands over the Atlantic until ten: a blue sky with thin cloud, the pines
+// black before it, and the grass under the masts greener than white lamps leave it by themselves (175, 185, 98 in 0019).
+nights.cascais={plate:61,turn:0,sun:[128,8],rig:{sun:0,sky:.26,haze:.0004,disc:false,pale:.2},row:'blue',mood:{open:.80,fill:.26,contrast:1.12,sky:.30,balance:[.955,1.01,1.07]},floods:floods.cascais}
+// Monaco rides its Grand Prix half an hour after the sun has gone behind the Tete de Chien. In the photographs of those evenings the sky is
+// deep blue with the last light under thin cloud over the hill, the town a dark slope full of windows, and the ring the only bright thing.
+nights.monaco={plate:62,turn:0,sun:[124,10],sand:[.70,.70,.635],dusk:true,rig:{sun:0,sky:.50,haze:.0004,disc:false,pale:.3},row:'blue',mood:{open:.68,fill:.26,contrast:1.12,sky:.56,balance:[.99,1,.99],canopy:[2.6,2.8,2.6,.02]},floods:floods.monaco}
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

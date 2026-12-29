@@ -256,7 +256,7 @@ function* whole(asked:Stage){
  const van=yard(s,319,open);lorry(van.k,-18,0,86,PI/2+.05,0xe8ebef,0x1f4a8c);lorry(van.k,6,0,88,PI/2-.04,0xf1f1ee,0x8c9399);van.end()
  cars(s,[...lane([-48.6,-60],[-48.6,-6],1,.9),...lane([-30,-82],[30,-84],2,.5),...lane([-58,-96],[-10,-101],3,.8)],.02);herd(s.root,riders());yield
  const b=yard(s,320),p=(x:number,z:number)=>along(f,x,z)
- ribbon(s,b.k.b,f,{panels:marks(s),h:.98,glow:s.night?1.15:s.evening?.8:.5,runs:[
+ ribbon(s,b.k.b,f,{panels:marks(s),h:.98,mud:'#a99a7c',glow:s.night?.62:s.evening?.5:.4,runs:[
   {from:p(-35.95,46.6),to:p(-33.2,8.6),show:[4,3,0,2,4,1,5]},{from:p(-33.2,8.6),to:p(-30,-52),show:[0,2,1,0,3,5]},{from:p(-30,-52),to:p(37,-56.5),show:[0,1,4,0,2]},{from:p(37,-56.5)+.2,to:p(33.6,24),show:[0,1,0,5,2,0,4]},{from:p(33.6,24),to:p(30.8,60),show:[1,3,0]},{from:p(30.4,60),to:p(-23.4,60),show:[2,0,1,5,0,3]}]});b.end()
  return {screens:[{x:way.x,y:6.7,z:way.z-.07,yaw:PI,w:wide-.2,h:5.0}],things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}
 }

@@ -47,6 +47,9 @@ for i,name in plates.items():
     E=((a@np.array([.2126,.7152,.0722]))*(np.sin(el)*dw)[:,None]).sum()
     a/=E
     a=cv2.resize(a.astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)
+    if i==62: # an evening over the Riviera is lilac: in the photographs of the show 168, 148, 190. The sensor in Belfast saw the same sky half as deep
+        g=(a@np.array([.2126,.7152,.0722]))[...,None];warm=np.clip((a[:,:,:1]/np.maximum(a[:,:,2:],1e-6)-1.05)/.5,0,1)
+        a=np.maximum(g+(a-g)*(1.85-.55*warm),g*.25)*(np.array([1.06,.94,1.09])*(1-warm)+np.array([1.03,.96,1.0])*warm)
     x=(a/(a+1))**(1/2.2)*255
     rng=np.random.default_rng(i);x+=rng.random((H,W,1))-.5
     x=np.clip(np.round(x),0,255).astype(np.uint8)

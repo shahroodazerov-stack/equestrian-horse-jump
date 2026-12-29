@@ -313,7 +313,7 @@ function* whole(asked:Stage){
  const lawn=yard(s,192,open);derbyLawn(lawn.k,s);lawn.end();yield
  const work=yard(s,193,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  const b=yard(s,190),p=(x:number,z:number)=>along(f,x,z)
- ribbon(s,b.k.b,f,{panels:marks(s),foot:.26,h:.78,out:.12,glow:0,back:0xd8d6cd,cap:0xe6e4dc,runs:[
+ ribbon(s,b.k.b,f,{panels:marks(s),foot:.26,h:.78,out:.12,mud:'#6e6a48',glow:0,back:0xd8d6cd,cap:0xe6e4dc,runs:[
   {from:p(-39.6,46),to:p(-41.4,8),show:[1,2,1,0,1,2]},{from:p(-41.4,7),to:p(-41.4,-44),show:[4,5,8,7,2,9,6,0]},{from:p(-41.4,-45),to:p(-41.4,-64),show:[8,5,7,2]},
   {from:p(-28,-68.4),to:p(23,-68.4),show:[0,1,3,1,0,2]},{from:p(32.4,-68.4),to:p(43,-42),show:[7,4,0,6]},{from:p(43,-42),to:p(45.3,-25),show:[5,7,3,8]},{from:p(45.3,-25),to:p(44.3,18),show:[1,1,0,1,2,3]},{from:p(44.3,18),to:p(41.6,36.6),show:[4,0,2,6]},{from:p(39,46),to:p(33,58.4),show:[2,0]},
   {from:p(30,60),to:p(-23.2,60),show:[1,0,2,3,1]}]});b.end()

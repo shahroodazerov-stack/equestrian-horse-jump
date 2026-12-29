@@ -113,7 +113,7 @@ export function asHarmonics(around:T.DataTexture,much:number,sky:T.HemisphereLig
 // The shadow of the key over the whole ring, drawn once. It has to be the second light of the place, so the rim goes to the end of the list.
 function ringShade(sc:T.Scene,c:Course,own:Floods,rim:T.DirectionalLight,rich:boolean){
  const far=distantSun(sc,keyAxis(c),rich?4096:2048,{x:46,z:64,mid:0,moving:false}),f=floorOf(c),edge=f.outline??[[-f.half,-f.north],[f.half,f.south]],span=(i:0|1)=>{const v=edge.map(p=>p[i]);return [Math.min(...v),Math.max(...v)] as const}
- far.light.shadow.intensity=.6;mastFall(far.light,span(0),span(1),12);sc.userData.lampDistant=far;sc.remove(rim);sc.add(rim,glare(own,6))
+ far.light.shadow.intensity=own.shade??.6;mastFall(far.light,span(0),span(1),12);sc.userData.lampDistant=far;sc.remove(rim);sc.add(rim,glare(own,6))
 }
 // Called when the old lamps of a night are up. Returns the air of the place.
 export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.DirectionalLight,rich=false):T.FogExp2|undefined{
@@ -140,7 +140,9 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   rim.position.copy(axis_);sc.userData.twoMasts=rich?[bank(sc,rim,axis_)]:[]
   sc.userData.exposure=1.55
   sc.userData.ambient=rig.sky/Math.PI
-  return new T.FogExp2(horizonColour(plate,rig.sky).multiplyScalar(spotFor(c)?.dusk?.85:.55),(own?spotFor(c)?.dusk?9:8:2)+rig.haze)
+  // At dusk over a harbour the air has the violet of the sky overhead, not the last yellow at the edge of the hills.
+  const air=horizonColour(plate,rig.sky).multiplyScalar(spotFor(c)?.dusk?.85:.55);if(spotFor(c)?.dusk){const g=.2126*air.r+.7152*air.g+.0722*air.b;air.setRGB(g*.80,g*.66,g*1.18)}
+  return new T.FogExp2(air,(own?spotFor(c)?.dusk?9:8:2)+rig.haze)
  }
  if(row==='lamps'){
   // Four masts. The one behind the television cameras gives two thirds of the light, as at a
