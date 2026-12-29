@@ -20,7 +20,7 @@ constexpr f32 kLight = 3, kFirm = 20, kHard = 90;  // N in a rein that only hang
 f32 follows(f32 (&f)[2], f32 to, f32 by) { return f[0] += (to - f[0]) * by, f[1] += (f[0] - f[1]) * by; }
 void rests(Feels& f, const Drawn& d) {
   const f32 seat = d.high + kSaddle * sin(d.pitch);
-  f.high[0] = f.high[1] = f.mean = seat, f.pitch[0] = f.pitch[1] = f.level = d.pitch, f.speed = d.speed, f.goes = 0;
+  f.high[0] = f.high[1] = seat, f.mean = seat - d.ground, f.pitch[0] = f.pitch[1] = f.level = d.pitch, f.speed = d.speed, f.goes = 0;
   f.bears[0] = f.bears[1] = 1, f.pushes[0] = f.pushes[1] = f.tips[0] = f.tips[1] = 0;
 }
 }  // namespace
@@ -34,7 +34,7 @@ void feels(Feels& f, const Drawn& d, f32 dt) {
   const f32 up = clamp((rises - before) / dt, -2 * kGravity, 4 * kGravity), whole = up - kSaddle * (nods - nodded) / dt;
   const f32 quicker = clamp((d.speed - f.speed) / dt, -8.f, 8.f);
   f.high[1] = f.high[0], f.high[0] = seat, f.pitch[1] = f.pitch[0], f.pitch[0] = d.pitch, f.speed = d.speed;
-  if (!d.over) f.mean += (seat - f.mean) * slow, f.level += (d.pitch - f.level) * slow;
+  if (!d.over) f.mean += (seat - d.ground - f.mean) * slow, f.level += (d.pitch - f.level) * slow;
   const f32 bears = clamp(follows(f.bears, 1 + whole / kGravity, by), 0.f, kMost);
 
   // Which feet bear it. A leg takes the most when its foot is under him, and little as it comes down and as it leaves.
@@ -65,7 +65,7 @@ void feels(Feels& f, const Drawn& d, f32 dt) {
   f.goes += (ahead - f.goes) * slow;
   const f32 pushes = lerp(up, up + (sum - bears) * kGravity, shown);
   o.seat = clamp(1 + follows(f.pushes, pushes, by) / kGravity, 0.f, kMost);
-  o.up = seat - f.mean, o.rises = rises, o.nose = d.pitch - f.level, o.nods = follows(f.tips, nods, by);
+  o.up = seat - d.ground - f.mean, o.rises = rises, o.nose = d.pitch - f.level, o.nods = follows(f.tips, nods, by);
   o.surge = ahead - f.goes, o.aside = clamp(d.speed * d.turn / kGravity, -1.f, 1.f), o.push = d.over ? behind : 0;
   for (u32 i = 0; i < 2; i++) {
     const f32 takes = clamp(d.rein[i], 0.f, 1.f);
