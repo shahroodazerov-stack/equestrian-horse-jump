@@ -74,9 +74,10 @@ const dimmed:Record<string,number>={athens:.70,hickstead:.52,aachen:.92}
 const scrubby:Record<string,readonly [slope:number,r:number,g:number,b:number]>={athens:[.92,1.02,1.13,.90]}
 // A wooded hill a mile away is crowns: each one a dome with the light on one side, its foot hidden behind the next one down the slope. The survey
 // has a dot for every five of them, and stretched to the size of a crown its dots were black and green rags.
-const crowned=`float crown_(vec2 way,float cell,out vec3 n_,out vec2 own_){
+// `rag`: how far the outline of a crown is pulled about. Near enough to tell them apart they are round heads with a lit top.
+const crowned=(rag:number)=>`float crown_(vec2 way,float cell,out vec3 n_,out vec2 own_){
     // Seen along the slope they stand a little closer above one another than side by side, and none of them is a ball.
-    vec2 q=way/cell*vec2(1.,1.1),c=floor(q),p=q+.8*(vec2(bough(q*1.9+3.1),bough(q*1.9+37.))-.5)+.4*(vec2(bough(q*4.7+11.),bough(q*4.7+71.))-.5);
+    vec2 q=way/cell*vec2(1.,1.1),c=floor(q),p=q+${(.8*rag).toFixed(2)}*(vec2(bough(q*1.9+3.1),bough(q*1.9+37.))-.5)+${(.4*rag).toFixed(2)}*(vec2(bough(q*4.7+11.),bough(q*4.7+71.))-.5);
     float low_=1e9;n_=vec3(0.,.2,1.);own_=vec2(.5);
     for(int j=-2;j<=1;j++)for(int i=-1;i<=1;i++){vec2 k=c+vec2(i,j),h=vec2(lot_(k+17.),lot_(k*1.31+71.));float s_=lot_(k+131.),R=.46+.44*s_*s_+.10*h.x;
      vec2 m=k+.5+(h-.5)*vec2(.95,.9),d=(p-m)/vec2(R,R*1.15);float r=dot(d,d);if(r<1.&&m.y-R*.3<low_){low_=m.y-R*.3;n_=vec3(d,sqrt(1.-r));own_=h;}}
@@ -128,7 +129,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
   fragmentShader:`varying vec3 look;vec3 ray;uniform vec3 clouds;uniform sampler2D map,slope,plate;${rim?'uniform highp sampler2D rim;':''}uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
    ${airShader}
    ${cloudShader}
-   ${open?'':boughs+nearHaze}${!open&&rig.wooded?crowned:''}
+   ${open?'':boughs+nearHaze}${!open&&rig.wooded?crowned(rig.milky?.5:1):''}
    ${open?'':`// How far away the ground is that the survey has in this direction.
    float away(vec3 d){float t=atan(d.x,-d.z)/6.2831853+.5,b=step(.5,t),e=(atan(d.y/length(d.xz))-span.x)/(span.y-span.x);return 200.*pow(500.,textureLod(slope,vec2((fract(t*2.)*${HALF}.+${PAD}.)/${HALF+2*PAD}.,1.-(b+1.-clamp(e,.002,.998))*.5),2.).b);}`}
    void main(){
@@ -148,7 +149,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     ${riviera?`{float a=turn*1500.,i=floor(a),b_=0.;for(float k=-1.;k<=1.;k++){float h=lot_(vec2(i+k,3.)),d=(a-i-k-.5-(lot_(vec2(i+k,9.))-.5)*.8)/(.45+.50*h);b_=max(b_,sqrt(max(0.,1.-d*d))*(.35+.65*h*h));}
      rise+=(1.-b_-.3*(bough(vec2(a*3.1,1.))-.5))*${(.0052).toFixed(4)}*smoothstep(.35,.62,bough(vec2(a*.045,4.)))/(span.y-span.x);}`:''}
     ${open?'dx*=1.5;dy*=1.5;':rig.wooded?`float grown=0.,lobe=0.,cell=.01,px=1.;vec3 n_=vec3(0.,.2,1.),k_=vec3(0.,0.,1.);vec2 own_=vec2(.5),way=vec2(turn*6.2831853,atan(ray.y/flat_));
-    {vec3 a_=textureGrad(map,at,dx*2.,dy*2.).rgb;cell=${stops[site].place==='aachen'?'19':'14'}./exp2(floor(log2(200.*pow(500.,textureGrad(slope,at,dx*6.,dy*6.).z))*2.)/2.+.25);px=length(gx+gy)/flat_/cell;
+    {vec3 a_=textureGrad(map,at,dx*2.,dy*2.).rgb;cell=${stops[site].place==='aachen'?'16':'14'}./exp2(floor(log2(200.*pow(500.,textureGrad(slope,at,dx*6.,dy*6.).z))*2.)/2.+.25);px=length(gx+gy)/flat_/cell;
      grown=smoothstep(-.02,.05,a_.g-a_.r)*smoothstep(.52,.38,a_.g);lobe=grown*(1.-smoothstep(.22,.55,px));
      // Clumps of leaves on every crown, a third as wide as it is.
      if(lobe>.01){lobe*=crown_(way,cell,n_,own_);${low?'':'vec2 j_;if(px<.16)crown_(way+n_.xy*.0006+7.,cell*.36,k_,j_);'}}
@@ -212,7 +213,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     ${open?'':rig.wooded?`// The side of a crown that has the sun, its top under the sky, and the dark between it and the next. The survey says where there is wood; the leaves have the green of July.
     {vec2 h_=ray.xz/flat_,z_=way/length(gx+gy)*flat_,f_=vec2(bough(z_*.36),bough(z_*.36+41.))-.5;vec3 m_=normalize(vec3(n_.xy,.8*n_.z)+vec3(.9*k_.xy+.9*f_,0.));
      face=mix(face,clamp(.06+1.25*dot(normalize(vec3(-h_.y,0.,h_.x)*m_.x+vec3(0.,m_.y*.85+.22,0.)-vec3(h_.x,0.,h_.y)*m_.z*.8),sun),0.,1.3),lobe${rig.milky?'*.92':''});
-     float deep_=${rig.milky?`mix(.26,1.14,smoothstep(-.9,.35,n_.y+.4*f_.y))*mix(.66,1.12,smoothstep(-.8,.5,k_.y));
+     float deep_=${rig.milky?`mix(.18,1.22,smoothstep(-.8,.75,n_.y+.3*f_.y))*mix(.62,1.14,smoothstep(-.8,.5,k_.y))*mix(1.12,.74,smoothstep(2.5,9.,way.y*57.3));
      // Folds in the hill, and stands of another age: through white air one sees those before one sees a tree.
      {vec2 w_=way/cell;float fold_=.62*bough(w_*vec2(.085,.21)+vec2(3.,.09*w_.x))+.38*bough(w_*vec2(.31,.52)+19.);deep_*=mix(.52,1.42,smoothstep(.24,.78,fold_))*(.72+.5*own_.x);}`:'mix(.20,1.10,smoothstep(-.9,.35,n_.y+.5*f_.y))*mix(.505,1.135,smoothstep(-.8,.5,k_.y));'}
      albedo=mix(albedo,mix(${rig.milky?'vec3(.056,.086,.038),vec3(.076,.108,.045)':'vec3(.052,.083,.033),vec3(.108,.130,.050)'},own_.x*own_.x)*(.80+.36*own_.y)*deep_*(lobe<.5*grown?.6:1.),grown*mix(.55,1.,lobe));}`:'face=mix(face,clamp(.25+.75*face+2.1*(clump-.5),0.,1.)*(.35+.65*smoothstep(-.1,.5,face+.3)),grown);albedo*=mix(1.,.52+.96*clump,grown);'}
@@ -235,7 +236,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     // At noon neither: far enough away a hill ends in the colour of the sky behind it. The cape beyond the harbour of Monaco was whiter and passed for snow.
     float low_=1.-smoothstep(.12,.42,sun.y),towards=max(0.,dot(normalize(ray),sun));
     veil*=1.+.35*(1.-low_)*pow(towards,6.);
-    {vec3 behind=air(d,atan(ray.y/flat_)+.05);float over=dot(veil,vec3(.3,.6,.1))/max(1e-4,dot(behind,vec3(.3,.6,.1)));${thick?`veil=dot(veil,vec3(.2126,.7152,.0722))*mix(vec3(.88,1.05,1.0),vec3(1.0,1.02,.88),smoothstep(.72,1.,towards));over=dot(veil,vec3(.3,.6,.1))/max(1e-4,dot(behind,vec3(.3,.6,.1)));veil*=min(1.,.95/max(.01,over));`:'veil*=mix(1.,min(1.,(.66-.14*towards)/max(.01,over)),low_);'}}
+    {vec3 behind=air(d,atan(ray.y/flat_)+.05);float over=dot(veil,vec3(.3,.6,.1))/max(1e-4,dot(behind,vec3(.3,.6,.1)));${thick?`veil=dot(veil,vec3(.2126,.7152,.0722))*mix(vec3(.82,1.02,1.09),vec3(1.0,1.02,.88),smoothstep(.72,1.,towards));over=dot(veil,vec3(.3,.6,.1))/max(1e-4,dot(behind,vec3(.3,.6,.1)));veil*=min(1.,.95/max(.01,over));`:'veil*=mix(1.,min(1.,(.66-.14*towards)/max(.01,over)),low_);'}}
     ${rim&&!thick?`{float x_=fract((atan(d.y,d.x)-azimuth)/6.2831853)*64.-.5;vec3 end_=mix(texture2D(rim,vec2((floor(x_)+.5)/64.,.5)).rgb,texture2D(rim,vec2((floor(x_)+1.5)/64.,.5)).rgb,fract(x_));float y_=dot(veil,vec3(.2126,.7152,.0722)),e_=dot(end_,vec3(.2126,.7152,.0722)),k_=smoothstep(.80,1.15,y_/max(1e-4,e_));veil=mix(veil,end_*.95,k_*(1.-low_));}`:''}
     vec3 towns=vec3(0.);
     ${riviera?'towns=lights_;':c.night&&!open?`// Farms and villages have their lamps on, thickest at the foot of the hills.
