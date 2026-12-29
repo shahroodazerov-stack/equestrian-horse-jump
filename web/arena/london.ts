@@ -28,7 +28,7 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
  planting(s);yield
  const left=works(s,93,[1024,1024]),seats=new Seating(left.k,s);terrace(left.k,s,seats);gateEnd(left.k,s,seats);left.end('The guests');seats.end();yield
  const far=works(s,94,[1024,512]);farEnd(far.k,s);roadside(far.k);far.end('The public');yield
- const near=works(s,95);podium(near.k);corner(near.k);const screens=towers(near.k);near.end('Gate and towers');yield
+ const near=works(s,95);podium(near.k);corner(near.k);const card=(aspect:number,round:boolean)=>hallScreen({aspect,round,side:0,bright:1.25,dark:'#141c3e',colour:'#c9d2e6',title:'Grand Prix of London',crest}),screens=towers(near.k,card(1.76,false));near.end('Gate and towers');yield
  const work=yard(s,98),G:Put[]=[],feet=atWork(work.k,s,G);work.end();gear(s,G);yield
  const back=works(s,96,[512,512]);yards(back.k);back.end('Yards');yield
  // Who is on the move: along the road between the boards and the open seats, on the gravel behind them, up the way to the court and
@@ -41,7 +41,7 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
   {from:at(-X,N)+.1,to:at(X,N)-.1,show:[4,8,4,7,4],hung:true},
   {from:at(X,N)+.1,to:at(X,14.8),show:[3,3,2,0]},{from:at(X,26),to:at(X,60)-.1,show:[0,2,3,3,9]},
   {from:at(X,60)+.1,to:at(18.2,60),show:[1]},{from:at(13.6,60),to:at(-X,60)-.1,show:[6,6,0,6]}]});b.end();yield
- return {screens,board:hallScreen({aspect:1,side:0,bright:1.25,dark:'#141c3e',colour:'#c9d2e6',title:'Grand Prix of London',crest}),things:feet.map(([x,z,r])=>({x,z,r,h:1.8}))}
+ return {screens,board:card(1,true),things:feet.map(([x,z,r])=>({x,z,r,h:1.8}))}
 }
 // The planes of the gardens stand as a closed wall twenty metres behind the far tent, where the lorries turn, and swing out along the
 // ends of the lawns. Holly and young growth hide their feet.

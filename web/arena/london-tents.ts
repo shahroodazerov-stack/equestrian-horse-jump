@@ -11,7 +11,7 @@ import {pavilion,peaks,railing} from './real/pavilion'
 import {garden} from './real/hedge'
 import type {Stage,Wall} from './real/stage'
 import {stamp,type At,type Works} from './real/works'
-import {bezel,digit,head,leg,stage as front_,tower as cloth_,wall} from './london-signs'
+import {digit,head,leg,stage as front_,tower as cloth_,wall} from './london-signs'
 import {paint} from './surfaces'
 
 const {PI,max,min,hypot,round,sin,cos,floor}=Math
@@ -124,34 +124,66 @@ export function corner(k:Works){
  for(const e of [-1,1]){b.slab(N(),gate.x+e*(w/2+.1),.62,z+7.2,.10,1.24,12.4,'b')}
 }
 // ---------------------------------------------------------------- two towers
-// The side of such a tower (0033): blue cloth in lengths laced round a scaffold. Between two tubes the wind has pushed it in, at the
-// seams it is tight, and the top falls away to the back.
+// The side of such a tower (0033, 0218): mesh, paler than the printed front, in lengths a storey high and tied to a scaffold. It hangs
+// loose: between two tubes the wind stands in it, each length is drawn tight under the hem of the one above, which stands off from
+// it, and along the back edge it is pulled to the tube at every tie. The head falls a little to where the picture's frame ends, then down
+// to the back. slope: where along the depth, 0 at the front, and how far of that fall.
+const slope=[[0,0],[.68,.14],[1,1]] as const
+const mesh=()=>paint('canvas',0x4a6890)
 function laced(k:Works,f:Face,u:number,d:number,front:number,back:number){
- const {b,low}=k,out=u<0?-1:1,bays=round(d/2.1),n=low?1:5,top=(o:number)=>front+(back-front)*o,seams=[0,.24,.47,.735,1]
- const at=(o:number,v:number):P3=>{const i=min(bays-1,Math.floor(o*bays)),s=o*bays-i;let j=0;while(j<3&&v>seams[j+1])j++;const t=(v-seams[j])/(seams[j+1]-seams[j]),deep=(.07+.13*lot([i,j,u],7))*sin(PI*s)**.7*sin(PI*t)**.7,crease=.018*sin(9*s+5*t+6*lot([i,j,u],8))*sin(PI*s)*sin(PI*t);return f.at(u-out*(deep+crease),top(o)*v,-d*o)}
- const N_=(o:number,v:number):P3=>{const e=.004,p=at(max(0,o-e),v),q=at(min(1,o+e),v),r=at(o,max(0,v-e)),t=at(o,min(1,v+e)),a=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],c=[t[0]-r[0],t[1]-r[1],t[2]-r[2]],m:P3=[a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]],l=hypot(...m)*out||1;return [m[0]/l,m[1]/l,m[2]/l]}
- const rows:number[]=[];for(let j=0;j<4;j++)for(let i=0;i<n;i++)rows.push(seams[j]+(seams[j+1]-seams[j])*i/n);rows.push(1)
- for(let i=0;i<bays*n;i++)for(let j=0;j<rows.length-1;j++){const o0=i/bays/n,o1=(i+1)/bays/n,v0=rows[j],v1=rows[j+1],q=[[o0,v0],[o1,v0],[o1,v1],[o0,v1]] as const,p=q.map(e=>at(...e)),m=q.map(e=>N_(...e)),lay=f.at(0,1,0).map((v,e)=>v-f.at(0,0,0)[e]) as unknown as P3
-  const fall=lot([Math.floor(j/n),u,3],9);b.hue=[.90+.16*fall,.90+.16*fall,.92+.14*fall];if(out>0){b.tri(N(),p[0],p[1],p[2],lay,m[0],m[1],m[2]);b.tri(N(),p[0],p[2],p[3],lay,m[0],m[2],m[3])}else{b.tri(N(),p[2],p[1],p[0],lay,m[2],m[1],m[0]);b.tri(N(),p[3],p[2],p[0],lay,m[3],m[2],m[0])}b.hue=undefined}
- // Edge tubes and the lacing at the corner.
- for(const o of [0,1])b.pipe(alu(),[f.at(u-out*.06,0,-d*o),f.at(u-out*.06,top(o)+(o?0:.12),-d*o)],.03,5)
- if(!low)for(let y=.35;y<front-.2;y+=.42)b.bar(white(),f.at(u+out*.012,y,-.02),f.at(u+out*.012,y+.10,-.13),.012,.012,false)
+ const {b,low}=k,out=u<0?-1:1,bays=round(d/2.1),n=low?2:7,fall=(o:number)=>o<slope[1][0]?slope[1][1]*o/slope[1][0]:slope[1][1]+(1-slope[1][1])*(o-slope[1][0])/(1-slope[1][0]),top=(o:number)=>front+(back-front)*fall(o),seams=[0,.24,.47,.735,1]
+ const at=(o:number,v:number,j:number):P3=>{const i=min(bays-1,Math.floor(o*bays)),s=o*bays-i,t=(v-seams[j])/(seams[j+1]-seams[j]),r=(q:number)=>lot([i,j,u],q)
+  // A length bags most just over its foot; folds run from the ties at its head, fan out downwards and are never alike.
+  const bag=(.03-.13*r(7))*sin(PI*s)**.6*sin(PI*min(1,t*.92+.02))**.8,hem=j?.075*(1-t)**5:0,fan=sin((5+4*r(8))*(s+.18*(1-t)*(r(9)-.5))*PI+6*r(10)),pull=.036*fan*sin(PI*s)**.5*(t*.8+.2),slack=.020*sin(17*s+9*t+6*r(11))*sin(PI*s)*sin(PI*t)
+  const tie=o>.86?((o-.86)/.14)**2*.085*Math.abs(sin(v*top(1)/.78*PI))**.7:0
+  return f.at(u-out*(bag+pull+slack-hem-.02),top(o)*v+(t>.999?j===3?-.05*Math.abs(sin(s*3*PI)):.16:0),-d*o+tie)}
+ const N_=(o:number,v:number,j:number):P3=>{const e=.004,p=at(max(0,o-e),v,j),q=at(min(1,o+e),v,j),r=at(o,max(seams[j],v-e),j),t=at(o,min(seams[j+1],v+e),j),a=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],c=[t[0]-r[0],t[1]-r[1],t[2]-r[2]],m:P3=[a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]],l=hypot(...m)*out||1;return [m[0]/l,m[1]/l,m[2]/l]}
+ const m=mesh(),lay=f.at(0,1,0).map((v,e)=>v-f.at(0,0,0)[e]) as unknown as P3
+ for(let j=0;j<4;j++){const old=lot([j,u,3],9);b.hue=[.86+.2*old,.88+.17*old,.92+.13*old];for(let i=0;i<bays*n;i++)for(let g=0;g<n;g++){const o0=i/bays/n,o1=(i+1)/bays/n,h=seams[j+1]-seams[j],v0=seams[j]+h*(g/n)**1.3,v1=seams[j]+h*((g+1)/n)**1.3,q=[[o0,v0],[o1,v0],[o1,v1],[o0,v1]] as const,p=q.map(e=>at(...e,j)),w=q.map(e=>N_(...e,j))
+  if(out>0){b.tri(m,p[0],p[1],p[2],lay,w[0],w[1],w[2]);b.tri(m,p[0],p[2],p[3],lay,w[0],w[2],w[3])}else{b.tri(m,p[2],p[1],p[0],lay,w[2],w[1],w[0]);b.tri(m,p[3],p[2],p[0],lay,w[3],w[2],w[0])}}}b.hue=undefined
+ // Edge tubes with their couplers, the ties, and the lacing at the corner.
+ for(const o of [0,1])b.pipe(alu(),[f.at(u-out*.06,0,-d*o-.03),f.at(u-out*.06,top(o)+(o?.55:.12),-d*o-.03)],.03,5)
+ if(!low){for(let y=.35;y<front-.2;y+=.42)b.bar(white(),f.at(u+out*.012,y,-.02),f.at(u+out*.012,y+.10,-.13),.012,.012,false);for(const [j,v] of seams.entries())if(j)for(const o of [0,1])b.bar(alu(),f.at(u-out*.06,top(o)*v-.05,-d*o-.03),f.at(u-out*.06,top(o)*v+.05,-d*o-.03),.09,.09)
+  for(let i=0;i<=bays;i++)for(const v of [.24,.47,.735])b.bar(white(),f.at(u+out*.03,top(i/bays)*v-.03,-d*i/bays),f.at(u+out*.05,top(i/bays)*v-.16,-d*i/bays-.03),.012,.012,false)}
 }
-export function towers(k:Works):Wall[]{
+// The top and the back of such a tower: the same mesh over the tubes, and the stairs of the scaffold left open behind.
+function lid(k:Works,f:Face,w:number,d:number,front:number,back:number){
+ const {b}=k,m=mesh(),y=(i:number)=>front+(back-front)*slope[i][1],o=(i:number)=>-d*slope[i][0]
+ for(const i of [0,1])b.quad(m,f.at(-w,y(i),o(i)),f.at(w,y(i),o(i)),f.at(w,y(i+1),o(i+1)),f.at(-w,y(i+1),o(i+1)))
+ b.quad(m,f.at(w,2.1,-d),f.at(-w,2.1,-d),f.at(-w,back,-d),f.at(w,back,-d))
+ for(const u of [-w+.1,-w/3,w/3,w-.1])b.pipe(alu(),[f.at(u,0,-d-.05),f.at(u,back+.5,-d-.05)],.026,5)
+ for(const v of [.5,1.05,2.05,back+.42])b.pipe(alu(),[f.at(-w,v,-d-.08),f.at(w,v,-d-.08)],.026,5)
+ b.pipe(alu(),[f.at(-w/3,.1,-d-.11),f.at(w/3,2.0,-d-.11)],.024,5)
+}
+export function towers(k:Works,board:Wall['board']):Wall[]{
  const {b,low}=k,out:Wall[]=[]
- // At the far corner the picture stands in the ring of hours of a pilot's watch, seven metres across, on a tower of blue cloth.
+ const front=(f:Face,name:string,w:number,tall:number,foot:number,o:number)=>k.print.quad(f.at(-w,0,o),f.at(w,0,o),f.at(w,tall,o),f.at(-w,tall,o),k.print.face(name,low?380:760,round((low?380:760)*tall/w/2),cloth_(tall,foot)))
+ // At the far corner the picture stands in a black ring with the knobs of a diver's watch, seven metres across, on a tower of blue cloth
+ // (0218 from the seats, 0043 from the ring).
  {
-  const f=new Face(b,32.4,0,-13.6,-PI/2+.16),R=3.55,y=7.35,hole=.70,w=3.35;f.box(N(),-w,w,0,y,-6.5,0,'btlrk');laced(k,f,w,6.5,y,y-2.2);laced(k,f,-w,6.5,y,y-2.2);b.quad(N(),f.at(w,0,-6.5),f.at(-w,0,-6.5),f.at(-w,y-2.2,-6.5),f.at(w,y-2.2,-6.5));b.quad(N(),f.at(-w,y,0),f.at(w,y,0),f.at(w,y-2.2,-6.5),f.at(-w,y-2.2,-6.5));
-  k.print.quad(f.at(-2.7,1.6,.02),f.at(2.7,1.6,.02),f.at(2.7,2.9,.02),f.at(-2.7,2.9,.02),k.print.face('tower',760,183,cloth_));const D=low?20:48,rim=paint('fibre',0x15161a),P=(r:number,i:number,o:number)=>f.at(r*sin(i/D*2*PI),y+r*cos(i/D*2*PI),o)
-  const pic=k.print.face('hours',low?512:1000,low?512:1000,bezel(hole)),uv=(r:number,i:number):[number,number]=>[pic[0]+(pic[2]-pic[0])*(.5+.5*r/R*sin(i/D*2*PI)),pic[1]+(pic[3]-pic[1])*(.5+.5*r/R*cos(i/D*2*PI))]
-  for(let i=0;i<D;i++){k.print.poly([P(R*hole,i,.36),P(R,i,.36),P(R,i+1,.36),P(R*hole,i+1,.36)].reverse() as [P3,P3,P3,P3],[uv(R*hole,i),uv(R,i),uv(R,i+1),uv(R*hole,i+1)].reverse() as [number,number][]);b.quad(rim,P(R,i+1,.36),P(R,i,.36),P(R,i,-.5),P(R,i+1,-.5));b.quad(rim,P(R*hole,i,.36),P(R*hole,i+1,.36),P(R*hole,i+1,.12),P(R*hole,i,.12));if(!low){const q=f.at(R*1.0*sin((i+.5)/D*2*PI),y+R*1.0*cos((i+.5)/D*2*PI),.3);if(i%2)b.slab(rim,q[0],q[1],q[2],.2,.2,.2)}
-   b.tri(rim,f.at(0,y,-.5),P(R,i,-.5),P(R,i+1,-.5))}
-  const at=f.at(0,y,.14);out.push({x:at[0],y,z:at[2],yaw:f.yaw,w:R*hole*2,h:R*hole*2})
+  const f=new Face(b,32.4,0,-13.6,-PI/2+.16),R=3.55,y=7.35,hole=.835,w=3.35,d=6.5,back=y-2.2;front(f,'tower',w,y,2.15,.02);lid(k,f,w,d,y,back);laced(k,f,w,d,y,back);laced(k,f,-w,d,y,back)
+  const D=low?30:72,rim=paint('fibre',0x15161a),dull=paint('fibre',0x22242a),P=(r:number,i:number,o:number)=>f.at(r*sin(i/D*2*PI),y+r*cos(i/D*2*PI),o)
+  // From the picture outwards: the lip, the flat of the ring in twelve pieces, its shoulder, the rim and the back.
+  const ring:[number,number][]=[[hole,.10],[hole,.34],[hole+.022,.40],[.955,.40],[1,.28],[1,-.42],[.93,-.5]]
+  for(let i=0;i<D;i++){for(let j=0;j<ring.length-1;j++){const [r0,o0]=ring[j],[r1,o1]=ring[j+1];b.quad(j===3&&i%(D/12)===0?dull:rim,P(R*r0,i,o0),P(R*r0,i+1,o0),P(R*r1,i+1,o1),P(R*r1,i,o1))}b.tri(rim,f.at(0,y,-.5),P(R*.93,i,-.5),P(R*.93,i+1,-.5))}
+  // Thirty-six knobs, each a stub with a ribbed collar and a round head, turned a little to the front.
+  for(let i=0;i<36;i++){const a=(i+.5)/36*2*PI,s=sin(a),c=cos(a),q=(r:number,o:number)=>f.at(r*s,y+r*c,o)
+   if(low){b.bar(rim,q(R-.05,.18),q(R+.24,.24),.2,.2);continue}
+   b.pipe(rim,[q(R-.08,.16),q(R+.165,.21)],.085,8);b.pipe(dull,[q(R+.06,.19),q(R+.11,.20)],.125,8)
+   const N=8,M=4,ball=(j:number,g:number):P3=>{const l=g/N*2*PI,e=j/M*PI*.62,r=.118*sin(e+.0001),h=.118*cos(e),x=r*cos(l),z=r*sin(l),o=.215+z+.15*h,rad=R+.185+h;return f.at(rad*s+x*c,y+rad*c-x*s,o)}
+   for(let g=0;g<N;g++){b.tri(rim,ball(1,g+1),ball(1,g),ball(0,0));for(let j=1;j<M;j++)b.quad(rim,ball(j+1,g+1),ball(j+1,g),ball(j,g),ball(j,g+1))}}
+  const at=f.at(0,y,.14);out.push({x:at[0],y,z:at[2],yaw:f.yaw,w:R*hole*2+.06,h:R*hole*2+.06,round:true})
  }
  // At the near corner an ordinary one, nine metres of diodes in the same blue cloth.
  {
-  const f=new Face(b,32.2,0,57.2,-PI/2-.17),w=4.4,h=2.5,y=5.15;f.box(paint('steel',0x15171c),-w-.06,w+.06,y-h-.06,y+h+.06,-.5,.02,'');f.box(N(),-w-.55,-w-.06,0,y+h+1.0,-3.2,.08,'bl');f.box(N(),w+.06,w+.55,0,y+h+1.0,-3.2,.08,'br');laced(k,f,w+.55,3.2,y+h+1,y+h+1);laced(k,f,-w-.55,3.2,y+h+1,y+h+1);f.box(N(),-w-.06,w+.06,y+h+.06,y+h+1.0,-3.2,.08,'lr');f.box(N(),-w-.06,w+.06,0,y-h-.06,-3.2,.08,'lrb')
-  k.print.quad(f.at(-w,1.0,.095),f.at(w,1.0,.095),f.at(w,2.35,.095),f.at(-w,2.35,.095),k.print.face('tower',760,183,cloth_));const at=f.at(0,y,.05);out.push({x:at[0],y,z:at[2],yaw:f.yaw,w:w*2,h:h*2})
+  const f=new Face(b,32.2,0,57.2,-PI/2-.17),w=4.4,h=2.5,y=5.15,W=w+.55,top=y+h+1.0,d=3.2,S=paint('steel',0x15171c);front(f,'tower wide',W,top,1.05,.08)
+  // The picture stands proud of the cloth in a frame of its own: ten by five cabinets, the joints of which show along its edges.
+  f.box(S,-w-.09,w+.09,y-h-.09,y+h+.09,-.02,.20,'k');if(!low){const j=paint('zinc',0x55585c);for(let i=0;i<=10;i++)for(const e of [-1,1])f.box(j,-w+i*w/5-.05,-w+i*w/5+.05,y+e*(h+.075)-.035,y+e*(h+.075)+.035,.19,.225,'k');for(let i=0;i<=5;i++)for(const e of [-1,1])f.box(j,e*(w+.075)-.035,e*(w+.075)+.035,y-h+i-.05,y-h+i+.05,.19,.225,'k')}
+  lid(k,f,W,d,top,top-.6);laced(k,f,W,d,top,top-.6);laced(k,f,-W,d,top,top-.6)
+  // Two lamps on arms over the head of the cloth, and the cable down its edge.
+  for(const e of [-2.6,2.6]){b.bar(S,f.at(e,top-.1,-.1),f.at(e,top+.22,.75),.05,.05);f.box(S,e-.17,e+.17,top+.10,top+.30,.70,.92,'')}
+  b.pipe(paint('fibre',0x121316),[f.at(w+.3,top+.06,-.15),f.at(w+.31,top-.1,.12),f.at(w+.27,3.4,.13),f.at(w+.33,.6,.14),f.at(w+.6,.05,.5)],.022,5)
+  const at=f.at(0,y,.215);out.push({x:at[0],y,z:at[2],yaw:f.yaw,w:w*2,h:h*2,board})
  }
  return out
 }
