@@ -11,8 +11,8 @@ import {ease,ripple} from './sward'
 import {paint} from './surfaces'
 
 const {PI,abs,max,min,round,sin,cos}=Math
-const brick=()=>paint('brick',0x8e7f76),red=()=>paint('brick',0xad6e58),stone=()=>paint('stone',0xdcd8d0),ashlar=()=>paint('render',0xeae7e0),shade=()=>paint('render',0xb5aea3),white=()=>paint('timber',0xf0eee8),lead=()=>paint('zinc',0x7f878c),pipe=()=>paint('steel',0x2a2b2d),blind=()=>paint('canvas',0xe4e2dc)
-const slates=()=>[paint('slate',0x94856d),paint('slate',0x8b7c66),paint('slate',0x9c8d74)],pane=()=>paint('glass',0x3a444a)
+const brick=()=>paint('brick',0x93755f),red=()=>paint('brick',0x986450),stone=()=>paint('stone',0xc9c3b7),ashlar=()=>paint('render',0xccc6b9),shade=()=>paint('render',0xa39c90),white=()=>paint('timber',0xd3cfc4),lead=()=>paint('zinc',0x7f878c),pipe=()=>paint('steel',0x2a2b2d),blind=()=>paint('canvas',0xbdb6a8)
+const slates=()=>[paint('slate',0x6f665b),paint('slate',0x675f56),paint('slate',0x777062)],pane=()=>paint('glass',0x3a444a)
 // The ground of the forecourt, of the court, and the lines of the wings over it.
 export const front={x:109.75,west:[-30.6,-13.1],east:[56.6,74.1],wing:204.25,ground:1.5,court:2.4,plinth:2.6,eave:14.7,top:20.7}
 const base=front.plinth
@@ -35,10 +35,10 @@ function light(f:Face,u:number,v:number,w:number,h:number,low:boolean,o:{fine?:b
  b.quad(R,f.at(u-w/2-e*.9,v+h+.06,.064),f.at(u+w/2+e*.9,v+h+.06,.064),f.at(u+w/2+e*1.15,v+h+.52,.064),f.at(u-w/2-e*1.15,v+h+.52,.064),f.way(0,1))
  // The sides along the court are only ever seen at a slant. There a window lies behind the edge of its brick: a pale blade, half of it dark
  // where no blind hangs, and no frame that stands out.
- if(o.slant){const y=s<.12?v+.1:s<.46?v+h*(.30+.4*t):v,q=.86+.12*t,k=.7+.6*t;b.hue=[q,q*.985,q*.95];f.sheet(W,u-w/2+.10,y,u+w/2-.10,v+h-.04,.115);b.hue=undefined;if(y>v){b.hue=[k,k*1.03,k*1.07];f.sheet(G,u-w/2+.10,v+.04,u+w/2-.10,y,.115);b.hue=undefined}return}
+ if(o.slant){const y=s<.30?v+h-.06:s<.62?v+h*(.30+.4*t):v,q=.86+.12*t,k=.7+.6*t;b.hue=[q,q*.985,q*.95];f.sheet(W,u-w/2+.10,y,u+w/2-.10,v+h-.04,.115);b.hue=undefined;if(y>v){b.hue=[k,k*1.03,k*1.07];f.sheet(G,u-w/2+.10,v+.04,u+w/2-.10,y,.115);b.hue=undefined}return}
  f.box(stone(),u-w/2-.12,u+w/2+.12,v-.13,v,0,.16,'k')
  f.box(W,u-w/2,u-w/2+.11,v,v+h,0,.13,'ktb');f.box(W,u+w/2-.11,u+w/2,v,v+h,0,.13,'ktb');f.box(W,u-w/2,u+w/2,v+h-.10,v+h,0,.13,'klr');f.box(W,u-w/2,u+w/2,v,v+.09,0,.13,'klr')
- const a=u-w/2+.11,c=u+w/2-.11,y0=v+.09,y1=v+h-.10,down=s<.04?0:s<.46?.62+.34*t:1,y=y1-(y1-y0)*down,k=.45+.75*t
+ const a=u-w/2+.11,c=u+w/2-.11,y0=v+.09,y1=v+h-.10,down=s<.30?0:s<.62?.35+.5*t:1,y=y1-(y1-y0)*down,k=.45+.75*t
  if(down>0){const q=.80+.18*t;b.hue=[q,q*(.99-.02*s),q*(.95-.06*s)];f.sheet(blind(),a,y,c,y1,.064);b.hue=undefined}
  if(down<1){b.hue=[k,k*1.03,k*1.07];f.sheet(G,a,y0,c,y,.06);b.hue=undefined}
  f.box(W,a,c,(y0+y1)/2-.035,(y0+y1)/2+.035,.06,.125,'klr');if(low)return
