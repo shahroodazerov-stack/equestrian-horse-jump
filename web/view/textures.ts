@@ -54,6 +54,8 @@ type Level={data:Uint8Array,width:number,height:number}
 type Row={t:T.Texture,name:string,full:Level[],w:Want,gone:boolean,fresh?:boolean,only?:readonly number[],shown?:boolean,version?:number,away?:Promise<void>}
 // What belongs to some places only: it leaves the card when the next place stands without it.
 const placed=/^(trees|wild|props|country|flora|land)\//
+// And these are asked for while a place is built, never in the middle of a ride.
+const built=/^(arena|places)\//
 // Held loosely: when nobody has a picture any more, this list doesn't keep it either.
 const refs=new Set<WeakRef<T.Texture>>(),rows=new WeakMap<T.Texture,Row>()
 const enter=(q:Row)=>{refs.add(new WeakRef(q.t));rows.set(q.t,q)}
@@ -64,6 +66,7 @@ function* large(){for(const r of refs){const t=r.deref();if(t)yield rows.get(t)!
 //                                                 `spare` bytes lie idle does the one that waited longest leave, once its file is read
 //                                                 again: should a place show it after all, it goes back to the card by itself
 //   needsUpdate, another preset, a lost card      the file is read again, and the picture follows
+//   it came with the game and nobody shows it     the walls of other towns wait in their file until a place is built with them
 //   it belongs to some places only (`placed`)     half a minute after a new place stands that has not shown it, it leaves the
 //                                                 card. The first thing that shows it again has the file read
 const spare=64e6,resting:WeakRef<T.Texture>[]=[],proto=Object.getOwnPropertyDescriptor(T.Texture.prototype,'needsUpdate')!
@@ -107,7 +110,7 @@ let soon:ReturnType<typeof setTimeout>|undefined
 // Called when a place stands. Half a minute later nobody asks for any of it any more.
 export function letGoOfNumbers(after=3e4){
  clearTimeout(soon);for(const q of large())q.shown=false
- soon=setTimeout(()=>{if(!known)return;for(const q of large()){if(!q.gone&&!q.away&&there(q.t))rest(q);if(q.gone&&!q.away&&!q.shown&&ofPlace(q))leave(q)}letGoOfBlocks(there);putAway()},after)
+ soon=setTimeout(()=>{if(!known)return;for(const q of large()){if(!q.gone&&!q.away){if(there(q.t))rest(q);else if(!q.shown&&(ofPlace(q)||built.test(q.name))){if(q.version===undefined)watched(q);rest(q);leave(q)}}if(q.gone&&!q.away&&!q.shown&&ofPlace(q))leave(q)}letGoOfBlocks(there);putAway()},after)
 }
 // A card that was lost comes back empty. A picture without a version is not sent until its file is there.
 const again=()=>{blocksLost();for(const q of large())if(q.gone&&!q.fresh){versionOf(q,0);void read(q)}}
