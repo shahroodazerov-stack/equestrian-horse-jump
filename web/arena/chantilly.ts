@@ -43,7 +43,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const kit:Kit={b,l,glass,low,r,person}
  ground(sc,rail,low)
  // The path at the foot of the stables, and the lane of the grooms.
- strolls(sc,[{way:[[-131,60],[-126,10],[-121,-35],[-111,-125]],n:12,wide:3.4},{way:[[-118,57.6],[-69,65],[-44,86],[0,89],[55,86],[92,72]],n:9,wide:2.6}],{low,seed:2309,ground:(x,z)=>rise(x,z)+.03})
+ strolls(sc,[{way:[[-131.4,43],[-126.4,0.8],[-121.3,-42],[-116.2,-85],[-111,-128]],n:14,wide:2.2},{way:[[-118,57.6],[-69,65],[-44,86],[0,89],[55,86],[92,72]],n:9,wide:2.6}],{low,seed:2309,ground:(x,z)=>rise(x,z)+.03})
  yield
  // ---- the boards: cloth over frames of three metres and a half, none of them quite in line with the next
  const board=(p:Q,q:Q,what:string,u0:number,back=true)=>{

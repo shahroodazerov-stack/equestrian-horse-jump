@@ -204,8 +204,8 @@ function behind(sc:T.Object3D){
  const lawns=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});lawns.onBeforeCompile=s=>{
   s.vertexShader='varying vec3 at3;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nat3=(modelMatrix*vec4(position,1.)).xyz;')
   s.fragmentShader='varying vec3 at3;float bh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float bn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh(i),bh(i+vec2(1.,0.)),f.x),mix(bh(i+vec2(0.,1.)),bh(i+1.),f.x),f.y);}\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-   {float green_=smoothstep(.02,.05,diffuseColor.g-diffuseColor.r),big=bn(at3.xz*vec2(.055,.03)),mid=bn(at3.xz*vec2(.24,.10)+7.),small=bn(at3.xz*vec2(1.5,.55));
-   diffuseColor.rgb*=mix(.80+.40*mid,.62+.34*big+.26*mid+.20*small,green_);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.g*vec3(1.05,.95,.32),green_*.55*smoothstep(.55,.85,mid*.6+big*.5));}`)}
+   {float green_=smoothstep(.012,.035,diffuseColor.g-diffuseColor.r),big=bn(at3.xz*vec2(.055,.03)),mid=bn(at3.xz*vec2(.24,.10)+7.),small=bn(at3.xz*vec2(1.5,.55));
+   diffuseColor.rgb*=mix(.80+.40*mid,.62+.34*big+.26*mid+.20*small,green_);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.g*vec3(.98,.98,.34),green_*.32*smoothstep(.55,.95,mid*.6+big*.5)*smoothstep(-700.,-560.,at3.z));}`)}
  const m=hazed(lawns as unknown as T.MeshStandardMaterial,1.1,1),o=new T.Mesh(g,m);m.customProgramCacheKey=()=>'banks of the canal';;o.name='Park along the canal';o.frustumCulled=false;sc.add(o)
 }
 // The boats one hires at the head of the canal: two sit in each, one of them pulls a while and then lets it run.
