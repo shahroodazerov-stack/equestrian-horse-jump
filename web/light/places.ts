@@ -112,7 +112,7 @@ export const spots:Record<string,Spot>={
  chantilly:{plate:47,crowd:1.5,turn:65,sun:[129,59],rig:day(5.4,[1.04,1,.95],2.0,1.28,.00024,{relief:1.35,glare:1.4}),clouds:[.14,.70],row:'midday',mood:{most:.90,nook:.55,film:[.65,.85,.030,.86],contrast:1.15,leaf:.12,blue:166,canopy:[.80,2.6,3.4,.003],gaps:[1.6,1.6],sap:[.95,1,1.1],bed:[2,1.6,1.3]}},
  // Three in the afternoon in June, measured beside a photograph from the bank on the canal side. The sun stands behind the great stand on the right: the
  // lawn has it from the front and lets it through its blades, and the white walls under the roof are blue in their shade. Not a cloud, and paler towards the sun.
- labaule:{plate:6,turn:0,sun:[166,45],crowd:.9,rig:day(6.6,[1.09,1,.86],2.4,1.55,.0002,{relief:1,glare:1.6,clear:.9,polar:.45,aureole:1}),clouds:false,row:'midday',mood:{most:.90,nook:.45,cool:.28,colour:1.05,film:[.70,.95,.050,.86],contrast:1.14,leaf:0,blue:168,bole:.50}},
+ labaule:{plate:66,turn:0,sun:[150,46],crowd:.9,rig:day(6.6,[1.09,1,.86],2.4,1.55,.0002,{relief:1,glare:1.4,clear:.6,polar:.4,aureole:.5,milk:.04}),clouds:false,row:'midday',mood:{most:.90,nook:.45,cool:.28,colour:1.05,film:[.70,.95,.050,.86],contrast:1.14,leaf:0,blue:162,bole:.50}},
  // A quarter to six in the middle of May. The rider sets out to the north, so the sun stands low on the left, over the stand. A thin haze in it:
  // the shade is light, and the crowns round the ring glow.
  hamburg:{plate:14,turn:-138,sun:[-95,30],crowd:1.75,rig:day(5.7,[1.10,1,.84],2.1,2.10,.0009,{relief:1,glare:1.9,body:2.2,even:.35,round:1.15,milk:.15,wooded:1}),clouds:[.26,.72,64],mood:{most:.90,nook:.55,canopy:[0.75,2.85,3.82,0.0024],bole:.34,gaps:[1.5,1.4],fill:.54,leaf:.30,film:[.66,.85,.021,.86],blue:166}},

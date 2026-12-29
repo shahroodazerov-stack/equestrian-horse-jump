@@ -655,6 +655,22 @@
    "disc": true
   }
  },
+ "64": {
+  "name": "rosendal_plains_1",
+  "elevation": 54.2,
+  "rig": {
+   "sun": 5.4,
+   "tint": [
+    1.05,
+    1,
+    0.92
+   ],
+   "sky": 1.2,
+   "exposure": 1.42,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
  "66": {
   "name": "fouriesburg_mountain_midday",
   "elevation": 48.2,

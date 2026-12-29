@@ -30,8 +30,8 @@ dark = (L < .52 * ref) | (a[..., 2] < 1.02 * a[..., 1]) & (L < .8 * ref) | (a[..
 rim = np.zeros(W, int); n = round(1.1 / deg)
 if 'clouds' in opt:
     # Banks of cumulus stand on the horizon, and their grey undersides are as dark as a far wood. Land is what has a colour of its own
-    # (green, brown, sand) or is nearly black, and hangs together with the ground.
-    hue = (a[..., 2] < float(opt['clouds']) * a[..., 0]) | (a[..., 2] < float(opt['clouds']) * a[..., 1]) | (L < .36 * ref); m = round(24 / deg); low_ = hue[-m:].astype(np.uint8); low_[-round(.8 / deg):] = 1
+    # (green, brown, sand) or is nearly black, and hangs together with the ground. The glare round a low sun is warm too, but bright.
+    warm = np.minimum(a[..., 2] / np.maximum(a[..., 0], 1e-6), a[..., 2] / np.maximum(a[..., 1], 1e-6)) < float(opt['clouds']); hue = warm & (L < 1.25 * ref) | (L < .36 * ref); m = round(24 / deg); low_ = hue[-m:].astype(np.uint8); low_[-round(.8 / deg):] = 1
     low_ = cv2.morphologyEx(np.concatenate([low_[:, -300:], low_, low_[:, :300]], 1), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); _, tag = cv2.connectedComponents(low_); land = (tag == tag[-1, W // 2])[:, 300:-300]
     rim = np.where(land.any(0), m - land.argmax(0), 0); rim = cv2.dilate(rim.astype(np.float32)[None], np.ones((1, 25)))[0] + round(.25 / deg)
 else:
@@ -54,6 +54,10 @@ near, far = round_blur(air, 80 if 'clouds' in opt else 10), round_blur(air, 220)
 rows = np.arange(h)[:, None]; below = (h - rim)[None]; back = np.clip(np.where(rows > below, 2 * below - rows, rows), 0, h - 1).astype(int); a = np.take_along_axis(a, back[..., None], 0)
 f = np.clip((rows - below) / (4 / deg), 0, 1); f = f * f * (3 - 2 * f); g = np.clip((rows - below + m) / (3.5 / deg), 0, 1); g = (g * g * (3 - 2 * g) * .9)[..., None]; f = f[..., None]
 a = (a * (1 - g) + (near[None] * (1 - f) + far[None] * f) * g).astype(np.float32); del back, f, g
+if 'clouds' in opt:
+    # A twig or a bird that was left standing alone in the air: far darker than what is round it. The air goes over it.
+    low_ = a[-round(26 / deg):]; bad = (low_ @ Y < .60 * cv2.GaussianBlur(low_ @ Y, (0, 0), 30)).astype(np.uint8); good = 1 - cv2.dilate(bad, np.ones((15, 15), np.uint8)).astype(np.float32); soft = lambda v: cv2.GaussianBlur(v, (0, 0), 14)
+    k_ = cv2.GaussianBlur(good, (0, 0), 3)[..., None]; low_[:] = low_ * k_ + (1 - k_) * soft(low_ * good[..., None]) / np.maximum(soft(good), 1e-3)[..., None]
 L = a @ Y; d = np.degrees(np.arccos(np.clip(np.sin(el)[:, None] * np.sin(up) + np.cos(el)[:, None] * np.cos(up) * np.cos(az), -1, 1)))
 limit = np.median(L[(d > 6) & (d < 9)]) * (1 + 2.2 * np.exp(-(d / 4.5) ** 2)); s = np.minimum(1, limit / np.maximum(L, 1e-6)); a *= (1 + (s - 1) * np.clip((14 - d) / 6, 0, 1))[..., None]
 a /= float(((a @ Y) * (np.sin(el) * np.cos(el))[:, None]).sum() * (np.pi / H) * (2 * np.pi / W))

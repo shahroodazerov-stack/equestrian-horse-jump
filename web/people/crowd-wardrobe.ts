@@ -32,7 +32,7 @@ const dresses:Record<string,Dress>={
  chelsea:{most:[chalk,navy,powder,ink,chalk,denim,sky,linen,midnight],some:[petal,sky,peony,lavender,pistachio,royal,blush,mint,aqua,mallow,straw,steel],rare:[red,coral,teal,bottle,fuchsia,lemon,tomato,sun],share:[.52,.36,.12],white:.36,linens:[0xe5e3db,0xf0efeb,0xdfe5ea,0xeee9df,0xead6d2,0xe4e4e2]},
  // The coast in the second week of June, when the wind still comes from the sea: navy and black over white, jeans, and red here and there.
  // From across the lawn the stand is dark: every second one in navy or black, much blue and violet between, white in every sixth seat, and red that one sees at once.
- atlantique:{most:[navy,ink,midnight,denim,ink,navy,coal,royal],some:[chalk,powder,red,sky,lavender,chalk,grey,mallow,coral,stone],rare:[red,royal,fuchsia,tomato,sun,lemon],share:[.60,.30,.10],white:.17,calm:.7},
+ atlantique:{most:[navy,ink,midnight,denim,ink,navy,coal,royal],some:[chalk,powder,red,sky,lavender,red,grey,mallow,coral,stone],rare:[red,royal,fuchsia,tomato,sun,lemon],share:[.52,.35,.13],white:.17,calm:.7},
  // A Grand Prix indoors in December. Two thirds of the hall is black, navy and charcoal and one with the dark of the
  // seats. What one sees from the ring are the faces, and one in four in a white shirt, ivory or pale rose.
  gala:{most:[soot,soot,smoke,midnight,ink,soot,coal,cocoa,midnight,ink],some:[ivory,chalk,claret,blush,taupe,ivory,camel,chalk,steel,powder],rare:[red,blush,red,rose,royal],share:[.76,.22,.02],white:.24,calm:.42},
