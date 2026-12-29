@@ -50,7 +50,7 @@ const leafOf=(i:number):[number,number,number]=>{const g=greens[[0,0,0,1,1,1,2,2
 // A round one that has grown up between others is drawn out to three quarters of that.
 const gum=(name:Gum,x:number,z:number,h:number,i:number)=>({kind:'olive' as const,name,x,z,h,w:h*wide[name]*(name==='gum4'&&h>8.5?.80:1)*(.92+.2*lot(i,5)),yaw:6.3*lot(i,6),tint:.78+.34*lot(i,7),dye:leafOf(i)})
 // Behind the fence at the gate stand none of the gums but dense dark crowns, planted there when the place was built (photograph 0053).
-const shady=([[20,84,12.5],[12.5,79,10.8],[5,86,14],[-3.5,80.5,11.6],[-11.5,88,14.4],[-19,82,12.2],[28,93,13],[16,98,15],[-1,99,15.4],[-17,99,14]] as const).map(([x,z,h],i)=>({kind:'olive' as const,name:'oak'+(1+i%2)+'+',x,z,h,w:h*(.86+.22*lot(i,41)),yaw:6.3*lot(i,42),tint:.95+.3*lot(i,43),dye:[1.18+.2*lot(i,44),1.30+.2*lot(i,45),1.02] as [number,number,number]}))
+const shady=([[20,84,12.5],[12.5,79,10.8],[5,86,14],[-3.5,80.5,11.6],[-11.5,88,14.4],[-19,82,12.2],[28,93,13],[16,98,15],[-1,99,15.4],[-17,99,14]] as const).map(([x,z,h],i)=>({kind:'olive' as const,name:'oak'+(1+i%2)+'+',x,z,h,w:h*(.86+.22*lot(i,41)),yaw:6.3*lot(i,42),tint:.95+.3*lot(i,43),dye:[1.40+.3*lot(i,44),1.62+.3*lot(i,45),1.40] as [number,number,number]}))
 // x, z and height of those that stand alone, from the photographs of 2024 and the aerial picture.
 const lone:readonly (readonly [Gum,number,number,number])[]=[
  ['gum4',-96,-126,17.5],['gum3',-88.5,-122,13.5],['gum2',-101,-133,14],['gum4',-91,-119.5,6.5],['gum4',-79,-124,13.2],['gum2',-74.5,-128,12.4],['gum4',-66,-121.5,13.8],['gum4',-62,-124,7.2],
