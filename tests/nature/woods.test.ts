@@ -8,7 +8,7 @@ import {relief} from '../../web/wild-relief'
 import {woods} from '../../web/wild'
 import {clearings} from '../../web/nature/park'
 import {biomes} from '../../web/wild-lands'
-import {borrowed,palette} from '../../web/forest'
+import {borrowed,built,palette} from '../../web/forest'
 import {rowAt,widened,type Spot} from '../../web/lavender'
 import {stops} from '../../content/circuit'
 
@@ -81,6 +81,9 @@ for(const c of trails)for(const low of [false,true]){
 // A tree is no heavier than the oaks and maples of the first round.
 const size=(f:string)=>existsSync(f)?statSync(f).size:0,root='public/trees/',weigh=(n:string)=>size(`${root}${book[n].art??n}.webp`)+size(`${root}${book[n].art??n}-light.webp`)+size(`${root}near/${near[n].file??n}.bin`)
 const most=Math.max(...['oak0','oak1','oak2','maple0','maple1','maple2'].map(weigh));for(const n of ['beech0','beech1','birch1','birch2','pine1','pine2','oak3','cherry0','cherry1','cherry2','spruce0','spruce1','olive2','olive3','cypress2','cypress3','stone2','stone3','giant2','giant3','giant4','palm3'])assert.ok(weigh(n)<=most*1.12,`${n}: ${weigh(n)>>10} KB, oaks and maples up to ${most>>10}`)
+// Every tree that was grown twig by twig is also shown so from close by. The cypresses of Athens had been left out: a picture, even from six metres.
+// The young limes of Versailles stay a picture on purpose: nobody comes nearer than twenty metres, and from there their built form is the coarser one.
+for(const n of Object.keys(near))if(!n.startsWith('lime'))assert.ok(built.test(n),n+' has a built form that nobody would see')
 // Calgary and St. Gallen lie among spruces, whether a tree is planted by the town or by the park around the ring.
 for(const [i,s] of stops.entries())if(s.city==='Calgary'||s.city==='St. Gallen')for(const site of [i,s.region==='alps'?'alps':'foothills'] as const){
  const set=palette(site,false),all=[...set.olive,...set.pine,...set.cypress];assert.ok(all.filter(n=>n.startsWith('spruce')).length>=5&&!all.some(n=>/^(fir|pine0)/.test(n)),s.city+' '+site+': '+all.join(' '));assert.ok(borrowed(s.region==='alps'?'alps':'foothills').includes('spruce1'),s.city+' loads its spruces')

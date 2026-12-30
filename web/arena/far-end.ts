@@ -34,7 +34,7 @@ export function herd(root:T.Object3D,list:Pony[]){
 export type Edge='white'|'pole'|'pipe'|'rope'
 // Sand, a track worn along the rail, two fences, a way in at the near side. Gives back who goes round in it.
 export function schooling(k:Work,o:{x0:number,x1:number,z0:number,z1:number,y:number,sand:number,edge:Edge,paint?:number,poles:[number,number][],gate?:number,/* x of the lane to the ring: the rail is open there, and what goes round keeps away from where the next one starts (web/show/ride-in.ts) */lane?:number,seed:number}):Pony[]{
- const {b,low}=k,{x0,x1,z0,z1,y}=o,cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0,d=z1-z0,S=paint('render',o.sand),gate=o.gate??x0+w*.3,r=(i:number,j=0)=>lot([o.seed,i,j])
+ const {b,low}=k,{x0,x1,z0,z1,y}=o,cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0,d=z1-z0,S=paint(/* dull, or sand seen flat takes the blue of the sky */'fibre',o.sand),gate=o.gate??x0+w*.3,r=(i:number,j=0)=>lot([o.seed,i,j])
  b.slab(S,cx,y-.2,cz,w,.5,d,'b')
  if(!low){const n=44,ring=(a:number,q:number):P3=>{const s=(v:number)=>Math.sign(v)*abs(v)**.62;return [cx+(w/2-q)*s(cos(a)),y+.056,cz+(d/2-q)*s(sin(a))]}
   for(const [q0,q1,t] of [[1.1,2.6,.80],[2.6,4.1,.90]])for(let i=0;i<n;i++){const a=i*2*PI/n,c=(i+1)*2*PI/n;washed(b,grey(t+.07*r(i,q0)),()=>b.quad(S,ring(a,q0),ring(a,q1),ring(c,q1),ring(c,q0),[1,0,0]))}}

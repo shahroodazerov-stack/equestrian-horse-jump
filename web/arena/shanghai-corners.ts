@@ -74,7 +74,7 @@ export function corners(s:Stage,q:Boards,panes:Glass,rooms:Glass):Wall[]{
    if(door){side(m,a,c,l,2.6,4.2);side(paint('glass',0x1d2428),a,c,l-.05,0,2.6);for(const u of [0,.5,1])b.bar(rail(),at(a+(c-a)*u,l+.02,0),at(a+(c-a)*u,l+.02,2.6),.07,.07,false);b.bar(rail(),at(a,l+.02,2.6),at(c,l+.02,2.6),.09,.07,false)}else side(m,a,c,l,0,4.2)
    // The lamps under the floor above throw their light down the wall.
    if(q.evening){q.glow.wall(world(at(a,l+.04,door?2.6:.02)),world(at(c,l+.04,door?2.6:.02)),door?1.56:4.1,.26,{room:20,dark:0,foot:door?.8:.35,tone:[.25,.245,.235]});q.glow.lamps(world(at(a,l+.9,4.12)),world(at(c,l+.9,4.12)),1.6,.8)}
-   if(!low)for(let j=0;j<2;j++){const h=(v:number)=>{const f=sin(i*31.7+j*17.3+v*7.1)*43758.5;return f-floor(f)};if(h(1)<.42)continue;const u=a+(c-a)*h(2),m=l+.7+1.9*h(3);s.guests.push({x:x+m*sin(u),y:.02,z:z+m*cos(u)+middle,yaw:u+.9*(h(4)-.5),size:.93+.13*h(5),width:.92,kind:floor(8*h(6)),shirt:floor(3*h(7)),phase:6.28*h(8),lean:0,shade:q.evening?.6:.55,row:0,seated:false})}}}
+   if(!low)for(let j=0;j<2;j++){const h=(v:number)=>{const f=sin(i*31.7+j*17.3+v*7.1)*43758.5;return f-floor(f)};if(h(1)<.42)continue;const u=a+(c-a)*h(2),m=l+.7+1.9*h(3);const back=z+m*cos(u)+middle;s.guests.push({x:x+m*sin(u),y:.02,z:/* nobody a step behind the end of the ring: others would come and lean on a rail that is not there */back>60.8&&back<63.8?63.9:back,yaw:u+.9*(h(4)-.5),size:.93+.13*h(5),width:.92,kind:floor(8*h(6)),shirt:floor(3*h(7)),phase:6.28*h(8),lean:0,shade:q.evening?.6:.55,row:0,seated:false})}}}
  // Between it and the back of the long side: a parapet with a low pane, a piece of clay under it, dark glass behind the terrace.
  {const L=corner(-43.35,38.65,2.051),u0=-6.9,u1=6.6,Y=9.875;plane(pale(),L,u0,u1,8.5,Y);b.quad(pale(),L(u0,Y,0),L(u1,Y,0),L(u1,Y,-.3),L(u0,Y,-.3));plane(clay(),L,u0,-.9,7.65,8.5,.02);plane(wall(),L,-.9,u1,7.65,8.5);plane(dark(),L,u0-2,u1+1,0,7.65,-.6);b.quad(dim(),L(u1,7.65,0),L(u0,7.65,0),L(u0,7.65,-.6),L(u1,7.65,-.6));b.quad(deck(),L(u0,8.6,-.3),L(u1,8.6,-.3),L(u1,8.6,-5),L(u0,8.6,-5));plane(paint('glass',0x232b31),L,u0-3,u1+4,8.6,14.3,-4.4)
   const [gx,,gz]=L(0,0,-.14);clear(panes,gx-.07,Y+.52,gz+middle,u1-u0,.96,2.051);b.pipe(rail(),[L(u0,Y+1.05,-.14),L(u1,Y+1.05,-.14)],.028,low?3:5);if(q.evening)q.glow.lamps(world(L(u0,13.7,-2)),world(L(u1,13.7,-2)),2.7,1.6)}
@@ -93,14 +93,15 @@ export function corners(s:Stage,q:Boards,panes:Glass,rooms:Glass):Wall[]{
   for(const [u,y,w,k] of [[-.95,1.3,.5,0x2c3440],[-.6,1.35,.42,0x8d2f2a]] as const)b.bar(paint('canvas',k),C(u,y-.5,-6.8),C(u,y+.5,-6.8),w,.25)
   const rib=paint('sheet',0x9da3a8),n=low?3:14;for(let i=0;i<n;i++){const a=i/n,c=(i+1)/n,P=(t:number,y:number)=>C(1.6+2.6*t,y,-5.5+5.6*t+(low?0:.05*(round(t*n)%2)));b.quad(rib,P(a,0),P(c,0),P(c,h),P(a,h))}
   const S=corner(24.4,-46.3,-.12),grey=paint('render',0x8a9096);plane(grey,S,-2.95,2.95,.02,1.72);plane(grey,corner(24.4,-46.42,Math.PI-.12),-2.95,2.95,.02,1.72);b.quad(pale(),S(-2.95,1.72,0),S(2.95,1.72,0),S(2.95,1.72,-.12),S(-2.95,1.72,-.12));for(const u of [-1.95,-.95,.1,1.35,2.2])plane(dim(),S,u,u+.025,.02,1.72,.012);for(const u of [.1,1.35])b.bar(rail(),S(u,.02,.05),S(u,1.95,.05),.07,.07)}
- // ---- the way in: a low broad opening under the upper seats of the gate end, a beam over it with a line of clay under it
+ // ---- the way in: a low broad opening under the upper seats of the gate end, a beam over it with a line of clay under it. Behind it lies
+ // the hall of shanghai-way.ts, as wide as the opening.
  {const G=corner(-20.2,45,PI);const x0=-8.2,x1=8.8,z0=-4.6
-  b.slab(wall(),-20.5,4.78,45-z0+.35,17,1.6,.9,'');b.slab(clay(),-20.5,3.85,45-z0+.4,17,.2,.7,'');b.quad(dim(),G(x1,3.75,z0),G(x0,3.75,z0),G(x0,3.75,z0-11),G(x1,3.75,z0-11));b.quad(deck(),G(x0,.03,.3),G(x1,.03,.3),G(x1,.03,z0-14),G(x0,.03,z0-14));plane(dark(),G,x0,-2.9,0,3.75,z0-7);plane(dark(),G,2.7,x1,0,3.75,z0-7);plane(paint('render',0x2b2e31),G,-2.9,2.7,2.9,3.75,z0-7)
+  b.slab(wall(),-20.5,4.78,45-z0+.35,17,1.6,.9,'');b.slab(clay(),-20.5,3.85,45-z0+.4,17,.2,.7,'');b.quad(dim(),G(x1,3.75,z0),G(x0,3.75,z0),G(x0,3.75,z0-11),G(x1,3.75,z0-11));b.quad(deck(),G(x0,.03,.3),G(x1,.03,.3),G(x1,.03,z0-14),G(x0,.03,z0-14))
   for(const [x,k] of [[x0,1],[x1,-1]] as const){const Q=[G(x,0,.2),G(x,0,z0-11),G(x,4.4,z0-11),G(x,1.78,.2)];b.quad(wall(),...(k<0?[Q[1],Q[0],Q[3],Q[2]]:[Q[0],Q[1],Q[2],Q[3]]) as [P3,P3,P3,P3])}
   // The gate the riders come through: a square frame of lit panels, 6.8 m wide and 5.3 high (505, 95 m away in a solved camera). Under the seats
   // beside it hangs a cloth in the same blue.
   /* The picture puts it at -17.4. The way of the riders lies on -19, and they ride through its middle. */const N=corner(-19,45.6,PI),navy=paint('steel',0x16254f),W=3.4,w=1.8,H=5.35,h=3.8,D=.42
-  for(const k of [-1,1]){const x=k*(W+w)/2;b.bar(navy,N(x,0,0),N(x,H,0),W-w,2*D)}b.bar(navy,N(-w,(H+h)/2,0),N(w,(H+h)/2,0),2*D,H-h)
+  for(const k of [-1,1]){const x=k*(W+w)/2;b.bar(navy,N(x,0,0),N(x,H,0),2*D,W-w)}b.bar(navy,N(-w,(H+h)/2,0),N(w,(H+h)/2,0),2*D,H-h)
   const lit=(x0:number,x1:number,y0:number,y1:number,f:number[])=>{for(const k of [1,-1])q.lit.quad(...([N(x0*k,y0,k*(D+.02)),N(x1*k,y0,k*(D+.02)),N(x1*k,y1,k*(D+.02)),N(x0*k,y1,k*(D+.02))].map(world) as [P3,P3,P3,P3]),f)}
   lit(-W,W,h,H,q.lit.face('lintel',300,68,lintel));for(const [a,c] of [[-W,-w],[w,W]] as const)lit(a,c,0,h,q.lit.face('post',62,148,post_))
   paper(G,-8.2,8.7,4.0,5.52,z0+.14,q.one('long',1100,62,long))

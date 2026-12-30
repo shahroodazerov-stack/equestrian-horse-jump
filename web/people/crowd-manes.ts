@@ -51,7 +51,8 @@ const black=0x1a1412,dark=0x2c1f18,brown=0x433024,chestnut=0x563f2f,fair=0x78604
 const north=[brown,brown,dark,chestnut,fair,blond,fair,brown],mixed=[dark,brown,brown,chestnut,dark,fair,black,blond],south=[black,dark,dark,brown,black]
 // Where it has been out in the sun all week it is a step fairer than it grew: on the photograph of the end stand at Collins Park hardly one
 // head in four is as dark as ours were, and with the sun from the side brown hair is a light red brown.
-const faded=new Map([[black,dark],[dark,brown],[brown,0x6a4a34],[chestnut,0x80603f],[fair,0xa3855a],[blond,0xb89a68]])
+// Blond stays nearly grey here: the sun and the film make straw of it by themselves, and with more yellow in it it was brass.
+const faded=new Map([[black,dark],[dark,brown],[brown,0x6a4a34],[chestnut,0x80603f],[fair,0x937f64],[blond,0xa89579]])
 // Has to come before the figures are made, for what is under it takes its colour.
 export function loosen(list:Guest[],c?:Course){
  const p=placeOf(c),share=p.long??.5,deep=p.dark??.3

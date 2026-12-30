@@ -85,12 +85,10 @@ const film:Draw=(c,w,h)=>{
  for(let i=0;i<26;i++){c.fillStyle=i%2?'rgba(214,224,232,.30)':'rgba(30,38,52,.42)';c.fillRect(floor(i*1.27*m),0,1,h)}
  c.fillStyle='rgba(225,232,238,.40)';c.fillRect(0,0,w,1)
 }
-// A tall cloth beside the glass: a horse and rider as a flat shape on evening blue, the year, the name.
+// The cloths between the pictures: plain, ink blue in one row and violet in the next, darker under the roof, the mark and the name small in the middle (974).
 const tall=(k:number):Draw=>(c,w,h)=>{
- const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,['#1b2b57','#2c2a55','#16304f'][k%3]);g.addColorStop(1,['#41558d','#6a5a8c','#3f6c8d'][k%3]);c.fillStyle=g;c.fillRect(0,0,w,h);hills(k+30,'#22335f',['#5b77a8','#b57a74','#3c5a8e'])
- c.save();c.globalAlpha=.8;c.translate(0,h*.62);c.beginPath();c.rect(0,0,w,h*.38);c.clip();hills(k+30,'#22335f',['#5b77a8','#b57a74','#3c5a8e'])(c,w,h*.38);c.restore()
- if(w>h*1.6){name(c,w*.3,h*.42,h*.13,'#f0ece4');type(c,'SHANGHAI GRAND PRIX',w*.3,h*.62,h*.11,'#e8dcc6',.12);ribbon(c,w*.72,h*.52,h*.3)}
- else{type(c,'SHANGHAI',w*.5,h*.3,min(w*.2,h*.2),'#f0ece4',.06);type(c,'GRAND PRIX',w*.5,h*.46,min(w*.1,h*.1),'#e8dcc6',.2)}
+ const g=c.createLinearGradient(0,0,w*.2,h),[a,m,e]=k%3===1?['#3a3360','#5a4a84','#6a5590']:k%3?['#17264e','#24407a','#27447c']:['#182a57','#21396f','#2a4580'];g.addColorStop(0,a);g.addColorStop(.4,m);g.addColorStop(1,e);c.fillStyle=g;c.fillRect(0,0,w,h)
+ ribbon(c,w*.47,h*.47,w*.11);type(c,'SHANGHAI',w*.5,h*.585,w*.082,'#e4e6ee',.08);type(c,'GRAND PRIX',w*.5,h*.632,w*.046,'#cfd3e0',.2);name(c,w*.5,h*.735,w*.086,'#eceef4');c.fillStyle='rgba(228,230,240,.7)';c.fillRect(w*.14,h*.785,w*.72,max(1,h*.004))
 }
 export const strip=(k:number):Draw=>(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#1b2f68');g.addColorStop(1,'#28448a');c.fillStyle=g;c.fillRect(0,0,w,h);name(c,w*.68,h*.38,h*.34,'#f2f4f7');type(c,'SHANGHAI INTERNATIONAL EQUESTRIAN CENTRE',w*.68,h*.76,h*.15,'#d4dcec',.02);type(c,k?'EXPO CULTURE PARK':'GRAND PRIX',w*.2,h*.5,h*.26,'#dfe6f4',.12)}
 // The cloth under the glass of the lounge: ink blue, the name three times.
@@ -127,7 +125,9 @@ export function front(t:Tiers,q:Boards,x0:number,x1:number,side:number,wave:bool
 // gate end one picture as wide as the block (505).
 export function rear(t:Tiers,q:Boards,x0:number,x1:number,y0:number,y1:number,z:number,wide=false){
  const w=x1-x0,h=y1-y0;if(wide){q.shots.push([four(t,x0+.06,x1-.06,y0,y1,z),3]);return}
- const n=max(1,round(w/(h*.68))),k=round(Math.abs(x0));for(let i=0;i<n;i++){const f=four(t,x0+w*i/n+.06,x0+w*(i+1)/n-.06,y0,y1,z);if((i+k)%2)q.shots.push([f,(i+(k>>1))%3]);else q.print.quad(...f,q.cloth((i+k)%3,false))}
+ const n=2*max(0,round((w/(h*.68)-1)/2))+1,k=round(Math.abs(x0));for(let i=0;i<n;i++){const lean=.05*h,at=(j:number,o:number)=>x0+w*j/n+(j&&j<n?o:0),A=at(i,-lean),B=at(i+1,-lean),C=at(i+1,lean),D=at(i,lean),f=([[A,y0,z],[B,y0,z],[C,y1,z],[D,y1,z]] as P3[]).map(p=>t.world(p)) as [P3,P3,P3,P3]
+  // A picture at both ends, cloths between them, their seams leaning.
+  if(i%2===0)q.shots.push([f,((i>>1)+k)%3]);else q.print.quad(...f,q.cloth(k%3,false))}
 }
 // The pictures of the show are pictures of this game: three upright ones over a long one on one sheet.
 export function pictures(q:Boards,root:T.Object3D){
@@ -136,5 +136,5 @@ export function pictures(q:Boards,root:T.Object3D){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals()
  const grey=new T.DataTexture(new Uint8Array([96,100,118,255]),1,1);grey.colorSpace=T.SRGBColorSpace;grey.needsUpdate=true
  const m=new T.MeshStandardMaterial({map:grey,roughness:.62,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6}),o=new T.Mesh(g,m);o.name='Pictures of the show';o.receiveShadow=true;root.add(o)
- if(typeof document!=='undefined')void picture('arena/show-pictures',{srgb:true}).then(t=>{m.map=t;grey.dispose()},e=>console.warn('No pictures on the walls',e))
+ if(typeof document!=='undefined')void picture('arena/show-pictures',{srgb:true}).then(t=>{m.map=t;if(q.evening){m.emissiveMap=t;m.emissive.setScalar(.10);m.needsUpdate=true}grey.dispose()},e=>console.warn('No pictures on the walls',e))
 }

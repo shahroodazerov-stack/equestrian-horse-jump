@@ -31,6 +31,7 @@ import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import {today,type Stage} from './real/stage'
 import {lampBar,lenses,scaffoldStand,type Lens} from './real/truss'
+import {mound,turfed} from './sward'
 import {atHome,aside,flat,outlineOf,slabs,under,yard,type Lid} from './real/yard'
 import {clubHouses,polo} from './real/polo-grounds'
 import {towers,type Tower} from './real/towers'
@@ -239,12 +240,15 @@ function gate(k:Work,s:Stage){
  for(let i=0;i<(low?5:13);i++)k.person(...f.at((r(i,1)<.5?-1:1)*(1.2+.6*r(i,2)),.03,-3-9*r(i,3)),false,PI+(r(i,4)-.5)*4)
  barrier(k,[[-29.4,63],[-29.2,78]]);barrier(k,[[-34.4,63],[-36,79]])
  // Beside it the board before which every team has its picture taken.
- const p=new Face(b,-25.4,0,61.9,PI);p.box(K,-1.2,1.2,.2,2.7,-.1,0,'b');sign(k,p,'board for pictures',-1.16,1.16,.24,2.66,.006,(c,W,H)=>{fill(c,W,H,'#f0efeb');for(let y=0;y<6;y++)for(let x=0;x<4;x++){const X=W*(.14+.24*x),Y=H*(.12+.15*y);if((x+y)%2)word(c,'BARCELONA',X,Y,H*.036,'#23293d',sans,'700',.04);else{c.fillStyle='#4b3591';c.fillRect(X-W*.05,Y-H*.014,W*.10,H*.028)}}},90)
+ const p=new Face(b,-25.4,0,61.9,PI);p.box(paint('fibre',0xb9b6ac),-1.2,1.2,.2,2.7,-.045,0,'b');
+ // From behind one sees the frame that holds it: tubes, a cross, two struts with a sack of sand on each foot.
+ {const A=alu(),R=(u:number,v:number,o=-.075)=>p.at(u,v,o),n=low?4:7;for(const [a,c] of [[R(-1.16,.02),R(-1.16,2.68)],[R(1.16,.02),R(1.16,2.68)],[R(0,.24),R(0,2.66)],[R(-1.16,.26),R(1.16,.26)],[R(-1.16,1.45),R(1.16,1.45)],[R(-1.16,2.66),R(1.16,2.66)],[R(-1.12,.3),R(-.04,1.42)],[R(1.12,.3),R(.04,1.42)]] as const)b.pipe(A,[a,c],.022,n);for(const e of [-1,1]){b.pipe(A,[R(e*1.16,1.9),R(e*1.1,.05,-1.35)],.02,n);b.pipe(A,[R(e*1.16,.04),R(e*1.1,.04,-1.4)],.02,n);b.slab(paint('canvas',0x8a7f66),...p.at(e*1.1,.10,-1.18),.34,.15,.52,'b');b.slab(paint('canvas',0x7d745f),...p.at(e*1.08,.22,-1.14),.30,.11,.46,'b')}}
+sign(k,p,'board for pictures',-1.16,1.16,.24,2.66,.006,(c,W,H)=>{fill(c,W,H,'#f0efeb');for(let y=0;y<6;y++)for(let x=0;x<4;x++){const X=W*(.14+.24*x),Y=H*(.12+.15*y);if((x+y)%2)word(c,'BARCELONA',X,Y,H*.036,'#23293d',sans,'700',.04);else{c.fillStyle='#4b3591';c.fillRect(X-W*.05,Y-H*.014,W*.10,H*.028)}}},90)
 }
 // The small oval of sand where they warm up, and the dry bank under the black cloth on its street side.
 const warm:readonly Corner[]=[[-79,83],[-71,69],[-46,76],[-6.5,84],[-7.5,101],[-16,113],[-45,112],[-70,98]]
 function behind(k:Work){
- const {b,low}=k,W=white();slabs(b,paint('render',0xd2c4a2),warm,.03,{w:6,d:5,yaw:.35,tone:(i,j)=>grey(.94+.10*lot([i,j,292]))});slabs(b,paint('render',0xcbb68c),[[-35.8,60.4],[-28.2,60.4],[-27.6,80],[-40,79]],.024,{w:4,d:5,tone:(i,j)=>grey(.92+.12*lot([i,j,293]))})
+ const {b,low}=k,W=white();slabs(b,paint('fibre',0xc2b08a),warm,.03,{w:6,d:5,yaw:.35,tone:(i,j)=>grey(.94+.10*lot([i,j,292]))});slabs(b,paint('fibre',0xbfa87c),[[-35.8,60.4],[-28.2,60.4],[-27.6,80],[-40,79]],.024,{w:4,d:5,tone:(i,j)=>grey(.92+.12*lot([i,j,293]))})
  for(let i=0;i<warm.length;i++){const p=warm[i],q=warm[(i+1)%warm.length],l=hypot(q[0]-p[0],q[1]-p[1]),n=max(1,round(l/3)),at=(t:number,y:number):P3=>[p[0]+(q[0]-p[0])*t,y,p[1]+(q[1]-p[1])*t];if(i===2)continue;for(let j=0;j<n;j++)b.pipe(W,[at(j/n,0),at(j/n,1.3)],.05,low?4:6);for(const y of [.6,1.0,1.28])b.pipe(W,[at(0,y),at(1,y)],.032,low?3:5)}
  // The sports hall of the club, cast concrete without a window on this side but for a strip of glass under its roof, and the lower wall that
  // holds the bank beside it, with lamps on it (0228, 0268).
@@ -294,6 +298,9 @@ function ground(k:Work,s:Stage){
  const {b}=k,A=outlineOf(s.floor,.1),E=outlineOf(s.floor,2.6),n=A.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(i===n-1){slabs(b,paint('render',0x7d6c51),[A[i],[-27.6,60.1],[-27.6,62.6],E[i]],.02,{w:3,d:2,tone:(p,q)=>grey(.9+.2*lot([p,q,5]))});continue}slabs(b,paint('render',0x7d6c51),[A[i],A[j],E[j],E[i]],.02,{w:3,d:2,tone:(p,q)=>grey(.9+.2*lot([p,q,i]))})}
  const tar=paint('render',0x88837c),pave=paint('concrete',0xb5a998),t=(p:number,q:number)=>grey(.92+.13*lot([p,q,301]))
  slabs(b,tar,[[-52,-62],[-32.6,-62],[-32.6,6],[-39,20],[-44,20],[-52,6]],.01,{w:6,d:7,tone:t});slabs(b,pave,[[-23.6,-60.5],[37,-60.5],[60,-62],[60,-78],[-26,-80]],.012,{w:3.6,d:3.6,yaw:.1,tone:t});slabs(b,pave,[[-23.6,62.6],[37,62.6],[37,80],[-27,80]],.012,{w:4,d:4,tone:t})
+ {// The ring where they warm up and the way from it to the gate: sand that hooves have cut, over the plain ground.
+  const within=(x:number,z:number)=>{let i=false;for(let a=0,c=warm.length-1;a<warm.length;c=a++){const [x0,z0]=warm[a],[x1,z1]=warm[c];if(z0>z!==z1>z&&x<(x1-x0)*(z-z0)/(z1-z0)+x0)i=!i}return i},/* a step over its edges, so that no bare sheet shows beside it */near=(x:number,z:number)=>[[0,0],[1.3,0],[-1.3,0],[0,1.3],[0,-1.3]].some(([u,v])=>within(x+u,z+v)),lane=(x:number,z:number)=>z<82&&x>-37.2-.24*(z-62)&&x<-26.4&&z>60.2
+  mound(aside(s),turfed('gades',{as:'vejer',bare:0xc2ad82,wild:0,scar:[-40,85,900,900]}),{x0:-81,x1:-5,z0:60,z1:114,nx:k.low?19:76,nz:k.low?14:54,h:(x,z)=>near(x,z)||lane(x,z)?.038+.008*sin(x*1.3)*sin(z*1.7):-.03,name:'Sand of the way in'})}
  slabs(b,paint('brick',0xb06a4c),[[-34,-80],[34,-80],[46,-98],[-46,-104]],.008,{w:2.4,d:2.4,yaw:.3,tone:(p,q)=>grey(.84+.24*lot([p,q,302]))});flat(b,paint('render',0x9c8a63),[[-44,20],[-36.8,20],[-37.6,58],[-44,62]],.006)
 }
 

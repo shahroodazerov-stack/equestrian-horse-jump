@@ -114,14 +114,14 @@ const fragment=`
   if(cloudy>0.&&night<.5){vec2 q=(vP.xz-sun.xz/max(sun.y,.25)*vP.y)*.0034+vec2(time*.0142,-time*.0061);lit*=1.-cloudy*smoothstep(.45,.62,ns(q)*.72+ns(q*2.9+5.)*.28);}
   float late_=max(dusk,1.-smoothstep(.34,.46,sun.y));
   // At the foot of these hotels lies their own shadow by then, and nothing gold comes up from it under the balconies.
-  vec3 skylight=fill*mix(mix(vec3(.80,.96,1.24),vec3(.66,.90,1.42),dusk),vec3(.99,1.,1.02),night)*mix(mix(.385,.74,dusk),.84,night)*(.52+.48*n.y)*mix(.42,1.,max(step(dist,560.),smoothstep(0.,70.,vP.y)))+(KEY*max(0.,sun.y)+fill)*vec3(.060,.056,.048)*(1.-n.y)*(1.-.62*shore*late_*(1.-night));
+  vec3 skylight=fill*mix(mix(vec3(.80,.96,1.24),vec3(.66,.90,1.42),dusk),vec3(.99,1.,1.02),night)*mix(mix(.385,.74,dusk),.84,night)*max(.52+.48*n.y,/* The slab below lights the ceiling of a balcony. */.34*shore*late_*(1.-night))*mix(.42,1.,max(step(dist,560.),smoothstep(0.,70.,vP.y)))+(KEY*max(0.,sun.y)+fill)*vec3(.060,.056,.048)*(1.-n.y)*(1.-.62*shore*late_*(1.-night));
   // In haze the whole sky is a lamp, and it is white.
   skylight=mix(skylight,vec3(dot(skylight,vec3(.3,.56,.14)))*(1.+1.5*mist),mist*(1.-night));
   // Beside the sun the sky is brighter than opposite to it.
   skylight*=shade_*(1.+.28*dot(n.xz,normalize(sun.xz+1e-4)));
   // Open sea and pale sand on one side: what lies in the shade there is a clear blue grey, 139, 157 and 178 on a white wall.
-  // Late in the day the lit sand looks at them, and it is plain grey: 145, 149 and 152 on the photograph where nothing else lights it, and lighter towards the sea.
-  skylight*=mix(vec3(1.),mix(vec3(1.50,1.94,2.76),vec3(1.92,2.26,2.60),late_),shore*(1.-night)*(1.-dusk));
+  // Late in the day the lit sand looks at them, and it is plain grey: 145, 149 and 152 on the photograph where nothing else lights it. From the far stand, whose hotels stand open to the sea, the same white is 170.
+  skylight*=mix(vec3(1.),mix(vec3(1.50,1.94,2.76),vec3(3.05,3.42,3.80),late_),shore*(1.-night)*(1.-dusk));/* Down the coast the walls are pale and warm through a mile of air over the sand. */skylight*=mix(vec3(1.),vec3(1.95,1.72,1.42),smoothstep(350.,900.,dist)*late_*shore*(1.-night));
   // After dark: lamps in the street, the sky over the town, and a trace of whoever lives across.
   // Some streets are avenues with theatres, and the light of those climbs up the walls.
   float avenue=smoothstep(.52,.80,ns(vP.xz*.0105+4.));k5.w*=mix(1.,.50+.95*h1(k4.w*77.),night);

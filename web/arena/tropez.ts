@@ -19,6 +19,7 @@ import {cable,crane,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,t
 import {sails} from './real/sails'
 import {hallScreen} from './real/screen'
 import {scaffoldStand} from './real/truss'
+import {mound,turfed} from './sward'
 import {aside,atHome,flat,slabs,under,yard,type Lid} from './real/yard'
 import {today,type Stage} from './real/stage'
 import {lamp} from '../bulbs'
@@ -38,21 +39,23 @@ import {passers} from './real/ways'
 const {sin,cos,PI,max,min,round,floor,abs,hypot}=Math
 type Green=ReturnType<typeof garden>
 const navy=0x1a2747,wine=0x6f1a2c,sea=-3.4
-const planks=()=>paint('timber',0xe4e0d5),blue=()=>paint('steel',navy),brown=()=>paint('timber',0x7a5233),honey=()=>paint('timber',0xbd9562),white=()=>paint('steel',0xf3f3ef),steel=()=>paint('zinc',0xaeb4b6)
+const planks=()=>paint('timber',0xe4e0d5),/* dull sheet: in the low sun a glossy one was beige */blue=()=>paint('fibre',navy),brown=()=>paint('timber',0x7a5233),honey=()=>paint('timber',0xbd9562),white=()=>paint('steel',0xf3f3ef),steel=()=>paint('zinc',0xaeb4b6)
 const grey=(t:number):P3=>[t,t,t]
 
 // ---------------------------------------------------------------- the ground
-function ground(k:Work){
+function ground(k:Work,s:Stage){
  const {b}=k,P=planks()
  // White boards along the stand, across the end and round the tents, laid crosswise and never washed twice alike.
  const boards=(pts:Corner[],y:number,yaw=0)=>slabs(b,P,pts,y,{w:2.4,d:.6,yaw,tone:(i,j)=>{const t=.86+.14*lot([i,j,1])-(lot([i,j,2])<.08?.12:0);return [t,t*(.985-.02*lot([i,j,3])),t*(.95-.04*lot([i,j,3]))]}})
  boards([[-20.3,60],[-20.3,-14],[-17.75,-14],[-17.75,60]],.06);boards([[-19.9,-14],[-19.9,-60],[-17.0,-60],[-17.0,-15]],.05);boards([[-17.0,-26.5],[-17.0,-43.6],[24,-43.6],[24,-26.5]],.05,.02)
  // Trodden earth where the lorries and the horses go.
- const E=paint('render',0xb3a07e);slabs(b,E,[[-28,112],[-28,61],[-20.4,61],[-20.4,78.4],[31,78.4],[33,112]],.02,{w:5.2,d:4.1,yaw:.3,tone:(i,j,x)=>grey(.88+.16*lot([i,j,4])+.05*sin(x*.4))});slabs(b,E,[[29.4,78],[29.4,-36],[34.6,-36],[34.6,78]],.02,{w:4.6,d:5.2,yaw:.1,tone:(i,j)=>grey(.82+.2*lot([i,j,5]))})
+ /* sand seen flat along the ground: with a gloss it had the blue of the sky */const E=paint('fibre',0xb3a07e);slabs(b,E,[[-28,112],[-28,61],[-20.4,61],[-20.4,78.4],[31,78.4],[33,112]],.02,{w:5.2,d:4.1,yaw:.3,tone:(i,j,x)=>grey(.88+.16*lot([i,j,4])+.05*sin(x*.4))});slabs(b,E,[[29.4,78],[29.4,-36],[34.6,-36],[34.6,78]],.02,{w:4.6,d:5.2,yaw:.1,tone:(i,j)=>grey(.82+.2*lot([i,j,5]))})
  // The way to the beach under the blue gate, pale sand trodden hard.
- slabs(b,paint('render',0xcfc3a8),[[-17.9,-60],[-19.3,-84],[-19.6,-128],[-12.6,-128],[-13.0,-84],[-14.6,-60]],.03,{w:3.2,d:4.4,yaw:.1,tone:(i,j)=>grey(.88+.14*lot([i,j,14]))})
+ slabs(b,paint('fibre',0xcfc3a8),[[-17.9,-60],[-19.3,-84],[-19.6,-128],[-12.6,-128],[-13.0,-84],[-14.6,-60]],.03,{w:3.2,d:4.4,yaw:.1,tone:(i,j)=>grey(.88+.14*lot([i,j,14]))})
  // The gravel of the car park between strips of dry grass.
  slabs(b,paint('concrete',0xb9ad97),[[-7,-60],[-7,-138],[34,-138],[34,-36],[-7,-41]],.015,{w:6.4,d:5.2,yaw:.12,tone:(i,j,x,z)=>grey(.86+.14*lot([i,j,6])+.05*sin(x*.7+z*.05))})
+ // The ring where they warm up lies behind the tent of the riders: sand that hooves have cut all week.
+ mound(aside(s),turfed('gades',{as:'vejer',/* In the evening the pines lay their shade over all of it and the sky alone lights it. */bare:s.evening?0xf2cb92:0xc4b18c,dim:s.evening?1.6:1,wild:0,scar:[-6,94,900,900]}),{x0:-25.6,x1:16.6,z0:79.2,z1:108,nx:k.low?12:42,nz:k.low?8:28,h:(x,z)=>.088+.009*sin(x*1.1+z*.4)*sin(z*.9-x*.2),name:'Sand of the warm-up'})
  for(const x of [1.4,17.4])slabs(b,paint('canvas',0x8d8655),[[x-1.1,-66],[x-1.1,-134],[x+1.1,-134],[x+1.1,-66]],.03,{w:2.2,d:1.7,tone:(i,j)=>[.8+.4*lot([i,j,7]),.82+.32*lot([i,j,8]),.7+.4*lot([j,i,7])]})
  // The red court of the club beyond it, with its lines and green wind nets.
  const C=paint('render',0xa8502f),L=paint('render',0xe9e4da),court=(x0:number,x1:number)=>{const z0=-170,z1=-146,line=(a:number,c:number,d:number,e:number)=>flat(b,L,[[a,e],[a,d],[c,d],[c,e]],.045);for(const x of [x0,x0+1.4,x1-1.4,x1])line(x-.03,x+.03,z0,z1);for(const z of [z0,z0+5.5,z1-5.5,z1])line(x0,x1,z-.03,z+.03);line((x0+x1)/2-.03,(x0+x1)/2+.03,z0+5.5,z1-5.5)}
@@ -128,7 +131,7 @@ function riders(k:Work,s:Stage){
  // The cloth on both sides is hung in folds from a rod and weighed down with a chain; the name of the show once on each, a lath along the foot where hooves throw sand.
  for(const [g,e] of [[g0,1],[g1,-1]] as const){const q=f.turned(g+e*.10,0,-d/2,e*PI/2),a=d/2-.25;curtain(k,q,-a,a,.16,3.16,.03,paint('canvas',navy),2.4);q.box(paint('timber',0x8d8371),-a,a,.02,.20,.02,.06,'k');b.pipe(paint('zinc',0xa9afb2),[q.at(-a,3.20,.08),q.at(a,3.20,.08)],.022,low?4:6)
   k.print.quad(q.at(-2.1,1.62,.17),q.at(2.1,1.62,.17),q.at(2.1,2.36,.17),q.at(-2.1,2.36,.17),k.print.face('along the way in',620,110,(c,w,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,h);c.fillStyle='#f1eee6';c.textAlign='center';c.textBaseline='middle';c.font='600 58px "Barlow Condensed",sans-serif';c.letterSpacing='6px';const t='SAINT-TROPEZ  CSI5*',q=Math.min(1,w*.88/c.measureText(t).width);c.translate(w/2,h*.54);c.scale(q,q);c.fillText(t,0,0)}))}
- slabs(b,paint('render',0xb6a888),[[way[0],61.2],[way[0],77.4],[way[1],77.4],[way[1],61.2]],.03,{w:2.4,d:2.8,tone:(i,j)=>grey(.72+.12*lot([i,j,9]))})
+ slabs(b,paint('fibre',0xb6a888),[[way[0],61.2],[way[0],77.4],[way[1],77.4],[way[1],61.2]],.03,{w:2.4,d:2.8,tone:(i,j)=>grey(.72+.12*lot([i,j,9]))})
  const face=k.print.face('over the way in',860,110,(c,w,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,h);c.fillStyle='#f1eee6';c.textAlign='center';c.textBaseline='middle';c.font='600 62px "Barlow Condensed",sans-serif';c.letterSpacing='12px';c.fillText('RAMATUELLE',w/2,h*.54)});k.print.quad(f.at(g0+.2,3.12,.23),f.at(g1-.2,3.12,.23),f.at(g1-.2,3.80,.23),f.at(g0+.2,3.80,.23),face)
  if(!low)for(let i=0;i<4;i++)lamp(s.root,...f.at((g0+g1)/2+(i%2?1.6:-1.6),3.25,-3-floor(i/2)*8),.5,.05,.14)
  table(k,f,-16.6,g0-.5,v,d-1.5,low?2:4,61,.82);dining(k,f,{u0:g1+.3,u1:u1-.3,o0:-1,o1:-9,v,rows:3,w:1.2,gap:1.0,full:.7,seed:67,stand:.12})
@@ -300,7 +303,7 @@ function atWork(k:Work,s:Stage,G:Put[],green:Green){
 function* whole(asked:Stage){
  const s=atHome(asked,28),green=garden(28,s.low,73)
  const lids:Lid[]=[{x:23,z:14.6,w:11.4,d:91,y:3.4},{x:4,z:68.6,w:49,d:15,y:3.5},{x:-7.9,z:-21,w:8.6,d:10.2,y:3.3},{x:11,z:-21,w:8.7,d:10.2,y:3.3},...blocks.map(q=>({x:-23.4,z:(q.z0+q.z1)/2,w:6.8,d:q.z0-q.z1-.6,y:4.9,through:.12}))],open=under(lids)
- const base=yard(s,1,open);ground(base.k);walk(base.k,green);base.end();const wind=palms(s,beach());cane(s,reeds());yield
+ const base=yard(s,1,open);ground(base.k,s);walk(base.k,green);base.end();const wind=palms(s,beach());cane(s,reeds());yield
  for(const i of [0,1,2]){const y=yard(s,2+i,open);stand(y.k,s,i);y.end();yield}
  const tent=yard(s,6,open);long(tent.k,s,green);tent.end();yield
  const gate=yard(s,7,open);riders(gate.k,s);gate.end();yield

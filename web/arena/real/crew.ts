@@ -41,7 +41,9 @@ const rings:Partial<Record<number,Row>>={
   crewCorner(k,G,27.6,-19.6,-PI/2,6,{people:2,poles:[0xb01c26,0xf0efe8],barrow:false});press(k,G,25.2,57.8,PI+.35,3,4)
   for(const [x,z] of [[30,-6],[30,30],[-30,26],[-30,-4],[2,-30],[-14,-30]] as const)mike(k,...at(x,z,-.45));for(const [x,z] of [[30,12],[-30,6],[-4,-30]] as const)remote(k,...at(x,z,.10),1.05,x)
   G.push({kind:'broom',x:29.5,z:-17.0,yaw:-1.4,lean:[-.14,0]},{kind:'crate',x:29.2,z:50.6,yaw:.5})
-  return [{x:28.2,z:-25.6,r:2.4,h:1.9},{x:27.4,z:-19.4,r:3.1,h:1.8},{x:28,z:54.8,r:2.4,h:1.9},{x:-28.3,z:54.8,r:2.2,h:1.9},{x:25.2,z:57.6,r:1.7,h:1.8}]
+  return [{x:28.2,z:-25.6,r:2.4,h:1.9},{x:27.4,z:-19.4,r:3.1,h:1.8},{x:28,z:54.8,r:2.4,h:1.9},{x:-28.3,z:54.8,r:2.2,h:1.9},{x:25.2,z:57.6,r:1.7,h:1.8},
+   // The two posts of the lit gate.
+   {x:-21.6,z:60.6,r:.95,h:5.3},{x:-16.4,z:60.6,r:.95,h:5.3}]
  },
  // Horsley Park in October. A grass margin eight metres wide, where they drive a buggy and leave the hose.
  26(k,G,at){
