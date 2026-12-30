@@ -41,4 +41,19 @@ struct Bystander {
 };
 // laid: for each bone the turn and the way as a dual quaternion against the standing body. where: its joint.
 void lay(const Bystander& of, f32* laid, f32* where);
+
+// Per-figure metadata for parallel SIMD stage packing + scanned-figure quaternion remapping + eye tracking.
+struct CrowdSettleItem {
+  u32 slot;          // row index into stage DataTexture
+  const f32* fit;    // 26*4 scan fit quaternions, or nullptr for standard figures
+  const f32* bind;   // 26*3 scan bind joints, or nullptr
+  u32 flags;         // bit 0: copyToThen, bit 1: hasEye
+  f32 eyeX, eyeZ;    // horse vector in figure frame
+  f32 py, size;      // figure world y and scale
+  f32 keen, busy;    // eye focus weights
+  f32 eyeM3, phase;  // eye iris/tint scalar and figure phase
+};
+static_assert(sizeof(void*) != 4 || sizeof(CrowdSettleItem) == 12 * 4);
+
+void settleOne(const f32* laid, const f32* where, const CrowdSettleItem& item, f32* stage, f32* thenStage, u32 wideFloats, f32 now);
 } // namespace eq::anim

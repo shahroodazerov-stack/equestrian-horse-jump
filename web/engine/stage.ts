@@ -138,7 +138,7 @@ export function grassRoots(e:Engine,cells:readonly Float32Array[],ends:readonly 
  return {
   // Chooses the squares that this lens sees. `tell` says what never changes about one, when it is met for the first time.
   find(sides:Float64Array,x:number,z:number,ring:{cell:number,reach:number,full:number},stalks:boolean,sinks:boolean,slack:number,tell:(a:number,b:number)=>{y:number,way:number,own:number,wet:boolean}){
-   const look=new Float64Array(known.f32.buffer,known.at,30);look.set(sides);look[24]=x;look[25]=z;look[26]=ring.cell;look[27]=ring.reach;look[28]=ring.full;look[29]=slack;known.u32[60]=+stalks;known.u32[61]=+sinks
+   const look=known.f64;look.set(sides,0);look[24]=x;look[25]=z;look[26]=ring.cell;look[27]=ring.reach;look[28]=ring.full;look[29]=slack;known.u32[60]=+stalks;known.u32[61]=+sinks
    for(;;){
     n=e.x.eq_grass_find(known.at,known.at+760,known.at+248,room.at,squares,room.at,squares)|0;if(n>=0)return
     const f=known.f32,i=known.i32,u=known.u32,list=room.i32.slice(0,-2*n)
@@ -167,8 +167,13 @@ export function ballsOfRows(e:Engine,matrices:Float32Array,n:number,world:ArrayL
 }
 // The sand that hoofs throw up (web/spray.ts). Eleven numbers for each plume lie in `plumes`, the first two and the last whole ones.
 export const plumeSize=11
+const plumeU32=new WeakMap<ArrayBufferLike,Uint32Array>()
 export function sprayed(e:Engine,plumes:Float32Array,count:number,damp:number,grain:readonly number[],matrices:Float32Array,colours:Float32Array,first:number,most:number){
- const at=12+4*plumeSize*count,b=room(e,at+76*most),f=b.f32;f[0]=grain[0];f[1]=grain[1];f[2]=grain[2];b.u8.set(new Uint8Array(plumes.buffer,0,at-12),12)
+ const words=plumeSize*count,at=12+4*words,b=room(e,at+76*most),f=b.f32,u=b.u32;f[0]=grain[0];f[1]=grain[1];f[2]=grain[2]
+ let src=plumeU32.get(plumes.buffer)
+ if(!src){src=new Uint32Array(plumes.buffer);plumeU32.set(plumes.buffer,src)}
+ const off=plumes.byteOffset>>>2
+ for(let i=0;i<words;i++)u[3+i]=src[off+i]
  const n=e.x.eq_spray(b.at+12,count,damp,b.at,b.at+at,most),from=at/4
  matrices.set(f.subarray(from,from+16*n),16*first);colours.set(f.subarray(from+16*most,from+16*most+3*n),3*first);return n
 }

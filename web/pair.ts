@@ -68,7 +68,8 @@ import {approach} from './stride'
 import {plume} from './tail'
 import {ownTail} from './horse/tail-strands'
 import {balance} from './equitation'
-import {placeLeg,yieldPastern,arrivalSpeed,receivingAngle} from './limb'
+import {placeLegInto,yieldPastern,arrivalSpeed,receivingAngle} from './limb'
+import {engine} from './engine/engine'
 import {Falls} from './horse/falls'
 import {groundAt,terrain,type Course} from '../content/courses'
 import {standOn} from './wild-relief'
@@ -78,19 +79,17 @@ import {conditionsOf,weather,weatherAt} from './light/conditions'
 const pi=Math.PI,{sin,cos}=Math
 const brass=material(0xe3b878,.25,.72)
 const sx=[-1,1]
-const apply=(p:T.Vector3,m:T.Matrix4)=>p.clone().applyMatrix4(m)
-function segment(a:T.Vector3,b:T.Vector3,c:T.Vector3,d:T.Vector3){
- const q=new T.Quaternion().setFromUnitVectors(b.clone().sub(a).normalize(),d.clone().sub(c).normalize())
- return new T.Matrix4().makeRotationFromQuaternion(q).setPosition(c.clone().sub(a.clone().applyQuaternion(q)))
-}
-function pivot(x:number,y:number,a:number,z=0){
- let m=new T.Matrix4().makeRotationZ(a)
- return m.setPosition(V(x,y,z).sub(apply(V(x,y,z),m)))
+const _pv=V(),_pv2=V(),_pe=new T.Euler(),_pm=new T.Matrix4()
+function pivotInto(out:T.Matrix4,x:number,y:number,a:number,z=0){
+ out.makeRotationZ(a)
+ _pv.set(x,y,z).applyMatrix4(out)
+ return out.setPosition(x-_pv.x,y-_pv.y,z-_pv.z)
 }
 // The same with a turn to the side, first about the upright and then up or down.
-function pivotY(x:number,y:number,a:number,yaw:number){
- const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(0,yaw,a,'YZX'))
- return m.setPosition(V(x,y,0).sub(apply(V(x,y,0),m)))
+function pivotYInto(out:T.Matrix4,x:number,y:number,a:number,yaw:number){
+ out.makeRotationFromEuler(_pe.set(0,yaw,a,'YZX'))
+ _pv.set(x,y,0).applyMatrix4(out)
+ return out.setPosition(x-_pv.x,y-_pv.y,-_pv.z)
 }
 function move(g:T.Object3D,m:T.Matrix4){g.matrix.copy(m);g.matrixAutoUpdate=false;g.matrixWorldNeedsUpdate=true}
 // Millimetres of vertical displacement at the withers and croup.
@@ -163,6 +162,17 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const way:Way={form:good,manner:styles[mount]??plain,mood:calm,back:{rise:0,push:0,roll:0,side:0,turn:0,across:0,tilt:0}}
  const falls=field&&mode!==1?new Falls(field):undefined
  root.userData.way=way;root.userData.build=build_;meet(way,field)
+ const useEngine=!!engine()
+ const _swingM=new T.Matrix4(),_veerM=new T.Matrix4(),_baseM=new T.Matrix4(),_levelM=new T.Matrix4(),_spineM=new T.Matrix4(),_carriedM=new T.Matrix4()
+ const _turnNeckM=new T.Matrix4(),_chestM=new T.Matrix4(),_neckM=new T.Matrix4(),_headM=new T.Matrix4(),_twistM=new T.Matrix4(),_hindM=new T.Matrix4()
+ const _invSpineM=new T.Matrix4(),_tmpM=new T.Matrix4(),_tmpM2=new T.Matrix4(),_toeV=V(),_croupV=V(),_dockBase=V(-.917,1.506,0)
+ const _soleMats=[new T.Matrix4(),new T.Matrix4(),new T.Matrix4(),new T.Matrix4()]
+ const _footMats=[new T.Matrix4(),new T.Matrix4(),new T.Matrix4(),new T.Matrix4()]
+ const _segMats=[[new T.Matrix4(),new T.Matrix4(),new T.Matrix4()],[new T.Matrix4(),new T.Matrix4(),new T.Matrix4()],[new T.Matrix4(),new T.Matrix4(),new T.Matrix4()],[new T.Matrix4(),new T.Matrix4(),new T.Matrix4()]]
+ const _ikPts=[[V(),V(),V(),V()],[V(),V(),V(),V()],[V(),V(),V(),V()],[V(),V(),V(),V()]]
+ const _limbsNow:T.Matrix4[][]=[[ _segMats[0][0],_segMats[0][1],_segMats[0][2],_footMats[0],_footMats[0] ],[ _segMats[1][0],_segMats[1][1],_segMats[1][2],_footMats[1],_footMats[1] ],[ _segMats[2][0],_segMats[2][1],_segMats[2][2],_footMats[2],_footMats[2] ],[ _segMats[3][0],_segMats[3][1],_segMats[3][2],_footMats[3],_footMats[3] ]]
+ const _shoulders:T.Vector3[]=[_ikPts[0][0],_ikPts[1][0],_ikPts[2][0],_ikPts[3][0]]
+ const _workPair=[0,0]
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:Shoes){
   way.follow?.(s,revision,clock)
   s=slowed(s,revision)
@@ -440,9 +450,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const loftWeight=air?ease(clip((arc-.18)/.43)):0
   const flick=airTime<.31?ramp(airTime,-.13,.067)*(1-ramp(airTime,.067,.31)):0
   const barrel=-.79*shift*(1+own*(manner.roll-1)*.8)+mood.bank,roll=incline+barrel
-  const swing=new T.Matrix4().makeRotationX(barrel)
-  swing.setPosition(0,1.22*(1-cos(barrel)),shift-1.22*sin(barrel))
-  matrix.multiply(swing)
+  _swingM.makeRotationX(barrel)
+  _swingM.setPosition(0,1.22*(1-cos(barrel)),shift-1.22*sin(barrel))
+  matrix.multiply(_swingM)
   // The legs stand outside of the weight in a turn: pace-change.ts. What the ground tips him by is not theirs: with it he leapt a centimetre or
   // two to the side each time he went from one bend over into the other on ground that lies aslant.
   const {side:lean,down:lower}=legLean(speed,turn,leans,1-upright,revision>=26&&!dress)
@@ -450,21 +460,22 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // In a turn the quarters follow the shoulders. A horse that has lost its balance
   // lets them drift out.
   const loosely=(1-k)*ease(clip((.80-(revision<26?s[11]:steady(s,11)))/.45)),turned=aft.swing-(.012+.062*loosely)*bend+mood.swing+(revision<26?0:own*stride.canter*manner.crook)
-  const veer=new T.Matrix4().makeRotationY(turned)
-  veer.setPosition(.15*(1-cos(turned)),0,.15*sin(turned))
+  _veerM.makeRotationY(turned)
+  _veerM.setPosition(.15*(1-cos(turned)),0,.15*sin(turned))
   // base carries shoulders, neck and pelvis. The ribs between them, with saddle and
   // rider, give way to the side where the back is bent, and to the outside of a turn.
-  const base=pivot(0,1.22,pitch).premultiply(veer).premultiply(matrix)
-  base.premultiply(new T.Matrix4().makeTranslation(drift+mood.ahead,s[16]-sink,0))
-  const level=base.clone().multiply(new T.Matrix4().makeTranslation(0,0,aft.ribs-.017*bend))
+  const base=pivotInto(_baseM,0,1.22,pitch).premultiply(_veerM).premultiply(matrix)
+  base.premultiply(_tmpM.makeTranslation(drift+mood.ahead,s[16]-sink,0))
+  const level=_levelM.copy(base).multiply(_tmpM.makeTranslation(0,0,aft.ribs-.017*bend))
   // The place under the saddle swings in this trunk, and the rider is carried by it.
   const ribs=summed(steps,q=>ribWave(q.phase,q.lead,q.gaits,swings,air?astride*(1-ease(clip(arc/.155))):astride))
-  for(const part of ['rise','side','roll','yaw','tilt'] as const)ribs[part]*=manner.back*(1+mood.lilt)*(part==='roll'?1+own*.35*(manner.roll-1):1)
-  const spine=level.clone().multiply(swung(ribs,1)),carried=spine.clone().invert().multiply(level)
+  const ribScale=manner.back*(1+mood.lilt)
+  ribs.rise*=ribScale;ribs.side*=ribScale;ribs.roll*=ribScale*(1+own*.35*(manner.roll-1));ribs.yaw*=ribScale;ribs.tilt*=ribScale
+  const spine=_spineM.copy(level).multiply(swungInto(_tmpM,ribs,1)),carried=_carriedM.copy(spine).invert().multiply(level)
   // The same in numbers, for the rider: where the place under him goes and turns with the stride,
   // against a trunk that would only be carried along. Nought at the halt and in the air.
   const tipped=wave.pitch+going.pitch+stride.canter*astride*.044*sin(phase-1.2)+ribs.tilt
-  Object.assign(way.back,{rise:loadBlend*(s[16]-lift)+wave.height+ribs.rise,push:-.40*tipped,roll:barrel-mood.bank+ribs.roll,side:aft.bend,turn:aft.swing+ribs.yaw,across:shift+aft.ribs+ribs.side+.40*(barrel-mood.bank)+.16*ribs.roll,tilt:tipped})
+  way.back.rise=loadBlend*(s[16]-lift)+wave.height+ribs.rise;way.back.push=-.40*tipped;way.back.roll=barrel-mood.bank+ribs.roll;way.back.side=aft.bend;way.back.turn=aft.swing+ribs.yaw;way.back.across=shift+aft.ribs+ribs.side+.40*(barrel-mood.bank)+.16*ribs.roll;way.back.tilt=tipped
   // Blend by speed through gait changes. During flight phase is held,
   // then reset at contact. Settle into the receiving beat in advance.
   const seek=air?ease(clip((arc-.54)/.46)):0
@@ -495,8 +506,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const open_=dress||revision<25?0:.20*(1-.75*gallop)
   const jaw=mix(baseNod*.31,-.276+open_+.193*gallop+.79*(.016+.091*gallop),carriage)+wave.face+offset.jaw-.68*pollLift+own*(nose-.76*proud)
   const yaw=neckYaw+offset.yaw+loadBlend*(walk*.036*sin(phase+.32)+.013*runWeight*leadWave)+mood.bend
-  const turnNeck=new T.Matrix4().makeRotationY(yaw)
-  turnNeck.setPosition(.51*(1-cos(yaw)),0,.51*sin(yaw))
+  _turnNeckM.makeRotationY(yaw)
+  _turnNeckM.setPosition(.51*(1-cos(yaw)),0,.51*sin(yaw))
   // Up a bank the weight of the landing before is still in his neck when he goes off again, and it leaves it there as it would have on the ground.
   const before_=rested+fly*s[43],impact=air?Math.max(ease(clip((arc-.72)/.28)),ease(clip(1-before_/.39))):ease(clip(1-resume/.39))
   // Extend from the base of the neck, then let the poll come back
@@ -527,7 +538,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const reachJaw=fence?.k===1?flightJaw(arc,mount,fence.l):0
   const lipMotion=mouthing(t,mount,mouth,col)
   // The front end of the back: withers, shoulders and neck turn against the ribs.
-  const chest=base.clone().multiply(swung(ribs,.45)).multiply(pivotY(.30,1.32,form.chest,-.5*aft.bend-.030*bend))
+  const chest=_chestM.copy(base).multiply(swungInto(_tmpM,ribs,.45)).multiply(pivotYInto(_tmpM2,.30,1.32,form.chest,-.5*aft.bend-.030*bend))
   // The core counts the arch of the flight straight down to nought, and with it the neck stopped dead as the first hoof stood.
   const arched=revision>=strides?k*ease(clip(k/.35)):k
   const nods=nod+form.neck-form.chest+.067*rebound+counter-.315*arched-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((looks-6.6)/1.93))-extend
@@ -535,20 +546,20 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // And steeper than 77 degrees no neck stands under a rider: an upright pony who throws herself back from a fence had hers at 100, in a tenth of a second.
   // The wave of the stride goes on under that. Two of the six carry their necks so high that they touched it all the time, and then the neck stood still for a whole round.
   const beats=revision<26||dress?0:wave.pitch+wave.neck*(1+own*(swinging-1)),stands=.79+pitch+form.chest+nods,low_=dress||revision<strides?0:bows(stands,ebbing,air,fly*s[43]),steep=revision<strides?0:stands-low_-beats-1.14,gives=low_+(steep>0?steep-.21*Math.tanh(steep/.21):0)
-  const neckM=chest.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nods-gives))
-  const headM=neckM.clone().multiply(pivot(1.08,1.969,form.head+.43*arched+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion+reachJaw))
-  const twist=new T.Matrix4().makeRotationFromEuler(new T.Euler(mood.tilt,.045*sin(.79*t)*(1-active)-.094*bend+mood.face,0))
-  headM.multiply(new T.Matrix4().makeTranslation(1.08,1.969,0)).multiply(twist).multiply(new T.Matrix4().makeTranslation(-1.08,-1.969,0))
+  const neckM=_neckM.copy(chest).multiply(_turnNeckM).multiply(pivotInto(_tmpM,.575,1.46,nods-gives))
+  const headM=_headM.copy(neckM).multiply(pivotInto(_tmpM,1.08,1.969,form.head+.43*arched+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion+reachJaw))
+  _twistM.makeRotationFromEuler(_pe.set(mood.tilt,.045*sin(.79*t)*(1-active)-.094*bend+mood.face,0,'XYZ'))
+  headM.multiply(_tmpM.makeTranslation(1.08,1.969,0)).multiply(_twistM).multiply(_tmpM.makeTranslation(-1.08,-1.969,0))
   form.sink-=aft.lift
   const pelvis=quarters(s,loadBlend,push,rounding,bend,stride.canter,aft,form,revision)
   // However much comes together, a canter is no levade (stride-behind.ts).
-  if(!air&&(!xc||revision>=26)||air&&revision>=26&&fly*s[43]<.15){const up=levelled(V(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y+.540*Math.sin(grade)-lift,s,air?stood:landing,revision,air?fly*s[43]:-1,field&&!xc&&!dress?bounceOf(s,revision):1);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
-  const hind=base.clone().multiply(pelvis.local)
-  const inverseSpine=spine.clone().invert()
+  if(!air&&(!xc||revision>=26)||air&&revision>=26&&fly*s[43]<.15){const up=levelled(_croupV.set(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y+.540*Math.sin(grade)-lift,s,air?stood:landing,revision,air?fly*s[43]:-1,field&&!xc&&!dress?bounceOf(s,revision):1);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
+  const hind=_hindM.copy(base).multiply(pelvis.local)
+  const inverseSpine=_invSpineM.copy(spine).invert()
   move(body,spine);move(head,headM)
   // The tail hangs in the frame of the ribs and its root goes with the pelvis.
   pelvis.dock.z-=aft.ribs-.017*bend
-  pelvis.dock.add(V(-.917,1.506,0)).applyMatrix4(carried).sub(V(-.917,1.506,0))
+  pelvis.dock.add(_dockBase).applyMatrix4(carried).sub(_dockBase)
   const focus=attention(mount,t,active,bend,bob,air?prepared:readied,arc,landing)
   const nod_=nodded(neckM,headM)
   living(film.live,t,way.seed??mount,{breath,speed,blown:film.sweat.z,chew:lipMotion,mood,air:k})
@@ -565,7 +576,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const flare=clip(.15+.116*breath+.356*active+.238*active*breath+.12*k+mood.nostril*(.5+.3*breath)+.5*mood.puff,0,1.6)
   // The country is still ridden on version 21, so its horses get their shoulders as well.
   const hung=revision>=(xc?21:22)
-  const limbsNow:T.Matrix4[][]=[],shoulders:T.Vector3[]=[]
+  const limbsNow=_limbsNow,shoulders=_shoulders
   // Share of the stride for which a foot stands, fore and hind.
   const open=Number(g===4),shared=revision<23?[0,stride.walk,stride.trot,stride.canter]:changeOf(s,revision).share,duty=(n:number,fore:boolean)=>n===1?.63:n===2?fore?.49:.40:contactOf(speed,revision),duties=g===1?[.63,.63]:g===2?revision<23?[.404,.404]:[.49,.40]:Array(2).fill(revision<23&&xc?.295-.075*open:contactOf(speed,revision))
   // Who comes off the ground without having got ready for it, out of a trot for instance, still has the stride in his legs: it runs out
@@ -584,10 +595,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const barely=(y:number)=>{const h=Math.max(0,y);return 3*h+15*h*h}
   const rails=field?[field.g[s[46]],field.g[s[24]],...revision>=26&&!air&&way.crossed!==undefined?[field.g[way.crossed]]:[]]:[]
   for(let i=0;i<4;i++){
-   const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l]+(landing_?shoes?.on?.[i]??0:0),s[l+1]+(landing_?shoes?.up?.[i]??0:0),s[l+2]);let flex=s[l+3]*(cut?1:air?1+(curl(stride,fore,true)-1)*strides_:curl(stride,fore,revision>=23)),carry=0
+   const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=_toeV.set(s[l]+(landing_?shoes?.on?.[i]??0:0),s[l+1]+(landing_?shoes?.up?.[i]??0:0),s[l+2]);let flex=s[l+3]*(cut?1:air?1+(curl(stride,fore,true)-1)*strides_:curl(stride,fore,revision>=23)),carry=0
    const leadingNow=fore&&landing_?leads(air,led,side,(s[60]-s[52])*side):0,ground=(x:number)=>xc?localHeight(x,toe.z)-s[33]:0,
     // The same as the mean of a pace of ground around that place: over the edge of a bank the ground comes up by ninety centimetres in two ticks, and the hoof was let down by nine with it.
-    about=(x:number)=>even?[-.24,-.12,0,.12,.24].reduce((n,d)=>n+even(s[1]+dx*(x+d)+dv*toe.z,s[2]+dv*(x+d)-dx*toe.z),0)/5-s[33]:ground(x)
+    about=(x:number)=>even?(even(s[1]+dx*(x-.24)+dv*toe.z,s[2]+dv*(x-.24)-dx*toe.z)+even(s[1]+dx*(x-.12)+dv*toe.z,s[2]+dv*(x-.12)-dx*toe.z)+even(s[1]+dx*x+dv*toe.z,s[2]+dv*x-dx*toe.z)+even(s[1]+dx*(x+.12)+dv*toe.z,s[2]+dv*(x+.12)-dx*toe.z)+even(s[1]+dx*(x+.24)+dv*toe.z,s[2]+dv*(x+.24)-dx*toe.z))/5-s[33]:ground(x)
    if(xc&&revision>=26&&revision<30)toe.y-=twiceHill(s,i,duties[fore?0:1],toe.y+s[33]-localHeight(toe.x,toe.z),x=>localHeight(x,z)-s[33])
    if(fore){
     toe.x+=carryFore
@@ -664,19 +675,19 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // Turn about the terrain normal, then flex in the shoe frame.
    // The entire distal chain follows this transform, including IK.
    const yaw=shoes?.[i]??0
-   const sole=new T.Matrix4().makeRotationZ(yaw?slope:slope-flex)
+   const sole=_soleMats[i].makeRotationZ(yaw?slope:slope-flex)
    if(yaw){
-    sole.multiply(new T.Matrix4().makeRotationY(yaw))
-    if(flex)sole.multiply(new T.Matrix4().makeRotationZ(-flex))
+    sole.multiply(_tmpM.makeRotationY(yaw))
+    if(flex)sole.multiply(_tmpM.makeRotationZ(-flex))
    }
-   if(bank)sole.premultiply(new T.Matrix4().makeRotationX(bank))
+   if(bank)sole.premultiply(_tmpM.makeRotationX(bank))
    sole.setPosition(toe)
    // Keep the forward edge of the bearing surface fixed as the heel
    // lifts. The fetlock, skinned foot and rigid shoe share this pivot.
    const lacks=hung?short(i,fore?chest:hind,toe):0,over=!hung?0:rollOver(fore,toe.x,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y,flex,speed,lacks,landing_)
    if(over&&over>(fore&&xc?heelRoll(toe.x,flex,speed):0))tipOver(sole,over)
    else if(fore&&xc)breakover(sole,toe.x,flex,speed)
-   const footBase=V(fore?.699:-.71,0,z),foot=sole.clone().multiply(new T.Matrix4().makeTranslation(-footBase.x,0,-footBase.z))
+   const footBaseX=fore?.699:-.71,foot=_footMats[i].copy(sole).multiply(_tmpM.makeTranslation(-footBaseX,0,-z))
    const clearance=xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y
    const leading=side*s[8]>0
    // The first forefoot leaves the ground early as the second takes
@@ -684,24 +695,23 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const first=fore&&!leading?ease(clip((incoming+.067)/.065))*(1-ease(clip((incoming-.063)/.07))):0
    const impact=fore&&fall>0?receivingAngle(incoming,leading,fall,s[42])*(1+.40*mood.fetlock):undefined
    // From 22 on the pastern lies down over a hoof that stays where it is (fetlock.ts).
-   if(!hung)yieldPastern(foot,fore,toe.x-footBase.x-.19*first,clearance,s[9]*duties[fore?0:1]*(1-.36*first),speed,flex+over,impact)
+   if(!hung)yieldPastern(foot,fore,toe.x-footBaseX-.19*first,clearance,s[9]*duties[fore?0:1]*(1-.36*first),speed,flex+over,impact)
    const late_=landing_&&fore&&incoming>=.22&&incoming<.3?arrivalSpeed(s[43],s[42],.22,xc?localHeight:undefined):fall,down=late_*(1-shove/Math.max(.2,s[43])),lies=hung?lyingIn(shared,Math.min(3,g),duty,{fore,leading,x:toe.x+slid,high:clearance,tip:flex+over,speed,stride:s[9],duty:duties[fore?0:1],walk:stride.walk,canter:Math.max(stride.canter,stride.gallop),turn,short:lacks,since:incoming,
     fall:down,after:!air&&landing<.6?4.905*Math.max(0,s[43]-shove):0,push:heave,soft:mood.fetlock,home:fore?.699:revision<22?-.71:-.805,core:revision,apart:landing_,left:shoes?.left?.[i]}):0
    const ankle_=lies?pastern(foot,fore,lies,z):foot
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(landing_?.55+.45*leadingNow:leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
    const trailFold=!fore&&fence?.k===1?(leading?.34:.39)*ramp(arc,.154,.426)*(1-ramp(arc,.447,.714)):0
-   const {bind,points}=placeLeg(i,fore?chest:hind,foot,flex,unfold,gather,leading,trailFold,arc,carry,hung,ankle_,fore&&landing_?props(incoming,clearance,leadingNow,speed):0)
-   const [hip,A,B,C]=bind,[shoulder,upper,knee,ankle]=points
+   const pts=_ikPts[i]
+   placeLegInto(pts,_segMats[i],useEngine,i,fore?chest:hind,foot,flex,unfold,gather,leading,trailFold,arc,carry,hung,ankle_,fore&&landing_?props(incoming,clearance,leadingNow,speed):0)
    if(!fore){
-    rear[0].copy(upper).applyMatrix4(inverseSpine)
-    rear[1].copy(knee).applyMatrix4(inverseSpine)
-    rear[2].copy(ankle).applyMatrix4(inverseSpine)
+    rear[0].copy(pts[1]).applyMatrix4(inverseSpine)
+    rear[1].copy(pts[2]).applyMatrix4(inverseSpine)
+    rear[2].copy(pts[3]).applyMatrix4(inverseSpine)
     rear[3].copy(toe).applyMatrix4(inverseSpine)
     tail.leg(i/2,rear)
    }
-   let chain=[segment(hip,A,shoulder,upper),segment(A,B,upper,knee),segment(B,C,knee,ankle),foot,ankle_]
-   limbsNow.push(chain);shoulders.push(shoulder)
+   limbsNow[i][4]=ankle_
    move(feet[i],sole)
   }
   const exerts:Effort={phase:s[7],rate:s[10],speed,lead:changeOf(s,revision).led??s[8],gaits:stride,changed:way.changed??Infinity,on:active*astride,since:air?fly*s[43]:s[43]+landing,until:air?(1-fly)*s[43]:-landing,
@@ -709,9 +719,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // Over a fixed fence he falls by his own weight: horse/falls.ts.
   const falling=way.falling=falls?.pose(s,t,way.told?.events??[],way.footed,{trunk:spine,hips:hind,neck:neckM,head:headM,limbs:limbsNow,shoulders},root,way.landed)
   way.body=falling?1:falls?.finds??0;way.fell=falling&&falls
-  if(falling||falls?.finds){chest.copy(spine);move(body,spine);move(head,headM);feet.forEach((f,i)=>move(f,limbsNow[i][3]))}
+  if(falling||falls?.finds){chest.copy(spine);move(body,spine);move(head,headM);for(let i=0;i<4;i++)move(feet[i],limbsNow[i][3])}
+  _workPair[0]=active*pushing(s[48],s[49],speed);_workPair[1]=active*pushing(s[56],s[57],speed)
   flesh(spine,hind,neckM,headM,limbsNow,shoulders,{breath:breath*(1+(revision<26?.55:.95)*mood.heave)-.7*mood.puff-1.1*mood.twitch,jaw:.02+.05*lipMotion+.13*mood.jaw,flare,blink:clip(focus.close+mood.lid,-.25),ears,
-   work:[0,2].map(i=>active*pushing(s[48+4*i],s[49+4*i],speed))},chest,form.arch,mood.crest,neckOf(exerts,necks))
+   work:_workPair},chest,form.arch,mood.crest,neckOf(exerts,necks))
   // How hard each muscle works and what shakes with the blows (muscles.ts), for the coat.
   exert(work,exerts)
   if(loose){root.updateWorldMatrix(true,false);loose.step(t,root.matrixWorld,work)}
@@ -767,12 +778,13 @@ function carriedTail(mood:Readonly<Mood>,own:number,bend:number,pull:number,revi
  return {swish:mood.swish,open:mood.open,still:mood.still*(1-heavy),lay:.22*heavy*bend,flag:(1-.75*heavy)*(own?revision<26?Math.max(mood.flag,own*(1-mood.clamp)):own>0?higher(mood.flag,own*(1-mood.clamp)):mood.flag*(1+own):mood.flag),clamp:own?Math.max(mood.clamp,-own*(1-mood.flag)):mood.clamp}
 }
 // The ribs about the line of the vertebrae, share of the whole: the belly swings below it.
-function swung({rise,side,roll,yaw,tilt}:Ribs,share:number){
- const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(share*roll,share*yaw,share*tilt)),o=V(-.02,1.46,0)
- return m.setPosition(o.clone().sub(o.applyMatrix4(m)).add(V(0,share*rise,share*side)))
+function swungInto(m:T.Matrix4,{rise,side,roll,yaw,tilt}:Ribs,share:number){
+ m.makeRotationFromEuler(_pe.set(share*roll,share*yaw,share*tilt,'XYZ'))
+ _pv.set(-.02,1.46,0).applyMatrix4(m)
+ return m.setPosition(-.02-_pv.x,1.46-_pv.y+share*rise,-_pv.z+share*side)
 }
 // The hoof stands up on the forward edge of its toe, as breakover in hoof.ts does it.
 function tipOver(sole:T.Matrix4,angle:number){
- const m=new T.Matrix4().makeRotationZ(-angle)
- m.setPosition(bearingToe*(1-cos(angle)),bearingToe*sin(angle),0);sole.multiply(m)
+ _pm.makeRotationZ(-angle)
+ _pm.setPosition(bearingToe*(1-cos(angle)),bearingToe*sin(angle),0);sole.multiply(_pm)
 }

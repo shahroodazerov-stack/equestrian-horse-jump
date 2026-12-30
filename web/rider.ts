@@ -45,6 +45,28 @@ import {laid,pressed,shared} from './costume/skirts'
 import {falling,falls} from './costume/falls'
 import type {Rider} from '../content/wardrobe'
 import {drawable} from './view/drawable'
+import {ending,engine,type Engine,type Exports,type Looks} from './engine/engine'
+import {canonicalSkeleton,type EngineSkeleton} from './engine/skeleton'
+
+interface RiderRigs{
+ eq_rider_rig_make():number
+ eq_rider_rig_free(r:number):void
+ eq_rider_rig_config(r:number,bones37:number,trunkHead38:number,sideMats224:number,sideVecs36:number):void
+ eq_rider_rig_in(r:number):number
+ eq_rider_rig_out(r:number):number
+ eq_rider_rig_drive(r:number,skel:number):void
+}
+class EngineRiderRig implements Looks{
+ inF!:Float32Array;inI!:Int32Array;outF!:Float32Array
+ constructor(readonly e:Engine,readonly x:Exports&RiderRigs,readonly r:number,readonly skel:EngineSkeleton){}
+ look(){
+  const inp=this.x.eq_rider_rig_in(this.r)
+  this.inF=this.e.f32(inp,224)
+  this.inI=new Int32Array(this.x.memory.buffer,inp,224)
+  this.outF=this.e.f32(this.x.eq_rider_rig_out(this.r),12)
+ }
+}
+const DEFAULT_VENTS=[.25,.25,0,0] as const,DEFAULT_STIR=[0,0,0,0] as const
 
 type P3=[number,number,number]
 
@@ -76,7 +98,7 @@ async function picture(url:string,one=false,tiles=false){
 export function loadRider(which:number){
  return waiting[which]??=Promise.all([
   // The person in one file, what he wears in the other: tools/assets/people/part.mjs.
-  ...['','-suit'].map(n=>new GLTFLoader().loadAsync(`./rider/${people[which]}${n}.glb`).then(withLite)) as [Promise<GLTF>,Promise<GLTF>],photo('rider/'+people[which],{near:true}),picture(`./rider/${people[which]}-relief.webp`,true),picture(`./rider/${people[which]}-shade.webp`),picture(`./rider/${people[which]}-sun.webp`,true,true),
+  ...['','-suit'].map(n=>new GLTFLoader().loadAsync(`./rider/${people[which]}${n}.glb`).then(withLite)) as [Promise<GLTF>,Promise<GLTF>],photo('rider/'+people[which],{near:true}),picture(`./rider/${people[which]}-relief.webp`,true),photo('rider/'+people[which]+'-shade',{near:true}),picture(`./rider/${people[which]}-sun.webp`,true,true),
   fetch(`./rider/${people[which]}-face.bin`).then(r=>r.arrayBuffer()),fetch(`./rider/${people[which]}-hands.bin`).then(r=>r.arrayBuffer()),fetch(`./rider/${people[which]}-hair.bin`).then(r=>r.arrayBuffer()),pattern??=photo('rider/glove',{near:true}),pleats??=fetch('./rider/sleeve.bin').then(r=>r.arrayBuffer()).then(readFolds)
  ]).then(([body,worn,pigment,relief,shade,sun,face,hands,hair,sheet,folds])=>{
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
@@ -312,9 +334,88 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  const irons:(T.Matrix4|undefined)[]=[undefined,undefined]
  function iron(side:number,m?:T.Matrix4){irons[side]=m}
  const skirts_of=skirtsOf(),tails_of=hangsUp()
+ const e_=engine(),ex_=e_?.x as (Exports&Partial<RiderRigs>)|undefined
+ const skel_=e_?canonicalSkeleton(e_,bones):undefined
+ const coreBones:T.Bone[]=[at.Pelvis,at.Lumbar,at.Thorax,at.Head,at.Neck]
+ const coreIndices:number[]=[names.indexOf('Pelvis'),names.indexOf('Lumbar'),names.indexOf('Thorax'),names.indexOf('Head'),names.indexOf('Neck')]
+ for(const S of ['L','R'])for(const k of ['Clav','Arm','Cap','Fore','Elbow','Hand','Twist','Thigh','Shin','Knee','Hip','Foot','Iron','Tail','Eye','Lid']){
+  const idx=names.indexOf(k+S);coreIndices.push(idx);if(idx>=0)coreBones.push(bones[idx])
+ }
+ let riderRig:EngineRiderRig|undefined
+ if(e_&&skel_&&ex_&&typeof ex_.eq_rider_rig_make==='function'){
+  const r=e_.run(()=>ex_.eq_rider_rig_make!())
+  if(r){
+   riderRig=e_.keep(new EngineRiderRig(e_,ex_ as Exports&RiderRigs,r,skel_),ending('eq_rider_rig_free',r))
+   const bBlk=e_.alloc(37*4,'anim'),thBlk=e_.alloc(38*4,'anim'),smBlk=e_.alloc(224*4,'anim'),svBlk=e_.alloc(36*4,'anim')
+   bBlk.i32.set(coreIndices)
+   thBlk.f32.set(trunk0.elements,0);thBlk.f32.set(head0.elements,16)
+   thBlk.f32[32]=neck.x;thBlk.f32[33]=neck.y;thBlk.f32[34]=neck.z
+   thBlk.f32[35]=skull.x;thBlk.f32[36]=skull.y;thBlk.f32[37]=skull.z
+   for(let i=0;i<2;i++){
+    const a=arms[i],mo=i*112,vo=i*18
+    smBlk.f32.set(a.arm.elements,mo);smBlk.f32.set(a.fore.elements,mo+16);smBlk.f32.set(a.hand.elements,mo+32)
+    smBlk.f32.set(a.thigh.elements,mo+48);smBlk.f32.set(a.shin.elements,mo+64);smBlk.f32.set(a.foot.elements,mo+80);smBlk.f32.set(a.iron.elements,mo+96)
+    svBlk.f32[vo]=a.sh.x;svBlk.f32[vo+1]=a.sh.y;svBlk.f32[vo+2]=a.sh.z
+    svBlk.f32[vo+3]=a.el.x;svBlk.f32[vo+4]=a.el.y;svBlk.f32[vo+5]=a.el.z
+    svBlk.f32[vo+6]=a.hp.x;svBlk.f32[vo+7]=a.hp.y;svBlk.f32[vo+8]=a.hp.z
+    svBlk.f32[vo+9]=a.kn.x;svBlk.f32[vo+10]=a.kn.y;svBlk.f32[vo+11]=a.kn.z
+    svBlk.f32[vo+12]=a.eye.x;svBlk.f32[vo+13]=a.eye.y;svBlk.f32[vo+14]=a.eye.z
+    svBlk.f32[vo+15]=a.turn.x;svBlk.f32[vo+16]=a.turn.y;svBlk.f32[vo+17]=a.turn.z
+   }
+   riderRig.x.eq_rider_rig_config(r,bBlk.at,thBlk.at,smBlk.at,svBlk.at)
+   bBlk.free();thBlk.free();smBlk.free();svBlk.free()
+  }
+ }
+ const lowVec=new T.Vector3(),highVec=new T.Vector3()
  function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number,rise?:readonly [number,number],vents?:readonly [number,number,number,number],flies?:Flies,stir?:readonly [number,number,number,number],tails?:Flying,stood?:number,clock?:number},loose=false){
   clock?.set(life.clock??0)
   torso.updateMatrix();head.updateMatrix()
+  if(riderRig){
+   riderRig.skel.beginWrite()
+   A.multiplyMatrices(torso.matrix,trunk0)
+   const flown=life.flies&&skirts_of(life.flies,A),vents=life.vents??DEFAULT_VENTS
+   cloth.flap.value.set(vents[0],vents[1],vents[2],vents[3])
+   if(flown){cloth.flap.value.setComponent(0,Math.min(1,vents[0]+1.1*flown.off[0]));cloth.flap.value.setComponent(1,Math.min(1,vents[1]+1.1*flown.off[1]))}
+   cloth.stood.value.set(life.stood??0,fit.fold,which===4?1:0)
+   const st=life.stir??DEFAULT_STIR;stir.value.set(st[0],st[1],st[2],st[3])
+   const f=riderRig.inF,i32=riderRig.inI
+   f.set(torso.matrix.elements,0);f.set(lumbar.elements,16);f.set(thoracic.elements,32);f.set(head.matrix.elements,48)
+   for(let i=0;i<2;i++){
+    const l=limbs[i];l.hand.updateMatrix();l.shoe.updateMatrix()
+    f.set(l.hand.matrix.elements,64+16*i);f.set(l.shoe.matrix.elements,96+16*i)
+    const ir=irons[i];if(ir){f.set(ir.elements,128+16*i);i32[208+i]=1}else i32[208+i]=0
+    const sh=l.arm.position,el=l.sleeve.position,wr=l.wrist,hp=l.thigh.position,kn=l.shin.position,an=l.shoe.position,o=4*i
+    f[160+o]=sh.x;f[161+o]=sh.y;f[162+o]=sh.z;f[163+o]=1
+    f[168+o]=el.x;f[169+o]=el.y;f[170+o]=el.z;f[171+o]=1
+    f[176+o]=wr.x;f[177+o]=wr.y;f[178+o]=wr.z;f[179+o]=1
+    f[184+o]=hp.x;f[185+o]=hp.y;f[186+o]=hp.z;f[187+o]=1
+    f[192+o]=kn.x;f[193+o]=kn.y;f[194+o]=kn.z;f[195+o]=1
+    f[200+o]=an.x;f[201+o]=an.y;f[202+o]=an.z;f[203+o]=1
+   }
+   i32[210]=+loose;i32[211]=flown?1:0
+   f[212]=life.swing;f[213]=life.rise?.[0]??0;f[214]=life.rise?.[1]??0
+   if(flown){f[215]=flown.off[0];f[216]=flown.off[1];f[217]=flown.side[0];f[218]=flown.side[1]}else{f[215]=f[216]=f[217]=f[218]=0}
+   const down=life.close*.92-life.raise*.4
+   f[219]=life.gaze;f[220]=life.raise;f[221]=down
+   riderRig.x.eq_rider_rig_drive(riderRig.r,riderRig.skel.ptr)
+   for(let i=0;i<coreBones.length;i++)coreBones[i].matrixWorldNeedsUpdate=true
+   const o=riderRig.outF
+   cloth.strain.value.set(o[0],o[1],o[2],0)
+   cloth.arms.value.setComponent(0,o[3]);cloth.arms.value.setComponent(1,o[4])
+   crooked[0]=o[7];crooked[1]=o[8];raised_[0]=o[9];raised_[1]=o[10]
+   for(let i=0;i<2;i++){
+    const l=limbs[i],sh=l.arm.position,el=l.sleeve.position,wr=l.wrist
+    if(!bare.value){lifted(i,o[5+i]);bent_(i,sh,el,wr)}
+    fromSaddle.lay(i,wr,el,sh,l.hand.quaternion)
+    if(!i&&onArm&&onSleeve){onArm.matrix.copy(at.TwistL.matrix);fromSaddle.frame(onSleeve.matrix);onArm.matrixWorldNeedsUpdate=onSleeve.matrixWorldNeedsUpdate=true}
+   }
+   falling(coat_,crooked,raised_);if(!bare.value){skirts_(life.stood);hisCoat.rest(bones)}
+   if(dressage&&tailed)layTails(tailed,bones,own.indexOf('TailL1'),life.tails??{lift:[0,0],wind:0,swing:0,beat:0},tails_of)
+   sight.turn.value.setFromMatrix4(A.makeRotationFromEuler(e.set(0,-life.gaze,life.raise)))
+   const wide=given_*(1-Math.min(1,Math.max(0,life.close)));sight.shut.value=down-.40*wide;felt.value[WIDE>>2].setComponent(WIDE&3,wide)
+   return
+  }
+  skel_?.beginWrite()
   A.multiplyMatrices(torso.matrix,trunk0);set(at.Pelvis,A)
   const pelvis=at.Pelvis.matrix
   A.multiplyMatrices(torso.matrix,lumbar).multiply(trunk0);set(at.Lumbar,A)
@@ -322,21 +423,22 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
   const chest=at.Thorax.matrix,e_=thoracic.elements
   // What the coat has to do: read from the back and the arms as they are, so it holds in a fall too.
   cloth.strain.value.set(-Math.atan2(e_[8],e_[10]),Math.asin(Math.max(-1,Math.min(1,-e_[9]))),Math.asin(Math.max(-1,Math.min(1,e_[1]))),0)
-  limbs.forEach((l,i)=>{n.copy(l.sleeve.position).sub(l.arm.position).normalize();u.setFromMatrixColumn(chest,0).normalize();cloth.arms.value.setComponent(i,Math.max(0,Math.min(1,.5+.9*n.dot(u))))})
+  u.setFromMatrixColumn(chest,0).normalize()
+  for(let i=0;i<limbs.length;i++){const l=limbs[i];n.copy(l.sleeve.position).sub(l.arm.position).normalize();cloth.arms.value.setComponent(i,Math.max(0,Math.min(1,.5+.9*n.dot(u))))}
   // By their own weight the skirts stand off as far as they do, and the vents open with them.
-  const flown=life.flies&&skirts_of(life.flies,pelvis),vents=life.vents??[.25,.25,0,0];cloth.flap.value.set(...vents as [number,number,number,number])
-  if(flown)for(const i of [0,1])cloth.flap.value.setComponent(i,Math.min(1,vents[i]+1.1*flown.off[i]))
+  const flown=life.flies&&skirts_of(life.flies,pelvis),vents=life.vents??DEFAULT_VENTS;cloth.flap.value.set(vents[0],vents[1],vents[2],vents[3])
+  if(flown){cloth.flap.value.setComponent(0,Math.min(1,vents[0]+1.1*flown.off[0]));cloth.flap.value.setComponent(1,Math.min(1,vents[1]+1.1*flown.off[1]))}
   cloth.stood.value.set(life.stood??0,fit.fold,which===4?1:0)
-  stir.value.set(...life.stir??[0,0,0,0] as [number,number,number,number])
+  const st=life.stir??DEFAULT_STIR;stir.value.set(st[0],st[1],st[2],st[3])
   A.multiplyMatrices(head.matrix,head0);set(at.Head,A)
   const crown=at.Head.matrix
   // The neck shares the turn and any small gap between collar and skull.
-  const low_=neck.clone().applyMatrix4(chest),high=skull.clone().applyMatrix4(crown)
-  half(at.Neck.matrix,chest,crown,neck,low_,.5)
-  n.copy(skull).applyMatrix4(at.Neck.matrix);n2.copy(high).sub(n).multiplyScalar(.5)
+  lowVec.copy(neck).applyMatrix4(chest);highVec.copy(skull).applyMatrix4(crown)
+  half(at.Neck.matrix,chest,crown,neck,lowVec,.5)
+  n.copy(skull).applyMatrix4(at.Neck.matrix);n2.copy(highVec).sub(n).multiplyScalar(.5)
   at.Neck.matrix.elements[12]+=n2.x;at.Neck.matrix.elements[13]+=n2.y;at.Neck.matrix.elements[14]+=n2.z;at.Neck.matrixWorldNeedsUpdate=true
-  limbs.forEach((l,i)=>{
-   const a=arms[i],S=a.S,sh=l.arm.position,el=l.sleeve.position,wr=l.wrist
+  for(let i=0;i<limbs.length;i++){
+   const l=limbs[i],a=arms[i],S=a.S,sh=l.arm.position,el=l.sleeve.position,wr=l.wrist
    A.copy(chest);n.copy(a.sh).applyMatrix4(chest);n2.copy(sh).sub(n);const rises=ramp(n2.length(),.02,.06)
    // A shoulder that goes up turns about the breastbone: the collar stays at the neck, and what lies over the joint goes the whole way.
    if(rises){c0.copy(rot(chest,c2)).invert();u.set(0,0,-CLAV*a.k).add(a.sh);is.copy(sh).sub(v.copy(u).applyMatrix4(chest)).applyQuaternion(c0).normalize();was.set(0,0,a.k);c1.identity().slerp(c0.setFromUnitVectors(was,is),rises);A.makeRotationFromQuaternion(c1);A.setPosition(v.copy(u).sub(is.copy(u).applyQuaternion(c1))).premultiply(chest);n.copy(a.sh).applyMatrix4(A);n2.copy(sh).sub(n)}
@@ -359,7 +461,8 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
    // The skirts of the coat swing from the small of the back.
    // When he folds the cloth runs up over the seat and is drawn together there: rise, left and right.
    {const up=life.rise?.[i]??0;A.makeRotationZ(flown?-flown.off[i]:life.swing*(1+.12*a.k)).setPosition(0,0,0);if(flown)A.premultiply(B.makeRotationX(-1.12*flown.side[i]));if(up)A.multiply(B.makeScale(1+.05*up,1-up,1+.10*up))}n.set(-.07,.09,0);n2.copy(n).applyMatrix4(A);A.setPosition(n.sub(n2));set(at['Tail'+S],B.multiplyMatrices(pelvis,A))
-  });falling(coat_,crooked,raised_);if(!bare.value){skirts_(life.stood);hisCoat.rest(bones)}
+  }
+  falling(coat_,crooked,raised_);if(!bare.value){skirts_(life.stood);hisCoat.rest(bones)}
   if(dressage&&tailed)layTails(tailed,bones,own.indexOf('TailL1'),life.tails??{lift:[0,0],wind:0,swing:0,beat:0},tails_of)
   look(crown,life)
  }

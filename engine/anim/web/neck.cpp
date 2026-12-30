@@ -10,6 +10,9 @@ EQ_EXPORT void* eq_neck_part(Neck* n, int i) {
   void* const p[] = {n->spot, n->crest, n->in, n->lens, n->swell};
   return p[i];
 }
+EQ_EXPORT void eq_neck_bind(Neck* n, const Skeleton* skel) {
+  if (n) n->skel = skel;
+}
 EQ_EXPORT void eq_neck_bones(Neck* n) { neckBones(*n); }
 EQ_EXPORT void eq_neck_fit(Neck* n) { neckFit(*n); }
 EQ_EXPORT void eq_neck_crest(Neck* n) { neckCrest(*n); }

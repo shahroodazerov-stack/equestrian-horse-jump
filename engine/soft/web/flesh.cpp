@@ -1,4 +1,5 @@
 // The other side is web/engine/flesh.ts.
+#include "anim/skeleton.h"
 #include "soft/flesh.h"
 #include "core/jobs.h"
 using namespace eq;
@@ -9,6 +10,7 @@ struct Body {
   f64 seconds = 0;
   Mat4 world;
   Mat4* joint = nullptr;
+  const anim::Skeleton* skel = nullptr;
   anim::Keeper keep;
   explicit Body(Allocator& from) : keep(from) {}
 };
@@ -25,4 +27,7 @@ EQ_EXPORT void* eq_flesh_part(Body* b, int i) {
   void* const p[] = {b->flesh.lump, b->flesh.foot, b->flesh.sole, b->flesh.out, &b->seconds, &b->world, b->joint};
   return p[i];
 }
-EQ_EXPORT void eq_flesh_step(Body* b) { b->flesh.step(b->seconds, b->world, b->joint); }
+EQ_EXPORT void eq_flesh_bind(Body* b, const anim::Skeleton* skel) {
+  if (b) b->skel = skel;
+}
+EQ_EXPORT void eq_flesh_step(Body* b) { b->flesh.step(b->seconds, b->world, b->skel ? b->skel->local : b->joint); }

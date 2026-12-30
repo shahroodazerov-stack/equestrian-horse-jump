@@ -1,5 +1,7 @@
 #include "core/random.h"
 #include "core/test.h"
+#include "world/ground.h"
+#include "world/water.h"
 #include "world/world.h"
 namespace eq::world {
 struct Place { Vec3 p; };
@@ -127,5 +129,40 @@ EQ_TEST(side_by_side_gives_the_same_world) {
   }
   EXPECT(hash[0] == hash[1]);
   SAME_BITS("moved", hash[0]);
+}
+EQ_TEST(ground_and_water_determinism) {
+  Allocator& a = memory::heap(MemTag::World);
+  Ground* g = groundMake(a);
+  const GroundSoil sand{.030f, .95f, .011f, .72f, .62f, 0.f};
+  for (i32 tick = 1; tick <= 60; tick++) {
+    const f32 t = f32(tick) / 120.f;
+    for (i32 k = 0; k < 4; k++) {
+      const bool on = ((tick + k * 7) % 18) < 10;
+      g->press(k, {t * 5.f + f32(k) * .35f, f32(k) * .2f, 1.f, 0.f, sand, 5.f, .4f, .1f, 0.f, on}, tick);
+    }
+  }
+  EXPECT(g->count > 4);
+  const f32 h0 = g->height(g->print[0].x, g->print[0].v, 60.f);
+  EXPECT(h0 < 0.f);
+  const u64 gh = hash64(g->print, usize(g->count) * sizeof(GroundPrint));
+  SAME_BITS("world.ground", gh);
+  g->back(20);
+  EXPECT(g->count >= 1);
+  groundFree(a, g);
+
+  Water* w = waterMake(a);
+  for (i32 k = 0; k < Water::kAll; k++) w->rest[k] = .14f;
+  w->x0 = -64, w->v0 = -64;
+  for (i32 step = 0; step < 30; step++) {
+    w->now = 2;
+    w->thing[0] = {f32(step) * .05f, 0.f, -.04f, .05f};
+    w->thing[1] = {f32(step) * .05f - .4f, .3f, -.02f, .05f};
+    w->step();
+  }
+  EXPECT(w->drag > 0.f);
+  const f32 wh = w->height(.5f, 0.f);
+  EXPECT(isFinite(wh));
+  SAME_BITS("world.water", combine(hash64(w->high, sizeof(w->high)), hash64(w->foam, sizeof(w->foam))));
+  waterFree(a, w);
 }
 }  // namespace eq::world

@@ -6,6 +6,7 @@
 #pragma once
 #include "anim/frame.h"
 #include "anim/keeper.h"
+#include "anim/skeleton.h"
 #include "anim/strap.h"
 #include "anim/wide.h"
 
@@ -22,6 +23,7 @@ struct Neck {
   Spot *spot = nullptr, *crest = nullptr;
   f32* in = nullptr; // sixteen numbers for each bone
   Frame* bone = nullptr;
+  const Skeleton* skel = nullptr;
   V3x4* side[2] = {}; // the net now: on the near side, and on the off side, where z is above nought
   Vec3 top[rows][cols];
   f32 middle = 0;       // how far to the side the neck stands, all of it

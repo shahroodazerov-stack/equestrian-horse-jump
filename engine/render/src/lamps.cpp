@@ -1,4 +1,5 @@
 #include "render/lamps.h"
+#include "core/jobs.h"
 #include <algorithm>
 #include <vector>
 
@@ -112,12 +113,14 @@ LampReport LampField::build(Span<const Lamp> lamps, Aabb box, void* scratch, usi
     return Aabb{lo, lo + step};
   };
 
-  for (u32 i = 0; i < n; i++) {
-    f32 sum = 0;
-    for (u32 c = 0; c < corners; c++) atCorner[usize(i) * corners + c] = luminance(arrives(lamps[i], cornerPoint(c)).light);
-    for (u32 c = 0; c < cells; c++) { f32 v = mostIn(lamps[i], cellBox(c)); inCell[usize(i) * cells + c] = v; sum += v; }
-    weight[i] = lamps[i].soft ? -1.f : sum;
-  }
+  jobs::parallelFor(n, 4u, [&](u32 iBegin, u32 iEnd, u32) {
+    for (u32 i = iBegin; i < iEnd; i++) {
+      f32 sum = 0;
+      for (u32 c = 0; c < corners; c++) atCorner[usize(i) * corners + c] = luminance(arrives(lamps[i], cornerPoint(c)).light);
+      for (u32 c = 0; c < cells; c++) { f32 v = mostIn(lamps[i], cellBox(c)); inCell[usize(i) * cells + c] = v; sum += v; }
+      weight[i] = lamps[i].soft ? -1.f : sum;
+    }
+  });
   // The table has room for so many. They are those that send the most into the ring as a whole.
   u32 fixed = l_.lamps - l_.movers, alone = 0;
   for (u32 i = 0; i < n; i++) {
@@ -143,20 +146,22 @@ LampReport LampField::build(Span<const Lamp> lamps, Aabb box, void* scratch, usi
     f32 sum = 0; for (f32 k : {-.7f, 0.f, .7f}) sum += things->blocked(at, l.at + l.tube * k, .03f, .6f) ? 0.f : 1 / 3.f;
     return sum;
   };
-  if (things) for (u32 c = 0; c < corners; c++) {
-    const Vec3 middle = cornerPoint(c);
-    Vec3 look[9]; u32 looks = 0;
-    for (u32 v = 0; v < 9; v++) {
-      const Vec3 p = middle + Vec3{.45f * step.x * (f32(v % 3) - 1), 0, .45f * step.z * (f32(v / 3) - 1)};
-      if (p.x >= box.lo.x && p.x <= box.hi.x && p.z >= box.lo.z && p.z <= box.hi.z && !things->inside(p)) look[looks++] = p;
+  if (things) jobs::parallelFor(corners, 16u, [&](u32 cBegin, u32 cEnd, u32) {
+    for (u32 c = cBegin; c < cEnd; c++) {
+      const Vec3 middle = cornerPoint(c);
+      Vec3 look[9]; u32 looks = 0;
+      for (u32 v = 0; v < 9; v++) {
+        const Vec3 p = middle + Vec3{.45f * step.x * (f32(v % 3) - 1), 0, .45f * step.z * (f32(v / 3) - 1)};
+        if (p.x >= box.lo.x && p.x <= box.hi.x && p.z >= box.lo.z && p.z <= box.hi.z && !things->inside(p)) look[looks++] = p;
+      }
+      if (looks) for (u32 k = 0; k < alone; k++) {
+        const f32 here = atCorner[usize(order[k]) * corners + c];
+        if (here <= limit[c]) continue;
+        f32 open = 0; for (u32 v = 0; v < looks; v++) open += sees(look[v], lamps[order[k]]);
+        if (open < .35f * f32(looks)) limit[c] = here * 1.1f;
+      }
     }
-    if (looks) for (u32 k = 0; k < alone; k++) {
-      const f32 here = atCorner[usize(order[k]) * corners + c];
-      if (here <= limit[c]) continue;
-      f32 open = 0; for (u32 v = 0; v < looks; v++) open += sees(look[v], lamps[order[k]]);
-      if (open < .35f * f32(looks)) limit[c] = here * 1.1f;
-    }
-  }
+  });
   // The least threshold in a cell. Between corners it is a straight line along each axis, so the least of a box
   // is at one of the corners of the box, or on a corner plane of the grid inside of it.
   auto cornersRound = [&](u32 cell, u32 lo[3], u32 hi[3]) {
@@ -233,33 +238,47 @@ LampReport LampField::build(Span<const Lamp> lamps, Aabb box, void* scratch, usi
   constexpr u32 wide = 5, tall = 3;
   f64 given = 0, arrived = 0;
   std::vector<u32> hidden; // corners that lie within something solid
-  for (u32 c = 0; c < corners; c++) {
-    Vec3 middle = cornerPoint(c);
-    f32* r = row(l_.cornerAt + 3 * c);
-    f32 all = 0;
-    for (u32 v = 0; v < wide * wide * tall; v++) {
-      f32 x = 2 * (f32(v % wide) + .5f) / f32(wide) - 1, z = 2 * (f32(v / wide % wide) + .5f) / f32(wide) - 1, y = .3f * (f32(v / (wide * wide)) - 1);
-      Vec3 p = middle + Vec3{x * step.x, y * step.y, z * step.z};
-      if (p.x < box.lo.x || p.x > box.hi.x || p.z < box.lo.z || p.z > box.hi.z || p.y < box.lo.y || p.y > box.hi.y) continue;
-      if (things && things->inside(p)) continue;
-      f32 say = (1 - abs(x)) * (1 - abs(z)) * (1 - abs(y)), here = limitAt(p);
-      all += say;
-      for (u32 i = 0; i < n; i++) {
-        Arrival a = arrives(lamps[i], p);
-        f32 rest = say * (weight[i] > 0 ? 1 - share(luminance(a.light), here) : 1.f);
-        if (rest <= 0) continue;
-        if (things) {
-          const f32 whole = luminance(a.light) * rest;
-          given += whole; rest *= whole > here * .02f ? sees(p, lamps[i]) : 1.f; arrived += luminance(a.light) * rest;
+  ScratchScope sc;
+  Span<f64> cornerGiven = sc.make<f64>(corners);
+  Span<f64> cornerArrived = sc.make<f64>(corners);
+  Span<u8> cornerHidden = sc.make<u8>(corners);
+  jobs::parallelFor(corners, 8u, [&](u32 cBegin, u32 cEnd, u32) {
+    for (u32 c = cBegin; c < cEnd; c++) {
+      Vec3 middle = cornerPoint(c);
+      f32* r = row(l_.cornerAt + 3 * c);
+      f32 all = 0;
+      f64 cGiven = 0, cArrived = 0;
+      for (u32 v = 0; v < wide * wide * tall; v++) {
+        f32 x = 2 * (f32(v % wide) + .5f) / f32(wide) - 1, z = 2 * (f32(v / wide % wide) + .5f) / f32(wide) - 1, y = .3f * (f32(v / (wide * wide)) - 1);
+        Vec3 p = middle + Vec3{x * step.x, y * step.y, z * step.z};
+        if (p.x < box.lo.x || p.x > box.hi.x || p.z < box.lo.z || p.z > box.hi.z || p.y < box.lo.y || p.y > box.hi.y) continue;
+        if (things && things->inside(p)) continue;
+        f32 say = (1 - abs(x)) * (1 - abs(z)) * (1 - abs(y)), here = limitAt(p);
+        all += say;
+        for (u32 i = 0; i < n; i++) {
+          Arrival a = arrives(lamps[i], p);
+          f32 rest = say * (weight[i] > 0 ? 1 - share(luminance(a.light), here) : 1.f);
           if (rest <= 0) continue;
+          if (things) {
+            const f32 whole = luminance(a.light) * rest;
+            cGiven += whole; rest *= whole > here * .02f ? sees(p, lamps[i]) : 1.f; cArrived += luminance(a.light) * rest;
+            if (rest <= 0) continue;
+          }
+          f32 e = luminance(a.light) * rest;
+          for (u32 q = 0; q < 3; q++) { r[q] += a.light[q] * rest; r[4 + q] += max(0.f, a.way[q]) * e; r[8 + q] += a.way[q] * e; }
+          r[7] += e;
         }
-        f32 e = luminance(a.light) * rest;
-        for (u32 q = 0; q < 3; q++) { r[q] += a.light[q] * rest; r[4 + q] += max(0.f, a.way[q]) * e; r[8 + q] += a.way[q] * e; }
-        r[7] += e;
       }
+      cornerGiven[c] = cGiven;
+      cornerArrived[c] = cArrived;
+      if (all <= 0) { cornerHidden[c] = 1; continue; }
+      for (u32 q = 0; q < 12; q++) if (q != 3) r[q] /= all;
     }
-    if (all <= 0) { hidden.push_back(c); continue; }
-    for (u32 q = 0; q < 12; q++) if (q != 3) r[q] /= all;
+  });
+  for (u32 c = 0; c < corners; c++) {
+    given += cornerGiven[c];
+    arrived += cornerArrived[c];
+    if (cornerHidden[c]) hidden.push_back(c);
   }
   if (given > 0) report.open = f32(arrived / given);
   // What lies just before a wall reads the corner behind it too: that one says what its neighbours in the open say.

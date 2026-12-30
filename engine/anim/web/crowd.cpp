@@ -29,5 +29,27 @@ EQ_EXPORT void* eq_crowd_part(Crowd* c, int i) {
 }
 EQ_EXPORT void eq_crowd_lay(Crowd* c, int n) {
   EQ_PROFILE("anim: near figures");
-  for (int i = 0; i < n; i++) lay(c->ask[i], c->laid + i * 8 * Bystander::kBones, c->where + i * 3 * Bystander::kBones);
+  if (n >= 8) {
+    jobs::parallelFor(u32(n), 4, [c](u32 a, u32 z, u32) {
+      for (u32 i = a; i < z; i++) lay(c->ask[i], c->laid + usize(i) * 8 * Bystander::kBones, c->where + usize(i) * 3 * Bystander::kBones);
+    });
+  } else {
+    for (int i = 0; i < n; i++) lay(c->ask[i], c->laid + usize(i) * 8 * Bystander::kBones, c->where + usize(i) * 3 * Bystander::kBones);
+  }
+}
+// Parallel SIMD stage packing + scanned quaternion remapping + shadow joint scatter + eye sight.
+EQ_EXPORT void eq_crowd_settle(const f32* laid, const f32* where, const CrowdSettleItem* items, int n, f32* stage, f32* thenStage, u32 wideFloats, f32 now) {
+  EQ_PROFILE("anim: crowd settle");
+  if (n <= 0 || !laid || !where || !items || !stage) return;
+  if (n >= 8) {
+    jobs::parallelFor(u32(n), 4, [=](u32 a, u32 z, u32) {
+      for (u32 i = a; i < z; i++) {
+        settleOne(laid + usize(i) * 8 * Bystander::kBones, where + usize(i) * 3 * Bystander::kBones, items[i], stage, thenStage, wideFloats, now);
+      }
+    });
+  } else {
+    for (int i = 0; i < n; i++) {
+      settleOne(laid + usize(i) * 8 * Bystander::kBones, where + usize(i) * 3 * Bystander::kBones, items[i], stage, thenStage, wideFloats, now);
+    }
+  }
 }

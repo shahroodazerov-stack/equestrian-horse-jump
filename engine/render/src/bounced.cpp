@@ -1,4 +1,5 @@
 #include "render/bounced.h"
+#include "core/jobs.h"
 #include "core/profile.h"
 
 namespace eq::render {
@@ -116,30 +117,61 @@ void Bounced::build(const Rays& things, Span<const Surface> surfaces, const Arou
   std::vector<Point> next(usize(coarse.nx) * coarse.ny * coarse.nz);
   spread(a.rays * 2);
   // What a point far under a roof sees counts for others too, so every round goes over all of them.
+  const u32 coarseCount = u32(next.size());
   for (u32 round = 0; round + 1 < max(2u, a.bounces); round++) {
-    for (u32 j = 0; j < coarse.ny; j++) for (u32 k = 0; k < coarse.nz; k++) for (u32 i = 0; i < coarse.nx; i++) next[coarse.at(i, j, k)] = look(coarse.place(i, j, k), things, surfaces, a, round ? &coarse : nullptr);
+    const Grid* prev = round ? &coarse : nullptr;
+    jobs::parallelFor(coarseCount, 16u, [&](u32 b, u32 e, u32) {
+      for (u32 idx = b; idx < e; idx++) {
+        const u32 i = idx % coarse.nx, k = (idx / coarse.nx) % coarse.nz, j = idx / (coarse.nx * coarse.nz);
+        next[idx] = look(coarse.place(i, j, k), things, surfaces, a, prev);
+      }
+    });
     coarse.points = next; coarse.heal();
   }
-  report_.traced += u32(next.size()) * (max(2u, a.bounces) - 1);
+  report_.traced += coarseCount * (max(2u, a.bounces) - 1);
 
   // The fine one: every second point is looked from. Between two that say the same nobody has to look.
   Grid& g = fine_; g.lo = a.lo; g.high = a.high; g.step = a.step; g.nx = a.nx; g.ny = a.ny; g.nz = a.nz; g.points.assign(usize(g.nx) * g.ny * g.nz, Point{});
   std::vector<u8> known(g.points.size(), 0);
   spread(a.rays);
-  auto trace = [&](u32 i, u32 j, u32 k) { const u32 q = g.at(i, j, k); if (known[q]) return; g.points[q] = look(g.place(i, j, k), things, surfaces, a, &coarse); known[q] = 1; report_.traced++; };
-  for (u32 j = 0; j < g.ny; j++) for (u32 k = 0; k < g.nz; k += 2) for (u32 i = 0; i < g.nx; i += 2) trace(i, j, k);
-  for (u32 j = 0; j < g.ny; j++) for (u32 k = 0; k < g.nz; k++) for (u32 i = 0; i < g.nx; i++) {
-    if (known[g.at(i, j, k)]) continue;
-    const u32 i0 = i & ~1u, k0 = k & ~1u, i1 = min(i0 + 2, (g.nx - 1) & ~1u), k1 = min(k0 + 2, (g.nz - 1) & ~1u);
-    const Point* c[4] = {&g.points[g.at(i0, j, k0)], &g.points[g.at(i1, j, k0)], &g.points[g.at(i0, j, k1)], &g.points[g.at(i1, j, k1)]};
-    f32 lo = kInfinity, hi = 0, turn = 0; bool good = true;
-    for (const Point* p : c) { const f32 b = luminance(p->mean); lo = min(lo, b); hi = max(hi, b); good = good && p->good; turn = max(turn, length(way(*p) - way(*c[0]))); }
-    if (!good || hi > lo * 1.15f || turn > .2f) { trace(i, j, k); continue; }
-    const f32 u = i1 > i0 ? f32(i - i0) * .5f : 0, v = k1 > k0 ? f32(k - k0) * .5f : 0;
-    Point& o = g.points[g.at(i, j, k)];
-    const f32 share[4] = {(1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v}; for (int q = 0; q < 4; q++) put(o, *c[q], share[q]); o.good = true;
-  }
-  report_.points = u32(g.points.size());
+  const u32 ex = (g.nx + 1u) / 2u, ez = (g.nz + 1u) / 2u, evenTotal = g.ny * ex * ez;
+  jobs::parallelFor(evenTotal, 16u, [&](u32 b, u32 e, u32) {
+    for (u32 idx = b; idx < e; idx++) {
+      const u32 i = (idx % ex) * 2u, k = ((idx / ex) % ez) * 2u, j = idx / (ex * ez);
+      const u32 q = g.at(i, j, k);
+      g.points[q] = look(g.place(i, j, k), things, surfaces, a, &coarse);
+      known[q] = 1;
+    }
+  });
+  report_.traced += evenTotal;
+
+  const u32 fineTotal = u32(g.points.size());
+  const u32 fineGrain = 32u;
+  ScratchScope sc;
+  Span<u32> chunkTraced = sc.make<u32>(jobs::chunksOf(fineTotal, fineGrain));
+  jobs::parallelFor(fineTotal, fineGrain, [&](u32 b, u32 e, u32 ch) {
+    u32 tracedHere = 0;
+    for (u32 idx = b; idx < e; idx++) {
+      if (known[idx]) continue;
+      const u32 i = idx % g.nx, k = (idx / g.nx) % g.nz, j = idx / (g.nx * g.nz);
+      const u32 i0 = i & ~1u, k0 = k & ~1u, i1 = min(i0 + 2, (g.nx - 1) & ~1u), k1 = min(k0 + 2, (g.nz - 1) & ~1u);
+      const Point* c[4] = {&g.points[g.at(i0, j, k0)], &g.points[g.at(i1, j, k0)], &g.points[g.at(i0, j, k1)], &g.points[g.at(i1, j, k1)]};
+      f32 lo = kInfinity, hi = 0, turn = 0; bool good = true;
+      for (const Point* p : c) { const f32 lum = luminance(p->mean); lo = min(lo, lum); hi = max(hi, lum); good = good && p->good; turn = max(turn, length(way(*p) - way(*c[0]))); }
+      if (!good || hi > lo * 1.15f || turn > .2f) {
+        g.points[idx] = look(g.place(i, j, k), things, surfaces, a, &coarse);
+        known[idx] = 1;
+        tracedHere++;
+        continue;
+      }
+      const f32 u = i1 > i0 ? f32(i - i0) * .5f : 0, v = k1 > k0 ? f32(k - k0) * .5f : 0;
+      Point& o = g.points[idx];
+      const f32 share[4] = {(1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v}; for (int q = 0; q < 4; q++) put(o, *c[q], share[q]); o.good = true;
+    }
+    chunkTraced[ch] = tracedHere;
+  });
+  for (u32 t : chunkTraced) report_.traced += t;
+  report_.points = fineTotal;
   for (const Point& p : g.points) report_.hidden += !p.good;
   g.heal();
 

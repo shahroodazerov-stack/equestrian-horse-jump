@@ -13,6 +13,7 @@
 #pragma once
 #include "anim/frame.h"
 #include "anim/keeper.h"
+#include "anim/skeleton.h"
 #include "anim/wide.h"
 namespace eq::anim {
 // A corner as it was made: place, slope (x y z, 127 is one) and up to four bones.
@@ -66,6 +67,7 @@ struct Coat {
   i8* up;      // the places and slopes of the whole suit, as they are uploaded
   Frame* bone; // where the bones are, sixteen numbers each on the way in
   f32* in;
+  const Skeleton* skel = nullptr;
   // What is to be done in this picture, all of it in one errand: one shoulder or both, and the skirts.
   struct Raised {
     Sleeve* joint;

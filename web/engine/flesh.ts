@@ -3,7 +3,8 @@
 import type {Matrix4,Skeleton} from 'three'
 import {shakeAt,type Shake} from '../horse/muscles'
 import {ending,engine,type Engine,type Exports,type Looks} from './engine'
-interface Fleshes{eq_flesh_make(lumps:number,bones:number):number,eq_flesh_free(f:number):void,eq_flesh_part(f:number,part:number):number,eq_flesh_step(f:number):void}
+import {canonicalSkeleton,type EngineSkeleton} from './skeleton'
+interface Fleshes{eq_flesh_make(lumps:number,bones:number):number,eq_flesh_free(f:number):void,eq_flesh_part(f:number,part:number):number,eq_flesh_bind?(f:number,skel:number):void,eq_flesh_step(f:number):void}
 // Where it is and on which joint, how often it swings in a second and how soon it is still, how much it feels of its bone up and to the side, how far
 // it may go, what it gets of a blow on each foot (left and right in front, left and right behind) and how much later.
 // A belly full of hay swings slowly and for long, the hard end of a thigh fast and briefly.
@@ -20,8 +21,16 @@ export const lumps:readonly Lump[]=[
 const feet=['LFFoot','RFFoot','LHFoot','RHFoot'],soles=[[.699,0,-.167],[.699,0,.167],[-.710,0,-.167],[-.710,0,.167]]
 export class EngineFlesh implements Looks{
  private out!:Float32Array;private joint!:Float32Array;private world!:Float32Array;private seconds!:Float64Array;private x:Exports&Fleshes
- private at=lumps.map(l=>[shakeAt(l.up),l.side?shakeAt(l.side):-1])
- constructor(private e:Engine,private f:number,private bones:Skeleton['bones']){this.x=e.x as Exports&Fleshes}
+ private atUp=Int32Array.from(lumps,l=>shakeAt(l.up))
+ private atSide=Int32Array.from(lumps,l=>l.side?shakeAt(l.side):-1)
+ private skel?:EngineSkeleton
+ constructor(private e:Engine,private f:number,private bones:Skeleton['bones']){
+  this.x=e.x as Exports&Fleshes
+  if(typeof this.x.eq_flesh_bind==='function'){
+   this.skel=canonicalSkeleton(e,bones)
+   if(this.skel)this.x.eq_flesh_bind(f,this.skel.ptr)
+  }
+ }
  private part(i:number,n:number){return this.e.f32(this.x.eq_flesh_part(this.f,i),n)}
  look(){this.out=this.part(3,24);this.world=this.part(5,16);this.joint=this.part(6,16*this.bones.length);this.seconds=new Float64Array(this.x.memory.buffer,this.x.eq_flesh_part(this.f,4),1)}
  ready(){
@@ -31,9 +40,14 @@ export class EngineFlesh implements Looks{
  }
  // work: the numbers of muscles.ts. Those that shake are read for the start and written.
  step(t:number,world:Matrix4,work:Float32Array){
-  this.at.forEach(([up,side],i)=>{this.out[2*i]=work[up];this.out[2*i+1]=side<0?0:work[side]})
-  this.bones.forEach((b,i)=>this.joint.set(b.matrix.elements,16*i));this.world.set(world.elements);this.seconds[0]=t;this.x.eq_flesh_step(this.f)
-  this.at.forEach(([up,side],i)=>{work[up]=this.out[2*i];if(side>=0)work[side]=this.out[2*i+1]})
+  const out=this.out,up=this.atUp,side=this.atSide,n=up.length
+  for(let i=0;i<n;i++){out[2*i]=work[up[i]];const s=side[i];out[2*i+1]=s<0?0:work[s]}
+  if(!this.skel){
+   const bones=this.bones,joint=this.joint
+   for(let i=0;i<bones.length;i++)joint.set(bones[i].matrix.elements,16*i)
+  }
+  this.world.set(world.elements);this.seconds[0]=t;this.x.eq_flesh_step(this.f)
+  for(let i=0;i<n;i++){work[up[i]]=out[2*i];const s=side[i];if(s>=0)work[s]=out[2*i+1]}
  }
 }
 export function engineFlesh(bones:Skeleton['bones']){
