@@ -1,12 +1,20 @@
 // Parts of the courses across the country, ridden by themselves: the school in the open and
 // the two questions of Practice. A part keeps its place, its ground and the numbers of its
 // fences, and all around it stands the course that it belongs to.
-import {gate,length,len,suggested,ways,type Course,type P} from './courses'
+import {gate,late,lazyList,length,len,suggested,ways,type Course,type P} from './courses'
 import {lands,trails} from './country'
 
 const within=new Map<string,Course>()
 // The course that a part was taken from. Every other course is its own.
-export const wholeOf=(c:Course):Course=>within.get(c.id)??c
+export const wholeOf=(c:Course):Course=>{
+ let w=within.get(c.id)
+ if(!w&&c.id.startsWith('stretch-')){
+  const i=stretches.findIndex(q=>`stretch-${q.land}-${q.from}-${q.to}`===c.id)
+  if(i>=0){void parts[i];w=within.get(c.id)}
+  else{const li=lands.findIndex(l=>l.id===(c.land??c.id.split('-')[1]));if(li>=0)w=trails[li]}
+ }
+ return w??c
+}
 
 // How far before its first fence a part begins and behind its last one it ends, in metres. It
 // never reaches the next fence of the whole course.
@@ -14,7 +22,7 @@ const run=48,out=40,clear=9
 // Seconds for getting into a gallop, which the whole course spreads over five minutes.
 const getting=6
 export function stretch(land:string,from:number,to:number,name:string):Course{
- const whole=trails.find(t=>t.land===land)!,R=whole.route,W=suggested(whole,true),at=[0];for(let i=1;i<R.length;i++)at.push(at[i-1]+len(R[i-1],R[i]))
+ const whole=trails[lands.findIndex(l=>l.id===land)]!,R=whole.route,W=suggested(whole,true),at=[0];for(let i=1;i<R.length;i++)at.push(at[i-1]+len(R[i-1],R[i]))
  const station=(p:P)=>{let k=0;for(let i=1;i<R.length;i++)if(len(R[i],p)<len(R[k],p))k=i;return k}
  const mine=whole.g.filter(g=>g.k&&g.num>=from&&g.num<=to),line=mine.filter(g=>!g.alt),i0=whole.g.indexOf(mine[0]),i1=whole.g.indexOf(mine.at(-1)!)
  const first=station(line[0].p),last=station(line.at(-1)!.p),before=whole.g.slice(0,i0).filter(g=>!g.alt).at(-1)!,after=whole.g[i1+1]
@@ -41,6 +49,11 @@ export const stretches:readonly {land:string,from:number,to:number,name:string}[
  {land:'jungle',from:19,to:22,name:'Second crossing'},
  {land:'lavender',from:16,to:18,name:'Olive turn'},
  {land:'shore',from:14,to:16,name:'Home stretch'}]
-export const parts:readonly Course[]=stretches.map(q=>stretch(q.land,q.from,q.to,q.name))
+export const parts:readonly Course[]=lazyList(stretches.length,i=>{const q=stretches[i];return stretch(q.land,q.from,q.to,q.name)})
+const prevWay=late.way
+late.way=id=>{
+ if(id.startsWith('stretch-')){const i=stretches.findIndex(q=>`stretch-${q.land}-${q.from}-${q.to}`===id);if(i>=0){void parts[i];return}}
+ prevWay?.(id)
+}
 export const cityOf=(n:number)=>lands.find(l=>l.id===stretches[n].land)!.city
 export const partOf=(name:string)=>parts[stretches.findIndex(q=>q.name===name)]

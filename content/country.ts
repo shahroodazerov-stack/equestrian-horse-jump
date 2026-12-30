@@ -1,7 +1,7 @@
 // Cross-country landscapes. Every track runs over the same rolling ground as
 // the simulation, in a different part of it, and crosses its river at two
 // hollows where the ground lies level enough for water to stand.
-import {gate,groundAt,len,late,length,terrain,ways,type Course,type Gate,type P,type Step} from './courses'
+import {gate,groundAt,lazyList,len,late,length,terrain,ways,type Course,type Gate,type P,type Step} from './courses'
 
 export type Land={id:string,city:string,region:string,flag:string,name:string,line:string,length:string,
  // Two hollows on the river. Beach tracks follow a level strand instead.
@@ -302,11 +302,44 @@ export function track(l:Land,sites:readonly Site[]=plans[l.id],id='brave-'+l.id)
  }))
  return {...(steps.length?{steps}:{}),id,name:l.name,mode:2,night:false,land:l.id,fords,question:l.line,g,route,spawn:[route[0][0]-14*g[0].d[0],route[0][1]-14*g[0].d[1]],yaw:Math.atan2(...g[0].d),len:hill,limit:Math.ceil(hill/(tempo[l.id]??9))}
 }
-export const trails:readonly Course[]=lands.map(l=>track(l))
+function lazyTrail(l:Land):Course{
+ let built:Course|undefined
+ const hasSteps=plans[l.id].some(s=>!!s.ramp||s.jumps.some(j=>j.ground))
+ const fill=()=>{
+  if(!built){
+   built=track(l)
+   const props:PropertyDescriptorMap={
+    fords:{value:built.fords,writable:true,enumerable:true,configurable:true},
+    g:{value:built.g,writable:true,enumerable:true,configurable:true},
+    route:{value:built.route,writable:true,enumerable:true,configurable:true},
+    spawn:{value:built.spawn,writable:true,enumerable:true,configurable:true},
+    yaw:{value:built.yaw,writable:true,enumerable:true,configurable:true},
+    len:{value:built.len,writable:true,enumerable:true,configurable:true},
+    limit:{value:built.limit,writable:true,enumerable:true,configurable:true}
+   }
+   if(built.steps)props.steps={value:built.steps,writable:true,enumerable:true,configurable:true}
+   Object.defineProperties(c,props)
+  }
+  return built
+ }
+ const c:Course={
+  id:'brave-'+l.id,name:l.name,mode:2,night:false,land:l.id,question:l.line,
+  get fords(){return fill().fords},
+  get g(){return fill().g},
+  get route(){return fill().route},
+  get spawn(){return fill().spawn},
+  get yaw(){return fill().yaw},
+  get len(){return fill().len},
+  get limit(){return fill().limit}
+ }
+ if(hasSteps)Object.defineProperty(c,'steps',{enumerable:true,configurable:true,get(){return fill().steps}})
+ return c
+}
+export const trails:readonly Course[]=lazyList(lands.length,i=>lazyTrail(lands[i]))
 // The order in which a player meets them, the friendliest first. A trail keeps its number in
 // `trails`, because rides and places are found by it.
 const met=['bluegrass','shore','blossom','lavender','heather','alps','jungle','autumn']
-export const byEase:readonly number[]=met.map(id=>trails.findIndex(t=>t.land===id))
+export const byEase:readonly number[]=met.map(id=>lands.findIndex(l=>l.id===id))
 // Which one comes next.
 export const harder=(trail:number)=>byEase[(byEase.indexOf(trail)+1)%byEase.length]
 // The course of a land for the career and for its saves: without steps and corners.
@@ -317,7 +350,12 @@ export function trailOf(id:string){
  let c=level.get(id);const l=c?undefined:lands.find(l=>l.id===id);if(l)level.set(id,c=track(l,flat[id],'track-'+id))
  return c
 }
-late.way=id=>{if(id.startsWith('track-'))trailOf(id.slice(6))}
+const prevWay=late.way
+late.way=id=>{
+ if(id.startsWith('track-'))trailOf(id.slice(6))
+ else if(id.startsWith('brave-')){const i=lands.findIndex(l=>l.id===id.slice(6));if(i>=0)void trails[i].route}
+ else prevWay?.(id)
+}
 // Names of the narrow ones, as the people beside them say it.
 const slim:Record<string,readonly string[]>={alps:['The chopping block','Hay knife','Otter log','Tomahawk'],jungle:['The toucan','Coffee scoop','The paddle','Orchid blade'],shore:['The mussel','Crab claw','The rudder','The cormorant'],autumn:['The fox','Beech wedge','Cider wedge','The windfall'],blossom:['The folded crane','Fan hedge','Tea scoop','The arrow'],lavender:['The amphora','Lemon wedge','Cork wedge','The olive'],heather:['The stag','Peat spade','The capercaillie','The thistle'],bluegrass:['The arrowhead','Hay fork','The rosette','The stirrup']}
 export const narrow=(g:Gate)=>g.k>2&&g.w<=2.4

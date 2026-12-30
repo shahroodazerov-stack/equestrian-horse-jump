@@ -14,3 +14,7 @@ export async function openPacks(names:readonly string[]){
  // Somebody may have asked for another place meanwhile, or they were shut again.
  if(opened===names)here=together(names)
 }
+// Predictive warmup while browsing menus: opens shelves in background without closing current ones.
+export function prefetchPacks(names:readonly string[]){
+ for(const n of names)void shelf(n).catch(()=>{})
+}

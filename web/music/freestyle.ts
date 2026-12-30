@@ -4,6 +4,7 @@
 // he is nearly there. The beat runs on through all of it, for the judge listens to it too, so
 // the music goes to another place only from one bar line to another.
 import {awake,release} from '../sound/sounding'
+import {canPlayOpus} from '../sound/pack'
 import times from './times.json'
 const {beat,starts,long,margin,level,back}=times.freestyle
 export const bar=beat*4
@@ -38,13 +39,14 @@ export class Freestyle{
  private part=-1;private base=0;private settled=0;private over=false
  // Where the ride was a moment ago, and whether it has gone at its own pace since.
  private was=0;private saw=0;private steady=false
- constructor(private a:AudioContext,private out:AudioNode,private folder='./sound/freestyle/'){}
+ constructor(private a:AudioContext,private out:AudioNode,private folder='./sound/freestyle/',private opus?:ReadonlySet<number>){}
  get playing(){return this.voices.length?this.part:undefined}
  load(part:number){
   if(part>=starts.length||this.data.has(part)||this.coming.has(part)||this.failed)return
   this.coming.add(part)
-  void fetch(this.folder+part+'.mp3').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(raw=>this.a.decodeAudioData(raw))
-   .then(b=>{this.data.set(part,b)},()=>{this.failed=true}).finally(()=>this.coming.delete(part))
+  const decode=(ext:string)=>fetch(this.folder+part+ext).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(raw=>this.a.decodeAudioData(raw))
+  const first=this.opus?.has(part)&&canPlayOpus()?decode('.webm').catch(()=>decode('.mp3')):decode('.mp3')
+  void first.then(b=>{this.data.set(part,b)},()=>{this.failed=true}).finally(()=>this.coming.delete(part))
  }
  // Asked at every picture of the ride with the seconds of the test. False: there is no such
  // file, and the computed notes play.

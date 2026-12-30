@@ -20,7 +20,7 @@ import {presetAids} from '../interface/aids'
 import type {Setup} from '../interface/duel'
 import {puffOf} from '../horse/reactions'
 import {PoseBuffer} from '../pose'
-import {coreOf} from '../riding-core'
+import {coreOf,ensureCore,hasCore} from '../riding-core'
 import {empty,type RideEvent} from '../sim'
 import {announce,btn,panel,ui} from '../ui'
 import type {Run} from '../run'
@@ -50,7 +50,7 @@ function fresh(){const o=opens(wins,which,raceOf(setup));wins=o.wins;which=o.whi
 function raise(next:Phase){
  fresh()
  const lanes=bothLanes(which.site,which.tall),course={...lanes,circuit:{...lanes.circuit!,mount:setup.sides[0].horse}},ticket=++ring
- arrive(course,()=>{
+ const launch=()=>{
   if(ticket!==ring)return
   Object.assign(app,{lessonAt:-1,round:undefined,grandPrix:undefined,duel:undefined,clock:undefined,rehearsal:false,course,horse:setup.sides[0].horse,ghost:undefined,ghostPose:undefined,outcome:undefined,cam:0,opening:false})
   page('race');quality();prepareRide(course,app.horse);app.view.together(setup.sides[1].horse)
@@ -60,6 +60,11 @@ function raise(next:Phase){
   sides.forEach(i=>{poses[i].reset();ears[i].clear();pulses[i].clear(version);hands[i]?.input.clear();hands[i]?.forget()})
   phase=next;paused=false;carry=0;ready=[false,false];choice='';said=0;since=performance.now();app.lastView=0;budget.skip()
   if(next==='race')race.count();words()
+ }
+ arrive(course,()=>{
+  if(ticket!==ring)return
+  if(!hasCore(version)){void ensureCore(version).then(launch,()=>{if(ticket===ring)toast(tr`Unable to load ${stops[which.site].city}. Check the connection and try again.`)});return}
+  launch()
  })
 }
 // --- Who rides ------------------------------------------------------------------

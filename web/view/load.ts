@@ -1,5 +1,8 @@
 // Everything the picture needs before its first frame. A feature.ts adds its
 // own models and pictures with onLoad, so this list need not be touched.
+import * as T from 'three'
+import {withThree} from '../engine/kept'
+import {primeEngineModule} from '../engine/wasm-pool'
 import {loadCloth} from '../cloth'
 import {loadCountry} from '../country-fence'
 import {loadSeated,loadStanding} from '../crowd'
@@ -15,22 +18,39 @@ import {loadTack} from '../tack'
 import {loadThrown} from '../thrown'
 import {loadSkies} from '../weather'
 import {loadWear} from '../wear'
-import {forRider,forRing,loadRing,owed} from './ring-files'
+import {forRider,forRing,loadRingFor,owed,prefetchRingFor} from './ring-files'
 import type {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+withThree(T)
 const more:(()=>Promise<unknown>)[]=[]
 export const onLoad=(load:()=>Promise<unknown>)=>{more.push(load)}
-forRider(loadRider);forRing(loadStanding,true);forRing(loadSeated)
+forRider(loadRider)
+forRing(loadStanding,true,'standing')
+forRing(loadSeated,false,'seated')
+forRing(loadCountry,false,'country')
+forRing(loadForest,true,'forest')
+forRing(loadFlora,true,'flora')
 // How far the first files are, from 0 to 1.
 let came=0,of=1
 export const loaded=()=>came/of
 const counted=(all:Promise<unknown>[])=>{came=0;of=all.length;for(const p of all)p.then(()=>{came++},()=>{});return all}
-// `menu` opens the first page without what only a ring needs. It is fetched right after.
+// `menu` opens the first page without what only a ring or countryside needs:
+// country/* (7.5 MB), forest trees (10.9 MB), flora (8.6 MB), unused riders (32.5 MB), and
+// seated stadium crowds (21.7 MB) are deferred strictly to the venue/screen that needs them.
 export async function loadModels(loader:GLTFLoader,menu=false,rider=0){
- owed(rider);const ring=menu?undefined:loadRing()
+ primeEngineModule()
+ owed(rider)
+ const ring=menu?undefined:loadRingFor({home:false,rider,seated:true,country:true,forest:true,flora:true,arena:true})
  // The full mesh is kept for close-ups. Lower geometry density is optional.
- const body=loader.loadAsync('./horse/body.glb').then(withLite),all=[body,loadGround(),loadThrown(),loadBlades(),loadHide(),loadTack(),loadHair(),loadForest(),loadFlora(),loadWear(),loadCloth(),loadSkies(),loadCountry(),...more.map(load=>load()),...ring?[ring]:[]]
- await Promise.all(counted(all));const {scene}=await body
- // Whoever wants a ring asks for them again and hears then if they didn't come.
- if(menu)loadRing().catch(e=>console.warn('Not all is here for a ring: '+(e as Error).message))
+ const body=loader.loadAsync('./horse/body.glb').then(withLite)
+ const all=[
+  body,loadGround(),loadThrown(),loadBlades(),loadHide(),loadTack(),loadHair(),
+  loadWear(),loadCloth(),loadSkies(),...more.map(load=>load()),
+  ...ring?[ring]:[]
+ ]
+ await Promise.all(counted(all))
+ const {scene}=await body
+ // Predictive background prefetch while browsing the menu: warm ONLY the active rider and
+ // core home essentials (never unused riders 1 & 2, country/*, or seated stadium crowds).
+ if(menu)prefetchRingFor({home:true,rider,seated:false,country:false,forest:true,flora:true,arena:false})
  return scene
 }

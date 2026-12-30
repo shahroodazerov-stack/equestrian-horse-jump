@@ -46,17 +46,19 @@ export class Nature{
  private breaths=0
  // How many rides have begun.
  private turn=0
+ private activeBeds=new Set<Bed>()
  constructor(private a:AudioContext,private out:AudioNode,private packs:Packs,private told?:(c:Call,at:number)=>void,private room?:AudioNode){}
  // As often as the picture is drawn, with the state of the ride.
  ride(s:Float32Array,c:Course,near:Close=free){
-  if(!this.packs.count('summer')||!awake(this.a))return
+  if((!this.packs.count('summer')&&!this.packs.count('ferry'))||!awake(this.a))return
   const now=this.a.currentTime,tick=s[0],v=voicesOf(c),home=atHome(c)
   if(tick!==this.tick){if(tick<this.tick)this.held=0;this.tick=tick;this.moved=now}else if(now-this.moved>.1&&now-this.asked<.4)this.held+=now-this.asked
   this.asked=now;const t=tick/120+this.held
   // Another ride or a jump in time: the birds begin again where the ride is.
   if(this.course!==c||Math.abs(t-now-this.base)>.6){if(this.course!==c)this.clear();else this.hush(.1);this.course=c;this.base=t-now;this.next=v?Math.floor(t/v.every):0;this.work=Math.floor(t/beat);this.given=t;if(tick<600){this.turn++;this.greet(c,now)}}
-  const w=weatherAt(conditionsOf(c),tick/120,this.now),on=new Set<Bed>()
-  for(const l of [...bedsOf(c,s,w,near),...aroundOf(c,.5*covered(s,w),w.rain)]){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}
+  const w=weatherAt(conditionsOf(c),tick/120,this.now),on=this.activeBeds;on.clear()
+  for(const l of bedsOf(c,s,w,near)){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}
+  for(const l of aroundOf(c,.5*covered(s,w),w.rain)){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}
   const big=c.land&&this.sight?.();if(big)this.look(c.land!,big,s,t,now,on);else{this.began=undefined;if(this.flame)this.burn(c.land??'',{level:0,at:{x:0,y:0,z:0}},s,now)}
   if(c.land)this.flocks?.()?.forEach((f,k)=>{
    const age=(tick-f.left)/120;if(!(age>=0&&age<.3)||this.gone.get(f)===f.left)return

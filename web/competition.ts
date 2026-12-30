@@ -1,4 +1,4 @@
-import {Course,ring,schooling,dressage,xc} from '../content/courses'
+import {Course,lazyList,ring,schooling,dressage,xc} from '../content/courses'
 import {raised} from '../content/classes'
 import {byEase,trails} from '../content/country'
 import {partOf} from '../content/stretch'
@@ -17,29 +17,36 @@ export const gp=dressage('gp','Grand Prix'),special=dressage('special','Grand Pr
 // The friendliest course across the country. Until riding 30 it was the one of Attica (`xc`), and a
 // three-day event that was begun there ends there.
 export const park=trails[byEase[0]]
-export const practice=[schooling,dressage('test','Schooling test'),partOf('Water complex'),partOf('Narrow or wide'),park]
+const practiceMakers:(()=>Course)[]=[()=>schooling,()=>dressage('test','Schooling test'),()=>partOf('Water complex'),()=>partOf('Narrow or wide'),()=>park]
+export const practice:Course[]=lazyList(practiceMakers.length,i=>practiceMakers[i]())
 // From round to round the fences go up, as in a real championship: 1.35 m in the
 // first qualifier, 1.50 m in the last final. Three-day horses jump 1.25 and 1.30 m.
-const tall=[135,140,145,145,150],jumping=ring.slice(0,5).map((c,i)=>raised(c,tall[i]))
+const tall=[135,140,145,145,150],jumping=lazyList(5,i=>raised(ring[i],tall[i]))
 // The same course has another name where it is another round.
 const called=(c:Course,name:string):Course=>({...c,name}),halves=['First round','Second round']
+function lazyProp<T extends object,K extends keyof T>(obj:T,key:K,make:()=>T[K]):T{
+ let v:T[K]|undefined
+ Object.defineProperty(obj,key,{enumerable:true,configurable:true,get(){if(v===undefined){v=make();Object.defineProperty(obj,key,{value:v,writable:true,enumerable:true,configurable:true})}return v}})
+ return obj
+}
 export const programs=[
- {id:'jump',name:'Individual championship',stages:jumping,desc:'Three qualifiers · Final A and B'},
- {id:'short',name:'Condensed final',stages:jumping.slice(3),desc:'Two rounds under floodlights'},
- {id:'team',name:'Team jumping',stages:jumping.slice(0,2).map((c,i)=>called(c,halves[i])),desc:'Best three of four per nation'},
- {id:'dress',name:'Individual dressage',stages:[gp,special,music],desc:'Grand Prix · Special · Freestyle'},
- {id:'event',name:'Three-day event',stages:[eventTest,park,called(raised(ring[0],125),'First jumping round'),called(raised(ring[3],130),'Second jumping round')],desc:'Dressage · Cross-country · Two jumping rounds'}]
+ lazyProp({id:'jump',name:'Individual championship',stages:undefined as unknown as Course[],desc:'Three qualifiers · Final A and B'},'stages',()=>jumping),
+ lazyProp({id:'short',name:'Condensed final',stages:undefined as unknown as Course[],desc:'Two rounds under floodlights'},'stages',()=>jumping.slice(3)),
+ lazyProp({id:'team',name:'Team jumping',stages:undefined as unknown as Course[],desc:'Best three of four per nation'},'stages',()=>jumping.slice(0,2).map((c,i)=>called(c,halves[i]))),
+ lazyProp({id:'dress',name:'Individual dressage',stages:undefined as unknown as Course[],desc:'Grand Prix · Special · Freestyle'},'stages',()=>[gp,special,music]),
+ lazyProp({id:'event',name:'Three-day event',stages:undefined as unknown as Course[],desc:'Dressage · Cross-country · Two jumping rounds'},'stages',()=>[eventTest,park,called(raised(ring[0],125),'First jumping round'),called(raised(ring[3],130),'Second jumping round')])]
 // The rounds as they were when all of them stood at one height. A championship that was
 // begun then is ridden to its end over the same fences.
-const level:Record<string,Course[]>={jump:ring.slice(0,5),short:ring.slice(3,5),team:[ring[0],ring[1]],event:[eventTest,xc,ring[0],ring[3]]}
+let levelCache:Record<string,Course[]>|undefined
+const levelOf=()=>levelCache??={jump:ring.slice(0,5),short:ring.slice(3,5),team:[ring[0],ring[1]],event:[eventTest,xc,ring[0],ring[3]]}
 export const stagesOf=(s:Pick<Session,'id'|'v'|'open'>):Course[]=>{
- const all=(s.v??older)<begun&&level[s.id]||programs.find(p=>p.id===s.id)!.stages
+ const all=(s.v??older)<begun&&levelOf()[s.id]||programs.find(p=>p.id===s.id)!.stages
  return s.id==='event'&&!s.open?all.map(c=>c===park?xc:c):all
 }
 export const disciplines=[
- {title:'Jumping',courses:[schooling,...ring],programs:[0,1,2]},
- {title:'Dressage',courses:[practice[1],gp,special,music],programs:[3]},
- {title:'Eventing',courses:[eventTest,park,practice[2],practice[3]],programs:[4]}]
+ lazyProp({title:'Jumping',courses:undefined as unknown as Course[],programs:[0,1,2]},'courses',()=>[schooling,...ring]),
+ lazyProp({title:'Dressage',courses:undefined as unknown as Course[],programs:[3]},'courses',()=>[practice[1],gp,special,music]),
+ lazyProp({title:'Eventing',courses:undefined as unknown as Course[],programs:[4]},'courses',()=>[eventTest,park,practice[2],practice[3]])]
 export type Result={status:number,score:number,time:number}
 export type Rival={name:string,team:string,bib:number,risk:number,results:Result[],out:boolean,total:number,player:boolean}
 export type Standing={team:string,total:number,names:string[],drop:string[]}

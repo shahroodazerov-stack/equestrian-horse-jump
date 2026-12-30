@@ -42,19 +42,49 @@ export const coreFile=(version:number)=>{
  return core.file
 }
 const open=new Map<string,WebAssembly.Module>()
-export async function loadCore(version:number){
- await loadWorld()
- const file=coreFile(version),had=open.get(file)
- if(had)return had
- const res=await fetch('./'+file)
- if(!res.ok)throw Error('Missing '+file)
- const core=await WebAssembly.compile(await res.arrayBuffer())
- open.set(file,core);return core
+const loading=new Map<string,Promise<WebAssembly.Module>>()
+async function compileWasm(res:Response){
+ if(typeof WebAssembly.compileStreaming==='function'&&res instanceof Response&&res.headers.get('content-type')?.includes('wasm')){
+  try{return await WebAssembly.compileStreaming(res.clone())}catch{}
+ }
+ return WebAssembly.compile(await res.arrayBuffer())
 }
-// Before the first page: everything but the very old rides, which only the
-// archive asks for.
-export const openCores=()=>Promise.all(cores.filter(c=>c.last>4).map(c=>loadCore(c.last)))
-// The module for a saved ride. Rides up to revision 4 need loadCore first.
+export async function loadCore(version:number){
+ const file=coreFile(version),world=loadWorld(),had=open.get(file)
+ if(had){await world;return had}
+ let pending=loading.get(file)
+ if(!pending){
+  pending=(async()=>{
+   const res=await fetch('./'+file)
+   if(!res.ok)throw Error('Missing '+file)
+   const core=await compileWasm(res)
+   open.set(file,core);return core
+  })()
+  loading.set(file,pending)
+  void pending.then(()=>loading.delete(file),()=>loading.delete(file))
+ }
+ const [,core]=await Promise.all([world,pending])
+ return core
+}
+// Synchronous check and async on-demand loaders for discipline-specific and legacy replay cores.
+export const hasCore=(version:number)=>open.has(coreFile(version))
+export const ensureCore=(version:number)=>loadCore(version)
+export function ensureCores(versions:Iterable<number>){
+ const seen=new Set<string>(),unique:number[]=[]
+ for(const v of versions){const f=coreFile(v);if(!seen.has(f)){seen.add(f);unique.push(v)}}
+ return Promise.all(unique.map(loadCore))
+}
+// Which simulation core a course will ride on, without importing content/.
+export const coreForCourse=(c:{mode:number,entry?:unknown,home?:boolean,circuit?:unknown,land?:unknown,night?:boolean})=>
+ c.mode===1?newest(1):c.entry?33:c.home||c.mode===0&&!c.circuit&&!c.land&&!c.night?schoolVersion:newest(c.mode)
+// Before the first page: only the active riding core (ride38) and the tiny rated core
+// (ride.wasm, 32 KB) that liveCore() uses for idle/preview poses. Dressage (31), lessons (30),
+// career (33) and legacy replay cores (ride-v4, ride22..37) load strictly on demand.
+export const openCores=(versions:readonly number[]=[ratedVersion,newest(0)])=>ensureCores(versions)
+// Loads every post-v4 riding core for offline scripts that replay arbitrary revisions synchronously.
+export const openAllCores=()=>ensureCores(cores.filter(c=>c.last>4).map(c=>c.last))
+// The module for a saved ride. Rides up to revision 4, dressage, lessons, career and legacy
+// revisions need loadCore / ensureCore first.
 export function coreOf(version:number){
  const core=open.get(coreFile(version))
  if(!core)throw Error('Riding '+version+' is not loaded')

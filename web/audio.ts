@@ -10,7 +10,7 @@ import {Impacts,RideClock,Hit} from './impacts'
 import {voice,rate} from './voices'
 import {SlowClock,slowed} from './sound/slow'
 import type {Settings} from './controls'
-import {Packs} from './sound/pack'
+import {Packs,type PackName} from './sound/pack'
 import {Takes,mix} from './sound/takes'
 import {layers,chorus,type Layer} from './sound/layers'
 import type {Answer} from './sound/answers'
@@ -18,6 +18,7 @@ import {Bed} from './sound/bed'
 import {Nature} from './sound/nature'
 import {Along,brush,closeOf,free,shelter,type Place} from './sound/rooms'
 import {Walls} from './sound/walls'
+import {worldOf} from './sound/world'
 import type {Sight} from './sound/sights'
 import type {Flock} from './sound/flight'
 import {Sounding,awake} from './sound/sounding'
@@ -194,16 +195,25 @@ export class ArenaAudio{
   if(!this.out){this.out=this.a.createMediaStreamDestination();this.edge.connect(this.out)}
   return this.out.stream
  }
+ private offline=false
+ private menuWarmed=false
+ private bellsReady=false
+ private warmed=new WeakSet<Course>()
  async unlock(){
   try{
    if(!this.a)this.build(new AudioContext())
    if(this.a!.state==='suspended')await this.a!.resume()
+   if(!this.offline&&!this.menuWarmed&&typeof requestAnimationFrame==='function'){
+    this.menuWarmed=true
+    requestAnimationFrame(()=>{if(!this.offline)this.packs.queue(['menu'],'./sound/','now')})
+   }
   }catch{}
  }
  // The whole desk, on the sound card or on an OfflineAudioContext. The promise
  // is for the second: it holds once every recording is there or has failed.
  build(a:AudioContext){
   this.a=a
+  this.offline='startRendering' in a
   const out=this.compressor=a.createDynamicsCompressor(),edge=this.edge=a.createWaveShaper()
   edge.curve=rounding;out.connect(edge).connect(a.destination)
   out.threshold.value=-8;out.knee.value=8;out.ratio.value=5;out.attack.value=.003;out.release.value=.22
@@ -224,8 +234,8 @@ export class ArenaAudio{
   this.loud=[[0,.6,5200],[.058,.34,3900],[.124,.22,3000],[.207,.13,2300]].map(([late,gain,top])=>{
    const d=a.createDelay(.3),f=a.createBiquadFilter(),g=a.createGain();d.delayTime.value=late;f.type='lowpass';f.frequency.value=top;g.gain.value=gain;thin.connect(d).connect(f).connect(g).connect(out);return g
   })
-  // Keep procedural audio available offline.
-  const field=this.loadField().catch(()=>{}),packs=this.packs.load();setTimeout(()=>{this.bell(a,false);this.bell(a,true)},300)
+  // Offline renders wait for every recording; live play keeps procedural fallback instant and streams packs lazily after frame 1.
+  const ready=this.offline?Promise.all([this.loadField().catch(()=>{}),this.packs.load()]):Promise.resolve()
   this.songs=new Programme(a,this.music);this.free=new Freestyle(a,this.songs.desk)
   this.nature=new Nature(a,this.channels.space,this.packs,(b,at)=>this.heard?.({at,sound:b.sound+' '+b.take,bus:'space',db:b.db,pan:b.pan,rate:1}),this.send=a.createGain())
   this.nature.sight=()=>this.sight?.();this.nature.band=()=>this.band?.();this.nature.flocks=()=>this.flocks?.()
@@ -237,12 +247,12 @@ export class ArenaAudio{
   this.stand=a.createGain();this.stand.connect(this.channels.space)
   const back=a.createGain(),less=a.createGain();back.gain.value=.35;this.stand.connect(back).connect(less).connect(send);this.hold=[hold.gain,less.gain]
   this.active=new Sounding(a);this.bed=new Bed(a,this.stand,this.packs);this.ovation=new Ovation(a,this.stand,this.packs)
-  let buf=this.noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate),b=buf.getChannelData(0)
-  for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1
+  let buf=this.noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate),b=buf.getChannelData(0),rng=0x9e3779b9
+  for(let i=0;i<b.length;i++){rng^=rng<<13;rng^=rng>>>17;rng^=rng<<5;b[i]=(rng>>>0)/2147483648-1}
   let wind=a.createBufferSource(),filter=a.createBiquadFilter();wind.buffer=buf;wind.loop=true;filter.type='lowpass';filter.frequency.value=700;wind.connect(filter).connect(this.amb);wind.start()
   this.amb.gain.value=.02
   if(this.coming)readyEcho(a,this.coming)
-  return Promise.all([field,packs])
+  return ready
  }
  set(c:Settings){
   this.settings=c
@@ -336,9 +346,34 @@ export class ArenaAudio{
  ready(c:Course){this.coming=c;if(this.a)readyEcho(this.a,c)}
  // Whoever has not touched anything by then has no sound card yet.
  private coming?:Course
+ // Schedules critical riding SFX (hooves/rail/horse) first, then only the ambient packs
+ // needed by this specific venue — strictly after the first rendered frame so Ride->ring adds 0 ms.
+ private warmCourse(c:Course){
+  if(this.offline||this.warmed.has(c)||typeof requestAnimationFrame!=='function')return
+  this.warmed.add(c)
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(!this.a||this.offline)return
+   const p=placeOf(c)
+   const fast:PackName[]=c.mode===1?['hooves','horse']:['hooves','rail','horse']
+   const idle:PackName[]=['moments']
+   if(!p.alone)idle.push('crowd','stand')
+   if(!p.hall||(c.conditions?.rain??0)>.02)idle.push('nature')
+   if(worldOf(c)||c.night&&!p.hall&&!atHome(c))idle.push('world')
+   if(c.land)idle.push('sights','flight')
+   this.packs.queue(fast,'./sound/','now')
+   this.packs.queue(idle,'./sound/','idle')
+   if(!p.alone&&!this.bellsReady){
+    this.bellsReady=true
+    const a=this.a,warmBell=()=>{if(this.a===a){this.bell(a,false);this.bell(a,true)}}
+    const ric=(globalThis as {requestIdleCallback?:(cb:()=>void,opts?:{timeout:number})=>number}).requestIdleCallback
+    if(typeof ric==='function')ric(warmBell,{timeout:1500});else setTimeout(warmBell,300)
+   }
+  }))
+ }
  // The echo of this place.
  enter(c:Course){
   this.course=c
+  this.warmCourse(c)
   if(this.room===c)return
   this.closeRoom()
   this.room=c
@@ -347,20 +382,22 @@ export class ArenaAudio{
  }
  flush(tick:number,c:Course,pace=1){
   // Taken out first: should a sound card refuse one of them, the next frame does not try it again.
-  const a=this.a,list=this.impacts.hits.splice(0),crowd=this.impacts.answers.list.splice(0)
-  if(!a||a.state!=='running')return
+  const a=this.a,hits=this.impacts.hits,answers=this.impacts.answers.list
+  if(!a||a.state!=='running'){hits.length=0;answers.length=0;return}
+  const list=hits.length?hits.splice(0):undefined,crowd=answers.length?answers.splice(0):undefined
   this.enter(c)
   if(pace!==this.was){if(pace===1)this.clock.reset();else if(this.was===1)this.slow.reset();this.was=pace}
-  if(list.length)this.schedule(list,()=>pace<1?this.slow.times(list,tick,a.currentTime,pace):this.clock.times(list,tick,a.currentTime),pace)
-  if(crowd.length&&!atHome(c))this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120/pace)),pace)
+  if(list)this.schedule(list,()=>pace<1?this.slow.times(list,tick,a.currentTime,pace):this.clock.times(list,tick,a.currentTime),pace)
+  if(crowd&&!atHome(c))this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120/pace)),pace)
  }
  // The clock of the sound card while it runs.
  get now(){return this.a?.state==='running'?this.a.currentTime:undefined}
  // What was struck since tick `from`, all of it at its time after `at`, seconds before it is due.
  strikeAhead(c:Course,from:number,at:number){
-  const list=this.impacts.hits.splice(0);this.impacts.answers.list.length=0
-  if(this.now===undefined)return
-  this.enter(c);if(list.length)this.schedule(list,()=>list.map(h=>at+(h.tick-from)/120))
+  const hits=this.impacts.hits;this.impacts.answers.list.length=0
+  if(this.now===undefined){hits.length=0;return}
+  const list=hits.length?hits.splice(0):undefined
+  this.enter(c);if(list)this.schedule(list,()=>list.map(h=>at+(h.tick-from)/120))
  }
  note(freq:number,gain:number,dur:number,delay=0,noise=false,pan=0,music=false,bus:Bus='cue'){
   const a=this.a;if(!a||a.state!=='running')return
@@ -379,6 +416,7 @@ export class ArenaAudio{
  private touched=new Map<Touch,{take:number,at:number}>()
  touch(kind:Touch){
   const a=this.a,count=this.packs.count(kind),was=this.touched.get(kind)
+  if(!count&&a&&!this.offline&&typeof requestAnimationFrame==='function'){this.menuWarmed=true;this.packs.queue(['menu'],'./sound/','now')}
   if(!a||a.state!=='running'||!count||was&&a.currentTime-was.at<rest)return
   const n=other(was?.take??-1,count,Math.random()),take=this.packs.take(kind,n)
   if(!take)return

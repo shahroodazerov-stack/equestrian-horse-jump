@@ -2,6 +2,22 @@ import {tr} from '../../content/text'
 import {on} from './actions'
 import {app} from './state'
 let installing=false
+
+// Ask the active service worker to cache a venue's assets concurrently in the background.
+export async function cacheVenueAssets(paths:readonly string[]):Promise<boolean>{
+ if(!paths.length||typeof navigator==='undefined'||!('serviceWorker' in navigator))return false
+ try{
+  const reg=await navigator.serviceWorker.getRegistration('./')
+  const active=reg?.active
+  if(!active)return false
+  return await new Promise<boolean>(resolve=>{
+   const pipe=new MessageChannel(),timer=setTimeout(()=>{pipe.port1.close();resolve(false)},60000)
+   pipe.port1.onmessage=e=>{clearTimeout(timer);pipe.port1.close();resolve(!!e.data)}
+   active.postMessage({type:'cache',paths:[...paths]},[pipe.port2])
+  })
+ }catch{return false}
+}
+
 export async function installOffline(){
  if(installing)return
  installing=true
@@ -17,7 +33,7 @@ export async function installOffline(){
   const worker=reg.installing||reg.waiting||reg.active
   if(!worker)throw Error()
   if(worker.state==='installing')await new Promise<void>((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(),90000)
+   const timer=setTimeout(()=>reject(),30000)
    const check=()=>{
     if(worker.state==='installing')return
     clearTimeout(timer);worker.removeEventListener('statechange',check)

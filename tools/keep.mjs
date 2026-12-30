@@ -12,12 +12,12 @@ import {Engine} from '../web/engine/engine.ts'
 import {packed} from '../web/engine/kept.ts'
 import {hours,stops} from '../content/circuit.ts'
 import {trails} from '../content/country.ts'
-const game=process.env.GAME||'dist',out=join(game,'kept'),kinds={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.webp':'image/webp','.woff2':'font/woff2'}
+const game=process.env.GAME||'dist',out=join(game,'kept'),kinds={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.webp':'image/webp','.woff2':'font/woff2','.ktx2':'image/ktx2','.glb':'model/gltf-binary','.eqmp':'application/octet-stream','.vault':'application/octet-stream'}
 rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true})
 const server=createServer(async(q,r)=>{
- try{const n=decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'),b=await readFile(join(game,n));r.writeHead(200,{'content-type':kinds[extname(n)]??'application/octet-stream','cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'require-corp'}).end(b)}catch{r.writeHead(404).end()}
+ try{const n=decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'),b=await readFile(join(game,n));r.writeHead(200,{'content-type':kinds[extname(n)]??'application/octet-stream','cache-control':n.endsWith('.html')?'no-cache':'public, max-age=31536000, immutable','cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'require-corp'}).end(b)}catch{r.writeHead(404).end()}
 });await new Promise(go=>server.listen(0,'127.0.0.1',go))
-const at=[process.env.CHROMIUM,'/opt/pw-browsers/chromium'].find(p=>p&&existsSync(p))
+const at=[process.env.CHROMIUM,process.env.CHROME,'/usr/bin/google-chrome','/opt/pw-browsers/chromium'].find(p=>p&&existsSync(p))
 const browser=await chromium.launch({...at?{executablePath:at}:{},args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
 const page=await browser.newPage({viewport:{width:1280,height:720}});page.setDefaultTimeout(240000);page.on('console',m=>/warn|error/.test(m.type())&&!/GL Driver|404/.test(m.text())&&console.log('  said: '+m.text().slice(0,240)));
 const heard=new Map();page.on('pageerror',e=>{const m=e.message.slice(0,200),n=(heard.get(m)??0)+1;heard.set(m,n);if(n===1)console.log('  page: '+(e.stack??m).slice(0,700));if(n===300)throw Error('300 times: '+m)})
@@ -45,12 +45,18 @@ await page.addInitScript(plain=>{
 },process.argv.includes('--plain'))
 const e=new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm'))),home=`http://127.0.0.1:${server.address().port}/`
 const quiet=()=>page.waitForFunction(()=>!/Loading/.test(document.body.innerText)&&!document.getElementById('preparing'),undefined,{polling:200})
-// Before the page goes: what it worked out comes over here.
+// Before the page goes: what it worked out comes over here in parallel batches.
 const fetchAll=async()=>{
- for(const [i,[name,ms]] of (await page.evaluate(()=>window.keptHere.map(([n,,ms])=>[n,ms]))).entries()){
+ const meta=await page.evaluate(()=>window.keptHere.map(([n,,ms])=>[n,ms]))
+ const wanted=[]
+ for(const [i,[name,ms]] of meta.entries()){
   if(all.has(name)){again.add(name);continue}
-  const text=await page.evaluate(i=>new Promise(go=>{const r=new FileReader();r.onload=()=>go(r.result.slice(r.result.indexOf(',')+1));r.readAsDataURL(new Blob([window.keptHere[i][1]]))}),i)
-  all.set(name,Buffer.from(text,'base64'));times.set(name,ms);if(process.env.SAY)console.log('  '+name)
+  wanted.push([i,name,ms])
+ }
+ for(let at=0;at<wanted.length;at+=8){
+  const batch=wanted.slice(at,at+8)
+  const texts=await page.evaluate(idxs=>Promise.all(idxs.map(i=>new Promise(go=>{const r=new FileReader();r.onload=()=>go(r.result.slice(r.result.indexOf(',')+1));r.readAsDataURL(new Blob([window.keptHere[i][1]]))}))),batch.map(([i])=>i))
+  batch.forEach(([,name,ms],k)=>{all.set(name,Buffer.from(texts[k],'base64'));times.set(name,ms);if(process.env.SAY)console.log('  '+name)})
  }
  await page.evaluate(()=>{window.keptHere.length=0})
 }

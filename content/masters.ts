@@ -1,5 +1,5 @@
 import {once,rideable} from './distances'
-import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
+import {arc,gate,lazyList,line,length,type Course,type Gate,type P} from './courses'
 
 // Signed circles specify the centre, radius and hand of each turn.
 // Join successive arcs on their common tangent, with fences stationed
@@ -88,4 +88,4 @@ const plans:[string,...Plan][]=[
   [[16,27,68],[17,28],[11,22],[17],[19,35],[15,26,37],[19,30,54],[22,33,49,64]]],
 ]
 export const final=(site:number,asDrawn=false)=>{const [name,turns,rows]=plans[site];return masters([turns,rows],site,name,false,asDrawn)}
-export const finals=plans.map((_,i)=>final(i))
+export const finals=lazyList(plans.length,i=>final(i))
