@@ -38,7 +38,10 @@ for(const [i,c] of places.entries())if(i%parts===part-1)for(const [low,rich] of 
   const spare=spareHill(o)
   // The long leaves on a derby bank are drawn within some forty metres of it and nowhere else (web/arena/real/torn-face.ts): the count of one picture has them.
   const hanging=o.parent?.name==='Long grass on the wall'
-  if(!listed&&!spare&&!hanging)triangles+=(g.index?.count??position.count)/3*copies
+  // The fences are drawn as one from copies (gatherShow in web/venue/gather.ts), and the ones they were copied from are counted.
+  // Only one of the two is ever drawn.
+  const copied=o instanceof T.BatchedMesh&&/^Show /.test(o.name)
+  if(!listed&&!spare&&!hanging&&!copied)triangles+=(g.index?.count??position.count)/3*copies
   for(const [name,a] of Object.entries(g.attributes))assert((a.array as Float32Array).every(Number.isFinite),where+' '+name)
   if(g.index)for(let k=0;k<g.index.count;k++)assert(g.index.getX(k)<position.count,where+' index')
   // A zero normal has no direction to light.

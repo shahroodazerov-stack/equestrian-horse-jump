@@ -158,8 +158,10 @@ async function heard(p){
   await p.setViewportSize({width,height});await p.waitForTimeout(120)
   assert.ok(await p.evaluate(()=>{
    const note=document.getElementById('note'),spoken=document.getElementById('spoken'),kept=[note.innerHTML,spoken.innerHTML,spoken.hidden]
+   // The hud shows one line at a time (one-line.ts). Whether the note of the start still had its turn was a matter of how fast the machine is.
+   const hud=note.closest('.hud'),line=hud?.dataset.line;if(hud)hud.dataset.line='note'
    note.innerHTML='<kbd>W</kbd> Come round again';spoken.hidden=false;spoken.innerHTML='<b>Isolde Farrant</b><p>Just come straight back round, leg on.</p>'
-   const a=note.getBoundingClientRect(),b=spoken.getBoundingClientRect();[note.innerHTML,spoken.innerHTML,spoken.hidden]=kept
+   const a=note.getBoundingClientRect(),b=spoken.getBoundingClientRect();[note.innerHTML,spoken.innerHTML,spoken.hidden]=kept;if(hud){if(line===undefined)delete hud.dataset.line;else hud.dataset.line=line}
    return a.height&&b.height&&(b.top>=a.bottom||b.bottom<=a.top||b.left>=a.right||b.right<=a.left)
   }),`The note lies on the words at ${width} by ${height}`)
  }
