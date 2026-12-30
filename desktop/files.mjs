@@ -20,17 +20,18 @@ export function locate(root,address){
  const base=normalize(root.endsWith(sep)?root:root+sep),file=normalize(join(base,name==='/'?'index.html':name))
  return file.startsWith(base)?file:undefined
 }
-// Where a file may not be as large as the whole game, it comes in two (SPLIT in build.mjs).
-// Whoever unpacks them has two folders beside each other, or each in a folder of its own.
-export const secondName='Showjumper 2',inSecond=['trees','crowd','sound','rider']
-// Both carry the same mark, so that an old second part is never taken for the new one.
+// Where a file may not be as large as the whole game, it comes in several (SPLIT in build.mjs).
+// Whoever unpacks them has the folders beside each other, or each in a folder of its own.
+export const laterParts=[{name:'Showjumper 2',holds:['trees','rider']},{name:'Showjumper 3',holds:['crowd','sound']}]
+// All carry the same mark, so that a part of another day is never taken for the new one.
 const mark=at=>{try{return readFileSync(join(at,'part.txt'),'utf8')}catch{return ''}}
-export function second(program){
- const own=mark(join(program,'resources/game'))
- for(const base of [program,dirname(program),dirname(dirname(program))]){
+// Where each of the later parts lies, or nothing where it is missing.
+export function others(program){
+ const own=mark(join(program,'resources/game')),bases=[program,dirname(program),dirname(dirname(program))].map(base=>{
   let all=[];try{all=readdirSync(base,{withFileTypes:true}).filter(d=>d.isDirectory()&&d.name.startsWith('Showjumper')).map(d=>join(base,d.name))}catch{}
-  for(const d of [base,...all])for(const at of [join(d,'game'),join(d,secondName,'game')])if(own&&mark(at)===own&&inSecond.every(n=>existsSync(join(at,n))))return at
- }
+  return [base,...all]
+ }).flat()
+ return laterParts.map(part=>bases.flatMap(d=>[join(d,'game'),join(d,part.name,'game')]).find(at=>own&&mark(at)===own&&part.holds.every(n=>existsSync(join(at,n)))))
 }
 // Nothing from elsewhere is in the page, so its threads may share memory (web/engine/engine.ts).
 export const alone={'cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'require-corp','cross-origin-resource-policy':'same-origin'}

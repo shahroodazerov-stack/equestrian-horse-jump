@@ -6,14 +6,14 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {dirname,extname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {achievements} from './achievements.mjs'
-import {answer,home,scheme,second,secondName} from './files.mjs'
+import {answer,home,laterParts,others,scheme} from './files.mjs'
 import {saves} from './saves.mjs'
 import {place,smallest} from './window.mjs'
 const here=dirname(fileURLToPath(import.meta.url))
 // In a package the game lies beside this file. From the repository it is the
 // built game, or the folder named on the command line.
 const chosen=process.argv.find(a=>a.startsWith('--game='))?.slice(7)
-// In two parts the first lies beside the archive.
+// In several parts the first lies beside the archive.
 const beside=process.resourcesPath&&join(process.resourcesPath,'game'),split=!chosen&&app.isPackaged&&!existsSync(join(here,'game'))
 const root=chosen??(split?beside:join(here,app.isPackaged?'game':'../dist'))
 app.setName('Showjumper')
@@ -66,10 +66,10 @@ async function start(){
  log('achievements '+awards.provider.name);awards.provider.overlay?.()
  void app.whenReady().then(open)
  function open(){
-  const rest=split?second(dirname(process.execPath)):undefined
-  if(split&&!rest){dialog.showErrorBox('Showjumper','The second part of the game is missing, or it is of another day. Download and unpack both parts, so that the folder "'+secondName+'" lies beside this one, and start the game again.');app.quit();return}
+  const rest=split?others(dirname(process.execPath)):[],missing=laterParts.filter((_,i)=>split&&!rest[i]).map(p=>'"'+p.name+'"')
+  if(missing.length){dialog.showErrorBox('Showjumper','A part of the game is missing, or it is of another day: '+missing.join(', ')+'. Download and unpack all '+(laterParts.length+1)+' parts into the same place, so that their folders lie beside this one, and start the game again.');app.quit();return}
   Menu.setApplicationMenu(null)
-  protocol.handle(scheme,request=>answer(rest?[root,rest]:root,request))
+  protocol.handle(scheme,request=>answer([root,...rest],request))
   // The page needs full screen and nothing else.
   const allowed=new Set(['fullscreen','pointerLock'])
   session.defaultSession.setPermissionRequestHandler((_,what,reply)=>reply(allowed.has(what)))
