@@ -125,3 +125,81 @@ export function joinedInstances(source:T.InstancedMesh,stream=false){
  write()
  return {mesh,write}
 }
+
+const matSig=(m:T.Material)=>m.onBeforeCompile===T.Material.prototype.onBeforeCompile&&m instanceof T.MeshLambertMaterial&&!m.map&&!m.alphaMap&&!m.transparent
+ ?`L:${m.color.getHex()}:${+m.vertexColors}:${m.side}:${m.opacity}`:m.uuid
+
+function geoSig(g:T.BufferGeometry){
+ const p=g.attributes.position;if(!p)return ''
+ const a=p.array,n=p.count,step=Math.max(1,Math.floor(a.length/24))
+ let h=n^((g.index?.count??0)*2654435761)
+ for(let i=0;i<a.length;i+=step)h=Math.imul(h^Math.round(a[i]*1024),0x9e3779b1)
+ const attrs=Object.keys(g.attributes).sort().map(k=>{const q=g.attributes[k];return k+':'+q.itemSize+':'+(q instanceof T.InstancedBufferAttribute?1:0)}).join(',')
+ return `${h>>>0}:${attrs}`
+}
+
+const isIdentity=(m:T.Matrix4)=>{const e=m.elements;return e[0]===1&&e[5]===1&&e[10]===1&&e[15]===1&&!e[1]&&!e[2]&&!e[3]&&!e[4]&&!e[6]&&!e[7]&&!e[8]&&!e[9]&&!e[11]&&!e[12]&&!e[13]&&!e[14]}
+
+// Combine spatially split InstancedMesh cells (stadium chairs, folded seats) sharing the same base
+// geometry and material into one InstancedMesh with userData.cell=true so onlySeen() culls per-instance.
+export function mergeCells(root:T.Object3D){
+ const groups=new Map<string,T.InstancedMesh[]>()
+ root.traverse(o=>{
+  if(!(o instanceof T.InstancedMesh)||!o.visible||!o.layers.mask||!o.count||Array.isArray(o.material))return
+  if(o.userData.cell!==true&&o.name!=='Folded seats')return
+  const p=o.parent;if(!p)return
+  const sig=geoSig(o.geometry);if(!sig)return
+  const key=[p.uuid,matSig(o.material),sig,+o.castShadow,+o.receiveShadow,o.renderOrder,o.customDepthMaterial?.uuid??''].join('|')
+  let list=groups.get(key);if(!list)groups.set(key,list=[]);list.push(o)
+ })
+ const tmp=new T.Matrix4()
+ for(const list of groups.values()){
+  if(list.length<2){list[0].userData.cell=true;continue}
+  const first=list[0],parent=first.parent!,total=list.reduce((s,o)=>s+o.count,0)
+  const base=new T.BufferGeometry(),instNames:string[]=[]
+  for(const [k,a] of Object.entries(first.geometry.attributes)){
+   if(a instanceof T.InstancedBufferAttribute)instNames.push(k)
+   else base.setAttribute(k,a)
+  }
+  if(first.geometry.index)base.setIndex(first.geometry.index)
+  for(const k of instNames){
+   const a0=first.geometry.attributes[k] as T.InstancedBufferAttribute
+   const Ctor=a0.array.constructor as new(n:number)=>T.TypedArray
+   const buf=new Ctor(total*a0.itemSize)
+   let off=0
+   for(const o of list){
+    const a=o.geometry.attributes[k] as T.InstancedBufferAttribute
+    buf.set(a.array.subarray(0,o.count*a0.itemSize) as never,off);off+=o.count*a0.itemSize
+   }
+   base.setAttribute(k,new T.InstancedBufferAttribute(buf,a0.itemSize,a0.normalized))
+  }
+  base.computeBoundingSphere()
+  const merged=new T.InstancedMesh(base,first.material,total)
+  const hasColor=list.some(o=>!!o.instanceColor)
+  const colors=hasColor?new Float32Array(total*3):undefined
+  let at=0
+  for(const o of list){
+   const n=o.count,dst=merged.instanceMatrix.array as Float32Array,src=o.instanceMatrix.array as Float32Array
+   if(isIdentity(o.matrix)){dst.set(src.subarray(0,n*16),at*16)}
+   else{for(let i=0;i<n;i++){tmp.fromArray(src,i*16).premultiply(o.matrix);tmp.toArray(dst,(at+i)*16)}}
+   if(colors){
+    if(o.instanceColor)colors.set((o.instanceColor.array as Float32Array).subarray(0,n*3),at*3)
+    else colors.fill(1,at*3,(at+n)*3)
+   }
+   at+=n
+  }
+  merged.instanceMatrix.needsUpdate=true
+  if(colors){merged.instanceColor=new T.InstancedBufferAttribute(colors,3);merged.instanceColor.needsUpdate=true}
+  merged.name=first.name
+  merged.castShadow=first.castShadow;merged.receiveShadow=first.receiveShadow
+  merged.renderOrder=first.renderOrder;merged.customDepthMaterial=first.customDepthMaterial
+  merged.userData={...first.userData,cell:true}
+  merged.computeBoundingSphere()
+  parent.add(merged)
+  const keptMat=first.material
+  for(const o of list){
+   parent.remove(o);o.dispose()
+   if(o.material!==keptMat)(o.material as T.Material).dispose()
+  }
+ }
+}

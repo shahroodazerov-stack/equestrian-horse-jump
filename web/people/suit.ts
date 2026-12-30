@@ -209,11 +209,14 @@ export function suitMesh(suit:Suit,names:readonly Piece[],material:T.Material,lo
  // Riders who wear the same share one geometry. Whoever raises an arm gets one of his own, web/costume/raised.ts.
  const apart=()=>{const old=m.geometry,own=new T.BufferGeometry();for(const [k,a] of Object.entries(old.attributes))own.setAttribute(k,a);own.setIndex(old===g?rest:old.index);own.boundingSphere=old.boundingSphere;own.boundingBox=old.boundingBox;own.userData=old.userData;if(old===g)g=own;m.geometry=own;return own}
  m.userData={ownLists:true,whole:worn.whole,apart};if(falls)m.customDepthMaterial=fallShade(falls)
+ const shades4:(T.BufferAttribute|undefined)[]=[undefined,undefined,undefined,undefined]
  m.onBeforeShadow=(_r,_o,_eye,lamp)=>{
   let top:T.Object3D=m;while(top.parent)top=top.parent
   let first=firsts.get(top);if(!first||first.ago>12)firsts.set(top,first={lamp,ago:0});first.ago=first.lamp===lamp?0:first.ago+1
-  const {left,right}=lamp as T.OrthographicCamera,few=first.lamp!==lamp||right-left>60
-  g.index=few||stood()?shadeList(suit,worn,key,stood(),few):worn.whole.index
+  const {left,right}=lamp as T.OrthographicCamera,few=first.lamp!==lamp||right-left>60,onFoot=stood()
+  if(!few&&!onFoot){g.index=worn.whole.index;return}
+  const idx=(onFoot?2:0)|(few?1:0)
+  g.index=shades4[idx]??=shadeList(suit,worn,key,onFoot,few)
  }
  m.onBeforeRender=(_r,_s,camera)=>{const far=low||distant(m,camera);m.userData.close=!far;g.index=brief()?far?worn.farLite:worn.nearLite:far?worn.far:worn.near}
  m.onAfterShadow=m.onAfterRender=()=>{g.index=rest}

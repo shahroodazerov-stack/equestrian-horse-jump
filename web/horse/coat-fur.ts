@@ -97,7 +97,9 @@ export function fur(root:T.Object3D,horse:T.SkinnedMesh){
   far*=zoom
   const brief=economy(false);economy(brief)
   const share=brief?0:1-ramp(far,near,gone)
-  g.instanceCount=Math.round(all*share**1.3)
+  const count=Math.round(all*share**1.3)
+  g.instanceCount=count
+  if(!count)return
   at.applyMatrix4(back.copy(o.matrixWorld).invert());eye.value.set(at.x,at.y,at.z,1-ramp(far,.6*gone,gone))
  }
  return o

@@ -9,7 +9,7 @@ import type {Course} from '../../content/courses'
 import {floorOf,inside} from '../../content/small'
 import {packed} from '../view/packed'
 import {only,picture} from '../view/textures'
-import {Company,order} from './crowd-company'
+import {Company,crowdMesh,order} from './crowd-company'
 import {crowdLight,crowdLit,toneOf} from './crowd-light'
 import {body as hatShape,cloth as hatCloth,hatFor,kindsAt} from './crowd-hats'
 import {pairFrom,type Guest} from './crowd-parties'
@@ -203,12 +203,15 @@ ${crowdLight}
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=vertex;depth.customProgramCacheKey=()=>'crowd-posed-shadow3';mesh.customDepthMaterial=depth
  const ids=[mesh._indirectTexture,order(standing.length)],P=new T.Matrix4(),planes=new T.Frustum(),ball=new T.Sphere(new T.Vector3(),1.15),cost={people:0,triangles:0,shadow:0};mesh.userData.cost=cost;mesh.userData.standing=standing
  // Their hats, one more draw: the shapes of crowd-hats.ts on heads that were measured.
+ let hatsMesh:T.Mesh|undefined
+ const hasHat=new Uint8Array(standing.length)
  if(hats.length){
+  for(const q of hats)hasHat[q.j]=1
   const h=hatShape(kinds,[0,.033,.036,.12,.22,.30,.40,.50,.60,.65,.67,.75,.83,.92,1],30),four_=(f:(q:typeof hats[number])=>number[])=>new T.InstancedBufferAttribute(Float32Array.from(hats.flatMap(f)),4),hue=(x:number,v:number)=>{tone.setHex(x);return [tone.r*v,tone.g*v,tone.b*v]}
   h.setAttribute('slot',new T.InstancedBufferAttribute(Float32Array.from(hats,q=>q.j),1));h.setAttribute('hold',four_(({s})=>[s.hat!.kind,headOf(book.people[s.i],book.unit)[3],book.people[s.i].does==='phone'?.30:.04+.10*part(s.phase*3.7),0]))
   h.setAttribute('dyeA',four_(({s})=>[...hue(s.hat!.a,(.84+.16*part(s.phase*5.3))*s.shade),s.hat!.flat]));h.setAttribute('dyeB',four_(({s})=>[...hue(s.hat!.b,(.84+.16*part(s.phase*5.3))*s.shade),s.phase*6.2832]));h.instanceCount=hats.length
   h.boundingSphere=new T.Sphere(new T.Vector3(),1e4)
-  const w=new T.Mesh(h,hatCloth(c,false,{...live,posts:{value:posts}},{})(`uniform highp sampler2D posts;
+  const w=crowdMesh(h,hatCloth(c,false,{...live,posts:{value:posts}},{})(`uniform highp sampler2D posts;
 #define POST(i) texelFetch(posts,ivec2(i,int(slot+.5)),0)
 `+body.slice(body.indexOf(' // The head goes after'),body.indexOf(' vec3 posed(){')).replace('float turnOf','uniform vec4 ride;float turnOf'),`
   vec4 place=POST(0),how=POST(1),neck=POST(3),more=POST(4),head=POST(5);float turn=turnOf(place,how,neck,more),a_=neck.w+turn;vec3 local=(bent(hold.x>.5?shapeB:position)-vec3(0.,.080,0.))*hold.y,turned_=hold.x>.5?turnB:turnA;
@@ -218,17 +221,35 @@ ${crowdLight}
   s=sin(a_);c=cos(a_);p+=vec3(s*local.x+c*local.z,local.y,c*local.x-s*local.z);vec3 n=vec3(s*turned_.x+c*turned_.z,turned_.y,c*turned_.x-s*turned_.z);
   p.xz+=swayOf(how.z*6.2832,ride.y);p.x*=sign(how.x);n.x*=sign(how.x);p*=abs(how.x);s=sin(place.w);c=cos(place.w);
   vec3 transformed=place.xyz+vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);turned_=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);`,'posed'))
-  w.name='Hats of those who stand';w.frustumCulled=false;w.matrixAutoUpdate=false;w.receiveShadow=true;mesh.add(w);g.addEventListener('dispose',()=>{h.dispose();(w.material as T.Material).dispose()})
+  w.name='Hats of those who stand';w.frustumCulled=false;w.matrixAutoUpdate=false;w.receiveShadow=true;mesh.add(w);hatsMesh=w;g.addEventListener('dispose',()=>{h.dispose();(w.material as T.Material).dispose()})
  }
- const roofed=shaded(standing)
+ const roofed=shaded(standing),prevCount=[-1,-1]
  // Who is in the picture, and how finely. A long lens brings them nearer.
- const choose=(pass:0|1,eye:T.Camera,level:(d:number)=>number,zoom:number)=>{
-  planes.setFromProjectionMatrix(P.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));const e=eye.matrixWorld.elements,row=ids[pass].image.data as unknown as Uint32Array;let n=0,tri=0
-  standing.forEach((s,j)=>{if(pass&&roofed.has(s))return;ball.center.set(s.x,s.y+.92,s.z);if(!planes.intersectsSphere(ball))return;const all=runs[own[j]],[at,many]=all[Math.min(all.length-1,level(hypot(s.x-e[12],s.y+1.5-e[13],s.z-e[14])*zoom))];row[n]=j;mesh._multiDrawStarts[n]=at;mesh._multiDrawCounts[n]=many;tri+=many/3;n++})
-  mesh._multiDrawCount=n;mesh._indirectTexture=ids[pass];ids[pass].needsUpdate=true;return [n,tri]
+ const choose=(pass:0|1,eye:T.Camera,shadowPass:boolean,zoom:number)=>{
+  planes.setFromProjectionMatrix(P.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse))
+  const e=eye.matrixWorld.elements,ex=e[12],ey=e[13],ez=e[14],row=ids[pass].image.data as unknown as Uint32Array
+  const starts=mesh._multiDrawStarts,counts=mesh._multiDrawCounts
+  let n=0,tri=0,hatVis=0,changed=false
+  for(let j=0;j<standing.length;j++){
+   const s=standing[j]
+   if(pass&&roofed.has(s))continue
+   ball.center.set(s.x,s.y+.92,s.z)
+   if(!planes.intersectsSphere(ball))continue
+   const all=runs[own[j]]
+   let lv=3
+   if(!shadowPass){const d=hypot(s.x-ex,s.y+1.5-ey,s.z-ez)*zoom;lv=d<5.5?0:d<14?1:d<36?2:3}
+   const pair=all[lv<all.length?lv:all.length-1]
+   if(row[n]!==j){row[n]=j;changed=true}
+   starts[n]=pair[0];counts[n]=pair[1];tri+=pair[1]/3;n++
+   if(!pass&&hasHat[j])hatVis++
+  }
+  mesh._multiDrawCount=n;mesh._indirectTexture=ids[pass]
+  if(changed||n!==prevCount[pass]){ids[pass].needsUpdate=true;prevCount[pass]=n}
+  if(!pass){cost.people=n;cost.triangles=tri;if(hatsMesh)hatsMesh.visible=hatVis>0}
+  else cost.shadow=tri
  }
- mesh.onBeforeRender=(_r,_s,eye)=>{const zoom=eye instanceof T.PerspectiveCamera?2.7475/eye.projectionMatrix.elements[5]:1;[cost.people,cost.triangles]=choose(0,eye,d=>d<5.5?0:d<14?1:d<36?2:3,zoom)}
- mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{let top:T.Object3D=mesh;while(top.parent)top=top.parent;roofed.look(top,sun);cost.shadow=choose(1,sun,()=>3,1)[1]}
+ mesh.onBeforeRender=(_r,_s,eye)=>{const zoom=eye instanceof T.PerspectiveCamera?2.7475/eye.projectionMatrix.elements[5]:1;choose(0,eye,false,zoom)}
+ mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{let top:T.Object3D=mesh;while(top.parent)top=top.parent;roofed.look(top,sun);choose(1,sun,true,1)}
  g.addEventListener('dispose',()=>{posts.dispose();depth.dispose();for(const t of [...ids,mesh._matricesTexture])t.dispose()})
  return mesh
 }

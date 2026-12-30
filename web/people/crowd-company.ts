@@ -8,4 +8,5 @@ export class Company extends T.Mesh{
   super(g,m);this._multiDrawStarts=new Int32Array(slots);this._multiDrawCounts=new Int32Array(slots);this._indirectTexture=order(slots);this._matricesTexture.needsUpdate=true
  }
 }
-export const order=(n:number)=>{const w=Math.ceil(Math.sqrt(n)),t=new T.DataTexture(new Uint32Array(w*w),w,w,T.RedIntegerFormat,T.UnsignedIntType);t.needsUpdate=true;return t}
+export const order=(n:number)=>{const w=Math.max(1,Math.ceil(Math.sqrt(n))),t=new T.DataTexture(new Uint32Array(w*w),w,w,T.RedIntegerFormat,T.UnsignedIntType);t.needsUpdate=true;return t}
+export const crowdMesh=(g:T.BufferGeometry,m:T.Material)=>new T.Mesh(g,m)
