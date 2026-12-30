@@ -1,7 +1,7 @@
 // The packer supplies `version`, `files` (all assets + SHA-256 digests), and `shell`
 // (the <1 MB boot-shell subset precached on install). All other assets are cached
-// concurrently on demand and via explicit venue prefetch messages — never stalling
-// install with 815 MB of serial double-hashing.
+// on demand while playing, and all of them when somebody asks to play offline
+// (web/app/offline.ts sends the list in portions).
 const scopePath=new URL(self.registration.scope).pathname
 const prefix='stride-'+encodeURIComponent(scopePath)+'-'
 const cache=prefix+version
@@ -70,8 +70,19 @@ self.addEventListener('message',e=>{
 
 self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET'||!event.request.url.startsWith(self.registration.scope))return
- // Let byte-range requests pass directly through so EQMP/voice Range 206 streaming works natively.
- if(event.request.headers.has('range'))return
+ const range=/^bytes=(\d+)-(\d*)$/.exec(event.request.headers.get('range')??'')
+ if(event.request.headers.has('range')){
+  // A piece of a file that is kept here is cut from it, or the voices and packs would be missing without a line.
+  // Everything else goes to the server, which knows pieces itself.
+  if(range)event.respondWith((async()=>{
+   const hit=await (await caches.open(cache)).match(event.request.url,{ignoreSearch:true})
+   if(!hit)return fetch(event.request)
+   const all=await hit.blob(),from=+range[1],to=Math.min(range[2]?+range[2]:all.size-1,all.size-1)
+   if(from>to)return new Response(null,{status:416,headers:{'content-range':'bytes */'+all.size}})
+   return new Response(all.slice(from,to+1),{status:206,headers:{'content-type':hit.headers.get('content-type')??'application/octet-stream','content-length':String(to-from+1),'content-range':`bytes ${from}-${to}/${all.size}`,'accept-ranges':'bytes'}})
+  })())
+  return
+ }
  event.respondWith((async()=>{
   const box=await caches.open(cache)
   const url=new URL(event.request.url)

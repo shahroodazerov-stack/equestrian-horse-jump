@@ -73,7 +73,7 @@ export async function loadRingFor(scope:RingScope){
  if(ringReadyFor(scope))return
  await Promise.all(wantedFor(scope).map(fetched))
 }
-export function prefetchRingFor(scope:RingScope){
- if(ringReadyFor(scope))return
- for(const f of wantedFor(scope))void fetched(f).catch(()=>{})
-}
+export const prefetchRingFor=(scope:RingScope)=>loadRingFor(scope).catch(()=>{})
+// A rival, a ghost and the three on the steps may be any of the riders. Whoever is missing then sits there with somebody else's
+// face in his own clothes. So the others follow once the ring itself is here, and nobody waits for them.
+export async function loadOthers(){for(const f of riders)await fetched(f).catch(()=>{})}

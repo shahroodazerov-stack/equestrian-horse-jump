@@ -85,14 +85,14 @@ export function begin(again=false){
  const seq=++rideLoadSeq
  app.grace=breath=0
  const day=dayOf(app.course),version=ridingOn(app.course,day)
- if(!arrived(app.course)){if(!hasCore(version))void ensureCore(version);arrive(app.course,()=>begin(again));return}
+ if(!arrived(app.course)){if(!hasCore(version))ensureCore(version).catch(()=>{});arrive(app.course,()=>begin(again));return}
  const mine=clocked()?bestOf(app.disk,app.course.id):undefined,best=mine??(app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined)
  const guest=guestIn(app.course),his=guest?.ride
  const missing:number[]=[]
  if(!hasCore(version))missing.push(version)
  if(his&&!hasCore(his.version))missing.push(his.version)
  else if(!his&&best&&!hasCore(best.version))missing.push(best.version)
- if(missing.length){void ensureCores(missing).then(()=>{if(seq===rideLoadSeq)begin(again)});return}
+ if(missing.length){ensureCores(missing).then(()=>{if(seq===rideLoadSeq)begin(again)},()=>{if(seq===rideLoadSeq)notify(tr`The ride could not be loaded. Check the connection and try again.`,4)});return}
  const from=app.screen;input.fresh()
  if(day)app.tiredFrom=day.fatigue
  const mount=day?.mount??app.course.lent?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
@@ -147,7 +147,7 @@ function aidsNow(at:number){
 // horse canters on after a short count. It is practice and counts for nothing.
 export function fromHere(ride:Ride,tick:number){
  const seq=++rideLoadSeq
- if(!hasCore(ride.version)){void ensureCore(ride.version).then(()=>{if(seq===rideLoadSeq)fromHere(ride,tick)});return}
+ if(!hasCore(ride.version)){ensureCore(ride.version).then(()=>{if(seq===rideLoadSeq)fromHere(ride,tick)},()=>{if(seq===rideLoadSeq)notify(tr`The ride could not be loaded. Check the connection and try again.`,4)});return}
  practise(()=>takeUp(coreOf(ride.version),ride,tick,app.view.things),ride.c,ride.horse)
  notify(tr`Practice. Does not count.`,3)
 }

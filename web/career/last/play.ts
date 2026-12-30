@@ -12,7 +12,7 @@ import {tongue} from '../../../content/season-weekend'
 import * as K from '../../career'
 import {classes,courseOf} from '../../contest'
 import {firstView} from '../../present'
-import {coreOf} from '../../riding-core'
+import {coreOf,ensureCore} from '../../riding-core'
 import {travel} from '../../travel'
 import {announce,btn,ui} from '../../ui'
 import {on} from '../../app/actions'
@@ -69,7 +69,7 @@ export function farewell(career:K.Career|undefined,h:K.Horse,done:()=>void):bool
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
  announce(facts.flat().join('. '))
  const w=now_
- travel(course).then(()=>{w.there=true},()=>{if(now_===w)end()})
+ Promise.all([travel(course),ensureCore(day.version)]).then(()=>{w.there=true},()=>{if(now_===w)end()})
  return true
 }
 // The press that closed the page before is not a wish to go on.

@@ -3,7 +3,7 @@
 import {stat} from 'node:fs/promises'
 import {createReadStream,existsSync,readFileSync,readdirSync,statSync} from 'node:fs'
 import {Readable} from 'node:stream'
-import {basename,dirname,extname,join,normalize,sep} from 'node:path'
+import {dirname,extname,join,normalize,sep} from 'node:path'
 export const scheme='stride',home=scheme+'://game/index.html'
 const kinds={
  html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',
@@ -82,13 +82,10 @@ export function buildIndex(roots){
  return map
 }
 
-// Entry HTML and manifests stay no-cache; versioned/static game assets are immutable for V8/HTTP cache reuse.
-const mutableNames=new Set(['index.html','manifest.json','sw.js','part.txt'])
-function cacheHeader(file){
- const ext=extname(file).slice(1).toLowerCase()
- if(ext==='html'||mutableNames.has(basename(file)))return 'no-cache'
- return 'public, max-age=31536000, immutable'
-}
+// Only what carries its digest in its name may be kept for good. An engine or a pack keeps its name from one
+// version of the game to the next, and an old one beside new scripts would not start.
+const hashed=/[\\/]assets[\\/][^\\/]+-[\w-]{8}\.\w+$/
+const cacheHeader=file=>hashed.test(file)?'public, max-age=31536000, immutable':'no-cache'
 
 function streamResponse(file,size,request){
  const ext=extname(file).slice(1).toLowerCase()

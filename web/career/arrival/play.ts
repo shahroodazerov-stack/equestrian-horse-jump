@@ -14,7 +14,7 @@
 import type {Course} from '../../../content/courses'
 import {spelt,tr} from '../../../content/text'
 import {firstView} from '../../present'
-import {coreOf} from '../../riding-core'
+import {coreOf,ensureCore} from '../../riding-core'
 import {travel} from '../../travel'
 import {announce,btn,ui} from '../../ui'
 import {on} from '../../app/actions'
@@ -68,7 +68,7 @@ function play(career:Career|undefined,ask:(c:Career)=>Arrival|undefined,done:()=
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
  announce([spelt(a.city),a.name,a.days,...a.had?[a.had.name+' '+a.had.says]:[],a.says].join('. '))
  const w=now_
- travel(a.course).then(()=>{w.there=true},()=>{if(now_===w)end()})
+ Promise.all([travel(a.course),ensureCore(today(career,career.state!.horses.find(q=>q.id===a.horse)!.name)!.version)]).then(()=>{w.there=true},()=>{if(now_===w)end()})
  return true
 }
 // Before the first picture the plate of that shot stands on the photograph.

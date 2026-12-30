@@ -17,7 +17,7 @@ import {afterTurn} from './light/turn'
 import {loadFine,loadPlate,plateFor,plateReady} from './photo-sky'
 import {coreForCourse,ensureCore,hasCore} from './riding-core'
 import {lookOf} from './wardrobe'
-import {loadRingFor,prefetchRingFor,ringReadyFor,saddled,type RingScope} from './view/ring-files'
+import {loadOthers,loadRingFor,prefetchRingFor,ringReadyFor,saddled,type RingScope} from './view/ring-files'
 import {landReady,loadLandscape} from './wild'
 
 // The dressage court and the open country have scenery of their own.
@@ -38,7 +38,7 @@ const sits=(c:Course,horse:number)=>c.entry?.rider??lookOf(c.entry?.mount??c.cir
 // The trees of the country round a place, and those that its own ring asks for by name.
 const treesOf=(c:Course)=>{const s=stops[c.circuit?.site??0],sk=settingKeyFor(s);return [...new Set([...borrowed(regions[s.region!].woods),...((sk?settings[sk]:settings[s.place??s.scene])?.land?.plants??[]).flatMap(p=>p.name?[p.name]:[])])]}
 // Strictly what ring/global assets this course actually needs:
-// - active rider only (never the other 2 unused player riders = -32.5 MB)
+// - active rider only, the two others follow behind (view/ring-files.ts)
 // - country/* ONLY on cross-country (c.land || mode===2)
 // - seated/rail crowds skipped at home (-21.7 MB); loaded for XC (fence judges + rail spectators) & arenas
 // - outdoor base forest skipped in enclosed indoor halls (-10.9 MB)
@@ -72,11 +72,11 @@ function packsOf(c:Course){
  return ['start',...c.land?['country','land-'+c.land]:['rings'],own.replaceAll(/[^\w-]+/g,'-').toLowerCase()]
 }
 const packs=(c:Course)=>atHome(c)?Promise.resolve():openPacks(packsOf(c))
-export const travel=(c:Course,horse?:number)=>Promise.all([fetchRing(c,horse),ensureCore(coreForCourse(c)),survey(c),packs(c)]).then(()=>{})
+export const travel=(c:Course,horse?:number)=>Promise.all([fetchRing(c,horse),ensureCore(coreForCourse(c)),survey(c),packs(c)]).then(()=>{if(!atHome(c))void loadOthers()})
 // Predictive background warmup while browsing venue/career menus without interrupting active packs.
 export function prefetchCourse(c:Course,horse=saddled.horse()){
  prefetchSetting(settingKey(c))
- prefetchRingFor(scopeOf(c,horse))
+ void prefetchRingFor(scopeOf(c,horse))
  void ensureCore(coreForCourse(c)).catch(()=>{})
  if(!atHome(c))prefetchPacks(packsOf(c))
  void survey(c).catch(()=>{})

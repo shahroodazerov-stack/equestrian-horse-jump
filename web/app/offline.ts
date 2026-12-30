@@ -3,19 +3,24 @@ import {on} from './actions'
 import {app} from './state'
 let installing=false
 
-// Ask the active service worker to cache a venue's assets concurrently in the background.
-export async function cacheVenueAssets(paths:readonly string[]):Promise<boolean>{
- if(!paths.length||typeof navigator==='undefined'||!('serviceWorker' in navigator))return false
- try{
-  const reg=await navigator.serviceWorker.getRegistration('./')
-  const active=reg?.active
-  if(!active)return false
-  return await new Promise<boolean>(resolve=>{
-   const pipe=new MessageChannel(),timer=setTimeout(()=>{pipe.port1.close();resolve(false)},60000)
-   pipe.port1.onmessage=e=>{clearTimeout(timer);pipe.port1.close();resolve(!!e.data)}
-   active.postMessage({type:'cache',paths:[...paths]},[pipe.port2])
-  })
- }catch{return false}
+// The worker keeps what it is asked for, checked against its digest, and says whether all of it lies there now.
+const keep=(active:ServiceWorker,paths:string[])=>new Promise<void>((resolve,reject)=>{
+ const pipe=new MessageChannel(),timer=setTimeout(()=>{pipe.port1.close();reject(Error())},300000)
+ pipe.port1.onmessage=e=>{clearTimeout(timer);pipe.port1.close();if(e.data)resolve();else reject(Error())}
+ active.postMessage({type:'cache',paths},[pipe.port2])
+})
+// Nobody may read "Ready" before the whole game lies on this machine. It goes over in portions, because a browser
+// ends a worker that is busy with one message for some minutes. What is already kept is not fetched again.
+const portion=24e6
+async function keepAll(active:ServiceWorker,share:(done:number)=>void){
+ const res=await fetch('./manifest.json');if(!res.ok)throw Error()
+ const files=await res.json() as {id:string,bytes:number}[],all=files.reduce((n,f)=>n+f.bytes,0)
+ let done=0
+ for(let i=0;i<files.length;){
+  const paths:string[]=[];let bytes=0
+  while(i<files.length&&(!paths.length||bytes+files[i].bytes<=portion)){bytes+=files[i].bytes;paths.push('./'+files[i++].id)}
+  await keep(active,paths);done+=bytes;share(done/all)
+ }
 }
 
 export async function installOffline(){
@@ -45,11 +50,7 @@ export async function installOffline(){
   if(worker===reg.waiting&&reg.active){report(tr`Update ready. Close all tabs of the game to use it.`);return}
   const active=(await navigator.serviceWorker.ready).active
   if(!active)throw Error()
-  await new Promise<void>((resolve,reject)=>{
-   const pipe=new MessageChannel(),timer=setTimeout(()=>{pipe.port1.close();reject()},35000)
-   pipe.port1.onmessage=e=>{clearTimeout(timer);pipe.port1.close();if(e.data)resolve();else reject()}
-   active.postMessage('verify',[pipe.port2])
-  })
+  await keepAll(active,done=>report(tr`Saving the game, ${Math.floor(done*100)} percent`))
   report(tr`Ready to play offline.`)
  }catch{report(tr`Could not be saved for offline play. Check the connection and the free space.`)}
  finally{installing=false}

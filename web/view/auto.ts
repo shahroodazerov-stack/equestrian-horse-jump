@@ -106,6 +106,6 @@ export function choose(late:boolean,stands:boolean){
 // It was slow with the fewest points, whatever the sums say.
 function simpler(stands:boolean){
  if(!mayRebuild(true,stands)||rung===rungs.length-1)return false
- rung++;own.most=rung;own.power=Math.min(own.power,costs(rungs[rung],sight(),rungs[rung].scale[0])/(own.rode?13:11.5));keep()
+ rung++;own.most=rung;own.power=Math.min(own.power,costs(rungs[rung],sight(),rungs[rung].scale[0])/13);keep()
  autoScale();return true
 }

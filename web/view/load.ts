@@ -18,7 +18,7 @@ import {loadTack} from '../tack'
 import {loadThrown} from '../thrown'
 import {loadSkies} from '../weather'
 import {loadWear} from '../wear'
-import {forRider,forRing,loadRingFor,owed,prefetchRingFor} from './ring-files'
+import {forRider,forRing,loadOthers,loadRingFor,owed,prefetchRingFor} from './ring-files'
 import type {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 withThree(T)
 const more:(()=>Promise<unknown>)[]=[]
@@ -49,8 +49,8 @@ export async function loadModels(loader:GLTFLoader,menu=false,rider=0){
  ]
  await Promise.all(counted(all))
  const {scene}=await body
- // Predictive background prefetch while browsing the menu: warm ONLY the active rider and
- // core home essentials (never unused riders 1 & 2, country/*, or seated stadium crowds).
- if(menu)prefetchRingFor({home:true,rider,seated:false,country:false,forest:true,flora:true,arena:false})
+ // Predictive background prefetch while browsing the menu: the active rider and
+ // core home essentials first (never country/* or seated stadium crowds), then the other two riders.
+ if(menu)void prefetchRingFor({home:true,rider,seated:false,country:false,forest:true,flora:true,arena:false}).then(loadOthers)
  return scene
 }
