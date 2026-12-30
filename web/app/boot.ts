@@ -96,29 +96,20 @@ function installLazyRouter(){
   if(!answers(act)){
    e.stopImmediatePropagation()
    e.preventDefault()
-   void Promise.all(missing.map(loadLazy)).then(()=>action(act))
+   // Whoever has gone on to another page meanwhile is not pulled back from it.
+   const at=app.screen;void Promise.all(missing.map(loadLazy)).then(()=>{if(app.screen===at)action(act)}).catch(()=>{})
   }else{
    for(const k of missing)void loadLazy(k).catch(()=>{})
   }
  },true)
 }
-function scheduleIdlePrefetch(){
- const warm=()=>{
-  const list:LazyKey[]=['circuit','iface','archive','four','show','yard']
-  if(typeof location!=='undefined'&&new URLSearchParams(location.search).has('speed'))list.unshift('speed')
-  // Stagger background prefetch so UI stays responsive on frame 1 while ready before the user clicks.
-  let i=0
-  const next=()=>{
-   if(i>=list.length)return
-   const k=list[i++]
-   void loadLazy(k).catch(()=>{}).finally(()=>{
-    if(i<list.length)setTimeout(next,16)
-   })
-  }
-  next()
- }
- if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:400})
- else setTimeout(warm,40)
+// The pages behind the first one. They are read while the view is being built, and the sign goes away when both are
+// there: a button of the first page that answers a moment later opens its page over whatever was pressed after it.
+// A file that does not come keeps nobody waiting, its button asks for it again.
+function restOfPages(){
+ const list:LazyKey[]=['circuit','iface','archive','four','show','yard']
+ if(new URLSearchParams(location.search).has('speed'))list.unshift('speed')
+ return Promise.allSettled(list.map(loadLazy))
 }
 installLazyRouter()
 async function init(){
@@ -139,6 +130,7 @@ async function init(){
   quickShapes()
   saddled.horse=()=>app.horse
   const page=!firstTime();if(page){early(true);goHome();el('load').remove()}
+  const pages=restOfPages()
   const [,[,sceneMod,loadMod,travelMod,atWorkMod]]=await Promise.all([cores,sceneBundle,yardReady])
   setLoadProgress(loadMod.loaded)
   atWorkMod.aloneWhile(()=>!app.disk.rides.length)
@@ -147,6 +139,7 @@ async function init(){
   settings();quality();if(!page)el('stage').textContent=tr`Loading arena`
   app.idle=new Run(liveCore(schooling.mode),schooling,0,1).s.slice()
   app.idle[1]=-12;app.idle[2]=-7;app.idle[3]=1.9
+  await pages
   // The first minute draws its own first picture and then takes the sign away.
   if(page){early(false);const act=wish();if(app.screen==='home'){behind();if(app.view.software)drawIdle(1)}if(act)action(act)}
   else goHome();if(!page&&!first.on){if(app.view.software)drawIdle(1);el('load').remove()}
@@ -154,7 +147,6 @@ async function init(){
   requestAnimationFrame(loop)
   // By then the first pages have taken what they need.
   packsAway()
-  scheduleIdlePrefetch()
  }catch(error){
   if(!document.getElementById('load')){const cover=document.createElement('div');cover.id='load';cover.innerHTML='<p></p><small id="stage"></small>';document.body.append(cover)}
   el('stage').textContent=tr`The game could not start. It needs a browser with WebGL 2. ${(error as Error).message}`

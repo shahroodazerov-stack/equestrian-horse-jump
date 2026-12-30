@@ -8,9 +8,9 @@ const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chro
 const base=process.env.DEV||'http://127.0.0.1:5173/',errors=[]
 // `fresh` is a player who has never been here: for them there is no first page
 // yet, but the first minute.
-async function open(size={width:1280,height:720},more={},fresh=false){
+async function open(size={width:1280,height:720},more={},fresh=false,before=async()=>{}){
  const c=await b.newContext({viewport:size,...more}),p=await c.newPage()
- p.setDefaultTimeout(30000)
+ p.setDefaultTimeout(30000);await before(p)
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
  for(const part of ['scene','stable-set'])await p.route(`**/web/${part}.ts*`,r=>r.fulfill({contentType:'text/javascript',body:"export * from '/tests/still-view.ts'"}))
  // The clock can run faster than life, for long rounds. Then every picture is a sixtieth
@@ -396,6 +396,11 @@ try{
   await p.locator('.mounts button').nth(0).click();await call('Paperboat');await p.keyboard.press('Escape');await p.waitForSelector('.fitting',{state:'detached'});await dress();assert.equal((await row())[0],'Paperboat','Escape keeps the name')
   console.log('Keyboard: menu, settings, rebinding and reset, a week written in the yard, a foal with a name, a ride at home, and the years of a horse')
   await p.context().close()
+  // Once the sign of the loading is gone, a button of the first page answers at once, however late its file came.
+  // Career used to open some seconds later, over the settings the player had gone on to.
+  const late=await open({width:1280,height:720},{},false,async p=>p.route(/assets\/feature-.*\.js/,async r=>{const f=await r.fetch();if((await f.body()).length>5e5)await new Promise(d=>setTimeout(d,1500));await r.fulfill({response:f})}))
+  await late.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';document.querySelector('.home nav').append(b);b.click()})
+  assert.match(await heading(late),/career/i,'Career opens with the press');assert.deepEqual(errors,[]);await late.context().close()
   // A championship given up before the first round, by somebody who has not ridden today.
   const given=await open();await visit(given,['else','comp','disc0','program0','before-more','draw','withdraw','withdrawn'])
   assert.equal(await heading(given),'Out');assert.match(await given.locator('.five .mine').innerText(),/WD/);assert.deepEqual(errors,[]);await given.context().close()
