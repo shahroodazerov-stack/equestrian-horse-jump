@@ -33,10 +33,11 @@ export const bankBox={half:20,size:2048,near:3,far:160}
 const lamp=(l:T.DirectionalLight,colour:[number,number,number],strength:number)=>{l.color.setRGB(...colour);l.intensity=strength}
 const lights=(sc:T.Scene)=>sc.children.filter((o):o is T.DirectionalLight=>o instanceof T.DirectionalLight)
 // The shadow of one mast, which follows the horse.
-export function bank(sc:T.Scene,l:T.DirectionalLight,axis:T.Vector3){
+export function bank(sc:T.Scene,l:T.DirectionalLight,axis:T.Vector3,secondary=false){
  if(!l.target.parent)sc.add(l.target)
  const {half,size,near,far}=bankBox
- l.castShadow=true;l.shadow.mapSize.setScalar(size);Object.assign(l.shadow.camera,{left:-half,right:half,top:half,bottom:-half,near,far});l.shadow.normalBias=.012;l.shadow.bias=-.00019
+ // Secondary/rim fill masts throw softer, lower-intensity shadows: 1024 saves 75% shadow fill & VRAM with identical penumbra.
+ l.castShadow=true;l.shadow.mapSize.setScalar(secondary?size>>1:size);Object.assign(l.shadow.camera,{left:-half,right:half,top:half,bottom:-half,near,far});l.shadow.normalBias=.012;l.shadow.bias=-.00019
  l.shadow.intensity=bankShade.takes;l.shadow.radius=softRadius(bankShade.wide,l.shadow.camera)
  return followSun(l,31,axis)
 }
@@ -96,8 +97,8 @@ export function bridgeAxis(g:Group,x:number,z:number,out:T.Vector3){
  return out.set(across,finalLight.high,Math.max(-19,Math.min(19,to/sum))).setLength(44)
 }
 function bridges(sc:T.Scene,key:T.DirectionalLight,rim:T.DirectionalLight){
- const list=([[key,finalLight.right],[rim,finalLight.left]] as const).map(([l,g])=>{
-  bank(sc,l,bridgeAxis(g,0,0,new T.Vector3()));l.shadow.radius=softRadius(finalLight.wide,l.shadow.camera);l.shadow.intensity=.64
+ const list=([[key,finalLight.right,false],[rim,finalLight.left,true]] as const).map(([l,g,sec])=>{
+  bank(sc,l,bridgeAxis(g,0,0,new T.Vector3()),sec);l.shadow.radius=softRadius(finalLight.wide,l.shadow.camera);l.shadow.intensity=.64
   const axis=new T.Vector3()
   return (s:Float32Array)=>{const x=s[1]+5*Math.sin(s[3]),z=-s[2]-5*Math.cos(s[3]);bridgeAxis(g,s[1],-s[2],axis);l.target.position.set(x,s[33],z);l.position.copy(l.target.position).add(axis)}
  })
@@ -115,7 +116,8 @@ export function asHarmonics(around:T.DataTexture,much:number,sky:T.HemisphereLig
 }
 // The shadow of the key over the whole ring, drawn once. It has to be the second light of the place, so the rim goes to the end of the list.
 function ringShade(sc:T.Scene,c:Course,own:Floods,rim:T.DirectionalLight,rich:boolean){
- const far=distantSun(sc,keyAxis(c),rich?4096:2048,{x:46,z:64,mid:0,moving:false}),f=floorOf(c),edge=f.outline??[[-f.half,-f.north],[f.half,f.south]],span=(i:0|1)=>{const v=edge.map(p=>p[i]);return [Math.min(...v),Math.max(...v)] as const}
+ // 2048 over 92x128m gives 4.5 cm/texel for baked far mast shadows, saving 25.1 MB VRAM vs 4096.
+ const far=distantSun(sc,keyAxis(c),rich?2048:1024,{x:46,z:64,mid:0,moving:false}),f=floorOf(c),edge=f.outline??[[-f.half,-f.north],[f.half,f.south]],span=(i:0|1)=>{const v=edge.map(p=>p[i]);return [Math.min(...v),Math.max(...v)] as const}
  far.light.shadow.intensity=own.shade??.6;mastFall(far.light,span(0),span(1),12,own.yard);sc.userData.lampDistant=far;sc.remove(rim);sc.add(rim,glare(own,6))
 }
 // Called when the old lamps of a night are up. Returns the air of the place.
@@ -140,7 +142,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   lamp(key,[.97,1,1.04],own?.strength[0]??3.6);lamp(rim,[.97,1,1.04],own?.strength[1]??2.7);key.shadow.intensity=bankShade.takes
   // Where the lamps of the place are known, half of the light comes from them and ends where their beams end.
   if(own){lampRig(sc,lampsOf(own),{ground:own.ground,box:lampBox(own)});ringShade(sc,c,own,rim,rich)}
-  rim.position.copy(axis_);sc.userData.twoMasts=rich?[bank(sc,rim,axis_)]:[]
+  rim.position.copy(axis_);sc.userData.twoMasts=rich?[bank(sc,rim,axis_,true)]:[]
   sc.userData.exposure=1.55
   sc.userData.ambient=rig.sky/Math.PI
   // Where only one side of the sky still glows, its mean would whiten the woods on the dark side.
@@ -167,7 +169,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
    const back=floodAxis(own.list[own.rim]),axis=new T.Vector3(back.x,back.y,back.z).setLength(50)
    lamp(key,own.tint??[1.06,1,.89],own.strength[0]);lamp(rim,own.tint??[1.09,1,.84],own.strength[1]);rim.position.copy(axis)
    if(!rim.target.parent)sc.add(rim.target)
-   if(rich)moving.push(bank(sc,rim,axis))
+   if(rich)moving.push(bank(sc,rim,axis,true))
    lampRig(sc,lampsOf(own),{ground:own.ground,box:lampBox(own)})
    // The two maps go along with the horse, and every fence farther off than twenty metres stood on the sand as if it hung there.
    // So the whole ring has the shadow of the key as well, drawn once, like that of the sun by day. It has to be the second light of the place.
@@ -180,7 +182,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
    if(!i)continue
    if(!l.target.parent)sc.add(l.target)
    l.position.copy(lampAxis(side,end))
-   if(rich&&i<3)moving.push(bank(sc,l,lampAxis(side,end)))
+   if(rich&&i<3)moving.push(bank(sc,l,lampAxis(side,end),true))
   }
   sc.userData.lampShadows=moving;sc.userData.realBanks=rich
   // One sees a beam only when there is water in the air.
@@ -213,41 +215,75 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
 
 // Tents and boxes beside the ring: the front has a part of the light of the sand, what lies behind it less, and a ceiling of cloth what its own
 // lamps and the white tables throw up. The blue of the evening lies on a roof and not under it: there cloth is white in the light of its own lamps, or red.
-const underCloth=(houses:NonNullable<Floods['houses']>)=>`{vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix);float k_=1.,d_,t_,in_,own_h=0.,down_=smoothstep(-.1,-.5,dot(normal,viewMatrix[1].xyz));${houses.map(([a,b,c,d,deep,front,inner,below=1])=>{
- const l=Math.hypot(c-a,d-b),u=(c-a)/l,v=(d-b)/l
- return `t_=dot(w_.xz-vec2(${a.toFixed(2)},${b.toFixed(2)}),vec2(${u.toFixed(4)},${v.toFixed(4)}));d_=dot(w_.xz-vec2(${a.toFixed(2)},${b.toFixed(2)}),vec2(${v.toFixed(4)},${(-u).toFixed(4)}));in_=smoothstep(-1.6,-.6,d_)*smoothstep(${(deep+2).toFixed(1)},${deep.toFixed(1)},d_)*smoothstep(-2.2,-1.2,t_)*smoothstep(${(l+2.2).toFixed(1)},${(l+1.2).toFixed(1)},t_)*smoothstep(1.2,1.5,w_.y);k_*=mix(1.,${front.toFixed(3)}*mix(1.,${inner.toFixed(3)}${below===1?'':`*mix(1.,${below.toFixed(2)},down_)`},smoothstep(.4,6.,d_)),in_);own_h=max(own_h,in_*smoothstep(.2,2.,d_));`}).join('')}vec3 white_=mix(vec3(1.),mix(vec3(1.02,.98,.88),vec3(.92,.80,.60),down_),own_h);gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*k_*white_+totalEmissiveRadiance;}`
-// The masts are drawn with an edge to their beams; what shines over the last row onto a crown is laid on here, from the ring and from above.
-const overTrees=(lit:NonNullable<Floods['lit']>)=>`{vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix);float over_=0.;${lit.map(([x,z,r,k])=>`over_+=${(k/60).toFixed(3)}*exp(-dot(w_.xz-vec2(${x.toFixed(1)},${z.toFixed(1)}),w_.xz-vec2(${x.toFixed(1)},${z.toFixed(1)}))/${(r*r).toFixed(1)});`).join('')}vec3 ring_=normalize((viewMatrix*vec4(-sign(w_.x)*.86,.40,-.3*sign(w_.z),0.)).xyz);gl_FragColor.rgb+=diffuseColor.rgb*vec3(1.,.97,.86)*over_*(.22+.95*max(0.,dot(normal,ring_)));}`
-const alongPath=(street:NonNullable<Floods['street']>)=>`{vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix),s_;float q_,on_=0.;${street.map(([x,y,z,r,k])=>`s_=vec3(${[x,y,z].map(v=>v.toFixed(1)).join()})-w_;q_=dot(s_,s_)/${(r*r).toFixed(1)};if(q_<4.)on_+=${(k*1.15).toFixed(3)}*exp(-1.6*q_)*(.30+.80*max(0.,dot(normal,(viewMatrix*vec4(normalize(s_),0.)).xyz)));`).join('')}gl_FragColor.rgb+=diffuseColor.rgb*vec3(1.,.52,.17)*on_;}`
-// A ring under one deep blue sky (Monaco, Cascais, Barcelona) has a dark of its own in air.ts. Its tents and the trees beside it come from here.
-// The paint of the stands is one material for the whole game: a text that names the tents of Monaco stayed on it and laid half of
-// Barcelona's covered stand in their dark. So the tents are numbers, and whoever leaves puts them back to none.
-const most=8,tents={at:{value:Array.from({length:most},()=>new T.Vector4)},along:{value:Array.from({length:most},()=>new T.Vector4)},part:{value:Array.from({length:most},()=>new T.Vector3)},many:{value:0}},roofed=new WeakSet<T.Material>()
+// Parameterized via shared uniforms so switching night venues reuses compiled WebGL programs instead of spawning per-venue shader permutations.
+const most=8,maxLit=12,maxStreet=12
+const tents={at:{value:Array.from({length:most},()=>new T.Vector4)},along:{value:Array.from({length:most},()=>new T.Vector4)},part:{value:Array.from({length:most},()=>new T.Vector3)},many:{value:0}},roofed=new WeakSet<T.Material>()
+const nightU={
+ dark:{value:new T.Vector4(0,120,.035,1)},      // far0, far1, rest, woodScale
+ yard:{value:new T.Vector4(0,0,0,0)},           // x, z, on(0/1), unused
+ woodRange:{value:new T.Vector2(4,60)},         // wood smoothstep start, end
+ bowl:{value:new T.Vector4(0,0,0,0)},           // ringX, ringZ, midZ, over (0=off)
+ bowlMore:{value:new T.Vector4(1,1,1,12)},      // left.rgb, under
+ lit:{value:Array.from({length:maxLit},()=>new T.Vector4)},       // x, z, invR2, k/60
+ litMany:{value:0},
+ street:{value:Array.from({length:maxStreet},()=>new T.Vector4)}, // x, y, z, invR2
+ streetK:{value:new Float32Array(maxStreet)},
+ streetMany:{value:0},
+ pale:{value:0}
+}
 const tentsDeclared=`uniform vec4 tentAt[${most}],tentAlong[${most}];uniform vec3 tentPart[${most}];uniform int tentMany;
 void main()`,tentsToldGL=`if(tentMany>0){vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix);float k_=1.,own_h=0.,down_=smoothstep(-.1,-.5,dot(normal,viewMatrix[1].xyz));
  for(int i=0;i<tentMany;i++){vec2 p_=w_.xz-tentAt[i].xy,u_=tentAlong[i].xy;float t_=dot(p_,u_),d_=dot(p_,vec2(u_.y,-u_.x)),l_=tentAlong[i].z,deep_=tentAt[i].z;
   float in_=smoothstep(-1.6,-.6,d_)*smoothstep(deep_+2.,deep_,d_)*smoothstep(-2.2,-1.2,t_)*smoothstep(l_+2.2,l_+1.2,t_)*smoothstep(1.2,1.5,w_.y);
   k_*=mix(1.,tentPart[i].x*mix(1.,tentPart[i].y*mix(1.,tentPart[i].z,down_),smoothstep(.4,6.,d_)),in_);own_h=max(own_h,in_*smoothstep(.2,2.,d_));}
  vec3 white_=mix(vec3(1.),mix(vec3(1.02,.98,.88),vec3(.92,.80,.60),down_),own_h);gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*k_*white_+totalEmissiveRadiance;}`
+const treesSpillDecl=`uniform vec4 nightLit[${maxLit}],nightStreet[${maxStreet}];uniform float nightStreetK[${maxStreet}],nightPale;uniform int nightLitMany,nightStreetMany;
+void main()`
+const treesSpillGL=`if(nightLitMany>0){vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix);float over_=0.;
+ for(int i=0;i<nightLitMany;i++){vec2 d_=w_.xz-nightLit[i].xy;over_+=nightLit[i].w*exp(-dot(d_,d_)*nightLit[i].z);}
+ vec3 ring_=normalize((viewMatrix*vec4(-sign(w_.x)*.86,.40,-.3*sign(w_.z),0.)).xyz);gl_FragColor.rgb+=diffuseColor.rgb*vec3(1.,.97,.86)*over_*(.22+.95*max(0.,dot(normal,ring_)));
+ if(nightPale>.5)gl_FragColor.rgb=mix(gl_FragColor.rgb,dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))*vec3(1.02,1.04,.80),.55);}
+if(nightStreetMany>0){vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix),s_;float q_,on_=0.;
+ for(int i=0;i<nightStreetMany;i++){s_=nightStreet[i].xyz-w_;q_=dot(s_,s_)*nightStreet[i].w;if(q_<4.)on_+=nightStreetK[i]*exp(-1.6*q_)*(.30+.80*max(0.,dot(normal,(viewMatrix*vec4(normalize(s_),0.)).xyz)));}
+ gl_FragColor.rgb+=diffuseColor.rgb*vec3(1.,.52,.17)*on_;}`
+const nightDecl=`uniform vec4 nightDark,nightYard,nightBowl,nightBowlMore;uniform vec2 nightWoodRange;
+void main()`
+function fillTents(houses:NonNullable<Floods['houses']>){
+ tents.many.value=Math.min(most,houses.length)
+ for(let i=0;i<tents.many.value;i++){
+  const [a,b,c,d,deep,front,inner,below=1]=houses[i],l=Math.hypot(c-a,d-b)
+  tents.at.value[i].set(a,b,deep,0);tents.along.value[i].set((c-a)/l,(d-b)/l,l,0);tents.part.value[i].set(front,inner,below)
+ }
+}
+function fillSpill(own?:Floods,pale=false){
+ const lit=own?.lit??[],street=own?.street??[]
+ nightU.litMany.value=Math.min(maxLit,lit.length)
+ for(let i=0;i<nightU.litMany.value;i++){const [x,z,r,k]=lit[i];nightU.lit.value[i].set(x,z,1/(r*r),k/60)}
+ nightU.streetMany.value=Math.min(maxStreet,street.length)
+ for(let i=0;i<nightU.streetMany.value;i++){const [x,y,z,r,k]=street[i];nightU.street.value[i].set(x,y,z,1/(r*r));nightU.streetK.value[i]=k*1.15}
+ nightU.pale.value=pale?1:0
+}
 // White lamps from the side show the wax on a leaf more than its green: (30, 34, 20) on the wood of Cascais (0335), (53, 59, 36) on the poplars of Barcelona
 // (0004), where the paint of a tree alone came out as (26, 37, 3).
-const paleLeaves='gl_FragColor.rgb=mix(gl_FragColor.rgb,dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))*vec3(1.02,1.04,.80),.55);'
 let turn_=0
 function spilt(sc:T.Scene,own:Floods){
- const seen=new Set<T.Material>(),trees=(own.lit?overTrees(own.lit)+paleLeaves:'')+(own.street?alongPath(own.street):''),houses=own.houses??[]
- const mine=++turn_;tents.many.value=Math.min(most,houses.length);houses.slice(0,most).forEach(([a,b,c,d,deep,front,inner,below=1],i)=>{const l=Math.hypot(c-a,d-b);tents.at.value[i].set(a,b,deep,0);tents.along.value[i].set((c-a)/l,(d-b)/l,l,0);tents.part.value[i].set(front,inner,below)})
- if(houses.length||trees)sc.traverse(o=>{if(!(o instanceof T.Mesh))return;const wood=o.name.startsWith('Trees');for(const m of [o.material].flat() as T.Material[]){
+ const seen=new Set<T.Material>(),houses=own.houses??[],hasTrees=!!(own.lit?.length||own.street?.length)
+ const mine=++turn_;fillTents(houses);fillSpill(own,true)
+ if(houses.length||hasTrees)sc.traverse(o=>{if(!(o instanceof T.Mesh))return;const wood=o.name.startsWith('Trees');for(const m of [o.material].flat() as T.Material[]){
   if(seen.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))continue
-  seen.add(m);const roof=!!houses.length&&!roofed.has(m),text=(roof?tentsToldGL:'')+(wood?trees:'');if(!text)continue
+  seen.add(m);const roof=!!houses.length&&!roofed.has(m),wantWood=wood&&hasTrees;if(!roof&&!wantWood)continue
   if(roof)roofed.add(m)
   const first=m.onBeforeCompile,key=m.customProgramCacheKey()
   m.onBeforeCompile=(s,r)=>{first.call(m,s,r);
    // A copy of the paint that calls the first one's shader knows the tents already.
-   if(roof&&s.fragmentShader.includes('tentMany'))return
-   if(roof){Object.assign(s.uniforms,{tentAt:tents.at,tentAlong:tents.along,tentPart:tents.part,tentMany:tents.many});s.fragmentShader=s.fragmentShader.replace('void main()',tentsDeclared)}s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` ${text}\n}`)}
-  m.customProgramCacheKey=()=>key+(roof?'tents':'')+(wood?'spilt'+(own.lit??'')+'/'+(own.street??''):'')
+   const addRoof=roof&&!s.fragmentShader.includes('tentMany'),addTree=wantWood&&!s.fragmentShader.includes('nightLitMany')
+   if(!addRoof&&!addTree)return
+   if(addRoof){Object.assign(s.uniforms,{tentAt:tents.at,tentAlong:tents.along,tentPart:tents.part,tentMany:tents.many});s.fragmentShader=s.fragmentShader.replace('void main()',tentsDeclared)}
+   if(addTree){Object.assign(s.uniforms,{nightLit:nightU.lit,nightLitMany:nightU.litMany,nightStreet:nightU.street,nightStreetK:{value:nightU.streetK.value},nightStreetMany:nightU.streetMany,nightPale:nightU.pale});s.fragmentShader=s.fragmentShader.replace('void main()',treesSpillDecl)}
+   s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` ${addRoof?tentsToldGL:''}${addTree?treesSpillGL:''}\n}`)}
+  m.customProgramCacheKey=()=>key+(roof?'tents':'')+(wantWood?'spilt':'')
  }})
- return ()=>{if(turn_===mine)tents.many.value=0}
+ return ()=>{if(turn_===mine){tents.many.value=0;nightU.litMany.value=0;nightU.streetMany.value=0}}
 }
 
 // What only a show needs: more light on the fences, and the small lights in the dark.
@@ -262,7 +298,16 @@ export function show(sc:T.Scene,c:Course,low:boolean){
   // a town that is black from end to end looks like a hole in the picture.
   // Real stands are as deep as they are, and their last row stands under the same masts as the ring.
   // Its own masts are aimed at the ring, and the fields behind the last tent are black. A tree beside the rail gets what spills.
-  const seen=new Set<T.Material>(),own=spotFor(c)?.floods,masts=!!own,far_=masts?'0.,30.':stops[c.circuit?.site??0].real?'44.,96.':'16.,120.'
+  const seen=new Set<T.Material>(),own=spotFor(c)?.floods,masts=!!own
+  const mine=++turn_
+  const far0=masts?0:stops[c.circuit?.site??0].real?44:16,far1=masts?30:stops[c.circuit?.site??0].real?96:120
+  nightU.dark.value.set(far0,far1,own?.rest??.035,own?.wood?.[0]??.17)
+  nightU.yard.value.set(own?.yard?.[0]??0,own?.yard?.[1]??0,own?.yard?1:0,0)
+  nightU.woodRange.value.set(own?.wood?4:far0,own?.wood?own.wood[1]:far1)
+  if(own?.bowl){nightU.bowl.value.set(own.bowl.ring[0],own.bowl.ring[1],own.bowl.ring[2],own.bowl.over);nightU.bowlMore.value.set(own.bowl.left[0],own.bowl.left[1],own.bowl.left[2],own.bowl.under)}
+  else nightU.bowl.value.set(0,0,0,0)
+  fillTents(own?.houses??[]);fillSpill(own,false)
+  const bowlTown=!!own?.bowl?.town
   sc.traverse(o=>{
    if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial||masts&&o.material instanceof T.MeshLambertMaterial)||seen.has(o.material)||!Object.hasOwn(o.material,'onBeforeCompile'))return
    const m=o.material,first=m.onBeforeCompile,key=m.customProgramCacheKey(),wood=o.name.startsWith('Trees'),palm=masts&&o.name==='Palms';seen.add(m)
@@ -278,13 +323,20 @@ export function show(sc:T.Scene,c:Course,low:boolean){
     // The crowns of palms stand above the beams: in the photographs a dim olive, hardly a colour.
     if(palm)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=.62*mix(vec3(1.16,1.,.66)*dot(outgoingLight,vec3(.2126,.7152,.0722)),outgoingLight,.42);\n#include <opaque_fragment>')
     if(!wood&&m.fog&&s.fragmentShader.includes('#include <fog_fragment>'))return
-    s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` {float dark_=${wood?(own?.wood?.[0]??.17).toFixed(2)+'*':''}mix(1.,${(own?.rest??.035).toFixed(3)},smoothstep(${wood&&own?.wood?'4.,'+own.wood[1].toFixed(1):far_},length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz)-vec2(43.5,58.5),0.))));${/* The lamps of the schooling ring, as in mastfall.ts. */own?.yard?`dark_=max(dark_,${wood?'.5*':''}exp(-length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz-vec2(${own.yard[0].toFixed(1)},${own.yard[1].toFixed(1)}))-vec2(15.,11.),0.))/12.));`:''}gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*dark_+totalEmissiveRadiance;${wood&&own?.lit?overTrees(own.lit):''}${own?.bowl?`{vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix);gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),vec3(${own.bowl.left.join()}),smoothstep(0.,${own.bowl.over.toFixed(1)},length(max(abs(w_.xz-vec2(0.,${own.bowl.ring[2].toFixed(2)}))-vec2(${own.bowl.ring[0].toFixed(2)},${own.bowl.ring[1].toFixed(2)}),0.)))*${/* A town drawn from afar is as dark at its tops as at its feet. */own.bowl.town&&s.fragmentShader.includes('varying float spread')?'1.':`smoothstep(${(own.bowl.under+1).toFixed(1)},${(own.bowl.under-1).toFixed(1)},w_.y)`})+totalEmissiveRadiance;}`:''}${own?.houses?underCloth(own.houses):''}${wood&&own?.street?alongPath(own.street):''}${palm?/* Their crowns stand above the beams: in the photographs a dim olive, hardly a colour. */'gl_FragColor.rgb=.74*mix(vec3(1.16,1.,.66)*dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722)),gl_FragColor.rgb,.42);':''}}\n}`)
+    if(s.fragmentShader.includes('nightDark'))return
+    Object.assign(s.uniforms,{nightDark:nightU.dark,nightYard:nightU.yard,nightWoodRange:nightU.woodRange,nightBowl:nightU.bowl,nightBowlMore:nightU.bowlMore,tentAt:tents.at,tentAlong:tents.along,tentPart:tents.part,tentMany:tents.many})
+    if(wood)Object.assign(s.uniforms,{nightLit:nightU.lit,nightLitMany:nightU.litMany,nightStreet:nightU.street,nightStreetK:{value:nightU.streetK.value},nightStreetMany:nightU.streetMany,nightPale:nightU.pale})
+    s.fragmentShader=s.fragmentShader.replace('void main()',nightDecl).replace('void main()',tentsDeclared)
+    if(wood)s.fragmentShader=s.fragmentShader.replace('void main()',treesSpillDecl)
+    const isTown=bowlTown&&s.fragmentShader.includes('varying float spread')
+    s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` {vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix);float dark_=${wood?'nightDark.w*':''}mix(1.,nightDark.z,smoothstep(${wood?'nightWoodRange.x,nightWoodRange.y':'nightDark.x,nightDark.y'},length(max(abs(w_.xz)-vec2(43.5,58.5),0.))));if(nightYard.z>.5)dark_=max(dark_,${wood?'.5*':''}exp(-length(max(abs(w_.xz-nightYard.xy)-vec2(15.,11.),0.))/12.));gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*dark_+totalEmissiveRadiance;${wood?treesSpillGL:''}if(nightBowl.w>0.){gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),nightBowlMore.rgb,smoothstep(0.,nightBowl.w,length(max(abs(w_.xz-vec2(0.,nightBowl.z))-nightBowl.xy,0.)))*${isTown?'1.':'smoothstep(nightBowlMore.w+1.,nightBowlMore.w-1.,w_.y)'})+totalEmissiveRadiance;}${tentsToldGL}${palm?'gl_FragColor.rgb=.74*mix(vec3(1.16,1.,.66)*dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722)),gl_FragColor.rgb,.42);':''}}\n}`)
    }
-   m.customProgramCacheKey=()=>key+'night'+far_+wood+palm+(own?.wood??'')+(own?.bowl?'bowl':'')+(own?.houses??'')+(own?.rest??'')+(own?.yard??'')+(wood?own?.lit??'':'')+(wood&&own?.street?'path':'')+'over'
+   m.customProgramCacheKey=()=>key+'night'+(wood?'w':'')+(palm?'p':'')+(bowlTown?'t':'')
   })
   if(follow.length)ringOnly(sc,masts)
   if(sc.userData.lampDistant)lowOnly(sc)
-  return ahead(sc,follow)
+  const a=ahead(sc,follow)
+  return {update:a.update,dispose(){a.dispose();if(turn_===mine){tents.many.value=0;nightU.litMany.value=0;nightU.streetMany.value=0;nightU.bowl.value.set(0,0,0,0)}}}
  }
  const dark=spotFor(c)?.row==='blue'&&spotFor(c)?.floods?spilt(sc,spotFor(c)!.floods!):undefined
  const pair=sc.userData.twoMasts as Follow[]|undefined

@@ -28,14 +28,22 @@ export const shadePars=`
   // The surface itself rises towards the lamp on one side. Near its own edge of light it must not take itself for a roof.
   // Nor may it be let off too much: then a cheek close behind the wing of the nose, or below the bridge, was lit right
   // through the nose, in small bright spots.
-  vec2 slope=-m.xy/max(m.z,.22);slope*=min(1.,1.6/max(length(slope),1e-3));float own=.0005+.0008*smoothstep(.42,.0,m.z),turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  vec2 slope=-m.xy/max(m.z,.22);slope*=min(1.,1.6/max(length(slope),1e-3));float own=.0005+.0008*smoothstep(.42,.0,m.z);
+  float turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+dot(viewMatrix[3].xyz,vec3(13.7,91.1,47.3))+dot(viewMatrix[0].xyz,vec3(437.,613.,271.)));
   float reach=clamp(.16*faceWide,.0014,.034),over=0.,hits=0.;
-  for(int i=0;i<10;i++){float r=sqrt((float(i)+.5)/10.)*reach,a=float(i)*2.39996+turn;vec2 d=r*vec2(cos(a),sin(a));
-   float z=${DEEP.toFixed(2)}-${(2*DEEP).toFixed(2)}*textureLod(faceDark,(p.xy+d)*${(.5/HALF).toFixed(4)}+.5,0.).r,up=z-p.z-dot(slope,d);if(up>own+.3*r){over+=up;hits++;}}
+  // 3 rotated blocker-search taps (reused in the filter when within penumbra) + 5 rotated Poisson filter taps = 8 taps total.
+  float sr0,sr1,sr2,su0,su1,su2;
+  for(int i=0;i<3;i++){float r=sqrt((float(i)+.5)/3.)*reach,a=float(i)*2.39996+turn;vec2 d=r*vec2(cos(a),sin(a));
+   float z=${DEEP.toFixed(2)}-${(2*DEEP).toFixed(2)}*textureLod(faceDark,(p.xy+d)*${(.5/HALF).toFixed(4)}+.5,0.).r,up=z-p.z-dot(slope,d);
+   if(i==0){sr0=r;su0=up;}else if(i==1){sr1=r;su1=up;}else{sr2=r;su2=up;}
+   if(up>own+.3*r){over+=up;hits++;}}
   if(hits<.5&&scatter==0.)return vec3(1.);
-  float edge=max(.0006,hits>.5?over/hits*faceWide:0.);vec3 wide=sqrt(vec3(edge*edge)+scatter*scatter*vec3(1.,.42,.26)),lit=vec3(0.),sum=vec3(1e-4);float far=wide.r*1.7;
-  for(int i=0;i<22;i++){float t=(float(i)+.5)/22.,r=t*far,a=float(i)*2.39996+turn;vec2 d=r*vec2(cos(a),sin(a));
-   float z=${DEEP.toFixed(2)}-${(2*DEEP).toFixed(2)}*textureLod(faceDark,(p.xy+d)*${(.5/HALF).toFixed(4)}+.5,0.).r;vec3 w=r*exp(-r*r/(wide*wide));
+  float edge=max(.0006,hits>.5?over/hits*faceWide:0.);vec3 wide=sqrt(vec3(edge*edge)+scatter*scatter*vec3(1.,.42,.26)),invW2=1./(wide*wide),lit=vec3(0.),sum=vec3(1e-4);float far=wide.r*1.7;
+  if(sr0<=far*1.05){vec3 w=sr0*exp(-sr0*sr0*invW2);lit+=w*step(su0,own+.3*sr0);sum+=w;}
+  if(sr1<=far*1.05){vec3 w=sr1*exp(-sr1*sr1*invW2);lit+=w*step(su1,own+.3*sr1);sum+=w;}
+  if(sr2<=far*1.05){vec3 w=sr2*exp(-sr2*sr2*invW2);lit+=w*step(su2,own+.3*sr2);sum+=w;}
+  for(int i=0;i<5;i++){float t=(float(i)+.5)/5.,r=t*far,a=float(i+3)*2.39996+turn;vec2 d=r*vec2(cos(a),sin(a));
+   float z=${DEEP.toFixed(2)}-${(2*DEEP).toFixed(2)}*textureLod(faceDark,(p.xy+d)*${(.5/HALF).toFixed(4)}+.5,0.).r;vec3 w=r*exp(-r*r*invW2);
    lit+=w*step(z-p.z-dot(slope,d),own+.3*r);sum+=w;}
   return lit/sum;
  }`
@@ -81,24 +89,30 @@ export function faceShadow(o:{skin:T.SkinnedMesh,suit:Suit,head:T.Bone,face:T.Ve
  for(const m of [worn,bare]){m.bind(skin.skeleton,skin.bindMatrix);m.matrixAutoUpdate=m.matrixWorldAutoUpdate=m.frustumCulled=false;stage.add(m)}
  const own:{map?:T.WebGLRenderTarget}={};let map:T.WebGLRenderTarget|undefined,busy=false
  const draw=(r:T.WebGLRenderer,scene:T.Object3D,camera:T.Camera)=>{
-  if(busy)return
+  if(busy||(scene as T.Scene).overrideMaterial)return
   const sun=r.shadowMap.enabled?sunOf(scene):undefined
   mid.copy(o.face).add(offset).applyMatrix4(head.matrixWorld)
   const size=2*.13*camera.projectionMatrix.elements[5]/(2*Math.max(.05,lens.setFromMatrixPosition(camera.matrixWorld).distanceTo(mid)))
-  if(!sun||!(camera as T.PerspectiveCamera).isPerspectiveCamera||size<NEAR){shade.on.value=0;return}
+  if(!sun||!(camera as T.PerspectiveCamera).isPerspectiveCamera||(camera as T.PerspectiveCamera).far<=1||size<NEAR){shade.on.value=0;return}
   dir.setFromMatrixPosition(sun.matrixWorld).sub(lens.setFromMatrixPosition(sun.target.matrixWorld)).normalize()
   // Drawn again only when head, face or lamp have moved.
-  now.set(head.matrixWorld.elements,0);now.set([dir.x,dir.y,dir.z],16);skin.skeleton.bones[4]!==head&&now.set(skin.skeleton.bones[4].matrixWorld.elements,32);o.felt.value.forEach((v,i)=>now.set([v.x,v.y,v.z,v.w],48+4*i))
+  now.set(head.matrixWorld.elements,0);now[16]=dir.x;now[17]=dir.y;now[18]=dir.z
+  if(skin.skeleton.bones[4]!==head)now.set(skin.skeleton.bones[4].matrixWorld.elements,32)
+  const fv=o.felt.value
+  for(let i=0;i<fv.length;i++){const v=fv[i],k=48+4*i;now[k]=v.x;now[k+1]=v.y;now[k+2]=v.z;now[k+3]=v.w}
   eye.position.copy(mid).addScaledVector(dir,DEEP);eye.up.set(0,1,0);if(Math.abs(dir.y)>.98)eye.up.set(1,0,0);eye.lookAt(mid);eye.updateMatrixWorld()
   if(!own.map)map=undefined
-  if(!map||now.some((v,i)=>Math.abs(v-last[i])>2e-6)){
+  let dirty=!map
+  if(!dirty)for(let i=0;i<64;i++)if(Math.abs(now[i]-last[i])>2e-6){dirty=true;break}
+  if(dirty){
    last.set(now);busy=true
    if(!map){
     map=depthSheet(SIZE);map.texture.name='Face shadow';shade.map.value=map.depthTexture
     own.map=map;goWith(skin.geometry,own)
    }
    const to=r.getRenderTarget(),face=r.getActiveCubeFace(),level=r.getActiveMipmapLevel(),{autoReset}=r.info,{autoClear}=r
-   for(const m of [bare,worn]){m.matrixWorld.copy(skin.matrixWorld);m.bindMatrixInverse.copy(skin.bindMatrixInverse)}
+   bare.matrixWorld.copy(skin.matrixWorld);bare.bindMatrixInverse.copy(skin.bindMatrixInverse)
+   worn.matrixWorld.copy(skin.matrixWorld);worn.bindMatrixInverse.copy(skin.bindMatrixInverse)
    r.setRenderTarget(map);r.info.autoReset=false;r.autoClear=false;r.state.buffers.depth.setMask(true);r.clear(true,true,false);r.render(stage,eye)
    r.info.autoReset=autoReset;r.autoClear=autoClear
    r.setRenderTarget(to,face,level);busy=false

@@ -219,6 +219,20 @@ function cubeOf(r:T.WebGLRenderer,sc:T.Scene,at:T.Vector3):Face[]{
 }
 // Red, green, blue and how much is covered along a direction from the middle.
 export function faceAt(faces:readonly Face[],x:number,y:number,z:number,out:number[]){
+ // Cube faces from cubeOf() are ordered [+X, -X, +Y, -Y, +Z, -Z]: pick dominant axis in O(1) when standard layout.
+ if(faces.length===6){
+  const ax=abs(x),ay=abs(y),az=abs(z)
+  const idx=ax>=ay&&ax>=az?(x>=0?0:1):ay>=az?(y>=0?2:3):(z>=0?4:5)
+  const {data,to}=faces[idx],e=to.elements,vz=-(e[2]*x+e[6]*y+e[10]*z)
+  if(vz>0){
+   const u=(e[0]*x+e[4]*y+e[8]*z)/vz,v=(e[1]*x+e[5]*y+e[9]*z)/vz
+   if(abs(u)<=1.0001&&abs(v)<=1.0001){
+    const i=min(side-1,max(0,Math.floor((u*.5+.5)*side))),j=min(side-1,max(0,Math.floor((v*.5+.5)*side))),k=4*(j*side+i)
+    out[0]=flat(data[k]);out[1]=flat(data[k+1]);out[2]=flat(data[k+2]);out[3]=flat(data[k+3])
+    return out
+   }
+  }
+ }
  for(const {data,to} of faces){
   const e=to.elements,vz=-(e[2]*x+e[6]*y+e[10]*z);if(vz<=0)continue
   const u=(e[0]*x+e[4]*y+e[8]*z)/vz,v=(e[1]*x+e[5]*y+e[9]*z)/vz
@@ -256,10 +270,33 @@ export function coarse(data:Float32Array,w:number,h:number){
  for(let i=0;i<4*W*H;i++)out[i]/=n[i>>2]||1
  return out
 }
+let cachedRays:Float32Array|undefined
 export function raysOf(){
+ if(cachedRays)return cachedRays
  const out=new Float32Array(2*W*H)
  for(let j=0;j<H/2;j++)for(let i=0;i<W;i++){const el=(j+.5)/H*PI,a=((i+.5)/W-.5)*2*PI,r=cos(el),k=4*(j*W+i);out[k]=r*cos(a);out[k+1]=sin(el);out[k+2]=r*sin(a);out[k+3]=r*(2*PI/W)*(PI/H)}
- return out
+ return cachedRays=out
+}
+// Precomputed trig table for 384x192 panorama assembly (reused across all venues).
+const PANO_W=384,PANO_H=192
+const panoCos=new Float32Array(PANO_W),panoSin=new Float32Array(PANO_W)
+for(let i=0;i<PANO_W;i++){const a=((i+.5)/PANO_W-.5)*2*PI;panoCos[i]=cos(a);panoSin[i]=sin(a)}
+const toHalf=T.DataUtils.toHalfFloat
+function compactPanorama(all:Float32Array,w:number,h:number){
+ const pw=w>>1,ph=h>>1,half=new Uint16Array(4*pw*ph)
+ for(let j=0;j<ph;j++){
+  const sy0=2*j,sy1=min(h-1,sy0+1)
+  for(let i=0;i<pw;i++){
+   const sx0=2*i,sx1=min(w-1,sx0+1)
+   const k00=4*(sy0*w+sx0),k10=4*(sy0*w+sx1),k01=4*(sy1*w+sx0),k11=4*(sy1*w+sx1),o=4*(j*pw+i)
+   for(let q=0;q<3;q++)half[o+q]=toHalf(min(60000,.25*(all[k00+q]+all[k10+q]+all[k01+q]+all[k11+q])))
+   half[o+3]=15360 // 1.0 in half float
+  }
+ }
+ const tex=new T.DataTexture(half,pw,ph,T.RGBAFormat,T.HalfFloatType)
+ tex.mapping=T.EquirectangularReflectionMapping;tex.minFilter=tex.magFilter=T.LinearFilter;tex.wrapS=T.RepeatWrapping;tex.wrapT=T.ClampToEdgeWrapping
+ tex.colorSpace=T.LinearSRGBColorSpace;tex.name='Venue panorama';tex.needsUpdate=true
+ return tex
 }
 
 // The paint of the turf is made for a lens that looks down on lit blades: 1.5 parts of green to one of
@@ -290,9 +327,11 @@ onVenue('bounce',({scene,course,low,sun})=>{
  const first=scene.environment as T.DataTexture,wide=first.image.width,tall=first.image.height,far=first.image.data as unknown as Uint16Array
  // Lamps in a hall are too small for the cube. palace.ts brings a picture of them that has the right strength.
  const lamps=()=>{const t=scene.userData.hall as T.DataTexture|undefined;return t&&t.image.width===wide?t.image.data as unknown as Uint16Array:undefined}
- let stale=true,busy=false,relit=scene.userData.relit as number|undefined,ground:T.WebGLRenderTarget|undefined,mirror:T.WebGLRenderTarget|undefined,look:Look|undefined,pair:T.Object3D|undefined,coat:T.Material[]=[]
+ let stale=true,busy=false,relit=scene.userData.relit as number|undefined,ground:T.WebGLRenderTarget|undefined,mirror:T.WebGLRenderTarget|undefined,pano:T.DataTexture|undefined,look:Look|undefined,pair:T.Object3D|undefined,coat:T.Material[]=[]
  let base=1,inside:ReturnType<typeof lightAround>|undefined
  const beam=new T.Vector3(),up=new T.Vector3(),cloudy=!!(scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined)
+ const rawAround=Array.from({length:9},()=>new T.Vector3())
+ let shX=NaN,shY=NaN,shZ=NaN
  // The sky over open ground now, against the one of the pictures.
  const sky=()=>scene.userData.ambient as number??1
  // With `only` nothing is drawn: the driver hears which shaders these pictures will need.
@@ -317,21 +356,30 @@ onVenue('bounce',({scene,course,low,sun})=>{
    // A white sun of one on top. Its own colour comes back in below, also while the weather turns.
    sun.intensity=1;sun.color.setRGB(1,1,1);r.setRenderTarget(both);r.clear();r.render(scene,above)
    sun.intensity=power;sun.color.copy(tone)
-   ground?.dispose();ground=new T.WebGLRenderTarget(...size,{type:T.HalfFloatType,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true,depthBuffer:false});ground.texture.name='Light from the ground'
+   if(!ground||ground.width!==size[0]||ground.height!==size[1]){
+    ground?.dispose()
+    ground=new T.WebGLRenderTarget(...size,{type:T.HalfFloatType,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true,depthBuffer:false});ground.texture.name='Light from the ground'
+   }
    // Rows run from the near corner on, as in the picture of the open sky.
    const join=quad(`uniform sampler2D a,b;uniform vec3 sward;void main(){vec2 p=vec2(at.x,1.-at.y);vec3 s=max(texture2D(a,p).rgb,1e-4),t=texture2D(b,p).rgb;gl_FragColor=vec4(min(s*mix(vec3(1.),sward,smoothstep(1.,1.2,s.g/s.r)),4.),clamp(dot(t-s,vec3(.2126,.7152,.0722))/dot(s,vec3(.2126,.7152,.0722)),0.,20.));}`,{a:{value:skyOnly.texture},b:{value:both.texture},sward:{value:new T.Vector3(...sward)}})
    r.setRenderTarget(ground);r.render(join.sc,new T.Camera());join.done()
    const faces=cubeOf(r,scene,eye)
    // One picture of all directions: the place, and the photographed sky where nothing stands before it.
-   const shine=lamps(),w=384,h=192,all=new Float32Array(4*w*h),room=new Float32Array(4*w*h),skies=new Float32Array(4*w*h),c=[0,0,0,0]
-   for(let j=0;j<h;j++){const el=((j+.5)/h-.5)*PI,y=sin(el),q=cos(el);for(let i=0;i<w;i++){
-    const a=((i+.5)/w-.5)*2*PI,k=4*(j*w+i),s=4*(min(tall-1,(j+.5)*tall/h|0)*wide+min(wide-1,(i+.5)*wide/w|0));faceAt(faces,q*cos(a),y,q*sin(a),c)
-    const open=1-min(1,max(0,c[3]))
-    for(let n=0;n<3;n++){const v=min(20,max(0,c[n]||0)+(shine?max(0,flat(shine[s+n])-.25):0)),o=flat(far[s+n]);room[k+n]=v;skies[k+n]=o;all[k+n]=v+open*o}
-    room[k+3]=1-open;all[k+3]=1
-   }}
+   const shine=lamps(),w=PANO_W,h=PANO_H,all=new Float32Array(4*w*h),room=new Float32Array(4*w*h),skies=new Float32Array(4*w*h),c=[0,0,0,0]
+   for(let j=0;j<h;j++){
+    const el=((j+.5)/h-.5)*PI,y=sin(el),q=cos(el),sj=min(tall-1,(j+.5)*tall/h|0)*wide
+    for(let i=0;i<w;i++){
+     const k=4*(j*w+i),s=4*(sj+min(wide-1,(i+.5)*wide/w|0));faceAt(faces,q*panoCos[i],y,q*panoSin[i],c)
+     const open=1-min(1,max(0,c[3]))
+     for(let n=0;n<3;n++){const v=min(20,max(0,c[n]||0)+(shine?max(0,flat(shine[s+n])-.25):0)),o=flat(far[s+n]);room[k+n]=v;skies[k+n]=o;all[k+n]=v+open*o}
+     room[k+3]=1-open;all[k+3]=1
+    }
+   }
    look={rays:raysOf(),room:coarse(room,w,h),sky:coarse(skies,w,h)}
    const core=engine();if(core){inside?.free();inside=lightAround(core,look)}
+   shX=NaN // force fresh SH probe evaluation after capture
+   // Share compact 192x96 panorama of the real venue (stands, roofs, trees + sky) so puddles.ts reflects it in 1 draw.
+   pano?.dispose();pano=compactPanorama(all,w,h);scene.userData.venuePanorama=pano
    const tex=equirect(all,w,h,'The place around the ring'),maker=new T.PMREMGenerator(r);mirror?.dispose();mirror=maker.fromEquirectangular(tex);maker.dispose();tex.dispose()
    for(const m of coat)if(m instanceof T.MeshStandardMaterial)m.envMap=mirror.texture
    base=sky()
@@ -386,15 +434,27 @@ onVenue('bounce',({scene,course,low,sun})=>{
   const p=sun.position,t=sun.target.position,sx=p.x-t.x,sy=max(1,p.y-t.y),sz=p.z-t.z,a=shade.bodyA.value[0],b=shade.bodyB.value[0],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1,hx=sx/sy,hz=sz/sy
   place.shadowTurn.value.set(dx/l,dz/l)
   place.shadowAt.value.set(at.x-hx*(at.y+.15),at.z-hz*(at.y+.15),1.05+.5*abs(hx*dx/l+hz*dz/l),.33+.62*abs(-hx*dz/l+hz*dx/l))
-  if(inside)inside.read(place.roomHalf.value,eye,underAt.value,place.around.value);else harmonics(look!,place.roomHalf.value,eye,underAt.value,place.around.value)
-  for(const v of place.around.value)v.multiplyScalar(now*kept)
+  // Re-evaluate 576-ray SH probe only when pair moves > 5 cm (room box is ~100m wide).
+  const dshx=at.x-shX,dshy=at.y-shY,dshz=at.z-shZ
+  if(Number.isNaN(shX)||dshx*dshx+dshy*dshy+dshz*dshz>.0025){
+   shX=at.x;shY=at.y;shZ=at.z
+   if(inside)inside.read(place.roomHalf.value,eye,underAt.value,rawAround);else harmonics(look!,place.roomHalf.value,eye,underAt.value,rawAround)
+  }
+  const scale=now*kept,out=place.around.value
+  for(let i=0;i<9;i++)out[i].copy(rawAround[i]).multiplyScalar(scale)
   hair.open.value=dress?1:smooth(.10,.80,openAt(at.x,at.y+.6,at.z))
   place.faceGleam.value=scene.userData.gleam as number??1
   const {x:ax,y:ay,z:az}=sun.position,{x:bx,y:by,z:bz}=sun.target.position,above=lum(up)*now,ahead=lum(beam)*max(0,ay-by)/(Math.hypot(ax-bx,ay-by,az-bz)||1)
   place.evenSky.value=smooth(.27,.50,above/(above+ahead+1e-4))*smooth(.6,1.4,above)
-  if(lamp.much){const {x,y,z}=lamp.to,c=place.around.value,lean=lamp.much/4.093;[lamp.much/3.545,lean*y,lean*z,lean*x].forEach((k,i)=>c[i].addScaledVector(warm,k))}
-  for(const m of coat)if(m instanceof T.MeshStandardMaterial){m.userData.mirror??=m.envMapIntensity;m.envMapIntensity=m.userData.mirror*now*kept}
+  if(lamp.much){
+   const {x,y,z}=lamp.to,lean=lamp.much/4.093
+   out[0].addScaledVector(warm,lamp.much/3.545)
+   out[1].addScaledVector(warm,lean*y)
+   out[2].addScaledVector(warm,lean*z)
+   out[3].addScaledVector(warm,lean*x)
+  }
+  for(let i=0;i<coat.length;i++){const m=coat[i];if(m instanceof T.MeshStandardMaterial){m.userData.mirror??=m.envMapIntensity;m.envMapIntensity=m.userData.mirror*scale}}
   shared.send(r)
  }
- return {change(){stale=true},dispose(){scene.onBeforeRender=before;ground?.dispose();mirror?.dispose();inside?.free();if(place.groundLight.value===ground?.texture)place.groundLight.value=null;hair.open.value=1}}
+ return {change(){stale=true},dispose(){scene.onBeforeRender=before;ground?.dispose();mirror?.dispose();pano?.dispose();if(scene.userData.venuePanorama===pano)delete scene.userData.venuePanorama;inside?.free();if(place.groundLight.value===ground?.texture)place.groundLight.value=null;hair.open.value=1}}
 })
