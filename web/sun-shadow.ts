@@ -88,23 +88,36 @@ export const tallFrom=40,tallOver=28
 export const tallRadius=(c:{left:number,right:number,top:number,bottom:number})=>tallFrom+2000/(c.right-c.left+c.top-c.bottom)
 // Where towers stand so near that their shade gets into the ring.
 export const towered:ReadonlySet<string>=new Set(['miami'])
-// Half the looks of a sharp still are enough while the frames are gathered, as long as every
-// picture looks at other places: ten of them bring more than a still has. No shader is told
-// the number of the picture, but the lens is never twice in the same place while he rides.
-const looks={high:10,search:9,blur:14,tall:7}
-const turnOf='6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+dot(viewMatrix[3].xyz,vec3(13.7,91.1,47.3))+dot(viewMatrix[0].xyz,vec3(437.,613.,271.)))'
+// Precomputed Poisson disks rotated once per pixel by Jimenez Interleaved Gradient Noise (IGN)
+// with automatic TAA temporal phase from projectionMatrix[2].xy (static fallback when TAA is off).
+//  - highShade: 6-tap rotated Poisson PCF (down from 10 taps + 10 trig calls)
+//  - softShade: 4-tap blocker search with lit/umbra early-out + 4 filter taps reusing in-penumbra
+//               search taps (4 avg / 8 max taps, down from 23 taps)
+//  - tallShade: 4-tap blocker search with early-out + 4 filter taps (4 avg / 8 max, down from 17)
+const turnOf='6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+dot(projectionMatrix[2].xy,vec2(1917.3,3571.7))+dot(viewMatrix[3].xyz,vec3(13.7,91.1,47.3))+dot(viewMatrix[0].xyz,vec3(437.,613.,271.)))'
+const poissonDisks=`
+ const vec2 pcssS_[4]=vec2[4](vec2(.125,-.140),vec2(-.460,.255),vec2(.320,.675),vec2(-.590,-.740));
+ const vec2 pcss4_[4]=vec2[4](vec2(-.185,-.165),vec2(.485,.245),vec2(-.340,.695),vec2(.625,-.715));
+ const vec2 pcss6_[6]=vec2[6](vec2(-.245,.185),vec2(.340,-.215),vec2(-.085,-.635),vec2(.685,.365),vec2(-.745,-.275),vec2(.165,.855));
+ mat2 pcssRot_(){float a_=${turnOf},c_=cos(a_),s_=sin(a_);return mat2(c_,-s_,s_,c_);}
+`
 const highShader=`
  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
  float tallShade(sampler2D map,vec2 size,float strength,float bias,float each,vec4 at){
   vec3 p=at.xyz/at.w;float near_=getShadow(map,size,strength,bias,1.,at);
   if(any(lessThan(p,vec3(0.)))||any(greaterThan(p,vec3(1.))))return near_;
-  float turn=${turnOf},high_=p.z-${tallOver}./${farDeep}.,far_=0.,hits=0.,lit=0.;
-  for(int i=0;i<${looks.tall};i++){float r=(float(i)+.5)/${looks.tall}.*.85*each,a=float(i)*2.39996+turn,z=shadowDepth(textureLod(map,p.xy+r*vec2(cos(a),sin(a)),0.));if(z<high_){far_+=p.z-z;hits+=1.;}}
+  mat2 R_=pcssRot_();float high_=p.z-${tallOver}./${farDeep}.,far_=0.,hits=0.,lit=0.,wSum=0.,maxW=.85*each;vec4 sr_,sz_;
+  for(int i=0;i<4;i++){
+   vec2 off=R_*pcssS_[i]*maxW;float r=length(off),z=shadowDepth(textureLod(map,p.xy+off,0.));
+   sr_[i]=r;sz_[i]=z;
+   if(z<high_){far_+=p.z-z;hits+=1.;}
+  }
   if(hits<.5)return near_;
-  if(hits>${looks.tall}.-.5)return 1.-strength;
+  if(hits>3.5)return 1.-strength;
   float wide=min(.85,far_/hits*${farDeep}.*.0047)*each;
-  for(int i=0;i<${looks.high};i++){float r=sqrt((float(i)+.5)/${looks.high}.)*wide,a=float(i)*2.39996+turn;lit+=step(high_,shadowDepth(textureLod(map,p.xy+r*vec2(cos(a),sin(a)),0.)));}
-  lit/=${looks.high}.;
+  for(int i=0;i<4;i++){vec2 off=R_*pcss4_[i]*wide;lit+=step(high_,shadowDepth(textureLod(map,p.xy+off,0.)));wSum+=1.;}
+  for(int i=0;i<4;i++){if(sr_[i]<=wide*1.08){lit+=step(high_,sz_[i]);wSum+=1.;}}
+  lit/=wSum;
   // The map knows only what is nearest to the sun. Past the middle of the soft edge that is the tower, and the fence before it is lost:
   // so the shade of the fence is gone by then, on both sides of that line.
   return mix(1.,lit,strength)*mix(1.,near_,smoothstep(.5,1.,lit));
@@ -113,11 +126,11 @@ const highShader=`
   if(radius>=${tallFrom}.&&radius<=${highFrom}.)return tallShade(map,size,strength,bias,(radius-${tallFrom}.)*.001,at);
   if(radius<=${highFrom}.)return getShadow(map,size,strength,bias,radius,at);
   vec3 p=at.xyz/at.w;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
-  float reach=radius-${highFrom}.,turn=${turnOf},lit=0.;
+  float reach=radius-${highFrom}.,lit=0.;mat2 R_=pcssRot_();vec2 spread=reach/size;
   // As much nearer to the sun as sloping ground rises within the blur.
   p.z+=bias-.35*reach/size.x;
-  for(int i=0;i<${looks.high};i++){float r=sqrt((float(i)+.5)/${looks.high}.)*reach,a=float(i)*2.39996+turn;lit+=texture2DCompare(map,p.xy+r/size*vec2(cos(a),sin(a)),p.z);}
-  return mix(1.,lit/${looks.high}.,strength);
+  for(int i=0;i<6;i++){lit+=texture2DCompare(map,p.xy+(R_*pcss6_[i])*spread,p.z);}
+  return mix(1.,lit*(1./6.),strength);
  }
  #endif
 `
@@ -139,22 +152,27 @@ function softly(chunk:string){
  }
  const at=chunk.indexOf(filterHead);if(at<0)throw Error('Unexpected shadow filter')
  return chunk.slice(0,at)+`
+ ${poissonDisks}
  float softShade(sampler2D map,vec2 size,float lamp,vec3 at){
-  float turn=${turnOf},near_=0.,hits=0.;
+  mat2 R_=pcssRot_();float near_=0.,hits=0.,maxW=lamp*.034,lit=0.,wSum=0.;vec4 sr_,sz_;
   // The ground itself rises towards the lamp by up to .45 of the way.
-  for(int i=0;i<${looks.search};i++){
-   float r=(float(i)+.5)/${looks.search}.*lamp*.034,a=float(i)*2.39996+turn,z=shadowDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.));
+  for(int i=0;i<4;i++){
+   vec2 off=R_*pcssS_[i]*maxW;float r=length(off),z=shadowDepth(textureLod(map,at.xy+off,0.));
+   sr_[i]=r;sz_[i]=z;
    if(z<at.z-r*.45){near_+=z;hits+=1.;}
   }
   if(hits<.5)return 1.;
   // Every look towards the lamp was blocked, and the blur below stays within them.
-  if(hits>${looks.search}.-.5)return 0.;
-  float wide=clamp((at.z-near_/hits)*lamp,1.4/size.x,lamp*.034),lit=0.;
-  for(int i=0;i<${looks.blur};i++){
-   float r=sqrt((float(i)+.5)/${looks.blur}.)*wide,a=float(i)*2.39996+turn;
-   lit+=step(at.z-r*.45,shadowDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.)));
+  if(hits>3.5)return 0.;
+  float wide=clamp((at.z-near_/hits)*lamp,1.4/size.x,maxW);
+  for(int i=0;i<4;i++){
+   vec2 off=R_*pcss4_[i]*wide;float r=length(off);
+   lit+=step(at.z-r*.45,shadowDepth(textureLod(map,at.xy+off,0.)));wSum+=1.;
   }
-  return lit/${looks.blur}.;
+  for(int i=0;i<4;i++){
+   if(sr_[i]<=wide*1.08){lit+=step(at.z-sr_[i]*.45,sz_[i]);wSum+=1.;}
+  }
+  return lit/wSum;
  }
  `+filterHead+`
   if(shadowRadius>=${softFrom}.&&shadowRadius<${softFrom+3}.){
@@ -271,8 +289,10 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
  type Work={x:number,z:number,k:number,parts:number,part:Map<T.Object3D,number>}
  let spare:T.WebGLRenderTarget|undefined,work:Work|undefined
  // Both sheets are there before the ride. A sheet is only its depth, see tools/three/patch.ts.
+ // Cap moving XC far shadow maps at 2048x2048 (16.8 MB total instead of 67.1 MB at 4096x4096).
  const sheets=(r:T.WebGLRenderer)=>{
-  light.shadow.map=depthSheet(light.shadow.mapSize.x);spare=depthSheet(light.shadow.mapSize.x)
+  const dim=Math.min(2048,light.shadow.mapSize.x);light.shadow.mapSize.setScalar(dim)
+  light.shadow.map=depthSheet(dim);spare=depthSheet(dim)
   for(const t of [light.shadow.map,spare]){t.texture.name='Distant shadow.shadowMap';r.initRenderTarget(t)}
  }
  const end=light.shadow.dispose.bind(light.shadow);light.shadow.dispose=()=>{end();spare?.dispose();light.shadow.map=null;spare=work=undefined}
@@ -337,29 +357,35 @@ let rooms=0,plain=''
 export function windowShade(low:boolean,half:readonly [number,number]=[2.3,2.4]){
  // First, or the way back would take the soft shadows of the rings away for good.
  shareSun()
- const search=low?8:16,taps=low?14:36
+ const taps=low?3:4
  if(!rooms)plain=T.ShaderChunk.shadowmap_pars_fragment
  const chunk=plain,head=filterHead
  const at=chunk.indexOf(head)
  if(at<0)throw Error('Unexpected shadow filter')
  rooms++
+ // 4-tap inner-weighted blocker search with early-out + 4 complementary Poisson filter taps
+ // reusing in-penumbra search taps (4 avg / 8 max taps, down from 52 taps/px).
  T.ShaderChunk.shadowmap_pars_fragment=chunk.slice(0,at)+`
   float paneShade(sampler2D map,vec2 size,float lamp,vec3 at){
-   float turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),near_=0.,hits=0.;
+   mat2 R_=pcssRot_();float near_=0.,hits=0.,maxW=lamp*.055,lit=0.,wSum=0.;vec4 sr_,sz_;
    // Whatever stands inside a cone round the ray is the surface itself.
-   for(int i=0;i<${search};i++){
-    // Closest together in the middle, where a peak shades the eyes below it.
-    float t=(float(i)+.5)/${search}.,r=t*t*lamp*.055,a=float(i)*2.39996+turn;
-    float z=shadowDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.));
+   for(int i=0;i<4;i++){
+    vec2 p_=pcssS_[i];float t_=length(p_);vec2 off=R_*(p_*t_)*maxW;float r=length(off);
+    float z=shadowDepth(textureLod(map,at.xy+off,0.));
+    sr_[i]=r;sz_[i]=z;
     if(z<at.z-r*.22){near_+=z;hits+=1.;}
    }
    if(hits<.5)return 1.;
-   float wide=clamp((at.z-near_/hits)*lamp,1.3/size.x,lamp*.07),lit=0.;
+   if(hits>3.5)return 0.;
+   float wide=clamp((at.z-near_/hits)*lamp,1.3/size.x,lamp*.07);
    for(int i=0;i<${taps};i++){
-    float r=sqrt((float(i)+.5)/${taps}.)*wide,a=float(i)*2.39996+turn;
-    lit+=step(at.z-r*.22,shadowDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.)));
+    vec2 off=R_*pcss4_[i]*wide;float r=length(off);
+    lit+=step(at.z-r*.22,shadowDepth(textureLod(map,at.xy+off,0.)));wSum+=1.;
    }
-   return lit/${taps}.;
+   for(int i=0;i<4;i++){
+    if(sr_[i]<=wide*1.08){lit+=step(at.z-sr_[i]*.22,sz_[i]);wSum+=1.;}
+   }
+   return lit/wSum;
   }
   float openRow(vec2 at){
    vec2 m=(at-.5)*vec2(${(2*half[0]).toFixed(2)},${(2*half[1]).toFixed(2)});const float each=${(openings.wide+openings.gap).toFixed(2)},e=${openings.soft.toFixed(3)};

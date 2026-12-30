@@ -54,14 +54,19 @@ export function pondWater(){
 // nearly still and mirrors what stands round it: `look` has the colour of the paint and the six pictures of around() below.
 // Rays bent by the ripples gather in threads on the vinyl.
 export type Tray={tone:readonly [number,number,number],mirror?:{map:T.Texture,ready:T.IUniform<number>,from:T.Vector4}}
+const poolZeroFrom=new T.Vector4(0,0,0,1)
 export function poolWater(half:readonly [number,number],look?:Tray){
- const still=look?'.38':'1.'
  const clock={value:0}
+ const poolHalf={value:new T.Vector2(half[0],half[1])}
+ const poolTone={value:new T.Vector4(look?look.tone[0]:0,look?look.tone[1]:0,look?look.tone[2]:0,look?1:0)}
+ const mirror={value:(look?.mirror?.map??null) as T.Texture|null}
+ const mirrorOn=look?.mirror?.ready??{value:0}
+ const from={value:look?.mirror?.from??poolZeroFrom}
  const m=new T.MeshStandardMaterial({name:'Clear water',roughness:.05,metalness:0,vertexColors:true,envMapIntensity:1.1})
  m.onBeforeCompile=s=>{
-  s.uniforms.clock=clock;if(look?.mirror)Object.assign(s.uniforms,{mirror:{value:look.mirror.map},mirrorOn:look.mirror.ready,from:{value:look.mirror.from}})
+  Object.assign(s.uniforms,{clock,poolHalf,poolTone,mirror,mirrorOn,from})
   s.vertexShader='varying vec3 poolAt,poolEye,poolWorld;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n poolAt=position;poolWorld=(modelMatrix*vec4(transformed,1.)).xyz;poolEye=transpose(mat3(modelMatrix))*(cameraPosition-(modelMatrix*vec4(transformed,1.)).xyz);')
-  s.fragmentShader=`uniform float clock;varying vec3 poolAt,poolEye,poolWorld;${look?.mirror?'uniform samplerCube mirror;uniform float mirrorOn;uniform vec4 from;':''}
+  s.fragmentShader=`uniform float clock,mirrorOn;uniform vec2 poolHalf;uniform vec4 poolTone,from;uniform samplerCube mirror;varying vec3 poolAt,poolEye,poolWorld;
    float ph(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    vec3 pn(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.),d=30.*f*f*(f*(f-2.)+1.);float a=ph(i),b=ph(i+vec2(1,0)),c=ph(i+vec2(0,1)),e=ph(i+1.);
     return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+e)*u.x*u.y,d*(vec2(b-a,c-a)+(a-b-c+e)*u.yx));}
@@ -72,10 +77,10 @@ export function poolWater(half:readonly [number,number],look?:Tray){
   `+s.fragmentShader.replace('#include <color_fragment>',`
    {
     vec2 p=poolAt.xz;float reach=length(vViewPosition),calm=1./(1.+reach*.045);
-    ripple=pn(p*1.7+vec2(.42,.16)*clock).yz*.055+pn(vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)*4.1-vec2(.35,.62)*clock).yz*.060+pn(p*10.5+vec2(-.8,1.1)*clock).yz*.045*calm;ripple*=${still};
+    ripple=pn(p*1.7+vec2(.42,.16)*clock).yz*.055+pn(vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)*4.1-vec2(.35,.62)*clock).yz*.060+pn(p*10.5+vec2(-.8,1.1)*clock).yz*.045*calm;ripple*=mix(1.,.38,poolTone.a);
     // Follow the bent ray down to the vinyl.
     vec3 E=normalize(poolEye),N=normalize(vec3(-ripple.x*.8,1.,-ripple.y*.8)),D=refract(-E,N,.75);
-    float path=.15/max(.35,-D.y);vec2 q=p+D.xz*path,edge=vec2(${half[0].toFixed(3)},${half[1].toFixed(3)});
+    float path=.15/max(.35,-D.y);vec2 q=p+D.xz*path,edge=poolHalf;
     float light=threads(q*.62+3.,clock*.16),wide=pn(q*.9+vec2(.10,-.07)*clock).x;
     light=mix(light,.42,smoothstep(9.,38.,reach));
     // Folds in the liner, welded seams, silt, and the sand that hooves have thrown in: most of it
@@ -83,13 +88,16 @@ export function poolWater(half:readonly [number,number],look?:Tray){
     float crease=pn(vec2(q.x*.7+q.y*.4,q.y*5.5+q.x*.8)).y,wrinkle=pn(vec2(q.x*1.3-q.y*2.2,q.y*7.+q.x*3.1)+20.).x,at_=abs(fract(q.x/1.55+.5)-.5)*1.55;
     vec2 in0=edge-abs(q);float shore=min(in0.x,in0.y),grit=pn(q*11.+3.).x,thrown=pn(q*vec2(1.7,2.6)+7.).x*.60+pn(q*6.3).x*.24+.62*exp(-max(edge.y-q.y,0.)*3.4)+.34*exp(-max(shore,0.)*7.);
     float sand=smoothstep(.72,1.02,thrown+.10*grit),silt=smoothstep(.42,.88,pn(q*2.3+31.).x*.5+pn(q*7.1+5.).x*.5);
-    vec3 vinyl=vec3(.013,.020,.027)*(.80+.40*pn(q*.45+3.).x)*(1.+.10*crease+1.1*smoothstep(.80,.97,wrinkle))*(1.+1.3*smoothstep(.010,.003,at_)-.45*smoothstep(.045,.012,at_)*step(.010,at_));
-    ${look?`vinyl=vec3(${look.tone.map(v=>v.toFixed(4)).join()})*(.86+.24*pn(q*.45+3.).x)*(1.+.03*crease)*(1.-.22*smoothstep(.030,.006,at_));silt*=.42;sand*=.62;`:''}
+    float nQ_=pn(q*.45+3.).x;
+    vec3 vinyl=vec3(.013,.020,.027)*(.80+.40*nQ_)*(1.+.10*crease+1.1*smoothstep(.80,.97,wrinkle))*(1.+1.3*smoothstep(.010,.003,at_)-.45*smoothstep(.045,.012,at_)*step(.010,at_));
+    if(poolTone.a>.5){vinyl=poolTone.rgb*(.86+.24*nQ_)*(1.+.03*crease)*(1.-.22*smoothstep(.030,.006,at_));silt*=.42;sand*=.62;}
     vinyl=mix(vinyl,vec3(.050,.044,.032),silt*.34);
     vinyl=mix(vinyl,vec3(.150,.112,.068)*(.62+.6*grit),sand*.86);
     vinyl=mix(vinyl,vec3(.075,.056,.034),step(.93,ph(floor(q*31.)))*smoothstep(.45,.2,length(fract(q*31.)-.5))*.7);
-    vinyl*=${look?'.80+.42*light+.14*wide':'.62+.95*light+.18*wide'};
-    vinyl*=exp(-vec3(1.9,.42,.16)*path*${look?'.8':'1.4'});
+    float lookMul_=mix(1.,(.80+.42*light+.14*wide)/max(1e-4,.62+.95*light+.18*wide),poolTone.a);
+    vinyl*=.62+.95*light+.18*wide;
+    vinyl*=lookMul_;
+    vinyl*=exp(-vec3(1.9,.42,.16)*path*mix(1.4,.8,poolTone.a));
     // The walls of the tray keep the sun from the rim.
     vec2 in_=edge-abs(q);float wall=smoothstep(-.02,.16,min(in_.x,in_.y));vinyl*=.40+.60*wall;
     froth=clamp(vColor.a*1.6,0.,1.)*smoothstep(.30,.72,pn(p*17.+clock).x*.55+pn(p*41.-clock*2.).x*.55+vColor.a*.35);
@@ -105,11 +113,12 @@ export function poolWater(half:readonly [number,number],look?:Tray){
   .replace('#include <aomap_fragment>',`#include <aomap_fragment>
   {
    vec3 V=normalize(poolEye),R=vec3(-V.x,V.y,-V.z);R.xz-=ripple*1.1;vec2 up_=R.xz/(R.y+.15);float high=smoothstep(.34,.72,pn(up_*.75+poolAt.xz*.05+3.).x*.62+pn(up_*2.3+7.).x*.38);
-   ${look?.mirror?`if(mirrorOn>.5){vec3 E=normalize(cameraPosition-poolWorld),N=normalize(vec3(-ripple.x*.8,1.,-ripple.y*.8)),Q=reflect(-E,N);Q.y=max(Q.y,.012);Q=normalize(Q);vec3 c_=poolWorld-from.xyz;float b_=dot(c_,Q),l_=-b_+sqrt(max(b_*b_-dot(c_,c_)+from.w*from.w,.01));vec3 d_=c_+Q*l_;
-    float F_=.02+.98*pow(1.-clamp(dot(E,N),0.,1.),5.);reflectedLight.indirectSpecular=textureLod(mirror,vec3(-d_.x,d_.yz),.4+26.*length(ripple)).rgb*F_*(1.-froth*.7);reflectedLight.directDiffuse*=1.-F_;reflectedLight.indirectDiffuse*=1.-F_;}else `:''}{vec3 s_=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=mix(vec3(dot(s_,vec3(.2126,.7152,.0722))),s_,.45)*mix(.50,1.75,high)*mix(.35,1.,smoothstep(.08,.30,R.y));}
+   if(mirrorOn>.5){vec3 E=normalize(cameraPosition-poolWorld),N=normalize(vec3(-ripple.x*.8,1.,-ripple.y*.8)),Q=reflect(-E,N);Q.y=max(Q.y,.012);Q=normalize(Q);vec3 c_=poolWorld-from.xyz;float b_=dot(c_,Q),l_=-b_+sqrt(max(b_*b_-dot(c_,c_)+from.w*from.w,.01));vec3 d_=c_+Q*l_;
+    float F_=.02+.98*pow(1.-clamp(dot(E,N),0.,1.),5.);reflectedLight.indirectSpecular=textureLod(mirror,vec3(-d_.x,d_.yz),.4+26.*length(ripple)).rgb*F_*(1.-froth*.7);reflectedLight.directDiffuse*=1.-F_;reflectedLight.indirectDiffuse*=1.-F_;}
+   else{vec3 s_=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=mix(vec3(dot(s_,vec3(.2126,.7152,.0722))),s_,.45)*mix(.50,1.75,high)*mix(.35,1.,smoothstep(.08,.30,R.y));}
   }`)
  }
- m.customProgramCacheKey=()=>'pool'+half.join()+(look?look.tone.join()+!!look.mirror:'')
+ m.customProgramCacheKey=()=>'pool-uber'
  return {material:m,set(tick:number){clock.value=tick/120}}
 }
 
@@ -144,14 +153,18 @@ export function around(water:T.Mesh,at:readonly [number,number,number]){
 // upside down in it. That is worked out from a few shapes and not drawn a second time: `round` are mounds of
 // flowers and huts beside it (x, z, radius, height, and what: 0 flowers, 1 a hut of green boards with yellow panels), `crowns` how
 // high trees and stands rise around, as the sine of the angle, towards −x, +x, −z and +z.
+const MAX_MILK_ROUNDS=12
 export function milkWater(colour:readonly [number,number,number],crowns:readonly [number,number,number,number],round:readonly (readonly [number,number,number,number,0|1])[]){
  const clock={value:0},mirror={value:null as T.Texture|null},from={value:new T.Vector4(0,0,0,12)};let ready={value:0}
+ const milkCrowns={value:new T.Vector4(...crowns)}
+ const milkRoundA={value:Array.from({length:MAX_MILK_ROUNDS},(_,i)=>{const r=round[i];return r?new T.Vector4(r[0],r[1],r[2],r[3]):new T.Vector4(0,0,1,0)})}
+ const milkRoundW={value:Float32Array.from({length:MAX_MILK_ROUNDS},(_,i)=>round[i]?round[i][4]:0)}
+ const milkRoundN={value:Math.min(MAX_MILK_ROUNDS,round.length)}
  const m=new T.MeshStandardMaterial({name:'Milky water',color:new T.Color(...colour),roughness:.05,metalness:0,envMapIntensity:1})
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{clock,mirror,ready,from})
+  Object.assign(s.uniforms,{clock,mirror,ready,from,milkCrowns,milkRoundA,milkRoundW,milkRoundN})
   s.vertexShader='varying vec3 milkAt,milkEye;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n milkAt=(modelMatrix*vec4(transformed,1.)).xyz;milkEye=cameraPosition-milkAt;')
-  const f=(v:number)=>v.toFixed(3)
-  s.fragmentShader=`uniform float clock,ready;uniform samplerCube mirror;uniform vec4 from;varying vec3 milkAt,milkEye;
+  s.fragmentShader=`uniform float clock,ready,milkRoundW[${MAX_MILK_ROUNDS}];uniform int milkRoundN;uniform samplerCube mirror;uniform vec4 from,milkCrowns,milkRoundA[${MAX_MILK_ROUNDS}];varying vec3 milkAt,milkEye;
    float ph(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    vec3 pn(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.),d=30.*f*f*(f*(f-2.)+1.);float a=ph(i),b=ph(i+vec2(1,0)),c=ph(i+vec2(0,1)),e=ph(i+1.);
     return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+e)*u.x*u.y,d*(vec2(b-a,c-a)+(a-b-c+e)*u.yx));}
@@ -166,18 +179,28 @@ export function milkWater(colour:readonly [number,number,number],crowns:readonly
     normal=normalize(normal-mat3(viewMatrix)*vec3(g.x,0.,g.y)*gust);}
   `).replace('#include <aomap_fragment>',`#include <aomap_fragment>
   {vec3 V=normalize(milkEye),R=vec3(-V.x,V.y,-V.z);R.xz-=milkWave*.55;R.y+=(milkWave.x+milkWave.y)*.16;vec2 d=normalize(R.xz);float up=max(R.y,.004)/length(R.xz),turn=atan(d.y,d.x);
-   vec2 w=d*d;float edge=w.x*(d.x<0.?${f(crowns[0])}:${f(crowns[1])})+w.y*(d.y<0.?${f(crowns[2])}:${f(crowns[3])});edge*=.72+.42*pn(vec2(turn*4.1,4.)).x+.22*pn(vec2(turn*17.,9.)).x;
+   vec2 w=d*d;float edge=w.x*(d.x<0.?milkCrowns.x:milkCrowns.y)+w.y*(d.y<0.?milkCrowns.z:milkCrowns.w);edge*=.72+.42*pn(vec2(turn*4.1,4.)).x+.22*pn(vec2(turn*17.,9.)).x;
    vec3 sun_=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,.05),sky_=reflectedLight.indirectSpecular;float F=.02+.98*pow(1.-clamp(V.y,0.,1.),5.);
-   vec3 lies=mix(vec3(.030,.040,.020)*sun_*F,sky_,smoothstep(edge-.035,edge+.035,up));vec2 h;float over;
-   ${round.map(([x,z,r,H,what])=>`h=passes(d,up,vec3(${f(x)},${f(z)},${f(r)}));over=smoothstep(1.,.86,h.y)*smoothstep(${f(H*1.08)},${f(H*.9)},h.x${what?`+${f(H)}*max(h.y-.15,0.)*step(${f(H*.66)},h.x)`:`+${f(H)}*(1.-sqrt(max(1.-h.y*h.y,0.)))`});
-   lies=mix(lies,${what?`mix(mix(vec3(.66,.50,.05),vec3(.035,.06,.035),smoothstep(${f(H*.26)},${f(H*.32)},h.x)),vec3(.02,.30,.16),smoothstep(${f(H*.60)},${f(H*.66)},h.x))`:`mix(vec3(.06,.10,.03),mix(vec3(.62,.26,.42),vec3(.38,.42,.70),smoothstep(.35,.65,pn(vec2(turn*7.,2.)).x)),smoothstep(0.,${f(H*.5)},h.x))`}*sun_*F,over);`).join('\n   ')}
+   vec3 lies=mix(vec3(.030,.040,.020)*sun_*F,sky_,smoothstep(edge-.035,edge+.035,up));
+   float flw_=smoothstep(.35,.65,pn(vec2(turn*7.,2.)).x);
+   for(int i=0;i<${MAX_MILK_ROUNDS};i++){
+    if(i>=milkRoundN)break;
+    vec4 mr_=milkRoundA[i];float H=mr_.w,what_=milkRoundW[i];
+    vec2 h=passes(d,up,mr_.xyz);
+    float shape_=what_>.5?H*max(h.y-.15,0.)*step(H*.66,h.x):H*(1.-sqrt(max(1.-h.y*h.y,0.)));
+    float over=smoothstep(1.,.86,h.y)*smoothstep(H*1.08,H*.9,h.x+shape_);
+    vec3 tint_=what_>.5
+     ?mix(mix(vec3(.66,.50,.05),vec3(.035,.06,.035),smoothstep(H*.26,H*.32,h.x)),vec3(.02,.30,.16),smoothstep(H*.60,H*.66,h.x))
+     :mix(vec3(.06,.10,.03),mix(vec3(.62,.26,.42),vec3(.38,.42,.70),flw_),smoothstep(0.,H*.5,h.x));
+    lies=mix(lies,tint_*sun_*F,over);
+   }
    if(ready>.5){
     // The picture was taken from the middle. What stands round the pool stands about from.w metres from there.
     vec3 q=normalize(vec3(-V.x+milkWave.x*.30,max(V.y+(milkWave.x+milkWave.y)*.10,.01),-V.z+milkWave.y*.30)),p=milkAt-from.xyz;float b=dot(p,q),l=-b+sqrt(max(b*b-dot(p,p)+from.w*from.w,.01));
     vec3 d=p+q*l;lies=textureLod(mirror,vec3(-d.x,d.yz),.6+1.6*length(milkWave)*20.).rgb*F;}
    reflectedLight.indirectSpecular=lies;}`)
  }
- m.customProgramCacheKey=()=>'milk'+colour.join()+crowns.join()+round.join()
+ m.customProgramCacheKey=()=>'milk-uber'
  return {material:m,set(tick:number){clock.value=tick/120},
   // Let the pool mirror what stands round it. `at` is its middle, `wide` how far away the nearest things stand.
   reflect(water:T.Mesh,at:readonly [number,number,number],wide:number){const a=around(water,at);mirror.value=a.map;ready=a.ready;from.value.set(...at,wide);m.addEventListener('dispose',()=>a.dispose())}}

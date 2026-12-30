@@ -15,7 +15,7 @@ import {capOn} from './horse/cap-fit'
 import {dyed} from './costume/dye'
 import {EDGE,closed} from './costume/bonnet'
 import {swell} from './horse/flex'
-import {overFolds} from './horse/creases'
+import {count as bendCount,overFolds} from './horse/creases'
 import {haunchPars} from './horse/haunch'
 import {onBreast} from './horse/strap-skin'
 import {filmOf,workOf} from './hide'
@@ -35,13 +35,24 @@ export function loadTack(){
   })
  })
 }
+const zeroBend=new Float32Array(bendCount),zeroHind=new Float32Array(12),zeroHindSize=new T.Vector2(0,0)
 // Breastplate, martingale and their buckles ride on the muscles of shoulder and breast.
 // rim: a little air, how far the front edge of the saddle cloth lies above the shoulder that swings back under it, in metres. Further ahead
-// everything lies close again.
+// everything lies close again. Unified into one -skin shader permutation via uniform tackSkin_.
 function onSkin(m:T.Material,work:Float32Array|undefined,built:boolean,rim=0,bend?:Float32Array,flesh?:{hind:Float32Array,hindSize:T.Vector2}){
  if(!work)return m
- const old=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey()+'-skin'+(built?'-built':'')+(rim?'-rim':'')+(bend?'-folds':'')+(flesh?'-flesh':''),place=built?'rest':'position'
- m.onBeforeCompile=(shader,r)=>{old(shader,r);shader.uniforms.muscleWork={value:work};if(bend)shader.uniforms.bend_={value:bend};if(flesh)Object.assign(shader.uniforms,{hindNow:{value:flesh.hind},hindSize:{value:flesh.hindSize}});shader.vertexShader=(built?'attribute vec3 rest;':'')+swell+(bend?overFolds:'')+(flesh?haunchPars:'')+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n swell(${place},vec3(0.));transformed+=flexMove;${flesh?`transformed+=hindMove(hindShare(${place}));`:''}${bend?`\n transformed+=carried_(${place})*normalize(vec3(.7*smoothstep(.66,.84,${place}.x),0.,(${place}.z<0.?-1.:1.)*(1.-.6*smoothstep(.72,.86,${place}.x))));`:''}${rim?`\n {float rim_=${rim.toFixed(4)}*smoothstep(.33,.44,${place}.x)*(1.-smoothstep(.50,.64,${place}.x))*smoothstep(1.02,1.14,${place}.y);transformed+=vec3(.45*rim_,.25*rim_,(${place}.z<0.?-1.:1.)*rim_*smoothstep(.0,.06,abs(${place}.z)));}`:''}`)}
+ const old=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey()+'-skin'
+ const tackSkin={value:new T.Vector4(built?1:0,rim,bend?1:0,flesh?1:0)}
+ m.onBeforeCompile=(shader,r)=>{
+  old(shader,r)
+  Object.assign(shader.uniforms,{muscleWork:{value:work},bend_:{value:bend??zeroBend},hindNow:{value:flesh?.hind??zeroHind},hindSize:{value:flesh?.hindSize??zeroHindSize},tackSkin_:tackSkin})
+  shader.vertexShader='attribute vec3 rest;\nuniform vec4 tackSkin_;\n'+swell+overFolds+haunchPars+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   {vec3 skP_=mix(position,rest,tackSkin_.x);
+    swell(skP_,vec3(0.));transformed+=flexMove;
+    if(tackSkin_.w>.5)transformed+=hindMove(hindShare(skP_));
+    if(tackSkin_.z>.5)transformed+=carried_(skP_)*normalize(vec3(.7*smoothstep(.66,.84,skP_.x),0.,(skP_.z<0.?-1.:1.)*(1.-.6*smoothstep(.72,.86,skP_.x))));
+    if(tackSkin_.y>0.){float rim_=tackSkin_.y*smoothstep(.33,.44,skP_.x)*(1.-smoothstep(.50,.64,skP_.x))*smoothstep(1.02,1.14,skP_.y);transformed+=vec3(.45*rim_,.25*rim_,(skP_.z<0.?-1.:1.)*rim_*smoothstep(.0,.06,abs(skP_.z)));}}`)
+ }
  m.customProgramCacheKey=()=>key
  return m
 }

@@ -4,16 +4,27 @@
 //
 // It reads one block of numbers and no texture: the coat of the horse has no texture to spare.
 import * as T from 'three'
+import {EQ_UBER_BLOCK_GLSL,flushUber,setLampRing,uberGlobals} from '../../view/shader-uber'
+export {flushUber,setLampRing}
+export const lampRing=uberGlobals.lampRing
 export type Layout={lamps:number,perCell:number,movers:number,cells:number[],corners:number[],lampAt:number,cornerAt:number,cellAt:number,rows:number,numbers:number}
 const vec=(v:readonly number[])=>`vec3(${v.map(n=>n.toFixed(1)).join()})`,ivec=(v:readonly number[])=>`ivec3(${v.join()})`
 export const lampPars=(l:Layout)=>`
 #if NUM_RECT_AREA_LIGHTS > 0
  struct RectAreaLight{vec3 color;vec3 position;vec3 halfWidth;vec3 halfHeight;};
  uniform RectAreaLight rectAreaLights[NUM_RECT_AREA_LIGHTS];
+#else
+${EQ_UBER_BLOCK_GLSL}
+#endif
  // The lights with a shadow map stand for the lamps over the ring, so they reach the ring and no seat behind it:
  // LampRig.within. Three numbers that three.js sends anyway: half its width, its far end and its near end.
  float keyRing_(vec3 p){
-  vec3 r=rectAreaLights[0].color;if(r.x<=0.)return 1.;
+#if NUM_RECT_AREA_LIGHTS > 0
+  vec3 r=rectAreaLights[0].color;
+#else
+  vec3 r=ubLampRing_.xyz;
+#endif
+  if(r.x<=0.)return 1.;
   vec2 q=abs(p.xz-vec2(0.,.5*(r.z-r.y)))-vec2(r.x,.5*(r.y+r.z))+8.;
   return 1.-smoothstep(-.4,3.4,length(max(q,0.))+min(max(q.x,q.y),0.)-8.);
  }
@@ -31,11 +42,10 @@ export const lampPars=(l:Layout)=>`
   float far=d2*a.w,fade=clamp(1.-far*far,0.,1.),t=clamp(b.w*-dot(way,c.xyz)+c.w,0.,1.);
   return b.rgb*(max(t*t,fract(d.w))*fade*fade*strength);
  }
-#endif
 `
 // Goes behind all the other lights. A lamp with a wide glass has a wide gloss, so the surface counts as rougher for it.
 export const lampLoop=(l:Layout)=>`
-#if ( NUM_RECT_AREA_LIGHTS > 0 ) && defined( RE_Direct )
+#if defined( RE_Direct )
  if(lampRow_[0].w>0.){
   vec3 lampP_=cameraPosition-vViewPosition*mat3(viewMatrix),lampN_=inverseTransformDirection(geometryNormal,viewMatrix);
   vec3 lampU_=clamp((lampP_-lampRow_[0].xyz)*lampRow_[1].xyz,0.,1.);
@@ -102,13 +112,14 @@ let shared:Layout|undefined
 export function shareLamps(l:Layout){
  if(shared)return
  shared=l
+ // Tell tools/three/patch.ts that LampField is branch-skipped uniformly via lampRow_[0].w > 0.
+ // so NUM_RECT_AREA_LIGHTS never splits compiled programs between day and night venues.
+ ;(globalThis as {__eqUnifiedLamps?:boolean}).__eqUnifiedLamps=true
  const C=T.ShaderChunk
  const [a,b]=without(C.lights_pars_begin);C.lights_pars_begin=a+lampPars(l)+b
  const [c,d]=without(C.lights_physical_pars_fragment);C.lights_physical_pars_fragment=c+d
  // Behind the boards the light of the ring is over, and with it the search for its shadow.
  const [e,f]=without(C.lights_fragment_begin),sun='getDirectionalLightInfo( directionalLight, directLight );',body=e+f;if(!body.includes(sun))throw Error('three.js has moved its directional lights')
  C.lights_fragment_begin=body.replace(sun,sun+`
-  #if NUM_RECT_AREA_LIGHTS > 0
-   directLight.color*=keyRing_(cameraPosition-vViewPosition*mat3(viewMatrix));
-  #endif`)+lampLoop(l)
+  if(lampRow_[0].w>0.)directLight.color*=keyRing_(cameraPosition-vViewPosition*mat3(viewMatrix));`)+lampLoop(l)
 }
