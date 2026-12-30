@@ -2,7 +2,7 @@
 // arena that the game opens with. What Hanneke Boswinkel says in them is in
 // web/interface/lesson-words.ts, and when, in web/interface/lesson.ts.
 import {tr} from './text'
-import {arc,gate,intro,length,line,schooling,type Course,type Gate,type P} from './courses'
+import {arc,gate,intro,lazyList,length,line,schooling,type Course,type Gate,type P} from './courses'
 const pi=Math.PI
 // The first four lessons of the game. Old rides on them still play, and
 // whoever finished them has finished these nine as well.
@@ -22,7 +22,8 @@ function balance(){
  return round('lesson3',tr`Balance in the turn`,tr`Short strides through the turn, then five even ones to the wide fence.`,[
   gate([24,-47],[0,1]),gate([24,-18],[0,1],1,.85,0,4),gate([-2,4],[0,-1],2,.9,0,1),gate([-2,-18],[0,-1],3,.85,.7,5),gate([-2,-44],[0,-1],4)],route,4.6)
 }
-export const formerly=[intro,turn(),balance(),schooling]
+const formerMakers=[()=>intro,turn,balance,()=>schooling]
+export const formerly:Course[]=lazyList(formerMakers.length,i=>formerMakers[i]())
 // Three long sides, joined by two turns: up at x 0, down at x 1, up at x 2.
 // `y` says how far the pair rides on each of them before it turns.
 function sides(x:[number,number,number],top:number,bottom:number,end:number){
@@ -84,5 +85,31 @@ function pole(){
  return {...round('walk',tr`Walk and canter`,tr`From a walk to the first jump.`,[
   gate([0,12],down),gate([0,-9],down,1,.2,0,1),gate([30,6],up,2,.5,0,2),gate([30,30],up,3)],route,0,120),spawn:[-30,-54] as P,len:length(route.slice(from))}
 }
-export const walkBefore=pole()
-export const lessons=[walk(),steering(),rhythm(),bending(),distance(),strides(),related(),doubles(),course()]
+let walkBeforeBuilt:Course|undefined
+function fillWalkBefore(){
+ if(!walkBeforeBuilt){
+  walkBeforeBuilt=pole()
+  Object.defineProperties(walkBefore,{
+   name:{value:walkBeforeBuilt.name,writable:true,enumerable:true,configurable:true},
+   question:{value:walkBeforeBuilt.question,writable:true,enumerable:true,configurable:true},
+   g:{value:walkBeforeBuilt.g,writable:true,enumerable:true,configurable:true},
+   route:{value:walkBeforeBuilt.route,writable:true,enumerable:true,configurable:true},
+   spawn:{value:walkBeforeBuilt.spawn,writable:true,enumerable:true,configurable:true},
+   yaw:{value:walkBeforeBuilt.yaw,writable:true,enumerable:true,configurable:true},
+   len:{value:walkBeforeBuilt.len,writable:true,enumerable:true,configurable:true}
+  })
+ }
+ return walkBeforeBuilt
+}
+export const walkBefore:Course={
+ id:'walk',mode:0,night:false,limit:120,
+ get name(){return fillWalkBefore().name},
+ get question(){return fillWalkBefore().question},
+ get g(){return fillWalkBefore().g},
+ get route(){return fillWalkBefore().route},
+ get spawn(){return fillWalkBefore().spawn},
+ get yaw(){return fillWalkBefore().yaw},
+ get len(){return fillWalkBefore().len}
+}
+const lessonMakers=[walk,steering,rhythm,bending,distance,strides,related,doubles,course]
+export const lessons:Course[]=lazyList(lessonMakers.length,i=>lessonMakers[i]())

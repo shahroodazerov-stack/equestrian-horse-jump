@@ -34,8 +34,9 @@ import {sandSpray} from './spray'
 import {thrown} from './thrown'
 import {sandAt} from './light/places'
 import {turf} from './turf'
+import {mergeCells} from './batches'
 import {fencesAhead,obstacle} from './venue/fence'
-import {gather} from './venue/gather'
+import {gather,gatherArena,gatherShow,type ShowBatch} from './venue/gather'
 import {illumination} from './venue/illumination'
 import {cos,field,sin} from './venue/kit'
 import {venueLight} from './venue/light'
@@ -179,27 +180,43 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   pool.add(px,pv,s[0])
   flung.splash(px,pv,s[3],s[0],limb,s[4])
  }
+ const lastEye=new T.Vector3(0,2,0);let lastFocal=900
+ const fragMat=new T.Matrix4(),fragScale=new T.Vector3(),fragCol=new T.Color()
+ let showBatch:ShowBatch|undefined
  function selectSockets(camera:T.PerspectiveCamera,height:number){
   const focal=.5*height*camera.projectionMatrix.elements[5]
+  lastEye.copy(camera.position);lastFocal=focal
   // The sky and the far hills stand round the lens, not round the horse: from a camera at the rail they slid past behind the ring as he
   // cantered by, and in the country their ring would cut through the park.
   sky.position.set(camera.position.x,0,camera.position.z)
   // The country hides the fences far from the horse. A lens that stands somewhere else needs those round it all the same:
   // the flags of the whole course are one piece, and would hang there without poles.
-  for(const o of obs){const d=camera.position.distanceTo(o.local.position);if(c.mode===2&&d<235)o.local.visible=true;o.range?.(d,focal)}
+  for(let i=0;i<obs.length;i++){const o=obs[i],d=camera.position.distanceTo(o.local.position);if(c.mode===2&&d<235)o.local.visible=true;if(!showBatch)o.range?.(d,focal)}
+  showBatch?.sync(lastEye,focal)
   gathered?.(camera.position)
  }
  const farShade=measured?.distant??sc.userData.lampDistant as NonNullable<typeof measured>['distant']|undefined
  const added=yield* parts({scene:sc,course:c,low:performanceMode,rich:cinematic,sun:main})
+ mergeCells(sc)
+ const batchFences=()=>{
+  if(c.mode!==0&&c.mode!==3)return undefined
+  const b=gatherShow(sc,others.length?[...obs,...others]:obs)
+  if(b.meshes.length){standing.push(...b.meshes);return b}
+  return undefined
+ }
+ showBatch=batchFences()
+ const arenaBatches=c.mode!==2?gatherArena(sc):[]
  // Another course in the same ring. False when it needs a place of its own.
  function change(next:Course){
   if(!moves||home?.stale()||!fitsIn(ring,next))return false
+  showBatch=undefined
   old.take(standing);Object.assign(c,asHome(next));whole(build());home?.change(c)
   roster.length=0;added.forEach(p=>p.change?.())
+  showBatch=batchFences()
   exposed(ownMaterials(sc,standing),sc);bed?.renew?.();farShade?.stale();old.wait()
   return true
  }
- return {change,stale:()=>!!home?.stale(),dispose:()=>{old.empty();home?.dispose();added.forEach(p=>p.dispose?.())},distant:farShade,key:main,indirect:arena?.indirect,beds,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,blades,clear:()=>{load(0);blades?.clear();footing?.clear();guide?.();impacts=[];fragments.count=0;waves?.clear();pools.forEach(p=>p.clear());added.forEach(p=>p.clear?.())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ return {change,stale:()=>!!home?.stale(),dispose:()=>{showBatch?.dispose();for(const b of arenaBatches)b.dispose();old.empty();home?.dispose();added.forEach(p=>p.dispose?.())},distant:farShade,key:main,indirect:arena?.indirect,beds,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,blades,clear:()=>{load(0);blades?.clear();footing?.clear();guide?.();impacts.length=0;fragments.count=0;waves?.clear();pools.forEach(p=>p.clear());added.forEach(p=>p.clear?.())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   if(wet(c,x,v)){
    flung.strike(mark||{x,v,dir,tick,limb,speed})
    waves?.add(x,-v,dir,tick,speed);pools.forEach(p=>p.add(x,v,tick));return
@@ -224,28 +241,40 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   const x=s[1],z=-s[2]
   let n=0
   flung.draw(s[0]+late)
-  impacts=impacts.filter(o=>{
-   let t=(s[0]-o.t)/120,h=o.vy*t-4.905*t*t
-   if(h<0||n>=360||t<0)return false
-   fragments.setMatrixAt(n,new T.Matrix4().makeRotationZ(11*t).scale(court?V(.37,.48,.35):V(.33,1.03,.61)).setPosition(o.x+o.vx*t,o.y+h,o.z+o.vz*t))
-   fragments.setColorAt(n++,new T.Color(court?0xe8cca6:0x829052));return true
-  })
+  if(impacts.length){
+   fragScale.set(court?.37:.33,court?.48:1.03,court?.35:.61)
+   fragCol.setHex(court?0xe8cca6:0x829052)
+   let write=0
+   for(let i=0;i<impacts.length;i++){
+    const o=impacts[i],t=(s[0]-o.t)/120,h=o.vy*t-4.905*t*t
+    if(h<0||n>=360||t<0)continue
+    fragMat.makeRotationZ(11*t).scale(fragScale).setPosition(o.x+o.vx*t,o.y+h,o.z+o.vz*t)
+    fragments.setMatrixAt(n,fragMat);fragments.setColorAt(n++,fragCol)
+    impacts[write++]=o
+   }
+   impacts.length=write
+  }
   if(mow&&turfLayer)n=mow(fragments,turfLayer.records,s[0],n)
   if(spray)n=spray.draw(fragments,s[0],n)
   fragments.count=n;if(n){fragments.instanceMatrix.needsUpdate=true;fragments.instanceColor!.needsUpdate=true}
   if(c.mode===2){
    const reach=4*s[4],aheadX=x+sin(s[3])*reach,aheadZ=z-cos(s[3])*reach
-   for(let m of habitats){
-    const a=m.boundingSphere!,r=a.radius+(performanceMode?128:212)
+   for(let i=0;i<habitats.length;i++){
+    const m=habitats[i],a=m.boundingSphere!,r=a.radius+(performanceMode?128:212)
     m.visible=Math.hypot(x-a.center.x,z-a.center.z)<r||Math.hypot(aheadX-a.center.x,aheadZ-a.center.z)<r
    }
   }
   sky.position.set(x,0,z);const dx=sin(s[3]),dz=cos(s[3])
   sun(x+dx*5,s[33],z-dz*5)
-  for(const o of others)o.local.visible=Math.hypot(x-o.local.position.x,z-o.local.position.z)<235
-  obs.forEach(o=>{o.local.visible=c.mode!==2||Math.hypot(x-o.local.position.x,z-o.local.position.z)<235;if(o.local.visible)o.update(s,cam,rails)})
+  for(let i=0;i<others.length;i++){const o=others[i];o.local.visible=Math.hypot(x-o.local.position.x,z-o.local.position.z)<235}
+  for(let i=0;i<obs.length;i++){
+   const o=obs[i]
+   o.local.visible=c.mode!==2||Math.hypot(x-o.local.position.x,z-o.local.position.z)<235
+   if(o.local.visible)o.update(s,cam,rails)
+  }
+  showBatch?.sync(lastEye,lastFocal)
   shade(s,shoes)
-  for(const p of added)p.update?.(s,cam,rails,late)
+  for(let i=0;i<added.length;i++)added[i].update?.(s,cam,rails,late)
   if(border){if(!flowers?.parent)flowers=sc.children.find(o=>o.userData.knocked);flowers?.userData.knocked(rails,s[0])}
  }}
 }

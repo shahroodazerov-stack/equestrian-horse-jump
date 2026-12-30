@@ -2,6 +2,7 @@
 // and forgotten afterwards, for two minutes of music are 50 MB once they are decoded.
 // Whatever stops it, it fades, and the next one waits until it is gone.
 import {Sounding,awake} from '../sound/sounding'
+import {canPlayOpus} from '../sound/pack'
 import {circle,closes,closing,hands,lands,level,type Name,type Part} from './pieces'
 // The strings begin before the beat. A cut therefore lies this much before it, and
 // what was and what comes overlap for `join`.
@@ -20,7 +21,7 @@ export class Programme{
  // What is fading out.
  private going?:GainNode
  private place=0
- constructor(private a:AudioContext,bus:AudioNode,private base='./sound/music/'){this.gate=a.createGain();this.gate.connect(bus)}
+ constructor(private a:AudioContext,bus:AudioNode,private base='./sound/music/',private opus?:ReadonlySet<Name>){this.gate=a.createGain();this.gate.connect(bus)}
  // Whatever else belongs to the music goes through the same hand, which makes room for a voice.
  get desk():AudioNode{return this.gate}
  get playing(){const p=this.on;return p&&this.a.currentTime<p.ends?p.name:undefined}
@@ -33,8 +34,9 @@ export class Programme{
   if(this.failed.has(name))return Promise.resolve(false)
   let c=this.coming.get(name)
   if(!c){
-   c=fetch(this.base+name+'.mp3').then(r=>{if(!r.ok)throw Error(name);return r.arrayBuffer()}).then(raw=>this.a.decodeAudioData(raw))
-    .then(b=>{this.data.set(name,b);return true},()=>{this.failed.add(name);return false}).finally(()=>this.coming.delete(name))
+   const decode=(ext:string)=>fetch(this.base+name+ext).then(r=>{if(!r.ok)throw Error(name);return r.arrayBuffer()}).then(raw=>this.a.decodeAudioData(raw))
+   const first=this.opus?.has(name)&&canPlayOpus()?decode('.webm').catch(()=>decode('.mp3')):decode('.mp3')
+   c=first.then(b=>{this.data.set(name,b);return true},()=>{this.failed.add(name);return false}).finally(()=>this.coming.delete(name))
    this.coming.set(name,c)
   }
   return c

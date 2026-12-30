@@ -16,8 +16,9 @@
 // player's disk for the next time (kept-worker.ts).
 //
 // The answer is a new copy each time and belongs to whoever asked. Numbers that stand outside of an array have to be finite.
-import * as T from 'three'
+import type * as T from 'three'
 import {engine,type Engine} from './engine'
+import {primeEngineModule,sendEngineModule} from './wasm-pool'
 declare module './engine'{interface Exports{
  eq_vault_open(file:number,size:number):number
  eq_vault_close(vault:number):void
@@ -37,10 +38,11 @@ type Kind=keyof typeof kinds
 export type Numbers=InstanceType<typeof kinds[Kind]>
 // Numbers, words, lists and small objects of them, with arrays of numbers or a whole file anywhere inside.
 export type Plain=undefined|null|boolean|number|string|Numbers|ArrayBuffer|readonly Plain[]|{readonly [k:string]:Plain}
+const textEncoder=new TextEncoder(),textDecoder=new TextDecoder()
 // A line of JSON in which {"#":3} is the third array, then the arrays, each from a multiple of eight.
 export function written(what:unknown):Uint8Array<ArrayBuffer>{
  const arrays:Numbers[]=[],row:[kind:string,length:number][]=[]
- const text=new TextEncoder().encode(JSON.stringify([JSON.stringify(what,(_,v)=>{
+ const text=textEncoder.encode(JSON.stringify([JSON.stringify(what,(_,v)=>{
   if(v instanceof ArrayBuffer){row.push(['ArrayBuffer',v.byteLength]);return {'#':arrays.push(new Uint8Array(v))-1}}
   if(!ArrayBuffer.isView(v)){
    // JSON would make an empty {} of these and say nothing.
@@ -56,7 +58,7 @@ export function written(what:unknown):Uint8Array<ArrayBuffer>{
  return out
 }
 export function read(b:Uint8Array<ArrayBuffer>):unknown{
- const length=new DataView(b.buffer,b.byteOffset).getUint32(0,true),[text,row]=JSON.parse(new TextDecoder().decode(b.subarray(8,8+length))) as [string,[Kind|'ArrayBuffer',number][]]
+ const length=new DataView(b.buffer,b.byteOffset).getUint32(0,true),[text,row]=JSON.parse(textDecoder.decode(b.subarray(8,8+length))) as [string,[Kind|'ArrayBuffer',number][]]
  let at=8+length
  const arrays=row.map(([kind,n])=>{at=at+7&~7;if(kind==='ArrayBuffer'){const from=b.byteOffset+at;at+=n;return b.buffer.slice(from,from+n)}
   const A=kinds[kind],a=new A(b.buffer as ArrayBuffer,b.byteOffset+at,n);at+=a.byteLength;return a})
@@ -69,14 +71,14 @@ export function unpacked(e:Engine,bytes:Uint8Array):Things|undefined{
  const all:Things=new Map(),file=e.alloc(bytes.length,'stream');file.u8.set(bytes)
  const at=e.run(x=>x.eq_vault_open(file.at,bytes.length))
  const get=(name:string)=>{
-  const word=new TextEncoder().encode(name),w=e.alloc(word.length+1,'stream');w.u8.set(word)
+  const word=textEncoder.encode(name),w=e.alloc(word.length+1,'stream');w.u8.set(word)
   const row=e.run(x=>x.eq_vault_find(at,w.at,word.length));w.free();if(!row)return
   const size=e.x.eq_vault_whole(row),to=e.alloc(size+1,'stream')
   try{return e.run(x=>x.eq_vault_read(at,row,to.at))?to.u8.slice(0,size) as Uint8Array<ArrayBuffer>:undefined}finally{to.free()}
  }
  try{
   const list=at&&get('');if(!list)return
-  for(const name of JSON.parse(new TextDecoder().decode(list)) as string[]){const b=get(name);if(b)all.set(name,b)}
+  for(const name of JSON.parse(textDecoder.decode(list)) as string[]){const b=get(name);if(b)all.set(name,b)}
   return all
  }finally{if(at)e.run(x=>x.eq_vault_close(at));file.free()}
 }
@@ -86,13 +88,53 @@ export const shipped=(name:string)=>/^(start|rings|country|land-\w+)$/.test(name
 // Which build this is: the name of its last script holds a key of all the code. A server for developing has none, and
 // there nothing is put on the disk, because the code changes while the names stay.
 const build=()=>typeof document==='undefined'?'':/assets\/[\w-]*?-([\w-]{8})\.js/.exec([...document.querySelectorAll<HTMLScriptElement>('script[type=module][src]')].at(-1)?.src??'')?.[1]??''
+export const buildId=build
 export type Order={at:string,name:string,build:string,put?:[name:string,bytes:Uint8Array<ArrayBuffer>][]}
 const own=new Map<string,{made:[name:string,bytes:Uint8Array<ArrayBuffer>][],ms:number}>()
-// Another core for a moment, with an engine of its own, whose memory goes with it. What comes over is not copied.
+
+// One persistent vault/pack I/O worker sharing the single compiled WebAssembly.Module (wasm-pool.ts),
+// replacing the old ephemeral new Worker() + re-compile per shelf()/closeShelf() call.
+type KeptReply={id:number,result?:Things,error?:string}
+let persistent:Worker|undefined,reqId=0
+const waiters=new Map<number,{go:(v:Things|undefined)=>void,bad:(e:Error)=>void}>()
+function keptWorker(at:string):Worker{
+ if(persistent)return persistent
+ primeEngineModule(at)
+ const w=new Worker(new URL('./kept-worker.ts',import.meta.url),{type:'module',name:'kept'})
+ w.onmessage=({data}:MessageEvent<KeptReply>)=>{
+  const p=waiters.get(data.id);if(!p)return
+  waiters.delete(data.id)
+  if(data.error)p.bad(Error(data.error));else p.go(data.result)
+ }
+ w.onerror=e=>{
+  e.preventDefault?.()
+  persistent=undefined
+  try{w.terminate()}catch{}
+  const err=Error(e.message||'did not start')
+  for(const [,p] of [...waiters]){p.bad(err)}
+  waiters.clear()
+ }
+ persistent=w
+ void sendEngineModule(w,at)
+ return w
+}
 const beside=(o:Order)=>new Promise<Things|undefined>((go,bad)=>{
- const w=new Worker(new URL('./kept-worker.ts',import.meta.url),{type:'module',name:'kept'}),end=(f:()=>void)=>{w.terminate();f()}
- w.onmessage=e=>end(()=>go(e.data));w.onerror=e=>end(()=>bad(Error(e.message||'did not start')));w.postMessage(o,(o.put??[]).map(([,b])=>b.buffer))
+ const w=keptWorker(o.at),id=++reqId
+ waiters.set(id,{go,bad})
+ try{w.postMessage({id,order:o},(o.put??[]).map(([,b])=>b.buffer))}
+ catch(e){waiters.delete(id);bad(e instanceof Error?e:Error(String(e)))}
 })
+// Unpacks an EQMP binary mega-pack off the main thread on the persistent kept worker.
+export function unpackPackOffThread(packUrl:string):Promise<Things|undefined>{
+ if(typeof Worker==='undefined'||typeof location==='undefined')return Promise.resolve(undefined)
+ const at=location.href
+ return new Promise<Things|undefined>((go,bad)=>{
+  const w=keptWorker(at),id=++reqId
+  waiters.set(id,{go,bad})
+  try{w.postMessage({id,megapack:packUrl,at})}
+  catch(e){waiters.delete(id);bad(e instanceof Error?e:Error(String(e)))}
+ })
+}
 const coming=new Map<string,Promise<void>>()
 // Opens kept/NAME.vault and what this machine has worked out for it before.
 export function shelf(name:string):Promise<void>{
@@ -137,7 +179,7 @@ export function keyOf(e:Engine,of:Plain){
  const arrays:Numbers[]=[],text=JSON.stringify(of,(_,v)=>v instanceof ArrayBuffer?{'#':arrays.push(new Uint8Array(v)),k:'ArrayBuffer',n:v.byteLength}:ArrayBuffer.isView(v)?{'#':arrays.push(v as Numbers),k:v.constructor.name,n:(v as Numbers).length}:v)??''
  const b=e.alloc(piece,'stream'),k=e.run(x=>x.eq_keyer())
  const add=(a:ArrayBufferView)=>{for(let i=0;i<a.byteLength;i+=piece){const p=new Uint8Array(a.buffer,a.byteOffset+i,Math.min(piece,a.byteLength-i));b.u8.set(p);e.x.eq_keyer_add(k,b.at,p.length)}}
- add(new TextEncoder().encode(text));for(const a of arrays)add(a)
+ add(textEncoder.encode(text));for(const a of arrays)add(a)
  e.x.eq_keyer_end(k,b.at);const key=[...b.u32.subarray(0,4)].map(n=>n.toString(16).padStart(8,'0')).join('');b.free();return key
 }
 // The same for work that changes arrays in their place: `arrays` hold the answer afterwards.
@@ -150,19 +192,51 @@ export function derivedIn(kind:string,of:Plain,arrays:readonly Numbers[],work:()
  if(!done)all.forEach((a,i)=>arrays[i].set(a as never))
 }
 // And for a shape. Its attributes come as they were, each with its own array, and so do lists that lie in its notes.
+// Zero runtime Three.js import: constructors are registered by withThree() (from view/load.ts, view/ahead.ts, scene.ts)
+// or auto-learned from any BufferGeometry/BufferAttribute passed in, keeping early.ts & workers free of Three.js.
+type Attribute=T.BufferAttribute|T.InterleavedBufferAttribute
+type AttrLike={isBufferAttribute?:boolean,isInterleavedBufferAttribute?:boolean,isInstancedBufferAttribute?:boolean}
+type GeoCtorT=new()=>T.BufferGeometry
+type AttrCtorT=new(array:Numbers,itemSize:number,normalized?:boolean)=>T.BufferAttribute
+let GeoCtor:GeoCtorT|undefined,AttrCtor:AttrCtorT|undefined
+export function withThree(kit:{BufferGeometry:GeoCtorT,BufferAttribute:AttrCtorT}){
+ GeoCtor=kit.BufferGeometry;AttrCtor=kit.BufferAttribute
+}
+const isPlainAttr=(v:unknown):v is T.BufferAttribute=>!!v&&typeof v==='object'&&!!(v as AttrLike).isBufferAttribute&&!(v as AttrLike).isInstancedBufferAttribute
+const isInterleaved=(v:unknown):v is T.InterleavedBufferAttribute=>!!v&&typeof v==='object'&&!!(v as AttrLike).isInterleavedBufferAttribute
+const isKeepableAttr=(v:unknown):v is Attribute=>(isPlainAttr(v)||isInterleaved(v))&&!(v as AttrLike).isInstancedBufferAttribute
+function learnAttr(a:T.BufferAttribute){
+ if(AttrCtor)return
+ let c=a.constructor as unknown as {prototype?:{setXYZ?:unknown}}
+ while(Object.getPrototypeOf(c)?.prototype?.setXYZ)c=Object.getPrototypeOf(c)
+ AttrCtor=c as unknown as AttrCtorT
+}
+function learnGeo(g:T.BufferGeometry){
+ if(!GeoCtor){
+  let c=g.constructor as unknown as {prototype?:{setAttribute?:unknown}}
+  while(Object.getPrototypeOf(c)?.prototype?.setAttribute)c=Object.getPrototypeOf(c)
+  GeoCtor=c as unknown as GeoCtorT
+ }
+ if(!AttrCtor){
+  const sample=isPlainAttr(g.index)?g.index:Object.values(g.attributes).find(isPlainAttr)
+  if(sample)learnAttr(sample)
+ }
+}
 type Row=[array:Numbers,size:number,normalized:boolean]
 export type Shape={attributes:Record<string,Row>,index?:Numbers,groups:{start:number,count:number,materialIndex?:number}[],about:Record<string,Plain>,lists:Record<string,Row>}
 const rowOf=(a:Attribute):Row=>[numbersOf(a),a.itemSize,a.normalized]
 export function plainShape(g:T.BufferGeometry):Shape{
+ learnGeo(g)
  const attributes:Shape['attributes']={},about:Shape['about']={},lists:Shape['lists']={}
- for(const [k,a] of Object.entries(g.attributes)){if(!(a instanceof T.BufferAttribute||a instanceof T.InterleavedBufferAttribute)||a instanceof T.InstancedBufferAttribute)throw Error(k+' cannot be kept');attributes[k]=rowOf(a)}
- for(const [k,v] of Object.entries(g.userData))if(v instanceof T.BufferAttribute)lists[k]=rowOf(v);else about[k]=v as Plain
+ for(const [k,a] of Object.entries(g.attributes)){if(!isKeepableAttr(a))throw Error(k+' cannot be kept');attributes[k]=rowOf(a)}
+ for(const [k,v] of Object.entries(g.userData))if(isPlainAttr(v)){learnAttr(v);lists[k]=rowOf(v)}else about[k]=v as Plain
  return {attributes,index:g.index?.array as Numbers|undefined,groups:g.groups,about,lists}
 }
 export function shapeFrom(s:Shape){
- const g=new T.BufferGeometry(),of=([a,size,normalized]:Row)=>new T.BufferAttribute(a,size,normalized)
+ if(!GeoCtor||!AttrCtor)throw Error('withThree() must be called before shapeFrom()')
+ const g=new GeoCtor(),of=([a,size,normalized]:Row)=>new AttrCtor!(a,size,normalized)
  for(const [k,r] of Object.entries(s.attributes))g.setAttribute(k,of(r))
- if(s.index)g.setIndex(new T.BufferAttribute(s.index,1));for(const q of s.groups)g.addGroup(q.start,q.count,q.materialIndex)
+ if(s.index)g.setIndex(new AttrCtor(s.index,1));for(const q of s.groups)g.addGroup(q.start,q.count,q.materialIndex)
  g.userData={...s.about};for(const [k,r] of Object.entries(s.lists))g.userData[k]=of(r)
  return g
 }
@@ -170,13 +244,14 @@ export function keptShape(name:string,make:()=>T.BufferGeometry){
  let own:T.BufferGeometry|undefined;const s=kept<Shape>(name,()=>plainShape(own=make()));return own??shapeFrom(s)
 }
 // All numbers of a shape, or of some of its attributes, to say what work is `derived` from.
-export const numbersIn=(g:T.BufferGeometry|undefined,...names:string[]):Plain=>g&&[(names.length?names:Object.keys(g.attributes)).map(k=>{const a=g.attributes[k] as Attribute|undefined;return a?[k,numbersOf(a)]:k}),(!names.length||names.includes('index'))&&g.index?g.index.array as Numbers:null]
+export const numbersIn=(g:T.BufferGeometry|undefined,...names:string[]):Plain=>{if(g)learnGeo(g);return g&&[(names.length?names:Object.keys(g.attributes)).map(k=>{const a=g.attributes[k] as Attribute|undefined;return a?[k,numbersOf(a)]:k}),(!names.length||names.includes('index'))&&g.index?g.index.array as Numbers:null]}
 // For work that bends shapes that came from a file: what it changed of them is kept.
 export function keptOn(name:string,shapes:readonly T.BufferGeometry[],work:()=>void){
+ for(const g of shapes)learnGeo(g)
  let done=false
  const all=kept<[shape:number,attribute:string,array:Numbers,size:number,normalized:boolean][]>(name,()=>{
   done=true;if(!keeping()){work();return []}
-  const now=()=>shapes.map(g=>new Map<string,[Numbers,number,boolean]>([...Object.entries(g.attributes),...g.index?[['#',g.index] as const]:[]].map(([k,a])=>[k,[numbersOf(a),a.itemSize,a.normalized]])))
+  const now=()=>shapes.map(g=>new Map<string,[Numbers,number,boolean]>([...Object.entries(g.attributes),...g.index?[['#',g.index] as const]:[]].map(([k,a])=>[k,[numbersOf(a as Attribute),a.itemSize,a.normalized]])))
   const was=now();for(const m of was)for(const q of m.values())q[0]=q[0].slice();work()
   return now().flatMap((m,i)=>[...m].filter(([k,[a]])=>{const b=was[i].get(k)?.[0];return !b||b.length!==a.length||b.constructor!==a.constructor||b.some((v,n)=>!Object.is(v,a[n]))}).map(([k,q])=>[i,k,...q] as [number,string,Numbers,number,boolean]))
  })
@@ -184,17 +259,16 @@ export function keptOn(name:string,shapes:readonly T.BufferGeometry[],work:()=>v
   // '#' is the list of triangles.
   const g=shapes[i],a=(k==='#'?g.index:g.attributes[k]) as Attribute|null|undefined,had=a&&numbersOf(a)
   if(a&&had?.length===array.length&&had.constructor===array.constructor)putIn(a,array)
-  else{const b=new T.BufferAttribute(array,size,normalized);if(k==='#')g.setIndex(b);else g.setAttribute(k,b)}
+  else{if(!AttrCtor)learnGeo(g);const b=new AttrCtor!(array,size,normalized);if(k==='#')g.setIndex(b);else g.setAttribute(k,b)}
  }
 }
 // The bare numbers of an attribute. A file may lay several of them between each other.
-type Attribute=T.BufferAttribute|T.InterleavedBufferAttribute
 const between=(a:Attribute,each:(all:number,own:number)=>void)=>{const {stride}=(a as T.InterleavedBufferAttribute).data;for(let i=0;i<a.count;i++)for(let k=0;k<a.itemSize;k++)each(i*stride+(a as T.InterleavedBufferAttribute).offset+k,i*a.itemSize+k)}
 export function numbersOf(a:Attribute):Numbers{
- if(a instanceof T.BufferAttribute)return a.array as Numbers
+ if(!isInterleaved(a)){learnAttr(a);return a.array as Numbers}
  const all=a.data.array as Numbers,own=new (all.constructor as new(n:number)=>Numbers)(a.count*a.itemSize);between(a,(i,k)=>{own[k]=all[i]});return own
 }
-function putIn(a:Attribute,own:Numbers){if(a instanceof T.BufferAttribute)(a.array as Numbers).set(own as never);else{const all=a.data.array as Numbers;between(a,(i,k)=>{all[i]=own[k]})}a.needsUpdate=true}
+function putIn(a:Attribute,own:Numbers){if(!isInterleaved(a))(a.array as Numbers).set(own as never);else{const all=a.data.array as Numbers;between(a,(i,k)=>{all[i]=own[k]})}a.needsUpdate=true}
 const keeping=()=>(globalThis as {keeping?:Keeping}).keeping
 // For tools/keep.mjs: a packed file with all of these in it.
 // Little `effort` for what a player waits beside.
@@ -202,8 +276,8 @@ export function packed(e:Engine,all:Iterable<readonly [name:string,bytes:Uint8Ar
  const maker=e.run(x=>x.eq_vault_make(effort)),size=e.alloc(4,'stream')
  try{
   const list=[...all]
-  for(const [name,bytes] of [...list,['',new TextEncoder().encode(JSON.stringify(list.map(([n])=>n)))] as const]){
-   const word=new TextEncoder().encode(name),w=e.alloc(word.length+1,'stream'),b=e.alloc(bytes.length+1,'stream');w.u8.set(word);b.u8.set(bytes)
+  for(const [name,bytes] of [...list,['',textEncoder.encode(JSON.stringify(list.map(([n])=>n)))] as const]){
+   const word=textEncoder.encode(name),w=e.alloc(word.length+1,'stream'),b=e.alloc(bytes.length+1,'stream');w.u8.set(word);b.u8.set(bytes)
    const good=e.run(x=>x.eq_vault_add(maker,w.at,word.length,b.at,bytes.length));w.free();b.free();if(!good)throw Error('No room for '+name)
   }
   const at=e.run(x=>x.eq_vault_finish(maker,size.at));if(!at)throw Error('No room')

@@ -5,10 +5,12 @@ import type {Suit} from '../people/suit'
 import type {Skirts} from '../costume/skirts'
 import type {Side} from '../costume/raised'
 import {ending,engine,type Exports} from './engine'
+import {canonicalSkeleton,type EngineSkeleton} from './skeleton'
 type Bones=readonly {matrix:T.Matrix4}[]
 interface Coats{
  eq_coat_make(count:number,bones:number):number
  eq_coat_part(c:number,part:number):number
+ eq_coat_bind?(c:number,skel:number):void
  eq_coat_bones(c:number):void
  eq_coat_free(c:number):void
  eq_skirts_make(c:number,coat:number,legs:number,cloth:number,leg:number):number
@@ -27,7 +29,7 @@ const CORNER=24,MOST=128
 // moved: the memory has grown, and the arrays are new ones.
 export function coatEngine({buffers:{position:p,normal:q,skinIndex:j,skinWeight:w}}:Suit,moved:()=>void){
  const e=engine();if(!e)return
- const x=e.x as Exports&Coats,coat=e.run(()=>x.eq_coat_make(p.count,MOST)),sleeves=new Map<Side,number>(),crooks=new Map<Crook,number>(),errand=e.errand();let hips=0,joints=0,frames!:Float32Array
+ const x=e.x as Exports&Coats,coat=e.run(()=>x.eq_coat_make(p.count,MOST)),sleeves=new Map<Side,number>(),crooks=new Map<Crook,number>(),errand=e.errand();let hips=0,joints=0,frames!:Float32Array,boundSkel:EngineSkeleton|undefined,boundBones:Bones|undefined
  const floats=(at:number,n:number)=>new Float32Array(x.memory.buffer as ArrayBuffer,at,n),ints=(at:number,n:number)=>new Int32Array(x.memory.buffer,at,n),signed=(at:number,n:number)=>new Int8Array(x.memory.buffer as ArrayBuffer,at,n)
  // Place, slope, bones and pull of these corners, 24 bytes each.
  const corners=(to:number,list:ArrayLike<number>,from=0)=>{
@@ -35,7 +37,15 @@ export function coatEngine({buffers:{position:p,normal:q,skinIndex:j,skinWeight:
   for(let k=0;k<n;k++){const i=list[k];for(let e=0;e<3;e++)f[6*k+e]=P[3*i+e];for(let e=0;e<4;e++){b[CORNER*k+12+e]=Q[4*i+e];b[CORNER*k+16+e]=J[4*i+e];b[CORNER*k+20+e]=W[4*i+e]}}
  }
  // Shoulders and skirts are laid while script goes on, in one go, when all bones are where this picture has them.
- const begin=(bones:Bones,skirts:number,had:boolean)=>{errand.end();for(let i=0;i<bones.length&&i<MOST;i++)frames.set(bones[i].matrix.elements,16*i);x.eq_coat_bones(coat);x.eq_coat_lay(coat,skirts,0,+had,errand.at);errand.begun();joints=0}
+ const begin=(bones:Bones,skirts:number,had:boolean)=>{
+  errand.end()
+  if(bones!==boundBones&&typeof x.eq_coat_bind==='function'){
+   boundBones=bones;boundSkel=canonicalSkeleton(e,bones)
+   if(boundSkel){x.eq_coat_bind(coat,boundSkel.ptr);boundSkel.addReader(errand)}
+  }
+  if(!boundSkel){for(let i=0;i<bones.length&&i<MOST;i++)frames.set(bones[i].matrix.elements,16*i)}
+  x.eq_coat_bones(coat);x.eq_coat_lay(coat,skirts,0,+had,errand.at);errand.begun();joints=0
+ }
  const own={
   at:p.array as Float32Array<ArrayBuffer>,up:q.array as Int8Array<ArrayBuffer>,
   look(){this.at=floats(x.eq_coat_part(coat,0),3*p.count);this.up=signed(x.eq_coat_part(coat,1),4*p.count);frames=floats(x.eq_coat_part(coat,2),16*MOST);moved()},

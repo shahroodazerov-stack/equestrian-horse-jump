@@ -12,10 +12,12 @@ import {economy,thrifty} from './lite'
 import {together} from './view/bundle'
 import {airSteps,airScale,type Airlight} from './airlight'
 import type {Mood} from './light/moods'
-import {mistShader,type LowMist} from './light/low-mist'
+import {mistVolumeShader,type LowMist} from './light/low-mist'
 import type {Fall} from './light/rain'
 import {presets,type Passes} from './view/presets'
 import {faceIn,nobody,places,roof} from './faces/meter'
+import {DirectPost,type DirectFbo,type DirectPass} from './view/direct-post'
+import {renderWithZPrepass,warmZPrepass} from './view/z-prepass'
 
 export type Shot={
  focus:number          // distance to the subject in metres
@@ -37,54 +39,57 @@ const unproject=`
  uniform sampler2D depthMap;
  uniform mat4 projection;
  vec3 positionAt(vec2 uv){
-  float z=projection[3][2]/(texture2D(depthMap,uv).x*2.-1.+projection[2][2]);
+  float z=projection[3][2]/(texture(depthMap,uv).x*2.-1.+projection[2][2]);
   return vec3((uv*2.-1.+projection[2].xy)*z/vec2(projection[0][0],projection[1][1]),-z);
  }
- float distanceAt(vec2 uv){return projection[3][2]/(texture2D(depthMap,uv).x*2.-1.+projection[2][2]);}
+ float distanceAt(vec2 uv){return projection[3][2]/(texture(depthMap,uv).x*2.-1.+projection[2][2]);}
 `
-// A material can go wrong in one single point: a normal of no length, a mirror that is too bright for sixteen bits. Such a
-// point is no number. Painted black it became a black disc as soon as the picture was soft there, because the passes behind
-// give the darkest point the most weight. It takes the colour of its neighbours, and nobody sees that it was missing.
-const soundShader=`
- bool sound(vec3 c){return dot(c,c)<1e9;}
- vec4 mended(sampler2D map,vec2 uv,vec2 pixel){
-  vec4 sum=vec4(0.);float all=0.;
-  for(int i=0;i<24;i++){int k=i<12?i:i+1;vec2 d=vec2(float(k%5)-2.,float(k/5)-2.);vec4 c=texture2D(map,uv+d*pixel);if(sound(c.rgb)){float w=exp(-dot(d,d));sum+=c*w;all+=w;}}
-  return all>0.?sum/all:vec4(0.,0.,0.,1.);
- }
-`
-const vertexShader='varying vec2 at;void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);}'
 
-// Ground truth ambient occlusion over three slices. The same rays
-// gather the light leaving nearby surfaces, so a white wing brightens
-// the turf at its foot and the turf tints the underside of the horse.
+const splitHelpers=`
+ #ifdef SPLIT_HALF
+  #define READ_HALF(cMap,aMap,uv) vec4(texture(cMap,uv).rgb,texture(aMap,uv).r)
+  #define DECL_HALF_OUT layout(location=0) out vec3 outColor;layout(location=1) out float outAux;
+  #define WRITE_HALF(c,a) {outColor=clamp(c,0.,65000.);outAux=clamp(a,0.,1.);}
+ #else
+  #define READ_HALF(cMap,aMap,uv) texture(cMap,uv)
+  #define DECL_HALF_OUT layout(location=0) out vec4 outColor;
+  #define WRITE_HALF(c,a) {outColor=vec4(clamp(c,0.,65000.),a);}
+ #endif
+`
+
+// Ground truth ambient occlusion with temporally rotated IGN slices.
+// The same rays gather the light leaving nearby surfaces, so a white wing
+// brightens the turf at its foot and the turf tints the underside of the horse.
 const occlusionShader=`
- varying vec2 at;
+ in vec2 at;
  uniform sampler2D src;
  uniform vec2 pixel;
- uniform float reach,apart;
+ uniform float reach,apart,phase;
  ${unproject}
+ ${splitHelpers}
+ DECL_HALF_OUT
  vec3 tangent(vec3 p,vec2 uv,vec2 d){
   vec3 a=positionAt(uv+d)-p,b=p-positionAt(uv-d);
   return abs(a.z)<abs(b.z)?a:b;
  }
  void main(){
   vec2 uv=(floor(at/pixel*.5)*2.+.5)*pixel;
-  float raw=texture2D(depthMap,uv).x;
+  float raw=texture(depthMap,uv).x;
   vec3 p=positionAt(uv);
-  if(raw>=1.||p.z<-1500.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+  if(raw>=1.||p.z<-1500.){WRITE_HALF(vec3(0.),1.);return;}
   vec3 n=normalize(cross(tangent(p,uv,vec2(pixel.x,0.)),tangent(p,uv,vec2(0.,pixel.y))));
   vec3 v=normalize(-p);
   float metre=.5*projection[1][1]/(pixel.y*-p.z);
   // Beside the lens the shade belongs to a pot or a seat. Two hundred metres off the seats are a point wide, and what one sees of
   // it lies under eaves, in the bays of a front and between two houses: the farther, the larger the things that shade each other.
   float span=clamp(min(reach*(1.-.036*p.z),16.)*metre,5.,150.),radius=span/metre;
-  vec2 cell=mod(floor(gl_FragCoord.xy),4.);
-  float turn=fract(dot(cell,vec2(.4375,.1875))),shift=fract(dot(cell,vec2(.3125,.6875)));
+  float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  float turn=fract(ign+phase*.61803399);
+  float shift=fract(fract(52.9829189*fract(dot(gl_FragCoord.xy+vec2(17.,31.),vec2(.06711056,.00583715))))+phase*.32471796);
   float open=0.;
   // The pair shades the ground by its bones, see web/light/contact.ts, and takes its
   // light from the ground. Here each of them only sees itself.
-  bool mine=texture2D(src,uv).a<.97;
+  bool mine=texture(src,uv).a<.97;
   vec3 gather=vec3(0.);
   for(int i=0;i<SLICES;i++){
    float phi=(float(i)+turn)*3.14159265/float(SLICES);
@@ -100,7 +105,7 @@ const occlusionShader=`
      float t=(float(j)+shift)/float(STEPS);
      vec2 to=uv+floor(way*axis*max(float(j)+1.,span*t*t)+.5)*pixel;
      if(any(lessThan(to,pixel*.5))||any(greaterThan(to,1.-pixel*.5)))break;
-     if(apart>.5&&(texture2D(src,to).a<.97)!=mine)continue;
+     if(apart>.5&&(texture(src,to).a<.97)!=mine)continue;
      vec3 ray=positionAt(to)-p;
      float dist=length(ray)+.00001;
      float keep=1.-smoothstep(radius*.45,radius,dist);
@@ -108,7 +113,7 @@ const occlusionShader=`
      if(s1>h){
       float facing=max(0.,dot(ray,n)/dist-.04);
       // One point that is no number would turn all black that it shines on.
-      vec3 shines=texture2D(src,to).rgb;if(dot(shines,shines)<1e9)gather+=min(shines,vec3(6.))*(s1-h)*facing;
+      vec3 shines=texture(src,to).rgb;if(dot(shines,shines)<1e9)gather+=clamp(shines,0.,6.)*(s1-h)*facing;
       h=s1;
      }
     }
@@ -118,103 +123,118 @@ const occlusionShader=`
    }
   }
   float fade=1.-smoothstep(700.,1500.,-p.z);
-  gl_FragColor=vec4(gather/float(SLICES)*fade,mix(1.,clamp(open/float(SLICES),0.,1.),fade));
+  WRITE_HALF(gather/float(SLICES)*fade,mix(1.,clamp(open/float(SLICES),0.,1.),fade));
  }`
-// Sixteen texels cover the whole repeating pattern of ray angles.
+
+// Fast 3x3 depth-aware bilateral spatial filter over IGN-jittered half-res GTAO+SSGI.
 const smoothShader=`
- varying vec2 at;
- uniform sampler2D src;
+ in vec2 at;
+ uniform sampler2D srcC,srcA;
  uniform vec2 pixel;
  ${unproject}
+ ${splitHelpers}
+ DECL_HALF_OUT
  void main(){
   float z=distanceAt(at),total=0.;
   vec4 sum=vec4(0.);
-  for(int i=0;i<4;i++)for(int j=0;j<4;j++){
-   vec2 to=at+(vec2(float(i),float(j))-1.5)*pixel;
-   float w=exp(-abs(distanceAt(to)-z)/(.012*z+.01))+.0001;
-   sum+=texture2D(src,to)*w;total+=w;
+  float invZ=1./(.012*z+.01);
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+   vec2 to=at+vec2(float(i),float(j))*pixel;
+   float sp=(i==0&&j==0)?1.:(i==0||j==0)?.8:.6;
+   float w=sp*exp(-abs(distanceAt(to)-z)*invZ)+.0001;
+   sum+=READ_HALF(srcC,srcA,to)*w;total+=w;
   }
-  gl_FragColor=sum/total;
+  vec4 r=sum/total;
+  WRITE_HALF(r.rgb,r.a);
  }`
-const airShader=`
+
+// Fused half-res Volumetric pass: Airlight (10 IGN+temporal steps) + Low-Mist
+// (8 quadratic steps) + Sunbeams (radial march), composed into one exact affine
+// transform vec4(inScatter.rgb, transmittance).
+const volumetricShader=`
+ in vec2 at;
+ uniform sampler2D src;
  uniform mat4 airWorld;
  uniform highp sampler3D airField;
  uniform vec3 airSource,airDirect,airDiffuse,airStep,towers;
- uniform float extinction;
- vec3 atmosphere(vec2 uv,vec3 c){
-  if(extinction<=0.)return c;
-  vec3 path=mat3(airWorld)*positionAt(uv);
-  float span=length(path);
-  vec3 ray=path/max(span,.0001);
-  float stride=min(span,144.)/${airSteps}.;
-  vec3 start=airWorld[3].xyz*airStep+vec3(.5,0.,.5);
-  vec3 stepUV=ray*stride*airStep;
-  float jitter=fract(dot(mod(gl_FragCoord.xy,4.),vec2(.25,.5625)));
-  if(towers.y>0.){
-   vec4 energy=vec4(0.),moment=vec4(0.);
-   for(int i=0;i<${airSteps};i++){
-    float t=float(i)+jitter;
-    vec4 e=textureLod(airField,start+stepUV*t,0.);
-    energy+=e*e;moment+=e*e*t;
-   }
-   vec3 offset=airSource-airWorld[3].xyz;
-   vec4 x=offset.x+towers.x*vec4(-1.,-1.,1.,1.);
-   vec4 z=offset.z+towers.z*vec4(-1.,1.,-1.,1.);
-   float y=offset.y+towers.y;
-   vec4 t=moment*(stride/max(energy,vec4(.00001)));
-   x-=ray.x*t;z-=ray.z*t;
-   vec4 v=y-ray.y*t;
-   vec4 a=(x*ray.x+v*ray.y+z*ray.z)*inversesqrt(x*x+v*v+z*z+4.);
-   vec4 phase=.55+.288*pow(1.36-1.2*a,vec4(-1.5));
-   vec4 light=energy*phase/${airSteps}.;
-   vec3 total=vec3(1.,.93,.84)*(light.x+light.y)+vec3(.88,.95,1.)*(light.z+light.w);
-   float opacity=1.-exp(-extinction*stride*${airSteps}.);
-   return mix(c,airDiffuse+airDirect*total,opacity);
-  }
-  vec2 density=vec2(0.);
-  for(int i=0;i<${airSteps};i++)density+=textureLod(airField,start+stepUV*(float(i)+jitter),0.).rg;
-  float cosTheta=clamp(dot(ray,airSource),-1.,1.);
-  float phase=.56+.2176*pow(1.36-1.2*cosTheta,-1.5);
-  float opacity=1.-exp(-extinction*stride*density.y);
-  vec3 scatter=airDiffuse+airDirect*phase*(density.x/max(density.y,.0001));
-  return mix(c,scatter,opacity);
- }`
-// Sunlight between trunks, leaves, roofs and clouds, as beams in the air.
-// Walk from every point towards the sun and count the open sky on the way.
-const beamShader=`
- varying vec2 at;
- uniform sampler2D src;
+ uniform float extinction,aspect,phase;
  uniform vec2 spot;
- uniform float aspect;
+ uniform vec3 beamKey;
  ${unproject}
+ ${mistVolumeShader}
+ ${splitHelpers}
+ DECL_HALF_OUT
  void main(){
-  vec2 go=spot-at;float far=length(go*vec2(aspect,1.));go*=min(1.,.62/max(far,1e-4));
-  float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),sum=0.,all=0.,w=1.;
-  for(int i=0;i<STEPS;i++){
-   vec2 q=at+go*(float(i)+jitter)/float(STEPS);
-   if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){sum+=.35*w;all+=w;w*=.94;continue;}
-   float open=step(.999999,texture2D(depthMap,q).x)*smoothstep(.10,.75,min(1.,dot(texture2D(src,q).rgb,vec3(.3333))));
-   sum+=open*w;all+=w;w*=.94;
+  float raw=texture(depthMap,at).x;
+  float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  float jitter=fract(ign+phase*.61803399);
+  vec3 scatter=vec3(0.);
+  float trans=1.;
+  // 1. Airlight (only on geometry, raw < 1)
+  if(extinction>0.&&raw<1.){
+   vec3 path=mat3(airWorld)*positionAt(at);
+   float span=length(path);
+   vec3 ray=path/max(span,.0001);
+   float stride=min(span,144.)/${airSteps}.;
+   vec3 start=airWorld[3].xyz*airStep+vec3(.5,0.,.5);
+   vec3 stepUV=ray*stride*airStep;
+   if(towers.y>0.){
+    vec4 energy=vec4(0.),moment=vec4(0.);
+    for(int i=0;i<${airSteps};i++){
+     float t=float(i)+jitter;
+     vec4 e=textureLod(airField,start+stepUV*t,0.);
+     energy+=e*e;moment+=e*e*t;
+    }
+    vec3 offset=airSource-airWorld[3].xyz;
+    vec4 x=offset.x+towers.x*vec4(-1.,-1.,1.,1.);
+    vec4 z=offset.z+towers.z*vec4(-1.,1.,-1.,1.);
+    float y=offset.y+towers.y;
+    vec4 t=moment*(stride/max(energy,vec4(.00001)));
+    x-=ray.x*t;z-=ray.z*t;
+    vec4 v=y-ray.y*t;
+    vec4 a=(x*ray.x+v*ray.y+z*ray.z)*inversesqrt(x*x+v*v+z*z+4.);
+    vec4 ph=.55+.288*pow(1.36-1.2*a,vec4(-1.5));
+    vec4 light=energy*ph/${airSteps}.;
+    vec3 total=vec3(1.,.93,.84)*(light.x+light.y)+vec3(.88,.95,1.)*(light.z+light.w);
+    float opacity=1.-exp(-extinction*stride*${airSteps}.);
+    trans=1.-opacity;
+    scatter=(airDiffuse+airDirect*total)*opacity;
+   }else{
+    vec2 density=vec2(0.);
+    for(int i=0;i<${airSteps};i++)density+=textureLod(airField,start+stepUV*(float(i)+jitter),0.).rg;
+    float cosTheta=clamp(dot(ray,airSource),-1.,1.);
+    float ph=.56+.2176*pow(1.36-1.2*cosTheta,-1.5);
+    float opacity=1.-exp(-extinction*stride*density.y);
+    trans=1.-opacity;
+    scatter=(airDiffuse+airDirect*ph*(density.x/max(density.y,.0001)))*opacity;
+   }
   }
-  gl_FragColor=vec4(vec3(sum/all*smoothstep(1.7,.0,far)),1.);
+  // 2. Low-mist (geometry + sky)
+  if(lowMist.x>0.){
+   vec4 m=mistVolume(at,raw,jitter);
+   scatter=scatter*m.a+m.rgb;
+   trans*=m.a;
+  }
+  // 3. Sunlight shafts (only while the lens looks towards the sun)
+  if(beamKey.r>0.){
+   vec2 go=spot-at;float far=length(go*vec2(aspect,1.));go*=min(1.,.62/max(far,1e-4));
+   float sum=0.,all=0.,w=1.;
+   for(int i=0;i<BEAM_STEPS;i++){
+    vec2 q=at+go*(float(i)+jitter)/float(BEAM_STEPS);
+    if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){sum+=.35*w;all+=w;w*=.94;continue;}
+    float open=step(.999999,texture(depthMap,q).x)*smoothstep(.10,.75,min(1.,dot(texture(src,q).rgb,vec3(.3333))));
+    sum+=open*w;all+=w;w*=.94;
+   }
+   float beam=sum/all*smoothstep(1.7,.0,far);
+   scatter+=beamKey*beam*(raw<1.?1.-exp(-distanceAt(at)*.045):.55);
+  }
+  WRITE_HALF(scatter,trans);
  }`
-const spreadShader=`
- varying vec2 at;uniform sampler2D src;uniform vec2 pixel;
- void main(){vec4 c=vec4(0.);for(int i=0;i<4;i++)c+=texture2D(src,at+pixel*vec2(i%2==0?-1.:1.,i<2?-1.:1.));gl_FragColor=c*.25;}`
+
 // What the pass over the contacts leaves of the light at one point.
-const shadeShader=`
- uniform sampler2D contacts;
+const shadeFunc=`
  uniform float ambient,apart;
- vec3 shadeAt(vec2 at,float cover){
-  // Choose the half resolution samples that share this surface.
-  float z=distanceAt(at),total=0.;
-  vec4 near=vec4(0.);
-  for(int i=0;i<4;i++){
-   vec2 to=at+pixel*vec2(i%2==0?-1.:1.,i<2?-1.:1.);
-   float w=1./(abs(distanceAt(to)-z)/z+.0015);
-   near+=texture2D(contacts,to)*w;total+=w;
-  }
-  near=dot(near,near)<1e9?near/total:vec4(0.,0.,0.,1.);
+ vec3 shadeFrom(vec4 near,float cover){
   // Shade falls on skylight. What replaces it is the light that
   // leaves the surfaces doing the shading, relative to open sky.
   float open=pow(clamp(near.a,0.,1.),1.3); // so coarse a pass leaves deep corners too light and open ground right
@@ -226,40 +246,55 @@ const shadeShader=`
   // The skin of the pair already knows its own hollows. Counted twice he turns black.
   return mix(vec3(1.),light,apart>.5&&cover<.97?.62:.92);
  }`
-// The shade alone, for the setting without the other passes of the lens.
-const plainShader=`
- varying vec2 at;
- uniform sampler2D src;
- uniform vec2 pixel;
- ${unproject}
- ${shadeShader}
- void main(){
-  vec4 c=texture2D(src,at);
-  if(texture2D(depthMap,at).x<1.)c.rgb*=shadeAt(at,c.a);
-  gl_FragColor=c;
- }`
+
+// Fused Combine: fast 4-tap NaN guard + source radiance clamp + joint 4-tap
+// depth-aware bilateral upsample of GTAO+SSGI and half-res Volumetrics.
 const combineShader=`
- varying vec2 at;
- uniform sampler2D src,beams;
- uniform vec3 beamKey;
+ in vec2 at;
+ uniform sampler2D src,contactsC,contactsA,volC,volA;
  uniform vec2 pixel;
+ uniform float hasVol;
  ${unproject}
- ${shadeShader}
- ${soundShader}
- ${airShader}
- ${mistShader}
+ ${splitHelpers}
+ ${shadeFunc}
+ layout(location=0) out vec4 outColor;
  void main(){
-  vec4 c=texture2D(src,at);
-  if(!sound(c.rgb))c=mended(src,at,pixel);
-  c.rgb=clamp(c.rgb,0.,4000.);
-  float raw=texture2D(depthMap,at).x;
-  if(raw<1.){
-   c.rgb*=shadeAt(at,c.a);
-   c.rgb=atmosphere(at,c.rgb);
+  vec4 c=texture(src,at);
+  if(!(dot(c.rgb,c.rgb)<1e9)){
+   vec3 s=vec3(0.);float w=0.;
+   vec3 t0=texture(src,at+vec2(pixel.x,0.)).rgb;if(dot(t0,t0)<1e9){s+=t0;w+=1.;}
+   vec3 t1=texture(src,at-vec2(pixel.x,0.)).rgb;if(dot(t1,t1)<1e9){s+=t1;w+=1.;}
+   vec3 t2=texture(src,at+vec2(0.,pixel.y)).rgb;if(dot(t2,t2)<1e9){s+=t2;w+=1.;}
+   vec3 t3=texture(src,at-vec2(0.,pixel.y)).rgb;if(dot(t3,t3)<1e9){s+=t3;w+=1.;}
+   c.rgb=w>0.?s/w:vec3(0.);
   }
-  c.rgb=mistOver(at,c.rgb,raw);
-  if(beamKey.r>0.)c.rgb+=beamKey*texture2D(beams,at).r*(raw<1.?1.-exp(-distanceAt(at)*.045):.55);
-  gl_FragColor=c;
+  c.rgb=clamp(c.rgb,0.,4000.);
+  float raw=texture(depthMap,at).x;
+  if(raw<1.){
+   float z=distanceAt(at),total=0.;
+   vec4 near=vec4(0.),vol=vec4(0.);
+   for(int i=0;i<4;i++){
+    vec2 to=at+pixel*vec2(i%2==0?-1.:1.,i<2?-1.:1.);
+    float rTo=texture(depthMap,to).x;
+    float w=rTo>=1.?.0001:1./(abs(distanceAt(to)-z)/z+.0015);
+    near+=READ_HALF(contactsC,contactsA,to)*w;
+    if(hasVol>.5)vol+=READ_HALF(volC,volA,to)*w;
+    total+=w;
+   }
+   near/=total;
+   c.rgb*=shadeFrom(near,c.a);
+   if(hasVol>.5){vol/=total;c.rgb=c.rgb*vol.a+vol.rgb;}
+  }else if(hasVol>.5){
+   float total=0.;vec4 vol=vec4(0.);
+   for(int i=0;i<4;i++){
+    vec2 to=at+pixel*vec2(i%2==0?-1.:1.,i<2?-1.:1.);
+    float w=texture(depthMap,to).x>=.999999?1.:.001;
+    vol+=READ_HALF(volC,volA,to)*w;total+=w;
+   }
+   vol/=total;
+   c.rgb=c.rgb*vol.a+vol.rgb;
+  }
+  outColor=vec4(clamp(c.rgb,0.,65000.),1.);
  }`
 
 const lensRadius=`
@@ -268,80 +303,100 @@ const lensRadius=`
  float circle(float z){return clamp(strength*(1./focus-1./z),-widest,widest);}
 `
 const halveShader=`
- varying vec2 at;
+ in vec2 at;
  uniform sampler2D src;
- uniform vec2 pixel;
+ uniform vec2 pixel,srcScale,srcMax;
  ${unproject}
  ${lensRadius}
+ ${splitHelpers}
+ DECL_HALF_OUT
  void main(){
-  vec4 sum=vec4(0.);
+  vec3 sum=vec3(0.);
   float total=0.,r=0.;
-  float z=distanceAt(at);
   for(int i=0;i<4;i++){
    vec2 to=at+pixel*.5*vec2(i%2==0?-1.:1.,i<2?-1.:1.);
-   vec3 c=texture2D(src,to).rgb;
-   // One point without a value would become a black disc as wide as the blur.
-   if(!(dot(c,c)<1e9))continue;
-   c=max(c,0.);
+   vec3 c=max(texture(src,min(to*srcScale,srcMax)).rgb,0.);
    // Weight by inverse brightness to stop single glints crawling.
    float w=1./(1.+max(c.r,max(c.g,c.b)));
-   sum.rgb+=c*w;total+=w;
+   sum+=c*w;total+=w;
    float q=circle(distanceAt(to));
    if(total==w||abs(q)<abs(r))r=q;
   }
-  gl_FragColor=vec4(sum.rgb/max(total,1e-6),r);
+  float cocOut=r;
+  #ifdef SPLIT_HALF
+   cocOut=clamp(r/(2.*max(widest,1e-4))+.5,0.,1.);
+  #endif
+  WRITE_HALF(sum/max(total,1e-6),cocOut);
  }`
-// A golden spiral over the disc of the pupil. Samples in front of the
-// subject may spread over it. Samples behind it may not.
+
+// A golden spiral over the disc of the pupil, temporally rotated with IGN for
+// smooth convergence in 16 taps. Samples in front of the subject may spread
+// over it; samples behind it may not.
 const bokehShader=`
- varying vec2 at;
- uniform sampler2D src;
+ in vec2 at;
+ uniform sampler2D srcC,srcA;
  uniform vec2 pixel;
- uniform float widest;
+ uniform float widest,phase;
+ ${splitHelpers}
+ DECL_HALF_OUT
+ float decodeCoc(float v){
+  #ifdef SPLIT_HALF
+   return (v-.5)*2.*widest;
+  #else
+   return v;
+  #endif
+ }
  void main(){
-  vec4 centre=texture2D(src,at);
-  if(!(dot(centre,centre)<1e9))centre=vec4(0.,0.,0.,1.);
-  float own=centre.a,limit=widest*.5;
+  vec4 centre=READ_HALF(srcC,srcA,at);
+  float own=decodeCoc(centre.a),limit=widest*.5;
   vec3 sum=centre.rgb;
   float total=1.,nearest=max(0.,-own);
-  // Four turns of the spiral share the work. The tent in the next pass
-  // spans exactly one group of them.
-  float angle=.6*(mod(floor(gl_FragCoord.x),2.)+2.*mod(floor(gl_FragCoord.y),2.));
+  float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  float angle=6.2831853*fract(ign+phase*.61803399);
   for(int i=1;i<TAPS;i++){
    float k=sqrt(float(i)/float(TAPS)),a=float(i)*2.399963+angle;
    float r=k*limit;
-   vec4 s=texture2D(src,at+vec2(cos(a),sin(a))*r*pixel);
-   if(!(dot(s,s)<1e9))continue;
-   float size=abs(s.a)*.5;
+   vec4 s=READ_HALF(srcC,srcA,at+vec2(cos(a),sin(a))*r*pixel);
+   float sCoc=decodeCoc(s.a),size=abs(sCoc)*.5;
    // A sharp or a nearer background sample does not spill outward.
-   if(s.a>0.)size=min(size,max(0.,own)*.5+.35);
+   if(sCoc>0.)size=min(size,max(0.,own)*.5+.35);
    float w=smoothstep(r-.75,r+.75,size);
    sum+=mix(sum/total,s.rgb,w);total+=1.;
-   if(s.a<0.)nearest=max(nearest,-s.a*w);
+   if(sCoc<0.)nearest=max(nearest,-sCoc*w);
   }
-  gl_FragColor=vec4(sum/total,max(max(own,0.),nearest));
+  float outCoc=max(max(own,0.),nearest);
+  #ifdef SPLIT_HALF
+   outCoc=clamp(outCoc/max(widest,1e-4),0.,1.);
+  #endif
+  WRITE_HALF(sum/total,outCoc);
  }`
+
 const focusShader=`
- varying vec2 at;
- uniform sampler2D src,soft;
+ in vec2 at;
+ uniform sampler2D src,softC,softA;
+ uniform vec2 pixel,srcScale,srcMax,softPixel;
  ${unproject}
  ${lensRadius}
+ ${splitHelpers}
+ layout(location=0) out vec4 outColor;
  void main(){
-  vec4 c=texture2D(src,at);
-  if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
-  vec2 q=.5/vec2(textureSize(soft,0));
-  vec4 s=.25*(texture2D(soft,at+q)+texture2D(soft,at-q)+texture2D(soft,at+vec2(q.x,-q.y))+texture2D(soft,at+vec2(-q.x,q.y)));
+  vec3 c=texture(src,min(at*srcScale,srcMax)).rgb;
+  vec2 q=.5*softPixel;
+  vec4 s=.25*(READ_HALF(softC,softA,at+q)+READ_HALF(softC,softA,at-q)+READ_HALF(softC,softA,at+vec2(q.x,-q.y))+READ_HALF(softC,softA,at+vec2(-q.x,q.y)));
+  #ifdef SPLIT_HALF
+   s.a*=widest;
+  #endif
   float r=circle(distanceAt(at));
   float k=smoothstep(.45,1.7,r>0.?r:max(s.a,-r));
-  // The alpha of a pixel tells how much of it the pair covers. A hair or a
-  // rein thinner than the pixel keeps that share sharp over a soft field.
-  if(k>0.&&c.a>.05&&c.a<.995){
-   vec2 q1=1./vec2(textureSize(src,0));float sharp=9.;
-   for(int i=0;i<9;i++)sharp=min(sharp,abs(circle(distanceAt(at+q1*vec2(float(i%3)-1.,float(i/3)-1.)))));
-   if(sharp<.5)k*=1.-clamp((1.-c.a)*2.,0.,1.);
+  // Preserve thin sharp edges when any immediate neighbour lies in the focal plane.
+  if(k>0.){
+   float sharp=9.;
+   for(int i=0;i<9;i++)sharp=min(sharp,abs(circle(distanceAt(at+pixel*vec2(float(i%3)-1.,float(i/3)-1.)))));
+   if(sharp<.5&&abs(r)<1.2)k*=.35;
   }
-  gl_FragColor=vec4(mix(c.rgb,s.rgb,k),c.a);
+  outColor=vec4(mix(c,s.rgb,k),1.);
  }`
+
 // How far every limb of the pair has moved across the picture since the last
 // frame. Skin, clothes, tack and reins are drawn once more with the bones of
 // this frame and of the one before, straps that are laid anew each time with
@@ -350,15 +405,21 @@ const focusShader=`
 // and a rein took the movement of the neck behind it and faded away.
 // Loose hair has none of its own and takes that of the skin it grows on.
 const carried=/^(Short hair|whiskers|wisps|Tail strands|Rider (strand|locks))$/
-export function motion(){
- const field=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,colorSpace:T.LinearSRGBColorSpace}),scene=new T.Scene()
+const firstMat=(m:T.Material|T.Material[])=>Array.isArray(m)?m[0]:m
+export function motion(rg16f=false){
+ const fieldDepth=new T.DepthTexture(1,1,T.UnsignedShortType)
+ const field=new T.WebGLRenderTarget(1,1,rg16f
+  ?{format:T.RGFormat,type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true,depthTexture:fieldDepth,stencilBuffer:false,colorSpace:T.NoColorSpace}
+  :{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true,depthTexture:fieldDepth,stencilBuffer:false,colorSpace:T.LinearSRGBColorSpace})
+ const scene=new T.Scene()
  scene.matrixWorldAutoUpdate=false
  const clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()}
  // What bends with the same bones, or is stiff, is one call (view/bundle.ts). `now` and `was` are where each stiff piece stands.
  type Bundle={owns:T.Mesh[],twin:T.Mesh,shape:ReturnType<typeof together>,anchor:T.Matrix4,bones?:T.DataTexture,now:T.Matrix4[],was:T.Matrix4[]}
  type Part={own:T.Mesh,twin:T.Mesh,anchor:T.Matrix4,bones?:T.DataTexture,last?:T.BufferAttribute}
  let parts:Part[]=[],bundles:Bundle[]=[],of:T.Object3D|undefined,and:T.Object3D|undefined
- const material=(anchorThen:T.Matrix4,boneThen?:T.DataTexture,laid=false,strap=false,suit?:Sleeve,stiff?:{now:T.Matrix4[],was:T.Matrix4[]})=>new T.ShaderMaterial({side:T.DoubleSide,defines:{...(suit?{SUIT:''}:{}),...(laid?{LAID:''}:{}),...(strap?{STRAP:''}:{}),...(stiff?{PIECES:stiff.now.length}:{})},
+ const invalidClear4=new Float32Array([100,100,0,0]),tmpAnchor=new T.Matrix4()
+ const material=(anchorThen:T.Matrix4,boneThen?:T.DataTexture,laid=false,strap=false,suit?:Sleeve,stiff?:{now:T.Matrix4[],was:T.Matrix4[]})=>new T.ShaderMaterial({side:T.DoubleSide,defines:{...(rg16f?{RG16F:''}:{}),...(suit?{SUIT:''}:{}),...(laid?{LAID:''}:{}),...(strap?{STRAP:''}:{}),...(stiff?{PIECES:stiff.now.length}:{})},
   uniforms:{clipNow,clipThen,anchorThen:{value:anchorThen},boneThen:{value:boneThen??null},...suit,...(stiff?{pieceNow:{value:stiff.now},pieceThen:{value:stiff.was}}:{})},
   vertexShader:`
    #include <common>
@@ -418,15 +479,23 @@ export function motion(){
     #ifdef SUIT
      if(gone_(trim,kind_))discard;
     #endif
-    gl_FragColor=vec4((there.xy/there.w-here.xy/here.w)*.5,0.,there.w>.01?1.:0.);}`})
- const shown=(o:T.Object3D)=>{for(let q=o.parent;q&&q!==of;q=q.parent)if(!q.visible)return false;return true}
+    #ifdef RG16F
+     if(there.w<=.01)discard;
+     gl_FragColor=vec4((there.xy/there.w-here.xy/here.w)*.5,0.,1.);
+    #else
+     gl_FragColor=vec4((there.xy/there.w-here.xy/here.w)*.5,0.,there.w>.01?1.:0.);
+    #endif
+   }`})
+ const shown=(o:T.Object3D)=>{for(let q=o.parent;q&&q!==of&&q!==and;q=q.parent)if(!q.visible)return false;return true}
+ const seen=(own:T.Mesh)=>own.visible&&shown(own)&&firstMat(own.material).colorWrite
  const release=()=>{
-  for(const p of parts){
-   (p.twin.material as T.Material).dispose();p.bones?.dispose();scene.remove(p.twin)
+  for(let i=0;i<parts.length;i++){
+   const p=parts[i]
+   ;(p.twin.material as T.Material).dispose();p.bones?.dispose();scene.remove(p.twin)
    // Its points belong to the strap. Only the last ones are ours.
    if(p.last){p.twin.geometry.deleteAttribute('position');p.twin.geometry.deleteAttribute('core');p.twin.geometry.setIndex(null);p.twin.geometry.dispose()}
   }
-  for(const b of bundles){(b.twin.material as T.Material).dispose();b.bones?.dispose();b.shape.geometry.dispose();scene.remove(b.twin)}
+  for(let i=0;i<bundles.length;i++){const b=bundles[i];(b.twin.material as T.Material).dispose();b.bones?.dispose();b.shape.geometry.dispose();scene.remove(b.twin)}
   parts=[];bundles=[];of=and=undefined
  }
  // `second` is a pair that goes beside this one. Without a movement of its own it smears.
@@ -443,10 +512,12 @@ export function motion(){
    twin.skeleton=source;twin.bindMatrix.copy(o.bindMatrix);twin.bindMode=T.DetachedBindMode;quiet(twin)
    return {twin,bones}
   }
-  for(const r of [root,second]){
-   const stiff:T.Mesh[]=[],bending:T.SkinnedMesh[][]=[]
-   r?.traverse(o=>{
-    if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||carried.test(o.name)||[o.material].flat()[0].transparent&&!o.userData.through)return
+  const roots=second?[root,second]:[root]
+  for(let rIdx=0;rIdx<roots.length;rIdx++){
+   const r=roots[rIdx],stiff:T.Mesh[]=[],bending:T.SkinnedMesh[][]=[]
+   r.traverse(o=>{
+    if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||o instanceof T.BatchedMesh||carried.test(o.name))return
+    const mat=firstMat(o.material);if(!mat.colorWrite||mat.transparent&&!o.userData.through)return
     const anchor=new T.Matrix4()
     if(!(o instanceof T.SkinnedMesh)){
      const points=o.geometry.attributes.position as T.BufferAttribute
@@ -459,10 +530,11 @@ export function motion(){
     }
     // The coat needs its own colours, to leave out what the saddle hides. Everything else that is bound where it
     // stands goes with its bones alone, whatever it hangs on, and joins the others on the same bones.
-    if(o.userData.sleeve||o.userData.whole||o.bindMode!==T.AttachedBindMode){parts.push({own:o,anchor,...bent(o,o.userData.whole??o.geometry,anchor,o.userData.sleeve)});return}
+    const wholeGeo=o.userData.whole instanceof T.BufferGeometry?o.userData.whole:undefined
+    if(o.userData.sleeve||wholeGeo||o.bindMode!==T.AttachedBindMode){parts.push({own:o,anchor,...bent(o,wholeGeo??o.geometry,anchor,o.userData.sleeve)});return}
     const mates=bending.find(l=>l[0].skeleton===o.skeleton&&l[0].bindMatrix.equals(o.bindMatrix));if(mates)mates.push(o);else bending.push([o])
    })
-   for(const owns of bending){const shape=together(owns,true),anchor=new T.Matrix4();bundles.push({owns,shape,anchor,now:[],was:[],...bent(owns[0],shape.geometry,anchor)})}
+   for(let i=0;i<bending.length;i++){const owns=bending[i],shape=together(owns,true),anchor=new T.Matrix4();bundles.push({owns,shape,anchor,now:[],was:[],...bent(owns[0],shape.geometry,anchor)})}
    if(stiff.length){
     const now=stiff.map(()=>new T.Matrix4()),was=stiff.map(()=>new T.Matrix4()),shape=together(stiff,false),anchor=new T.Matrix4()
     const twin=new T.Mesh(shape.geometry,material(anchor,undefined,false,false,undefined,{now,was}));quiet(twin);bundles.push({owns:stiff,twin,shape,anchor,now,was})
@@ -471,62 +543,133 @@ export function motion(){
   thrifty(scene)
   return true
  }
+ const matDiff=(a:ArrayLike<number>,b:ArrayLike<number>,n:number)=>{
+  for(let i=0;i<n;i++)if(Math.abs(a[i]-b[i])>1e-5)return true
+  return false
+ }
+ const moved=()=>{
+  if(movers.length>0)return true
+  for(let i=0;i<bundles.length;i++){
+   const b=bundles[i]
+   if(!b.bones){
+    for(let k=0;k<b.owns.length;k++)if(matDiff(b.owns[k].matrixWorld.elements,b.was[k].elements,16))return true
+    continue
+   }
+   const o=b.owns[0] as T.SkinnedMesh
+   tmpAnchor.multiplyMatrices(o.matrixWorld,o.bindMatrixInverse)
+   if(matDiff(tmpAnchor.elements,b.anchor.elements,16))return true
+   const src=o.skeleton.boneMatrices,dst=b.bones.image.data as Float32Array
+   if(src&&matDiff(src,dst,o.skeleton.bones.length*16))return true
+  }
+  for(let i=0;i<parts.length;i++){
+   const p=parts[i]
+   if(!p.bones){
+    if(matDiff(p.own.matrixWorld.elements,p.anchor.elements,16))return true
+    if(p.last){const a=p.own.geometry.attributes.position.array,b=p.last.array;if(matDiff(a,b,a.length))return true}
+    continue
+   }
+   const o=p.own as T.SkinnedMesh
+   tmpAnchor.multiplyMatrices(o.matrixWorld,o.bindMatrixInverse)
+   if(matDiff(tmpAnchor.elements,p.anchor.elements,16))return true
+   const src=o.skeleton.boneMatrices,dst=p.bones.image.data as Float32Array
+   if(src&&matDiff(src,dst,o.skeleton.bones.length*16))return true
+  }
+  return false
+ }
+ const copyFloats=(dst:Float32Array,src:Float32Array,count:number)=>{for(let i=0;i<count;i++)dst[i]=src[i]}
  return {
-  field,release,follow,
+  field,fieldDepth,rg16f,release,follow,
   // Also for the people at the rail, whose first movement comes in the middle of a round.
   warm(r:T.WebGLRenderer){
-   for(const m of movers){if(m.mesh.parent!==scene)scene.add(m.mesh);const b=m.mesh as unknown as Record<string,T.Texture|undefined>;for(const t of [b._matricesTexture,b._indirectTexture,...Object.values((m.mesh.material as T.ShaderMaterial).uniforms).map(u=>u.value as T.Texture)])if(t?.isTexture&&t.image)r.initTexture(t)}
+   for(let i=0;i<movers.length;i++){
+    const m=movers[i]
+    if(m.mesh.parent!==scene)scene.add(m.mesh)
+    const b=m.mesh as unknown as Record<string,T.Texture|undefined>
+    const list=[b._matricesTexture,b._indirectTexture,...Object.values((m.mesh.material as T.ShaderMaterial).uniforms).map(u=>u.value as T.Texture)]
+    for(let j=0;j<list.length;j++){const t=list[j];if(t?.isTexture&&t.image)r.initTexture(t)}
+   }
    const eye=new T.PerspectiveCamera();r.setRenderTarget(field);r.compile(scene,eye)
   },
   // The pose as it was just drawn becomes the past of the next frame.
   remember(){
-   for(const b of bundles){
-    if(!b.bones){b.owns.forEach((o,k)=>b.was[k].copy(o.matrixWorld));continue}
+   for(let i=0;i<bundles.length;i++){
+    const b=bundles[i]
+    if(!b.bones){for(let k=0;k<b.owns.length;k++)b.was[k].copy(b.owns[k].matrixWorld);continue}
     const o=b.owns[0] as T.SkinnedMesh
     b.anchor.multiplyMatrices(o.matrixWorld,o.bindMatrixInverse)
-    ;(b.bones.image.data as Float32Array).set(o.skeleton.boneMatrices!.subarray(0,o.skeleton.bones.length*16));b.bones.needsUpdate=true
+    if(o.skeleton.boneMatrices){copyFloats(b.bones.image.data as Float32Array,o.skeleton.boneMatrices,o.skeleton.bones.length*16);b.bones.needsUpdate=true}
    }
-   for(const p of parts){
-    if(!p.bones){p.anchor.copy(p.own.matrixWorld);if(p.last){p.last.array.set(p.own.geometry.attributes.position.array);p.last.needsUpdate=true};continue}
+   for(let i=0;i<parts.length;i++){
+    const p=parts[i]
+    if(!p.bones){p.anchor.copy(p.own.matrixWorld);if(p.last){const src=p.own.geometry.attributes.position.array as Float32Array,dst=p.last.array as Float32Array;for(let j=0;j<src.length;j++)dst[j]=src[j];p.last.needsUpdate=true};continue}
     const o=p.own as T.SkinnedMesh
     p.anchor.multiplyMatrices(o.matrixWorld,o.bindMatrixInverse)
-    ;(p.bones!.image.data as Float32Array).set(o.skeleton.boneMatrices!.subarray(0,o.skeleton.bones.length*16));p.bones!.needsUpdate=true
+    if(o.skeleton.boneMatrices){copyFloats(p.bones.image.data as Float32Array,o.skeleton.boneMatrices,o.skeleton.bones.length*16);p.bones.needsUpdate=true}
    }
   },
-  draw(renderer:T.WebGLRenderer,eye:T.Camera,now:T.Matrix4,then:T.Matrix4){
+  draw(renderer:T.WebGLRenderer,eye:T.Camera,now:T.Matrix4,then:T.Matrix4):boolean{
+   if(!moved())return false
    clipNow.value.copy(now);clipThen.value.copy(then)
-   for(const m of movers){m.clipNow.value.copy(now);m.clipThen.value.copy(then);if(m.mesh.parent!==scene)scene.add(m.mesh)}
-   const seen=(own:T.Mesh)=>own.visible&&shown(own)&&[own.material].flat()[0].colorWrite
-   for(const {owns,twin,shape,bones,now} of bundles){
+   for(let i=0;i<movers.length;i++){const m=movers[i];m.clipNow.value.copy(now);m.clipThen.value.copy(then);if(m.mesh.parent!==scene)scene.add(m.mesh)}
+   for(let i=0;i<bundles.length;i++){
+    const b=bundles[i],{owns,twin,shape,bones,now:pieceNow}=b
     twin.visible=shape.show(k=>seen(owns[k]))
     if(bones){twin.matrixWorld.copy(owns[0].matrixWorld);(twin as T.SkinnedMesh).bindMatrixInverse.copy((owns[0] as T.SkinnedMesh).bindMatrixInverse)}
-    else owns.forEach((o,k)=>now[k].copy(o.matrixWorld))
+    else for(let k=0;k<owns.length;k++)pieceNow[k].copy(owns[k].matrixWorld)
    }
-   for(const {own,twin} of parts){
+   for(let i=0;i<parts.length;i++){
+    const {own,twin}=parts[i]
     twin.visible=seen(own);twin.matrixWorld.copy(own.matrixWorld)
-    if(own instanceof T.SkinnedMesh)(twin as T.SkinnedMesh).bindMatrixInverse.copy((own as T.SkinnedMesh).bindMatrixInverse)
+    if(own instanceof T.SkinnedMesh)(twin as T.SkinnedMesh).bindMatrixInverse.copy(own.bindMatrixInverse)
    }
-   const alpha=renderer.getClearAlpha(),automatic=renderer.shadowMap.autoUpdate
-   renderer.setClearAlpha(0);renderer.shadowMap.autoUpdate=false
+   const alpha=renderer.getClearAlpha(),automatic=renderer.shadowMap.autoUpdate,prevAutoClear=renderer.autoClear
+   renderer.shadowMap.autoUpdate=false
    const brief=economy(true)
-   try{renderer.setRenderTarget(field);renderer.clear();renderer.render(scene,eye)}
-   finally{economy(brief);renderer.setClearAlpha(alpha);renderer.shadowMap.autoUpdate=automatic}
+   try{
+    renderer.setRenderTarget(field)
+    if(rg16f){
+     renderer.clearDepth()
+     ;(renderer.getContext() as WebGL2RenderingContext).clearBufferfv(0x1800,0,invalidClear4) // gl.COLOR
+     renderer.autoClear=false
+    }else{
+     renderer.setClearAlpha(0)
+     renderer.clear()
+    }
+    renderer.render(scene,eye)
+   }finally{
+    economy(brief)
+    renderer.autoClear=prevAutoClear
+    if(!rg16f)renderer.setClearAlpha(alpha)
+    renderer.shadowMap.autoUpdate=automatic
+   }
+   return true
   }
  }
 }
+
 // Gather the frames. Every surface is looked up where it stood in the last
 // picture: the ground by the movement of the camera, the pair by its own.
 // What the neighbouring pixels cannot explain, a leg that has moved on or
 // a flag that has turned, is pulled back to what is there now.
 const settleShader=`
- varying vec2 at;
- uniform sampler2D src,past,moves;
+ in vec2 at;
+ uniform sampler2D src,maskTex,pastC,pastM,moves;
  // fine is a point of the finished picture, pixel one of the scene. On a slow machine the scene
  // has fewer, and the pictures of the last moments fill in what lies between them.
- uniform vec2 pixel,shake,fine;
+ uniform vec2 pixel,shake,fine,srcScale,srcMax;
  uniform mat4 before,after;
- uniform float gain,keep,zoom;
+ uniform float gain,keep,zoom,hasMoves;
  ${unproject}
+ #ifdef SPLIT_HIST
+  layout(location=0) out vec3 outColor;
+  layout(location=1) out float outMask;
+  #define WRITE_HIST(c,a) {outColor=clamp(c,0.,65000.);outMask=clamp(a,0.,1.);}
+  #define READ_PAST(uv) vec4(texture(pastC,uv).rgb,texture(pastM,uv).r)
+ #else
+  layout(location=0) out vec4 outColor;
+  #define WRITE_HIST(c,a) {outColor=vec4(clamp(c,0.,65000.),a);}
+  #define READ_PAST(uv) texture(pastC,uv)
+ #endif
  // Whether something near stood before this place in the last picture. No distances are kept from there, but nearly all that is close to the
  // lens stands still: where would a thing on that old line of sight, so and so far off, be now, and is there something at that distance now?
  // The sand behind a fence that he has just jumped kept the colours of its poles as pale and dark lanes, because sand has crumbs of every
@@ -534,10 +677,10 @@ const settleShader=`
  float covered(vec2 was,float here){
   vec4 n=after*vec4(was*2.-1.,-1.,1.),f=after*vec4(was*2.-1.,1.,1.);vec3 from=n.xyz/n.w,way=normalize(f.xyz/f.w-from);way/=max(.1,-way.z);
   float d=.44;
-  for(int i=0;i<8;i++,d*=1.3){
+  for(int i=0;i<6;i++,d*=1.4){
    if(d>here*.7)break;
    float g=d;
-   for(int j=0;j<3;j++){
+   for(int j=0;j<2;j++){
     vec3 p=from+way*(g+from.z);if(p.z>-.05)break;
     vec2 q=(vec2(projection[0][0],projection[1][1])*p.xy/-p.z-projection[2].xy)*.5+.5;
     if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))break;
@@ -545,7 +688,7 @@ const settleShader=`
     if(j==0&&length((q-at)/pixel)<2.)return 0.;
     float z=distanceAt(q),t=abs(z+p.z);
     // The pair does not stand still and has its own mask.
-    if(t<.02+.03*z)return step(.9,texture2D(src,q).a);
+    if(t<.02+.03*z)return step(.9,texture(maskTex,q).a);
     if(t>.28*z||z>here*.8)break;
     g=z;
    }
@@ -564,7 +707,7 @@ const settleShader=`
   vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f);
   vec2 w=w1+w2,m=(q+w2/w)*fine,a=(q-1.)*fine,b=(q+2.)*fine;
   vec4 sum=vec4(0.);float total=0.;
-  #define TAP(u,k) {vec4 t=texture2D(past,u);if(dot(t,t)<1e9){float g=k;sum+=vec4(pack(t.rgb),t.a)*g;total+=g;}}
+  #define TAP(u,k) {vec4 t=READ_PAST(u);float g=k;sum+=vec4(pack(t.rgb),t.a)*g;total+=g;}
   TAP(m,w.x*w.y)
   TAP(vec2(m.x,a.y),w.x*w0.y)
   TAP(vec2(a.x,m.y),w0.x*w.y)
@@ -579,40 +722,51 @@ const settleShader=`
   vec2 nearest=at,base=zoom<.999?(floor(at/pixel)+.5)*pixel:at,off_=(base-at)/pixel;
   for(int i=0;i<9;i++){
    vec2 k=vec2(float(i%3)-1.,float(i/3)-1.),uv=base+k*pixel;
-   vec4 c=texture2D(src,uv);
-   if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
-   vec3 y=pack(c.rgb);
+   vec3 rgb=texture(src,min(uv*srcScale,srcMax)).rgb;
+   float a_=texture(maskTex,uv).a;
+   if(!(dot(rgb,rgb)<1e9))rgb=vec3(0.);
+   vec3 y=pack(rgb);
    mean+=y;square+=y*y;low=min(low,y);high=max(high,y);
-   alow=min(alow,c.a);ahigh=max(ahigh,c.a);
+   alow=min(alow,a_);ahigh=max(ahigh,a_);
    vec2 d=off_+k-shake/pixel;float w=exp(-2.3*dot(d,d)*(keep<.5?1.:sharp));
    close=max(close,w);
-   now+=vec4(y,c.a)*w;total+=w;
-   float z=texture2D(depthMap,uv).x;
+   now+=vec4(y,a_)*w;total+=w;
+   float z=texture(depthMap,uv).x;
    if(z<front){front=z;nearest=uv;}
   }
   now/=total;
-  if(keep<.5){gl_FragColor=vec4(unpack(now.xyz),now.a);return;}
+  if(keep<.5){WRITE_HIST(unpack(now.xyz),now.a);return;}
   mean/=9.;vec3 spread=sqrt(max(square/9.-mean*mean,0.));
   // Only a pixel that the pair covers in part goes with it. The place right
   // beside an outline stays with the ground, or it carries a seam of old colours along.
-  bool beside=texture2D(src,nearest).a<.97,pair=now.a<.93&&beside;
+  bool beside=texture(maskTex,nearest).a<.97,pair=now.a<.93&&beside;
   // The edge of a rail or a rib before something far goes with the rail. Left to its own depth
   // it went with one and with the other in turn, because the lens shakes by a part of a pixel.
   if(!pair&&(beside||positionAt(at).z>positionAt(nearest).z*1.06-.05))nearest=at;
   vec4 clip=before*vec4(positionAt(nearest),1.);
   vec2 was=at+(clip.xy/clip.w*.5+.5)-(nearest-shake);
-  if(pair){
+  if(pair&&hasMoves>.5){
    // Loose hair takes the movement of what carries it.
-   vec4 m=texture2D(moves,nearest);
-   for(int i=0;i<16&&m.a<.5;i++){
-    float a=float(i)*2.399963;
-    m=texture2D(moves,nearest+vec2(cos(a),sin(a))*pixel*(1.+.075*float(i*i)));
-   }
-   if(m.a>.5)was=at+m.xy;
+   vec4 m=texture(moves,nearest);
+   #ifdef RG16F_MOVES
+    bool valid=m.x<50.;
+    for(int i=0;i<12&&!valid;i++){
+     float ang=float(i)*2.399963;
+     m=texture(moves,nearest+vec2(cos(ang),sin(ang))*pixel*(1.+.10*float(i*i)));
+     valid=m.x<50.;
+    }
+    if(valid)was=at+m.xy;
+   #else
+    for(int i=0;i<12&&m.a<.5;i++){
+     float ang=float(i)*2.399963;
+     m=texture(moves,nearest+vec2(cos(ang),sin(ang))*pixel*(1.+.10*float(i*i)));
+    }
+    if(m.a>.5)was=at+m.xy;
+   #endif
   }
-  if(clip.w<.01||any(lessThan(was,vec2(0.)))||any(greaterThan(was,vec2(1.)))){gl_FragColor=vec4(unpack(now.xyz),now.a);return;}
+  if(clip.w<.01||any(lessThan(was,vec2(0.)))||any(greaterThan(was,vec2(1.)))){WRITE_HIST(unpack(now.xyz),now.a);return;}
   vec4 old=earlier(was);
-  if(old.x<0.){gl_FragColor=vec4(unpack(now.xyz),now.a);return;}
+  if(old.x<0.){WRITE_HIST(unpack(now.xyz),now.a);return;}
   vec3 a=max(low,mean-1.35*spread),b=min(high,mean+1.35*spread);
   // Pull towards the middle of the box rather than onto its nearest face.
   vec3 centre=.5*(a+b),half_=.5*(b-a)+.0008,off=old.xyz-centre,r=abs(off/half_);
@@ -629,18 +783,21 @@ const settleShader=`
   // Trust the present sooner where the past was wrong.
   share=max(mix(share,.22,smoothstep(1.2,4.,beyond)),left);
   vec4 o=mix(old,now,share);
-  gl_FragColor=vec4(unpack(o.xyz),o.a);
+  WRITE_HIST(unpack(o.xyz),o.a);
  }`
+
 // Points fixed to the ground sweep across the sensor while the camera
 // travels with the horse. The pair holds still and masks its samples.
 const shutterShader=`
- varying vec2 at;
- uniform sampler2D src;
+ in vec2 at;
+ uniform sampler2D src,maskTex;
  uniform vec2 pixel;
  uniform vec3 travel;
  uniform mat3 swung;
- uniform float longest;
+ uniform float longest,maskIsR;
  ${unproject}
+ layout(location=0) out vec4 outColor;
+ float readMask(vec2 uv){vec4 m=texture(maskTex,uv);return maskIsR>.5?m.r:m.a;}
  vec2 sweep(vec2 uv){
   vec3 q=swung*positionAt(uv)+travel;
   vec4 clip=projection*vec4(q,1.);
@@ -654,66 +811,89 @@ const shutterShader=`
  // The place behind an outline, sharp, from the pixels beside it that the pair leaves free.
  vec4 behind(){
   vec4 sum=vec4(0.);
-  for(int i=0;i<16;i++){
-   vec2 k=i<8?vec2(float(i%3)-1.,float(i/3)-1.):vec2(0.);
-   if(i<8){if(i>=4)k=vec2(float((i+1)%3)-1.,float((i+1)/3)-1.);}
-   else{float a=float(i-8)*.7853982;k=2.*vec2(cos(a),sin(a));}
-   vec4 s=texture2D(src,at+k*pixel);
-   float w=(1.-smoothstep(0.,.06,cover(s.a)))*(i<8?1.:.25);
-   sum+=vec4(s.rgb,1.)*w;
+  for(int i=0;i<8;i++){
+   int idx=i>=4?i+1:i;
+   vec2 k=vec2(float(idx%3)-1.,float(idx/3)-1.);
+   vec2 uv=at+k*pixel;
+   vec3 s=texture(src,uv).rgb;
+   float w=1.-smoothstep(0.,.06,cover(readMask(uv)));
+   sum+=vec4(s,1.)*w;
   }
   return sum;
  }
  void main(){
-  vec4 c=texture2D(src,at);
-  if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
-  float keep=cover(c.a);
-  if(keep>.98){gl_FragColor=c;return;}
+  vec3 c=texture(src,at).rgb;
+  float keep=cover(readMask(at));
+  if(keep>.98){outColor=vec4(c,1.);return;}
   // On the outline the depth is that of the pair, and what sweeps is behind it.
   vec2 from=at;
-  if(keep>.01){float deep=0.;for(int i=0;i<9;i++){vec2 q=at+vec2(float(i%3)-1.,float(i/3)-1.)*pixel;float z=texture2D(depthMap,q).x;if(z>deep){deep=z;from=q;}}}
+  if(keep>.01){float deep=0.;for(int i=0;i<9;i++){vec2 q=at+vec2(float(i%3)-1.,float(i/3)-1.)*pixel;float z=texture(depthMap,q).x;if(z>deep){deep=z;from=q;}}}
   vec2 d=sweep(from);
-  if(dot(d,d)<.6){gl_FragColor=c;return;}
+  if(dot(d,d)<.6){outColor=vec4(c,1.);return;}
   float phase=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5;
   float total=keep<.01?1.:.0001;
-  vec3 sum=c.rgb*total;
-  for(int i=0;i<14;i++){
-   vec2 to=at+d*pixel*((float(i)+.5+phase*.9)/14.-.5);
+  vec3 sum=c*total;
+  for(int i=0;i<10;i++){
+   vec2 to=at+d*pixel*((float(i)+.5+phase*.9)/10.-.5);
    if(any(lessThan(to,vec2(0.)))||any(greaterThan(to,vec2(1.))))continue;
-   vec4 s=texture2D(src,to);
-   float w=1.-cover(s.a);w*=w;
-   sum+=s.rgb*w;total+=w;
+   vec3 s=texture(src,to).rgb;
+   float w=1.-cover(readMask(to));w*=w;
+   sum+=s*w;total+=w;
   }
   sum/=total;
-  if(keep<.01||total<.01){gl_FragColor=vec4(keep<.01?sum:c.rgb,c.a);return;}
+  if(keep<.01||total<.01){outColor=vec4(keep<.01?sum:c,1.);return;}
   // The outline crosses this pixel. The share of the pair stays as it is and
   // only the place behind it moves: a softer mask would round the outline off,
   // a harder one gives it steps.
   vec4 still=behind();
   vec3 there=still.a>.01?still.rgb/still.a:sum;
-  gl_FragColor=vec4(max(c.rgb+(1.-keep)*(sum-there),min(c.rgb,sum)),c.a);
+  outColor=vec4(max(c+(1.-keep)*(sum-there),min(c,sum)),1.);
  }`
-const downShader=`
- varying vec2 at;
+
+// Dual-Kawase 5-tap downsample (2.6x fewer taps than 13-tap Karis pyramid).
+const kawaseDownShader=`
+ in vec2 at;
  uniform sampler2D src;
- uniform vec2 pixel;
- vec3 tap(float x,float y){return min(texture2D(src,at+vec2(x,y)*pixel).rgb,vec3(90.));}
+ uniform vec2 halfPixel;
+ uniform float cap;
+ layout(location=0) out vec4 outColor;
  void main(){
-  vec3 inner=tap(-1.,-1.)+tap(1.,-1.)+tap(-1.,1.)+tap(1.,1.);
-  vec3 cross_=tap(-2.,0.)+tap(2.,0.)+tap(0.,-2.)+tap(0.,2.);
-  vec3 corner=tap(-2.,-2.)+tap(2.,-2.)+tap(-2.,2.)+tap(2.,2.);
-  gl_FragColor=vec4(tap(0.,0.)*.125+inner*.125+cross_*.0625+corner*.03125,1.);
+  vec3 c=min(texture(src,at).rgb,vec3(cap))*4.;
+  c+=min(texture(src,at-halfPixel).rgb,vec3(cap));
+  c+=min(texture(src,at+halfPixel).rgb,vec3(cap));
+  c+=min(texture(src,at+vec2(halfPixel.x,-halfPixel.y)).rgb,vec3(cap));
+  c+=min(texture(src,at+vec2(-halfPixel.x,halfPixel.y)).rgb,vec3(cap));
+  outColor=vec4(c*.125,1.);
  }`
-const upShader=`
- varying vec2 at;
- uniform sampler2D src,wide;
- uniform vec2 pixel;
+
+// Dual-Kawase 8-tap upsample: in-place via hardware blend on intermediate mips,
+// or blended explicitly with bloom[0] on the final level so world.userData.feed stays crisp.
+const kawaseUpShader=`
+ in vec2 at;
+ uniform sampler2D wide;
+ #ifdef MIX_BASE
+ uniform sampler2D baseTex;
  uniform float share;
- vec3 tap(float x,float y){return texture2D(wide,at+vec2(x,y)*pixel).rgb;}
+ #endif
+ uniform vec2 halfPixel;
+ layout(location=0) out vec4 outColor;
  void main(){
-  vec3 s=tap(0.,0.)*4.+(tap(-1.,0.)+tap(1.,0.)+tap(0.,-1.)+tap(0.,1.))*2.+tap(-1.,-1.)+tap(1.,-1.)+tap(-1.,1.)+tap(1.,1.);
-  gl_FragColor=vec4(mix(texture2D(src,at).rgb,s/16.,share),1.);
+  vec3 s=texture(wide,at+vec2(-halfPixel.x*2.,0.)).rgb;
+  s+=texture(wide,at+vec2(halfPixel.x*2.,0.)).rgb;
+  s+=texture(wide,at+vec2(0.,-halfPixel.y*2.)).rgb;
+  s+=texture(wide,at+vec2(0.,halfPixel.y*2.)).rgb;
+  s+=texture(wide,at+vec2(-halfPixel.x,halfPixel.y)).rgb*2.;
+  s+=texture(wide,at+vec2(halfPixel.x,halfPixel.y)).rgb*2.;
+  s+=texture(wide,at+vec2(-halfPixel.x,-halfPixel.y)).rgb*2.;
+  s+=texture(wide,at+vec2(halfPixel.x,-halfPixel.y)).rgb*2.;
+  s/=12.;
+  #ifdef MIX_BASE
+   outColor=vec4(mix(texture(baseTex,at).rgb,s,share),1.);
+  #else
+   outColor=vec4(s,1.);
+  #endif
  }`
+
 // Troy Sobotka's AgX transform with the grade of a sports broadcast:
 // a firmer middle contrast and clean, moderately saturated colour.
 export const filmCurve=`
@@ -749,8 +929,16 @@ export const irisTime={open:.5,close:.25} // seconds for two thirds of the way
 // for a hall and a floodlit ring, where half of the picture is black. By day they made every place a stop and
 // a quarter too bright, and the shade grey: the day has its own in web/light/moods.ts.
 export const aim=[.43,.85]
+
+// Auto-exposure 1x1 pass reading upsampled glow (1 fragment total) with exact
+// center weighting, horizon suppression, and face spot metering.
 const irisShader=`
- uniform sampler2D glow,past,near;uniform float exposure,fixed_,level;uniform vec2 pace,face;uniform vec3 aim;uniform vec3 spots[SPOTS];
+ uniform sampler2D glow,past,near;
+ uniform float exposure,fixed_,level;
+ uniform vec2 pace,face;
+ uniform vec3 aim;
+ uniform vec3 spots[SPOTS];
+ layout(location=0) out vec4 outIris;
  void main(){
   float ask=1.;
   if(fixed_<.5){
@@ -774,12 +962,24 @@ const irisShader=`
    }
   }
   float was=texelFetch(past,ivec2(0),0).r*WHOLE,go=ask>was?pace.x:pace.y;
-  gl_FragColor=vec4((go<1.&&was>.1?was*pow(ask/was,go):ask)/WHOLE,ask/WHOLE,0.,1.);
+  outIris=vec4((go<1.&&was>.1?was*pow(ask/was,go):ask)/WHOLE,ask/WHOLE,0.,1.);
  }`
-const openShader=`
- varying vec2 at;varying float iris;
- uniform sampler2D meter;uniform float overlay;
- void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);iris=overlay<.5?texelFetch(meter,ivec2(0),0).r*WHOLE:1.;}`
+
+const openVertexShader=`#version 300 es
+ precision highp float;
+ uniform sampler2D meter;
+ uniform float overlay;
+ uniform vec4 uvRect;
+ out vec2 at;
+ out float iris;
+ void main(){
+  vec2 p=vec2(float((gl_VertexID&1)<<2),float((gl_VertexID&2)<<1))-1.;
+  vec2 uv=p*.5+.5;
+  at=uvRect.xy+uv*uvRect.zw;
+  gl_Position=vec4(p,0.,1.);
+  iris=overlay<.5?texelFetch(meter,ivec2(0),0).r*WHOLE:1.;
+ }`
+
 // Stops over the middle where the knee begins, and the share that it holds back. It began at three, with
 // six tenths, and towards the sun a cloud was white paper.
 export const knee=[2.3,.69]
@@ -787,11 +987,22 @@ export const knee=[2.3,.69]
 // of 255 and the darkest twentieth at 28, and ours lay at 5 to 8 and at 14 to 24. This much light, after the iris, lies over every picture that does not
 // say its own (web/light/moods.ts).
 const haze=.005
-const gradeShader=`
- varying vec2 at;varying float iris;
- uniform float contrast,colour,fill,leaf,toe,stray;uniform vec3 punch;uniform vec4 shade;uniform vec3 balance;
+
+// Fused Final Pass: AgX Grade + Lateral CA + Veiling Glare + Raindrops on Glass +
+// Contrast-Adaptive Sharpening (CAS) + FXAA + Sensor Dither straight to screen!
+// Eliminates the full-res RGBA8 `picture` target and one entire fullscreen pass.
+const gradeFinishShader=`
+ in vec2 at;
+ in float iris;
+ uniform float contrast,colour,fill,leaf,toe,stray;
+ uniform vec3 punch;
+ uniform vec4 shade;
+ uniform vec3 balance;
  uniform sampler2D src,glow;
- uniform float exposure,aspect,overlay;uniform vec4 glass;
+ uniform vec2 pixel;
+ uniform float exposure,aspect,overlay,single,ditherOn;
+ uniform vec4 glass;
+ layout(location=0) out vec4 outColor;
  ${filmCurve}
  float dice(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  // Drops on the front of the lens, small ones that sit and a few that slide. Each
@@ -814,107 +1025,129 @@ const gradeShader=`
   }
   return sum;
  }
- void main(){
-  vec2 q=at-.5;vec3 wet=vec3(0.);
-  if(glass.x>0.&&overlay<.5)wet=beads(at);
-  // Residual lateral colour of a long zoom, zero on the axis.
-  float edge=dot(q,q);
-  vec4 c=texture2D(src,at);
-  if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
-  #if RICH
-  c.r=texture2D(src,at-q*edge*.0003).r;
-  c.b=texture2D(src,at+q*edge*.0003).b;
-  #endif
-  float alpha=1.;
-  if(overlay>.5){alpha=min(1.,c.a*2.);c.rgb/=max(alpha,.001);}
+ // Fast monotonic perceptual map matching AgX+sRGB across 8 stops for CAS/FXAA weights.
+ vec3 pMap(vec3 c,vec3 pScale){
+  vec3 x=max(c*pScale+stray,vec3(0.));
+  return sqrt(x/(x+.67));
+ }
+ float pLuma(vec3 p){return dot(p,vec3(.299,.587,.114));}
+ vec3 tapSrc(vec2 uv){vec3 c=texture(src,uv).rgb;return dot(c,c)<1e9?max(c,0.):vec3(0.);}
+ vec3 applyGrade(vec3 lin,vec2 q,vec3 wet){
   // A clean television lens scatters under two per cent.
-  else c.rgb=mix(c.rgb,texture2D(glow,at).rgb,.018);
-  if(wet.z>0.)c.rgb=mix(c.rgb,textureLod(glow,clamp(at+wet.xy,.01,.99),0.).rgb*mix(.72,1.12,wet.z),wet.z*.86);
+  lin=mix(lin,texture(glow,at).rgb,.018);
+  if(wet.z>0.)lin=mix(lin,textureLod(glow,clamp(at+wet.xy,.01,.99),0.).rgb*mix(.72,1.12,wet.z),wet.z*.86);
   vec2 r=q*vec2(aspect,1.)/length(vec2(aspect,1.));
   // A fifth of a stop in the corners: one measures it, one does not see it.
   float fall=1./(1.+.26*dot(r,r));
-  if(overlay<.5)c.rgb*=fall*fall;
-  if(overlay<.5)c.rgb*=balance;
-  c.rgb*=exposure*iris;
+  lin*=fall*fall*balance*(exposure*iris);
   // What the glass scatters over all of the picture.
-  if(overlay<.5)c.rgb+=stray;
+  lin+=stray;
   // The camera opens the shade, most of it two and a half stops under the
   // middle. What is really black, a coat or the space under a roof, stays so.
-  if(overlay<.5&&fill>0.){float e=log2(max(dot(c.rgb,vec3(.2126,.7152,.0722)),1e-6)/.18)+2.6;c.rgb*=exp2(fill*exp(-e*e*(e<0.?.34:.17)));}
+  if(fill>0.){float e=log2(max(dot(lin,vec3(.2126,.7152,.0722)),1e-6)/.18)+2.6;lin*=exp2(fill*exp(-e*e*(e<0.?.34:.17)));}
   // The knee of a television camera. From a little over two stops over the middle on it hands on
   // only a part of what comes in, so a bright sky keeps its clouds. The film alone
   // presses the last three stops into three hundredths of the picture.
-  if(overlay<.5&&shade.w>.5){float over=max(log2(max(dot(c.rgb,vec3(.2126,.7152,.0722)),1e-6)/.18)-KNEE.x,0.);c.rgb*=exp2(-KNEE.y*over*over/(over+.5));}
-  vec3 o=film(c.rgb);
+  if(shade.w>.5){float over=max(log2(max(dot(lin,vec3(.2126,.7152,.0722)),1e-6)/.18)-KNEE.x,0.);lin*=exp2(-KNEE.y*over*over/(over+.5));}
+  vec3 o=film(lin);
   o=mix(o*12.92,1.055*pow(max(o,.0031308),vec3(1./2.4))-.055,step(.0031308,o));
   // Deep shade and clear whites, as far as the place asks for them.
-  if(overlay<.5){
+  o=clamp(o,0.,1.);
+  if(shade.w<.5){o=mix(o,o*o*(3.-2.*o),punch.x);o=max(o-punch.y,0.)/(punch.z-punch.y);}
+  else{
+   // The same curve on the brightness alone. Channel by channel it would
+   // drive the colour of dark grass up to pure green.
+   float l=max(dot(o,vec3(.2126,.7152,.0722)),1e-4),k=mix(l,l*l*(3.-2.*l),punch.x);
+   k=max(k-punch.y,0.)/(punch.z-punch.y);
+   vec3 even=o*(k/l);o=mix(o,o*o*(3.-2.*o),punch.x);o=max(o-punch.y,0.)/(punch.z-punch.y);
+   o=mix(even,o,.25);
+   // Shade sees only the sky: less colour, and a trace of blue.
+   // A brown coat keeps its warmth, or the horse turns grey with the grass.
+   float dark=(1.-smoothstep(.06,.46,k))*smoothstep(1.45,1.05,o.r/max(o.g,.001));
+   o=k+(o-k)*(1.-shade.x*dark);o+=dark*k*vec3(-shade.y,0.,shade.y*1.6);
+   // Leaves hold back their yellow. Only what is too green gives way.
+   float s=1.-o.b/max(o.g,.001),key=smoothstep(1.22,1.02,o.r/max(o.g,.001))*smoothstep(.02,.10,o.g-o.b),over=max(0.,s-.30);
+   vec3 calm=vec3(o.r,o.g,o.b+o.g*over*leaf);calm.r*=1.-.10*leaf*key*smoothstep(.80,1.,o.r/max(o.g,.001));
+   o=mix(o,calm*(l>0.?dot(o,vec3(.2126,.7152,.0722))/max(dot(calm,vec3(.2126,.7152,.0722)),1e-4):1.),key);
    o=clamp(o,0.,1.);
-   if(shade.w<.5){o=mix(o,o*o*(3.-2.*o),punch.x);o=max(o-punch.y,0.)/(punch.z-punch.y);}
-   else{
-    // The same curve on the brightness alone. Channel by channel it would
-    // drive the colour of dark grass up to pure green.
-    float l=max(dot(o,vec3(.2126,.7152,.0722)),1e-4),k=mix(l,l*l*(3.-2.*l),punch.x);
-    k=max(k-punch.y,0.)/(punch.z-punch.y);
-    vec3 even=o*(k/l);o=mix(o,o*o*(3.-2.*o),punch.x);o=max(o-punch.y,0.)/(punch.z-punch.y);
-    o=mix(even,o,.25);
-    // Shade sees only the sky: less colour, and a trace of blue.
-    // A brown coat keeps its warmth, or the horse turns grey with the grass.
-    float dark=(1.-smoothstep(.06,.46,k))*smoothstep(1.45,1.05,o.r/max(o.g,.001));
-    o=k+(o-k)*(1.-shade.x*dark);o+=dark*k*vec3(-shade.y,0.,shade.y*1.6);
-    // Leaves hold back their yellow. Only what is too green gives way.
-    float s=1.-o.b/max(o.g,.001),key=smoothstep(1.22,1.02,o.r/max(o.g,.001))*smoothstep(.02,.10,o.g-o.b),over=max(0.,s-.30);
-    vec3 calm=vec3(o.r,o.g,o.b+o.g*over*leaf);calm.r*=1.-.10*leaf*key*smoothstep(.80,1.,o.r/max(o.g,.001));
-    o=mix(o,calm*(l>0.?dot(o,vec3(.2126,.7152,.0722))/max(dot(calm,vec3(.2126,.7152,.0722)),1e-4):1.),key);
-    o=clamp(o,0.,1.);
-   }
-   // The film alone is black two and a half stops under the middle. A camera still sees a
-   // brown flank there, and grass in the shadow of the horse. Under this line nothing
-   // falls: it is the plain picture, toe stops darker.
-   vec3 t=c.rgb*toe;t=clamp(mix(vec3(dot(t,vec3(.2126,.7152,.0722))),t,1.28),0.,1.);t=mix(t*12.92,1.055*pow(max(t,.0031308),vec3(1./2.4))-.055,step(.0031308,t));
-   vec3 o2=o*o,t2=t*t;o=pow(o2*o2*o+t2*t2*t,vec3(.2));
   }
-  gl_FragColor=vec4(o,overlay>.5?alpha:dot(o,vec3(.299,.587,.114)));
- }`
-const finishShader=`
- varying vec2 at;
- uniform sampler2D src;
- uniform vec2 pixel;
- uniform float overlay,single;
- vec4 tap(float x,float y){return texture2D(src,at+vec2(x,y)*pixel);}
- float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+  // The film alone is black two and a half stops under the middle. A camera still sees a
+  // brown flank there, and grass in the shadow of the horse. Under this line nothing
+  // falls: it is the plain picture, toe stops darker.
+  vec3 t=lin*toe;t=clamp(mix(vec3(dot(t,vec3(.2126,.7152,.0722))),t,1.28),0.,1.);t=mix(t*12.92,1.055*pow(max(t,.0031308),vec3(1./2.4))-.055,step(.0031308,t));
+  vec3 o2=o*o,t2=t*t;o=pow(o2*o2*o+t2*t2*t,vec3(.2));
+  return o;
+ }
  void main(){
-  vec4 m=texture2D(src,at);
-  if(overlay>.5){gl_FragColor=vec4(m.rgb*m.a,m.a);return;}
-  vec4 n=tap(0.,1.),s=tap(0.,-1.),e=tap(1.,0.),w=tap(-1.,0.);
-  float high=max(m.a,max(max(n.a,s.a),max(e.a,w.a))),low=min(m.a,min(min(n.a,s.a),min(e.a,w.a)));
-  vec3 c=m.rgb;
+  vec4 mFull=texture(src,at);
+  if(!(dot(mFull.rgb,mFull.rgb)<1e9))mFull=vec4(0.,0.,0.,1.);
+  if(overlay>.5){
+   float alpha=min(1.,mFull.a*2.);
+   vec3 lin=max(mFull.rgb,0.)/max(alpha,.001)*exposure;
+   vec3 o=film(lin);
+   o=mix(o*12.92,1.055*pow(max(o,.0031308),vec3(1./2.4))-.055,step(.0031308,o));
+   outColor=vec4(o*alpha,alpha);
+   return;
+  }
+  vec2 q=at-.5;
+  vec3 wet=glass.x>0.?beads(at):vec3(0.);
+  vec3 pScale=balance*(exposure*iris);
+  vec3 mRaw=max(mFull.rgb,0.);
+  vec3 nRaw=tapSrc(at+vec2(0.,pixel.y)),sRaw=tapSrc(at-vec2(0.,pixel.y));
+  vec3 eRaw=tapSrc(at+vec2(pixel.x,0.)),wRaw=tapSrc(at-vec2(pixel.x,0.));
+  vec3 pm=pMap(mRaw,pScale),pn=pMap(nRaw,pScale),ps=pMap(sRaw,pScale),pe=pMap(eRaw,pScale),pw=pMap(wRaw,pScale);
+  float lm=pLuma(pm),ln=pLuma(pn),ls=pLuma(ps),le=pLuma(pe),lw=pLuma(pw);
+  float high=max(lm,max(max(ln,ls),max(le,lw))),low=min(lm,min(min(ln,ls),min(le,lw)));
   float range=high-low;
+  vec3 lin=mRaw;
   // Gathered frames are smooth, except where something moved out of its own past.
-  if(range>(single>.5?max(.085,high*.2):max(.15,high*.3))){
+  if(range>(single>.5?max(.085,high*.2):max(.28,high*.45))){
    // Follow the edge a few pixels each way and blend across it.
-   float nw=tap(-1.,1.).a,ne=tap(1.,1.).a,sw=tap(-1.,-1.).a,se=tap(1.,-1.).a;
+   float nw=pLuma(pMap(tapSrc(at+vec2(-pixel.x,pixel.y)),pScale));
+   float ne=pLuma(pMap(tapSrc(at+vec2(pixel.x,pixel.y)),pScale));
+   float sw=pLuma(pMap(tapSrc(at+vec2(-pixel.x,-pixel.y)),pScale));
+   float se=pLuma(pMap(tapSrc(at+vec2(pixel.x,-pixel.y)),pScale));
    vec2 d=vec2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));
    d/=min(abs(d.x),abs(d.y))+max((nw+ne+sw+se)*.03125,.0078);
    d=clamp(d,-8.,8.);
-   vec3 a=.5*(texture2D(src,at+d*pixel*(1./3.-.5)).rgb+texture2D(src,at+d*pixel*(2./3.-.5)).rgb);
-   vec3 b=a*.5+.25*(texture2D(src,at-d*pixel*.5).rgb+texture2D(src,at+d*pixel*.5).rgb);
-   float l=dot(b,vec3(.299,.587,.114));
-   c=l<low||l>high?a:b;
+   vec3 a0=sqrt(tapSrc(at+d*pixel*(1./3.-.5))),a1=sqrt(tapSrc(at+d*pixel*(2./3.-.5)));
+   vec3 b0=sqrt(tapSrc(at-d*pixel*.5)),b1=sqrt(tapSrc(at+d*pixel*.5));
+   vec3 sa=.5*(a0+a1),sb=.5*sa+.25*(b0+b1);
+   vec3 a=sa*sa,b=sb*sb;
+   float lB=pLuma(pMap(b,pScale));
+   vec3 chosen=lB<low||lB>high?a:b;
+   float lC=lB<low||lB>high?pLuma(pMap(a,pScale)):lB;
    // A step gives way by half at most. What would change more is no edge but a
    // small thing of its own, like the light in an eye.
-   c=mix(c,m.rgb,smoothstep(.38,.62,abs(dot(c,vec3(.299,.587,.114))-m.a)/range));
+   float back=smoothstep(.38,.62,abs(lC-lm)/range);
+   vec3 blended=mix(sqrt(chosen),sqrt(mRaw),back);
+   lin=blended*blended;
   }else{
    // Contrast adaptive detail, as added by the camera control unit.
-   vec3 mx=max(m.rgb,max(max(n.rgb,s.rgb),max(e.rgb,w.rgb))),mn=min(m.rgb,min(min(n.rgb,s.rgb),min(e.rgb,w.rgb)));
+   vec3 mx=max(pm,max(max(pn,ps),max(pe,pw))),mn=min(pm,min(min(pn,ps),min(pe,pw)));
    // Never across a strong edge: there it only gives steps back what the gathering took.
    vec3 k=-sqrt(clamp(min(mn,1.-mx)/max(mx,.001),0.,1.))*SHARP*(1.-smoothstep(.10,.34,range));
-   c=clamp((m.rgb+(n.rgb+s.rgb+e.rgb+w.rgb)*k)/(1.+4.*k),mn,mx); // no halo
+   vec3 sharpP=clamp((pm+(pn+ps+pe+pw)*k)/(1.+4.*k),mn,mx);
+   vec3 ratio=sharpP/max(pm,vec3(1e-4));
+   vec3 minH=min(mRaw,min(min(nRaw,sRaw),min(eRaw,wRaw)));
+   vec3 maxH=max(mRaw,max(max(nRaw,sRaw),max(eRaw,wRaw)));
+   lin=clamp(mRaw*(ratio*ratio),minH,maxH);
   }
+  #if RICH
+  // Residual lateral colour of a long zoom, zero on the axis.
+  float edge=dot(q,q);
+  if(edge>.005){
+   lin.r=max(0.,lin.r+tapSrc(at-q*edge*.0003).r-mRaw.r);
+   lin.b=max(0.,lin.b+tapSrc(at+q*edge*.0003).b-mRaw.b);
+  }
+  #endif
+  vec3 c=applyGrade(lin,q,wet);
   // Sensor noise doubles as dither for the gradients of the sky.
-  float g=hash(gl_FragCoord.xy)+hash(gl_FragCoord.yx+71.7)-1.;
-  c+=g*(.0055+.007*(1.-c)*smoothstep(0.,.25,c));
-  gl_FragColor=vec4(c,1.);
+  if(ditherOn>.5){
+   float g=dice(gl_FragCoord.xy)+dice(gl_FragCoord.yx+71.7)-1.;
+   c+=g*(.0055+.007*(1.-c)*smoothstep(0.,.25,c));
+  }
+  outColor=vec4(clamp(c,0.,1.),1.);
  }`
 
 // Halton points in bases two and three, centred on the pixel.
@@ -924,92 +1157,129 @@ const halton=(i:number,b:number)=>{let r=0;for(let f=1/b;i;i=Math.floor(i/b),f/=
 const wanders=Array.from({length:24},(_,i)=>[halton(i+1,2)-.5,halton(i+1,3)-.5])
 
 export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,steady=true,passes:Passes=presets.cinematic.passes):Pipeline{
- const gl=renderer.getContext() as WebGL2RenderingContext
- const float=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))
+ const post=new DirectPost(renderer)
+ const gl=post.gl
+ const {colorBufferFloat,colorBufferHalfFloat:float,r11f,rg16f}=post.caps
+ // Several samples along an edge, as the row asks. Without them everything that leaves its own past had steps while he rides:
+ // the gloves, the crest, rails and firs. The gathering has nothing to smooth there.
  const wanted=light?0:passes.samples||4
  const samples=wanted&&gl.getInternalformatParameter(gl.RENDERBUFFER,float?gl.RGBA16F:gl.RGBA8,gl.SAMPLES)?.includes(wanted)?wanted:0
- const type=float?T.HalfFloatType:T.UnsignedByteType
+ const stageType=float?T.HalfFloatType:T.UnsignedByteType
  const depth=new T.DepthTexture(1,1,T.UnsignedIntType)
- const surface=(filter:T.MagnificationTextureFilter=T.LinearFilter,format:T.TextureDataType=type)=>new T.WebGLRenderTarget(1,1,{depthBuffer:false,type:format,minFilter:filter as T.MinificationTextureFilter,magFilter:filter,colorSpace:T.NoColorSpace})
- const stage=new T.WebGLRenderTarget(1,1,{depthBuffer:true,depthTexture:depth,samples,type,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
- const geo=new T.BufferGeometry()
- geo.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
- const tri=new T.Mesh(geo),scene=new T.Scene(),cam=new T.Camera()
- tri.frustumCulled=false;scene.add(tri)
- const materials:T.ShaderMaterial[]=[],targets:T.WebGLRenderTarget[]=[stage]
- const projection=new T.Matrix4(),view=new T.Matrix3(),travel=new T.Vector3(),swung=new T.Matrix3(),spun=new T.Matrix4()
- const make=(fragmentShader:string,uniforms:Record<string,T.IUniform>,defines:Record<string,number|string>={})=>{
-  const m=new T.ShaderMaterial({vertexShader,fragmentShader,defines,depthTest:false,depthWrite:false,
-   uniforms:{src:{value:null},pixel:{value:new T.Vector2()},depthMap:{value:depth},projection:{value:projection},...uniforms}})
-  materials.push(m);return m
- }
- const own=(t:T.WebGLRenderTarget)=>{targets.push(t);return t}
- const lens={focus:{value:5},strength:{value:0},widest:{value:16}}
+ const stage=new T.WebGLRenderTarget(1,1,{depthBuffer:true,depthTexture:depth,samples,type:stageType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
+ // Pooled Three.js targets ONLY for interfaces Three.js reads/renders directly:
+ // - workRT: full-res R11F_G11F_B10F transient buffer (Combine / Shutter / Rain)
+ // - bloom0RT: half-res R11F_G11F_B10F feed for venue big screens (world.userData.feed)
+ // - kept: lazy 560x436 RGBA8 portrait capture (world.userData.kept)
+ const hdrRtOpts=r11f
+  ?{depthBuffer:false,format:T.RGBFormat,type:T.UnsignedInt101111Type,minFilter:T.LinearFilter,magFilter:T.LinearFilter,colorSpace:T.NoColorSpace}
+  :{depthBuffer:false,format:T.RGBAFormat,type:stageType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,colorSpace:T.NoColorSpace}
+ const workRT=new T.WebGLRenderTarget(1,1,hdrRtOpts)
+ const bloom0RT=new T.WebGLRenderTarget(1,1,hdrRtOpts)
+ const kept=new T.WebGLRenderTarget(1,1,{depthBuffer:false,type:T.UnsignedByteType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,colorSpace:T.NoColorSpace})
+ // Lazy fallback work buffer only when rich && !steady && shutter is active (never in normal gameplay).
+ let work2RT:T.WebGLRenderTarget|undefined
+
+ // Direct-GL pooled RTs (R11F_G11F_B10F + R8 when supported, clean RGBA16F/RGBA8 fallback).
+ const hdrIF=r11f?gl.R11F_G11F_B10F:float?gl.RGBA16F:gl.RGBA8
+ const hdrFmt=r11f?gl.RGB:gl.RGBA
+ const hdrTyp=r11f?gl.UNSIGNED_INT_10F_11F_11F_REV:float?gl.HALF_FLOAT:gl.UNSIGNED_BYTE
  const shades=rich||steady&&passes.arcs>0
- const contact=shades?make(occlusionShader,{reach:{value:.95},apart:{value:0}},{SLICES:passes.arcs,STEPS:passes.steps}):undefined
- const calm=shades?make(smoothShader,{}):undefined
- const beam=rich?make(beamShader,{spot:{value:new T.Vector2()},aspect:{value:1}},{STEPS:passes.beams}):undefined,spread=rich?make(spreadShader,{}):undefined
- const shafts=[rich?own(surface()):undefined,rich?own(surface()):undefined],ahead=new T.Vector3(),toward=new T.Vector3()
- const air={airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},
-  airSource:{value:new T.Vector3()},airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()}}
- const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},apart:{value:0},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value}}):undefined
- const plain=shades&&!rich?make(plainShader,{contacts:{value:null},ambient:{value:.35},apart:{value:1}}):undefined
- const halve=rich?make(halveShader,{...lens}):undefined
- const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
- const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
- const shutter=make(shutterShader,{travel:{value:travel},swung:{value:swung},longest:{value:26}})
- const settle=steady?make(settleShader,{fine:{value:new T.Vector2()},zoom:{value:1},past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},after:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
- const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector3(0,0,1)},fill:{value:0},leaf:{value:0},toe:{value:0},stray:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55',KNEE:`vec2(${knee.join()})`})
- grade.vertexShader=openShader
- // Bytes are too coarse to creep towards a goal. There the iris answers at once.
- const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},level:{value:2},pace:{value:new T.Vector2(1,1)},near:{value:null},face:{value:new T.Vector2()},aim:{value:new T.Vector3(...aim,2.4)},spots:{value:nobody().spots}},{ROOF:String(roof),WHOLE:float?'1.':'2.55',SPOTS:String(places)}),seen_=nobody()
- const opening=[0,1].map(()=>own(surface(T.NearestFilter,gl.getExtension('EXT_color_buffer_float')?T.FloatType:type))),cut={lens:undefined as T.Camera|undefined,fov:0,eye:new T.Matrix4()}
- let turned=0
- const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})
- const half=[shades?own(surface()):undefined,shades?own(surface()):undefined]
- const full=[own(surface()),own(surface())],early=[own(surface()),own(surface())]
- const gathered=settle?[own(surface()),own(surface())]:[]
+
+ // Pooled half-res ping-pong (shared across GTAO+SSGI, Volumetric Airlight+Mist+Beams, Bokeh DoF, and Bloom output!).
+ const makeHalf=():DirectFbo=>{
+  const c=post.createTex(hdrIF,hdrFmt,hdrTyp,gl.LINEAR)
+  const a=r11f?post.createTex(gl.R8,gl.RED,gl.UNSIGNED_BYTE,gl.LINEAR):undefined
+  return post.createFbo(c,a)
+ }
+ const halfA=makeHalf()
+ const halfAColorFbo=post.createColorOnlyFbo(halfA.color0.tex)
+ const halfB=shades||rich?makeHalf():undefined
+
+ // Full-res TAA history ping-pong (RGBA16F preserves 10-bit mantissa precision for smooth
+ // 7% EMA convergence + sky gradients and packs subject alpha in-place, halving Catmull-Rom taps).
+ const histIF=float?gl.RGBA16F:gl.RGBA8
+ const histTyp=float?gl.HALF_FLOAT:gl.UNSIGNED_BYTE
+ const makeHist=():DirectFbo=>post.createFbo(post.createTex(histIF,gl.RGBA,histTyp,gl.LINEAR))
+ const hist:DirectFbo[]=steady?[makeHist(),makeHist()]:[]
+
+ // Dual-Kawase bloom mip pyramid: bloom[0] = bloom0RT (1/2 res), bloomMips = 1/4, 1/8 (+ 1/16 on rich).
+ const bloomLevels=light?3:4
+ const bloomMips:DirectFbo[]=Array.from({length:bloomLevels-1},()=>post.createFbo(post.createTex(hdrIF,hdrFmt,hdrTyp,gl.LINEAR)))
+
+ // 1x1 auto-exposure iris ping-pong.
+ const irisFloat=colorBufferFloat
+ const opening:DirectFbo[]=[0,1].map(()=>{
+  const t=post.createTex(irisFloat?gl.RGBA32F:gl.RGBA8,gl.RGBA,irisFloat?gl.FLOAT:gl.UNSIGNED_BYTE,gl.NEAREST)
+  t.resize(1,1)
+  return post.createFbo(t)
+ })
+
+ // Direct-GL passes (zero Three.js ShaderMaterial/Scene/Camera overhead).
+ const splitDef:Record<string,number>=r11f?{SPLIT_HALF:1}:{}
+ const gtaoSlices=Math.max(1,Math.min(passes.arcs,2))
+ const gtaoSteps=Math.max(2,Math.min(passes.steps,4))
+ const beamSteps=Math.max(6,Math.min(passes.beams||14,14))
+ const bokehTaps=Math.max(8,Math.min(passes.blur||16,16))
+ const wholeStr=irisFloat?'1.':'2.55'
+
+ const contactPass:DirectPass|undefined=shades?post.createPass('gtao',occlusionShader,{...splitDef,SLICES:gtaoSlices,STEPS:gtaoSteps}):undefined
+ const calmPass:DirectPass|undefined=shades?post.createPass('gtaoBlur',smoothShader,splitDef):undefined
+ const volPass:DirectPass|undefined=rich?post.createPass('volumetric',volumetricShader,{...splitDef,BEAM_STEPS:beamSteps}):undefined
+ const combinePass:DirectPass|undefined=shades?post.createPass('combine',combineShader,splitDef):undefined
+ const halvePass:DirectPass|undefined=rich?post.createPass('halve',halveShader,splitDef):undefined
+ const bokehPass:DirectPass|undefined=rich?post.createPass('bokeh',bokehShader,{...splitDef,TAPS:bokehTaps}):undefined
+ const refocusPass:DirectPass|undefined=rich?post.createPass('refocus',focusShader,splitDef):undefined
+ const settlePass:DirectPass|undefined=steady?post.createPass('settle',settleShader,rg16f?{RG16F_MOVES:1}:{}):undefined
+ const shutterPass=post.createPass('shutter',shutterShader,{})
+ const downPass=post.createPass('kawaseDown',kawaseDownShader,{})
+ const upBlendPass=post.createPass('kawaseUpBlend',kawaseUpShader,{})
+ const upFinalPass=post.createPass('kawaseUpFinal',kawaseUpShader,{MIX_BASE:1})
+ const irisPass=post.createPass('iris',irisShader,{ROOF:String(roof),WHOLE:wholeStr,SPOTS:String(places)})
+ const gradePass=post.createPass('gradeFinish',gradeFinishShader,{RICH:Number(rich),WHOLE:wholeStr,KNEE:`vec2(${knee.join()})`,SHARP:rich?'.15':'.09'},openVertexShader)
+
+ const projection=new T.Matrix4(),view=new T.Matrix3(),travel=new T.Vector3(),swung=new T.Matrix3(),spun=new T.Matrix4()
+ const beforeMat=new T.Matrix4(),afterMat=new T.Matrix4(),ahead=new T.Vector3(),toward=new T.Vector3()
+ const beamKey=new T.Vector3(),balance=new T.Vector3(1.045,1,.945)
+ const seen_=nobody(),spotsBuf=new Float32Array(places*3)
+ const cut={lens:undefined as T.Camera|undefined,fov:0,eye:new T.Matrix4()}
  const last={frames:0,clip:new T.Matrix4()},still=new T.Matrix4(),seen=new T.Matrix4()
- const limbs=settle&&float?motion():undefined
- const chain=Array.from({length:light?4:levels},()=>own(surface())),rise=chain.slice(1).map(()=>own(surface()))
- // A piece of the finished picture for the big screens, web/show/wall.ts.
- const clip=make('varying vec2 at;uniform sampler2D src;uniform vec4 part;void main(){gl_FragColor=texture2D(src,part.xy+at*part.zw);}',{part:{value:new T.Vector4()}}),kept=own(surface(T.LinearFilter,T.UnsignedByteType))
- const picture=own(surface(T.LinearFilter,T.UnsignedByteType))
- const run=(m:T.ShaderMaterial,to:T.WebGLRenderTarget|null)=>{tri.material=m;renderer.setRenderTarget(to);renderer.render(scene,cam)}
- let across=0,down_=0
+ const limbs=steady&&float?motion(rg16f):undefined
+ let turned=0,across=0,down_=0
  const scene_={width:0,height:0}
+ let stageColorFbo:WebGLFramebuffer|undefined,lastStageTex:WebGLTexture|null=null
+
  // The scene and everything before the gathering. When it gets another size on a slow machine,
  // the picture keeps its own and what it has gathered.
  const sceneSize=(width:number,height:number)=>{
   if(width===scene_.width&&height===scene_.height)return
   scene_.width=width;scene_.height=height
   stage.setSize(width,height);limbs?.field.setSize(width,height)
-  const own=width!==across||height!==down_
-  for(const t of early)t.setSize(own?width:1,own?height:1)
-  for(const t of half)t?.setSize(Math.ceil(width/2),Math.ceil(height/2))
-  for(const t of shafts)t?.setSize(Math.ceil(width/3),Math.ceil(height/3))
+  const hw=Math.ceil(width/2),hh=Math.ceil(height/2)
+  halfA.resize(hw,hh)
+  halfB?.resize(hw,hh)
   // It is drawn from the second picture on. Its memory comes with the first.
   if(limbs)renderer.initRenderTarget(limbs.field)
  }
  const size=(width:number,height:number)=>{
   if(width===across&&height===down_)return
   across=width;down_=height;last.frames=0
-  picture.setSize(width,height)
-  for(const t of [...full,...gathered])t.setSize(width,height)
-  let w=width,h=height
-  chain.forEach((t,i)=>{
-   w=Math.max(2,Math.ceil(w/2));h=Math.max(2,Math.ceil(h/2));t.setSize(w,h)
-   rise[i]?.setSize(w,h)
-  })
-  // The second picture gathers into the other of two. Its ten megabytes come with the first.
-  for(const t of [...full,...gathered])renderer.initRenderTarget(t)
+  workRT.setSize(width,height);renderer.initRenderTarget(workRT)
+  if(work2RT){work2RT.setSize(width,height);renderer.initRenderTarget(work2RT)}
+  for(let i=0;i<hist.length;i++)hist[i].resize(width,height)
+  let w=Math.max(2,Math.ceil(width/2)),h=Math.max(2,Math.ceil(height/2))
+  bloom0RT.setSize(w,h);renderer.initRenderTarget(bloom0RT)
+  for(let i=0;i<bloomMips.length;i++){
+   w=Math.max(2,Math.ceil(w/2));h=Math.max(2,Math.ceil(h/2))
+   bloomMips[i].resize(w,h)
+  }
  }
- const texel=(m:T.ShaderMaterial,t:{width:number,height:number})=>m.uniforms.pixel.value.set(1/t.width,1/t.height)
+
  const render=(world:T.Scene,eye:T.PerspectiveCamera,shot:Shot,extent:{width:number,height:number}=renderer.domElement)=>{
-  const {width,height}=extent,held=!!settle&&!shot.overlay,part=held?shot.part??1:1,W=Math.round(width*part),H=Math.round(height*part)
+  const {width,height}=extent,held=!!settlePass&&!shot.overlay,part=held?shot.part??1:1,W=Math.round(width*part),H=Math.round(height*part)
   size(width,height);sceneSize(W,H)
   const reset=renderer.info.autoReset
+  let shakeX=0,shakeY=0,hasMoves=false
   try{
    let jumped=true
    if(!shot.overlay){
@@ -1023,19 +1293,19 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     if(jumped)last.frames=0
     still.copy(eye.projectionMatrix)
     // Fewer points in a picture need more pictures, each from another place.
-    const list=part<1?wanders:shakes,n=last.frames%list.length,u=settle.uniforms
-    u.shake.value.set(last.frames?list[n][0]/W:0,last.frames?list[n][1]/H:0)
-    eye.projectionMatrix.elements[8]-=2*u.shake.value.x;eye.projectionMatrix.elements[9]-=2*u.shake.value.y
+    const list=part<1?wanders:shakes,n=last.frames%list.length
+    shakeX=last.frames?list[n][0]/W:0;shakeY=last.frames?list[n][1]/H:0
+    eye.projectionMatrix.elements[8]-=2*shakeX;eye.projectionMatrix.elements[9]-=2*shakeY
     eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
    }
    try{
-    renderer.setRenderTarget(stage);renderer.render(world,eye)
+    renderWithZPrepass(renderer,world,eye,stage,{enabled:!shot.overlay&&!light})
     renderer.info.autoReset=false
     if(held){
      seen.multiplyMatrices(still,eye.matrixWorldInverse)
      if(limbs&&shot.pair){
       if(limbs.follow(shot.pair,shot.second))last.frames=0
-      if(last.frames)limbs.draw(renderer,eye,seen,last.clip)
+      if(last.frames)hasMoves=limbs.draw(renderer,eye,seen,last.clip)
       limbs.remember()
      }
     }
@@ -1043,126 +1313,387 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     projection.copy(eye.projectionMatrix)
     if(held){eye.projectionMatrix.copy(still);eye.projectionMatrixInverse.copy(still).invert()}
    }
-   let image=stage,spare=0
-   const next=()=>(part<1&&image!==gathered[0]&&image!==gathered[1]&&!full.includes(image)?early:full)[spare++%2]
-   if(contact&&calm&&!shot.overlay){
-    contact.uniforms.src.value=stage.texture;texel(contact,stage)
-    contact.uniforms.reach.value=world.userData.occlusionReach??.95
-    contact.uniforms.apart.value=Number(!!world.userData.contact||!!plain)
-    run(contact,half[0]!)
-    calm.uniforms.src.value=half[0]!.texture;texel(calm,half[0]!)
-    run(calm,half[1]!)
-    if(plain){
-     plain.uniforms.src.value=stage.texture;plain.uniforms.contacts.value=half[1]!.texture;plain.uniforms.ambient.value=world.userData.ambient??.35;texel(plain,stage)
-     const to=next();run(plain,to);image=to
-    }
+
+   const field=rich&&!shot.overlay?world.userData.airlight as Airlight|undefined:undefined
+   const doShutter=!!(shot.travel&&!shot.overlay&&(shot.travel.lengthSq()>.000004||shot.spin&&Math.abs(shot.spin.w)<1-1e-9))
+   const whom=shot.overlay?undefined:world.userData.faced as {who:string,x:number,y:number,tall:number}|undefined
+   if(whom&&(kept.width!==560||kept.height!==436)){kept.setSize(560,436);renderer.initRenderTarget(kept)}
+   if(doShutter&&!settlePass&&shades&&!work2RT){work2RT=new T.WebGLRenderTarget(width,height,hdrRtOpts);renderer.initRenderTarget(work2RT)}
+
+   const stageTex=post.glTexture(stage.texture)
+   const depthTex=post.glTexture(depth)
+   const workTex=post.glTexture(workRT.texture)
+   const workFbo=post.glFramebuffer(workRT)
+   const work2Tex=work2RT?post.glTexture(work2RT.texture):null
+   const work2Fbo=work2RT?post.glFramebuffer(work2RT):null
+   const bloom0Tex=post.glTexture(bloom0RT.texture)
+   const bloom0Fbo=post.glFramebuffer(bloom0RT)
+   const airFieldTex=field?post.glTexture(field.field):null
+   const movesTex=hasMoves&&limbs?post.glTexture(limbs.field.texture):null
+   const keptFbo=whom?post.glFramebuffer(kept):null
+   if(stageTex&&stageTex!==lastStageTex){
+    stageColorFbo=post.createColorOnlyFbo(stageTex,stageColorFbo)
+    lastStageTex=stageTex
    }
-   if(contact&&combine&&!shot.overlay){
-    const field=world.userData.airlight as Airlight|undefined,u=combine.uniforms
-    u.src.value=stage.texture;u.contacts.value=half[1]!.texture;texel(combine,stage)
-    u.ambient.value=world.userData.ambient??.35;u.apart.value=contact.uniforms.apart.value
-    u.airWorld.value.copy(eye.matrixWorld);u.airField.value=field?.field??null;u.extinction.value=field?.extinction??0
-    if(field){
-     if(field.towers)u.towers.value.copy(field.towers)
-     else u.towers.value.setScalar(0)
-     u.airSource.value.copy(field.towers?field.origin:field.sun)
-     u.airDirect.value.copy(field.direct);u.airDiffuse.value.copy(field.diffuse)
-    }
-    const mist=world.userData.lowMist as LowMist|undefined
-    if(mist){u.lowMist.value.copy(mist.low);u.mistAir.value.copy(mist.air);u.mistKey.value.copy(mist.key);u.mistSun.value.copy(mist.sun)}else u.lowMist.value.setScalar(0)
-    // Beams of sunlight, only while the lens looks towards the sun.
-    const sun=world.userData.shafts as {sun:T.Vector3,key:T.Vector3}|undefined
-    u.beamKey.value.setScalar(0)
-    if(sun&&beam&&spread){
-     const facing=eye.getWorldDirection(ahead).dot(sun.sun)
-     if(facing>.12){
-      toward.copy(sun.sun).transformDirection(eye.matrixWorldInverse);const e=projection.elements,z=-toward.z
-      beam.uniforms.spot.value.set((toward.x*e[0]/z-e[8])*.5+.5,(toward.y*e[5]/z-e[9])*.5+.5);beam.uniforms.aspect.value=width/height
-      beam.uniforms.src.value=stage.texture;run(beam,shafts[0]!)
-      spread.uniforms.src.value=shafts[0]!.texture;texel(spread,shafts[0]!);run(spread,shafts[1]!)
-      u.beams.value=shafts[1]!.texture;u.beamKey.value.copy(sun.key).multiplyScalar(Math.min(1,(facing-.12)*2.2))
+
+   const phase=held?last.frames%16:0
+   const exposure=(world.userData.exposure??1)*(shot.exposure??1)
+   const focus=Math.max(.3,shot.focus)
+   const strength=.25*shot.aperture*H*projection.elements[5]
+   const widest=H*.017
+
+   post.begin()
+   try{
+    let curTex:WebGLTexture|null=stageTex
+    let curFbo:WebGLFramebuffer|null=stageColorFbo??null
+    let curMaskTex:WebGLTexture|null=stageTex
+    let curMaskIsR=false
+    let curInWork=false
+    let curScaleX=1,curScaleY=1,curMaxX=1,curMaxY=1
+
+    // Passes 1-4: Half-res GTAO+SSGI -> Bilateral -> Optional Half-res Volumetric -> Full-res Combine
+    if(contactPass&&calmPass&&combinePass&&halfB&&!shot.overlay){
+     const apart=Number(!!world.userData.contact||!rich)
+     // Pass 1: Half-res GTAO + 1-bounce SSGI
+     post.bindFbo(halfA.fbo,halfA.w,halfA.h)
+     post.use(contactPass)
+     post.bind2D(0,stageTex);post.u1i(contactPass,'src',0)
+     post.bind2D(1,depthTex);post.u1i(contactPass,'depthMap',1)
+     post.uMat4(contactPass,'projection',projection)
+     post.u2f(contactPass,'pixel',1/W,1/H)
+     post.u1f(contactPass,'reach',world.userData.occlusionReach??.95)
+     post.u1f(contactPass,'apart',apart)
+     post.u1f(contactPass,'phase',phase)
+     post.draw()
+
+     // Pass 2: Half-res 3x3 depth-aware bilateral spatial filter
+     post.bindFbo(halfB.fbo,halfB.w,halfB.h)
+     post.use(calmPass)
+     post.bind2D(0,halfA.color0.tex);post.u1i(calmPass,'srcC',0)
+     post.bind2D(1,halfA.color1?.tex??halfA.color0.tex);post.u1i(calmPass,'srcA',1)
+     post.bind2D(2,depthTex);post.u1i(calmPass,'depthMap',2)
+     post.uMat4(calmPass,'projection',projection)
+     post.u2f(calmPass,'pixel',1/halfA.w,1/halfA.h)
+     post.draw()
+
+     // Pass 3: Optional Half-res Fused Volumetric (Airlight + Low-Mist + Sunbeams) into reused halfA
+     let hasVol=0
+     if(rich&&volPass){
+      const mist=world.userData.lowMist as LowMist|undefined
+      const sun=world.userData.shafts as {sun:T.Vector3,key:T.Vector3}|undefined
+      const ext=field?.extinction??0
+      const mistAmt=mist?.low.x??0
+      beamKey.setScalar(0)
+      let spotX=0,spotY=0
+      if(sun){
+       const facing=eye.getWorldDirection(ahead).dot(sun.sun)
+       if(facing>.12){
+        toward.copy(sun.sun).transformDirection(eye.matrixWorldInverse)
+        const e=projection.elements,z=-toward.z
+        spotX=(toward.x*e[0]/z-e[8])*.5+.5
+        spotY=(toward.y*e[5]/z-e[9])*.5+.5
+        beamKey.copy(sun.key).multiplyScalar(Math.min(1,(facing-.12)*2.2))
+       }
+      }
+      if(ext>0||mistAmt>0||beamKey.x>0){
+       hasVol=1
+       post.bindFbo(halfA.fbo,halfA.w,halfA.h)
+       post.use(volPass)
+       post.bind2D(0,stageTex);post.u1i(volPass,'src',0)
+       post.bind2D(1,depthTex);post.u1i(volPass,'depthMap',1)
+       post.bind3D(2,airFieldTex);post.u1i(volPass,'airField',2)
+       post.uMat4(volPass,'projection',projection)
+       post.uMat4(volPass,'airWorld',eye.matrixWorld)
+       post.uMat4(volPass,'mistEye',eye.matrixWorld)
+       post.u3f(volPass,'airStep',airScale.x,airScale.y,airScale.z)
+       post.u1f(volPass,'extinction',ext)
+       if(field){
+        if(field.towers)post.u3f(volPass,'towers',field.towers.x,field.towers.y,field.towers.z)
+        else post.u3f(volPass,'towers',0,0,0)
+        const srcV=field.towers?field.origin:field.sun
+        post.u3f(volPass,'airSource',srcV.x,srcV.y,srcV.z)
+        post.u3f(volPass,'airDirect',field.direct.x,field.direct.y,field.direct.z)
+        post.u3f(volPass,'airDiffuse',field.diffuse.x,field.diffuse.y,field.diffuse.z)
+       }else{
+        post.u3f(volPass,'towers',0,0,0)
+       }
+       if(mist){
+        post.u4f(volPass,'lowMist',mist.low.x,mist.low.y,mist.low.z,mist.low.w)
+        post.u3f(volPass,'mistAir',mist.air.r,mist.air.g,mist.air.b)
+        post.u3f(volPass,'mistKey',mist.key.r,mist.key.g,mist.key.b)
+        post.u3f(volPass,'mistSun',mist.sun.x,mist.sun.y,mist.sun.z)
+       }else{
+        post.u4f(volPass,'lowMist',0,1,0,0)
+       }
+       post.u2f(volPass,'spot',spotX,spotY)
+       post.u1f(volPass,'aspect',width/height)
+       post.u3f(volPass,'beamKey',beamKey.x,beamKey.y,beamKey.z)
+       post.u1f(volPass,'phase',phase)
+       post.draw()
+      }
      }
+
+     // Pass 4: Full-res Combine into workRT (sub-viewport W x H when DRS part < 1)
+     post.bindFbo(workFbo,W,H)
+     post.use(combinePass)
+     post.bind2D(0,stageTex);post.u1i(combinePass,'src',0)
+     post.bind2D(1,depthTex);post.u1i(combinePass,'depthMap',1)
+     post.bind2D(2,halfB.color0.tex);post.u1i(combinePass,'contactsC',2)
+     post.bind2D(3,halfB.color1?.tex??halfB.color0.tex);post.u1i(combinePass,'contactsA',3)
+     post.bind2D(4,halfA.color0.tex);post.u1i(combinePass,'volC',4)
+     post.bind2D(5,halfA.color1?.tex??halfA.color0.tex);post.u1i(combinePass,'volA',5)
+     post.uMat4(combinePass,'projection',projection)
+     post.u2f(combinePass,'pixel',1/W,1/H)
+     post.u1f(combinePass,'ambient',world.userData.ambient??.35)
+     post.u1f(combinePass,'apart',apart)
+     post.u1f(combinePass,'hasVol',hasVol)
+     post.draw()
+     curTex=workTex;curFbo=workFbo;curInWork=true
+     curScaleX=W/width;curScaleY=H/height
+     curMaxX=W===width?1:(W-.5)/width;curMaxY=H===height?1:(H-.5)/height
     }
-    const to=next();run(combine,to);image=to
-   }
-   lens.widest.value=H*.017
-   // The longest line a point draws, as a part of the picture and not in pixels.
-   shutter.uniforms.longest.value=height*.05
-   lens.focus.value=Math.max(.3,shot.focus)
-   lens.strength.value=.25*shot.aperture*H*projection.elements[5]
-   if(halve&&bokeh&&refocus&&shot.aperture>0&&!shot.overlay&&lens.strength.value/lens.focus.value>.5){
-    halve.uniforms.src.value=image.texture;texel(halve,image);run(halve,half[0]!)
-    bokeh.uniforms.src.value=half[0]!.texture;texel(bokeh,half[0]!);run(bokeh,half[1]!)
-    refocus.uniforms.src.value=image.texture;refocus.uniforms.soft.value=half[1]!.texture
-    const to=next();run(refocus,to);image=to
-   }
-   if(settle&&!shot.overlay){
-    const u=settle.uniforms,[from,to]=last.frames%2?gathered:[gathered[1],gathered[0]]
-    // From this view to the last picture.
-    u.before.value.multiplyMatrices(last.clip,eye.matrixWorld);u.after.value.copy(u.before.value).invert()
-    u.moves.value=limbs?.field.texture??null
-    u.gain.value=(world.userData.exposure??1)*(shot.exposure??1)
-    u.keep.value=Number(last.frames>0)
-    u.src.value=image.texture;u.past.value=from.texture;texel(settle,image);u.fine.value.set(1/width,1/height);u.zoom.value=part
-    run(settle,to);image=to
-    last.clip.copy(seen);last.frames++
-   }
-   finish.uniforms.single.value=Number(!settle||!!shot.overlay||last.frames<3)
-   // A turn of five thousandths of a degree is still a pixel on the longest lens.
-   if(shot.travel&&!shot.overlay&&(shot.travel.lengthSq()>.000004||shot.spin&&Math.abs(shot.spin.w)<1-1e-9)){
-    if(shot.spin)swung.setFromMatrix4(spun.makeRotationFromQuaternion(shot.spin));else swung.identity()
-    travel.copy(shot.travel).applyMatrix3(view.setFromMatrix4(eye.matrixWorldInverse))
-    shutter.uniforms.src.value=image.texture;texel(shutter,image)
-    const to=next();run(shutter,to);image=to
-   }
-   // Rain falls into the finished picture, see web/light/rain.ts. Never into the
-   // one that the next frame looks back at.
-   const fall=shot.overlay?undefined:world.userData.fall as Fall|undefined
-   if(fall?.falling()){
-    if(!full.includes(image)){travel.setScalar(0);swung.identity();shutter.uniforms.src.value=image.texture;texel(shutter,image);const to=next();run(shutter,to);image=to}
-    fall.draw(renderer,eye,image,depth,{focus:lens.focus.value,strength:lens.strength.value/part,widest:lens.widest.value/part,calm:!shot.aperture})
-   }
-   if(!shot.overlay){
-    let source=image
-    for(const t of chain){down.uniforms.src.value=source.texture;texel(down,source);run(down,t);source=t}
-    // The big screens in the venue carry the same pictures, one frame later.
-    world.userData.feed=chain[0].texture
-    for(let i=chain.length-2;i>=0;i--){
-     up.uniforms.src.value=chain[i].texture;up.uniforms.wide.value=source.texture;texel(up,source)
-     up.uniforms.share.value=.62
-     run(up,rise[i]);source=rise[i]
+
+    // Optional Pass 4b: Fast 16-tap Half-res Bokeh DoF (skipped completely when aperture <= 0)
+    if(halvePass&&bokehPass&&refocusPass&&halfB&&shot.aperture>0&&!shot.overlay&&strength/focus>.5){
+     post.bindFbo(halfA.fbo,halfA.w,halfA.h)
+     post.use(halvePass)
+     post.bind2D(0,curTex);post.u1i(halvePass,'src',0)
+     post.bind2D(1,depthTex);post.u1i(halvePass,'depthMap',1)
+     post.uMat4(halvePass,'projection',projection)
+     post.u2f(halvePass,'pixel',1/W,1/H)
+     post.u2f(halvePass,'srcScale',curScaleX,curScaleY)
+     post.u2f(halvePass,'srcMax',curMaxX,curMaxY)
+     post.u1f(halvePass,'focus',focus);post.u1f(halvePass,'strength',strength);post.u1f(halvePass,'widest',widest)
+     post.draw()
+
+     post.bindFbo(halfB.fbo,halfB.w,halfB.h)
+     post.use(bokehPass)
+     post.bind2D(0,halfA.color0.tex);post.u1i(bokehPass,'srcC',0)
+     post.bind2D(1,halfA.color1?.tex??halfA.color0.tex);post.u1i(bokehPass,'srcA',1)
+     post.u2f(bokehPass,'pixel',1/halfA.w,1/halfA.h)
+     post.u1f(bokehPass,'widest',widest)
+     post.u1f(bokehPass,'phase',phase)
+     post.draw()
+
+     // Write DoF-blended HDR RGB back into stageColorFbo with colorMask(T,T,T,F) so stage.a stays intact!
+     post.bindFbo(stageColorFbo??null,W,H)
+     post.setColorMask(true,true,true,false)
+     post.use(refocusPass)
+     post.bind2D(0,curTex);post.u1i(refocusPass,'src',0)
+     post.bind2D(1,halfB.color0.tex);post.u1i(refocusPass,'softC',1)
+     post.bind2D(2,halfB.color1?.tex??halfB.color0.tex);post.u1i(refocusPass,'softA',2)
+     post.bind2D(3,depthTex);post.u1i(refocusPass,'depthMap',3)
+     post.uMat4(refocusPass,'projection',projection)
+     post.u2f(refocusPass,'pixel',1/W,1/H)
+     post.u2f(refocusPass,'srcScale',curScaleX,curScaleY)
+     post.u2f(refocusPass,'srcMax',curMaxX,curMaxY)
+     post.u2f(refocusPass,'softPixel',1/halfB.w,1/halfB.h)
+     post.u1f(refocusPass,'focus',focus);post.u1f(refocusPass,'strength',strength);post.u1f(refocusPass,'widest',widest)
+     post.draw()
+     post.setColorMask(true,true,true,true)
+     curTex=stageTex;curFbo=stageColorFbo??null;curInWork=false
+     curScaleX=1;curScaleY=1;curMaxX=1;curMaxY=1
     }
-    grade.uniforms.glow.value=source.texture
-    const u=iris.uniforms,dt=shot.dt??0,from=opening[turned%2],to=opening[++turned%2]
-    u.glow.value=source.texture;u.past.value=from.texture
-    u.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
-    {const mood=world.userData.mood as Mood|undefined;u.aim.value.set(...((mood?.aim??aim) as [number,number]),mood?.most??(world.userData.most as number|undefined)??2.4)}
-    {const m=eye.matrixWorld.elements,up=-m[9];u.level.value=(world.userData.mood as Mood|undefined)?.blue?.5-.5*eye.projectionMatrix.elements[5]*up/Math.sqrt(Math.max(1e-4,1-up*up)):2}
-    // In a studio the lens stays put, so that a black coat stays black.
-    u.fixed_.value=Number(!!world.userData.studio)
-    faceIn(world,eye,seen_);u.near.value=chain[Math.min(2,chain.length-1)].texture;u.face.value.set(seen_.much,seen_.floor);u.spots.value=seen_.spots
-    if(jumped||!float||dt<=0)u.pace.value.set(1,1)
-    else u.pace.value.set(1-Math.exp(-dt/irisTime.open),1-Math.exp(-dt/irisTime.close))
-    run(iris,to);grade.uniforms.meter.value=to.texture
+
+    // Pass 5: Upgraded TAA (settle) with YCoCg variance clipping + motion dilation
+    if(settlePass&&!shot.overlay){
+     const from=hist[last.frames%2?0:1],to=hist[last.frames%2?1:0]
+     beforeMat.multiplyMatrices(last.clip,eye.matrixWorld)
+     afterMat.copy(beforeMat).invert()
+     post.bindFbo(to.fbo,width,height)
+     post.use(settlePass)
+     post.bind2D(0,curTex);post.u1i(settlePass,'src',0)
+     post.bind2D(1,stageTex);post.u1i(settlePass,'maskTex',1)
+     post.bind2D(2,depthTex);post.u1i(settlePass,'depthMap',2)
+     post.bind2D(3,from.color0.tex);post.u1i(settlePass,'pastC',3)
+     post.bind2D(4,from.color1?.tex??from.color0.tex);post.u1i(settlePass,'pastM',4)
+     post.bind2D(5,movesTex);post.u1i(settlePass,'moves',5)
+     post.uMat4(settlePass,'projection',projection)
+     post.uMat4(settlePass,'before',beforeMat)
+     post.uMat4(settlePass,'after',afterMat)
+     post.u2f(settlePass,'pixel',1/W,1/H)
+     post.u2f(settlePass,'fine',1/width,1/height)
+     post.u2f(settlePass,'shake',shakeX,shakeY)
+     post.u2f(settlePass,'srcScale',curScaleX,curScaleY)
+     post.u2f(settlePass,'srcMax',curMaxX,curMaxY)
+     post.u1f(settlePass,'gain',exposure)
+     post.u1f(settlePass,'keep',Number(last.frames>0))
+     post.u1f(settlePass,'zoom',part)
+     post.u1f(settlePass,'hasMoves',Number(hasMoves))
+     post.draw()
+     curTex=to.color0.tex;curFbo=to.fbo;curInWork=false
+     curMaskTex=to.color1?.tex??to.color0.tex;curMaskIsR=!!to.color1
+     curScaleX=1;curScaleY=1;curMaxX=1;curMaxY=1
+     last.clip.copy(seen);last.frames++
+    }
+
+    const single=Number(!settlePass||!!shot.overlay||last.frames<3)
+
+    // Optional camera-panning Motion Blur (shutter) — skipped when stationary
+    if(doShutter){
+     if(shot.spin)swung.setFromMatrix4(spun.makeRotationFromQuaternion(shot.spin));else swung.identity()
+     travel.copy(shot.travel!).applyMatrix3(view.setFromMatrix4(eye.matrixWorldInverse))
+     let dstFbo=workFbo,dstTex=workTex,dstIsWork=true
+     if(curInWork&&work2Fbo){
+      // Only possible in non-TAA rich mode: use pre-resolved work2RT to avoid feedback loop.
+      dstFbo=work2Fbo;dstTex=work2Tex;dstIsWork=false
+     }
+     post.bindFbo(dstFbo,width,height)
+     post.use(shutterPass)
+     post.bind2D(0,curTex);post.u1i(shutterPass,'src',0)
+     post.bind2D(1,curMaskTex);post.u1i(shutterPass,'maskTex',1)
+     post.bind2D(2,depthTex);post.u1i(shutterPass,'depthMap',2)
+     post.uMat4(shutterPass,'projection',projection)
+     post.u2f(shutterPass,'pixel',1/width,1/height)
+     post.u3f(shutterPass,'travel',travel.x,travel.y,travel.z)
+     post.uMat3(shutterPass,'swung',swung)
+     post.u1f(shutterPass,'longest',height*.05)
+     post.u1f(shutterPass,'maskIsR',Number(curMaskIsR))
+     post.draw()
+     curTex=dstTex;curFbo=dstFbo;curInWork=dstIsWork
+    }
+
+    // Rain falls into the finished picture, see web/light/rain.ts. Never into the
+    // one that the next frame looks back at.
+    const fall=shot.overlay?undefined:world.userData.fall as Fall|undefined
+    if(fall?.falling()){
+     let rainRT=workRT
+     if(!curInWork){
+      if(curFbo&&workFbo)post.blitColor(curFbo,workFbo,width,height)
+      curTex=workTex;curFbo=workFbo;curInWork=true
+     }else if(work2RT&&curTex===work2Tex){
+      rainRT=work2RT
+     }
+     post.pause()
+     fall.draw(renderer,eye,rainRT,depth,{focus,strength:strength/part,widest:widest/part,calm:!shot.aperture})
+     post.resume()
+    }
+
+    // Pass 6: Dual-Kawase Bloom pyramid + fast 1x1 Auto-Exposure iris
+    let glowTex:WebGLTexture|null=halfA.color0.tex
+    let meterTex:WebGLTexture|null=opening[turned%2].color0.tex
+    if(!shot.overlay){
+     // Downsample 0 -> bloom0RT (1/2 res, also exposed as world.userData.feed for big screens)
+     post.bindFbo(bloom0Fbo,bloom0RT.width,bloom0RT.height)
+     post.use(downPass)
+     post.bind2D(0,curTex);post.u1i(downPass,'src',0)
+     post.u2f(downPass,'halfPixel',.5/width,.5/height)
+     post.u1f(downPass,'cap',90)
+     post.draw()
+     world.userData.feed=bloom0RT.texture
+
+     let prevTex=bloom0Tex,prevW=bloom0RT.width,prevH=bloom0RT.height
+     for(let i=0;i<bloomMips.length;i++){
+      const dst=bloomMips[i]
+      post.bindFbo(dst.fbo,dst.w,dst.h)
+      post.bind2D(0,prevTex)
+      post.u2f(downPass,'halfPixel',.5/prevW,.5/prevH)
+      post.u1f(downPass,'cap',65000)
+      post.draw()
+      prevTex=dst.color0.tex;prevW=dst.w;prevH=dst.h
+     }
+
+     // Dual-Kawase Upsample in-place via hardware constant-color blend on intermediate mips (0 extra rise[] VRAM!)
+     post.use(upBlendPass)
+     post.setBlend('const',.62)
+     for(let i=bloomMips.length-2;i>=0;i--){
+      const srcMip=bloomMips[i+1],dstMip=bloomMips[i]
+      post.bindFbo(dstMip.fbo,dstMip.w,dstMip.h)
+      post.bind2D(0,srcMip.color0.tex);post.u1i(upBlendPass,'wide',0)
+      post.u2f(upBlendPass,'halfPixel',.65/srcMip.w,.65/srcMip.h)
+      post.draw()
+     }
+     post.setBlend('none')
+
+     // Final upsample level 0 -> single-attachment halfAColorFbo so bloom0RT (world.userData.feed) stays crisp!
+     post.bind2D(4,null);post.bind2D(5,null)
+     post.bindFbo(halfAColorFbo,halfA.w,halfA.h)
+     post.use(upFinalPass)
+     post.bind2D(0,bloomMips[0].color0.tex);post.u1i(upFinalPass,'wide',0)
+     post.bind2D(1,bloom0Tex);post.u1i(upFinalPass,'baseTex',1)
+     post.u2f(upFinalPass,'halfPixel',.65/bloomMips[0].w,.65/bloomMips[0].h)
+     post.u1f(upFinalPass,'share',.62)
+     post.draw()
+     glowTex=halfA.color0.tex
+
+     // Auto-exposure iris (1x1 pixel) reading upsampled glowTex (7x5 weighted grid) + faceMip for rider portraits!
+     const dt=shot.dt??0,fromIris=opening[turned%2],toIris=opening[++turned%2]
+     const mood=world.userData.mood as Mood|undefined
+     const aimPair=(mood?.aim??aim) as [number,number]
+     const aimMost=mood?.most??(world.userData.most as number|undefined)??2.4
+     const m=eye.matrixWorld.elements,upDir=-m[9]
+     const level=mood?.blue?.5-.5*eye.projectionMatrix.elements[5]*upDir/Math.sqrt(Math.max(1e-4,1-upDir*upDir)):2
+     faceIn(world,eye,seen_)
+     for(let i=0;i<places;i++){
+      const sp=seen_.spots[i],o=i*3
+      spotsBuf[o]=sp.x;spotsBuf[o+1]=sp.y;spotsBuf[o+2]=sp.z
+     }
+     const paceOpen=jumped||!irisFloat||dt<=0?1:1-Math.exp(-dt/irisTime.open)
+     const paceClose=jumped||!irisFloat||dt<=0?1:1-Math.exp(-dt/irisTime.close)
+     const faceMip=bloomMips[Math.min(1,bloomMips.length-1)]
+
+     post.bindFbo(toIris.fbo,1,1)
+     post.use(irisPass)
+     post.bind2D(0,glowTex);post.u1i(irisPass,'glow',0)
+     post.bind2D(1,fromIris.color0.tex);post.u1i(irisPass,'past',1)
+     post.bind2D(2,faceMip.color0.tex);post.u1i(irisPass,'near',2)
+     post.u1f(irisPass,'exposure',exposure)
+     post.u1f(irisPass,'fixed_',Number(!!world.userData.studio))
+     post.u1f(irisPass,'level',level)
+     post.u2f(irisPass,'pace',paceOpen,paceClose)
+     post.u2f(irisPass,'face',seen_.much,seen_.floor)
+     post.u3f(irisPass,'aim',aimPair[0],aimPair[1],aimMost)
+     post.u3fv(irisPass,'spots',spotsBuf)
+     post.draw()
+     meterTex=toIris.color0.tex
+    }
+
+    // Pass 7: Fused AgX Grade + CA/Lens/Rain + CAS + FXAA + Dither straight to screen!
+    const mood=world.userData.mood as Mood|undefined
+    const punchPair=(mood?.punch??(world.userData.punch as [number,number]|undefined)??[0,0]) as [number,number]
+    balance.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
+
+    const bindGradeUniforms=(ditherOn:number,rx:number,ry:number,rw:number,rh:number)=>{
+     post.use(gradePass)
+     post.bind2D(0,curTex);post.u1i(gradePass,'src',0)
+     post.bind2D(1,glowTex);post.u1i(gradePass,'glow',1)
+     post.bind2D(2,meterTex);post.u1i(gradePass,'meter',2)
+     post.u2f(gradePass,'pixel',1/width,1/height)
+     post.u4f(gradePass,'uvRect',rx,ry,rw,rh)
+     post.u1f(gradePass,'exposure',exposure)
+     post.u1f(gradePass,'aspect',width/height)
+     post.u1f(gradePass,'overlay',Number(!!shot.overlay))
+     post.u1f(gradePass,'single',single)
+     post.u1f(gradePass,'ditherOn',ditherOn)
+     post.u1f(gradePass,'contrast',look.contrast*(mood?.contrast??1))
+     post.u1f(gradePass,'colour',look.colour*(mood?.colour??1))
+     post.u3f(gradePass,'punch',punchPair[0],punchPair[1],mood?.white??1)
+     post.u1f(gradePass,'fill',mood?.fill??0)
+     post.u1f(gradePass,'leaf',mood?.leaf??0)
+     post.u1f(gradePass,'toe',mood?2**-(mood.toe??1.7):0)
+     post.u1f(gradePass,'stray',mood?mood.stray??haze:0)
+     post.u4f(gradePass,'shade',mood?.calm??0,mood?.cool??0,0,Number(!!mood))
+     post.u3f(gradePass,'balance',balance.x,balance.y,balance.z)
+     if(fall)post.u4f(gradePass,'glass',fall.glass.x,fall.glass.y,fall.glass.z,fall.glass.w)
+     else post.u4f(gradePass,'glass',0,0,0,0)
+    }
+
+    // The face of a rider stays on the big screens until the next one comes: 560 by 436 lamps of them.
+    if(whom&&keptFbo){
+     const aspectPart=560/436*height/width,tall=Math.min(1,1/aspectPart,whom.tall),wide=tall*aspectPart
+     const clampAt=(p:number,n:number)=>Math.max(0,Math.min(1-n,p-n/2))
+     post.bindFbo(keptFbo,560,436)
+     bindGradeUniforms(0,clampAt(whom.x,wide),clampAt(whom.y,tall),wide,tall)
+     post.draw()
+     world.userData.kept={who:whom.who,map:kept.texture};world.userData.faced=undefined
+    }
+
+    post.bindFbo(null,width,height)
+    bindGradeUniforms(1,0,0,1,1)
+    post.draw()
+   }finally{
+    post.end()
    }
-   grade.uniforms.src.value=image.texture
-   grade.uniforms.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
-   grade.uniforms.aspect.value=width/height
-   grade.uniforms.overlay.value=finish.uniforms.overlay.value=Number(!!shot.overlay)
-   const mood=world.userData.mood as Mood|undefined,g=grade.uniforms
-   g.contrast.value=look.contrast*(mood?.contrast??1);g.colour.value=look.colour*(mood?.colour??1);g.punch.value.set(...(mood?.punch??(world.userData.punch as [number,number]|undefined)??[0,0]) as [number,number],mood?.white??1)
-   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.toe.value=mood?2**-(mood.toe??1.7):0;g.stray.value=mood?mood.stray??haze:0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
-   if(fall)g.glass.value.copy(fall.glass);else g.glass.value.set(0,0,0,0)
-   run(grade,picture)
-   // The face of a rider stays on the big screens until the next one comes: 560 by 436 lamps of them.
-   const whom=world.userData.faced as {who:string,x:number,y:number,tall:number}|undefined
-   if(whom&&!shot.overlay){
-    const part=560/436*height/width,tall=Math.min(1,1/part,whom.tall),wide=tall*part,at=(p:number,n:number)=>Math.max(0,Math.min(1-n,p-n/2))
-    kept.setSize(560,436);clip.uniforms.src.value=picture.texture;clip.uniforms.part.value.set(at(whom.x,wide),at(whom.y,tall),wide,tall);run(clip,kept)
-    world.userData.kept={who:whom.who,map:kept.texture};world.userData.faced=undefined
-   }
-   finish.uniforms.src.value=picture.texture;texel(finish,picture)
-   run(finish,null)
   }finally{
    renderer.setRenderTarget(null)
    renderer.info.autoReset=reset
@@ -1171,12 +1702,18 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  // Compile what the first picture did not need: the blur of a longer lens, the
  // beams, the pass that follows the limbs. Otherwise they come during the ride.
  render.warm=()=>{
-  for(const m of materials){tri.material=m;renderer.setRenderTarget(m===finish?null:m===grade||m===clip?picture:full[0]);renderer.compile(scene,cam)}
-  limbs?.warm(renderer);renderer.setRenderTarget(null)
+  post.warmAll()
+  if(!light)warmZPrepass(renderer)
+  limbs?.warm(renderer)
+  renderer.setRenderTarget(null)
  }
  // What the iris is open and what the meter asks for, for the tools.
- render.iris=()=>{const p=new Float32Array(4);renderer.readRenderTargetPixels(opening[turned%2],0,0,1,1,p);return [p[0],p[1]]}
- render.dispose=()=>{limbs?.release();limbs?.field.dispose();for(const t of targets)t.dispose();for(const m of materials)m.dispose();depth.dispose();geo.dispose()}
+ render.iris=()=>post.readPixel1x1(opening[turned%2].fbo,irisFloat)
+ render.dispose=()=>{
+  limbs?.release();limbs?.field.dispose();limbs?.fieldDepth.dispose()
+  post.dispose()
+  stage.dispose();workRT.dispose();work2RT?.dispose();bloom0RT.dispose();kept.dispose();depth.dispose()
+ }
  return render
 }
 
@@ -1194,7 +1731,9 @@ export function tagSubject(){
 export function subject(root:T.Object3D){
  root.traverse(o=>{
   if(!(o instanceof T.Mesh))return
-  for(const m of [o.material].flat() as (T.Material&{defines?:Record<string,unknown>})[]){
+  const mats=Array.isArray(o.material)?o.material:[o.material]
+  for(let i=0;i<mats.length;i++){
+   const m=mats[i] as T.Material&{defines?:Record<string,unknown>}
    if(!m.defines||!('SUBJECT' in m.defines)){m.defines={...m.defines,SUBJECT:''};m.needsUpdate=true}
    if(m.alphaToCoverage&&!m.transparent&&!single.has(m)){single.add(m);marked(m)}
   }

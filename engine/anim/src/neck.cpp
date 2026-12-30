@@ -37,6 +37,13 @@ Neck* neckMake(Allocator& from, int spots, int bones) {
   return &n;
 }
 void neckBones(Neck& n) {
+  if (n.skel && n.skel->bones >= n.bones) {
+    for (int i = 0; i < n.bones; i++) {
+      const Mat4& m = n.skel->local[i];
+      n.bone[i] = {m.c[0].xyz(), m.c[1].xyz(), m.c[2].xyz(), m.c[3].xyz()};
+    }
+    return;
+  }
   for (int i = 0; i < n.bones; i++) n.bone[i] = read16(n.in + 16 * i);
 }
 void neckFit(Neck& n) {

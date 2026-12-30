@@ -4,4 +4,7 @@
 // game may be asked for here, or this module would wait for the rest itself.
 import {loadEngine} from '../engine/engine'
 import {shelf} from '../engine/kept'
-void loadEngine();void shelf('start')
+import {primeEngineModule} from '../engine/wasm-pool'
+import {openCores} from '../riding-core'
+primeEngineModule()
+void loadEngine();void shelf('start');void openCores().catch(()=>{})

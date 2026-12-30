@@ -189,7 +189,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  let range:ReturnType<typeof socketRange>|undefined
  if(k===1)for(const o of p.children)if(o instanceof T.Mesh){
   fenceDepth(o.geometry)
-  if(sockets)range=socketRange(o.geometry,sockets)
+  if(sockets){range=socketRange(o.geometry,sockets);o.userData.sockets=sockets}
  }
  for(const {rail,level,rest} of order){rail.userData.jumpingPole=true;rail.userData.level=level;if(rest)rail.userData.rest=[rail.position.clone(),rest];else rail.rotation.order='YZX'}
  const drops=parts.map((_,j)=>fall(g,j)),rock=k===1&&!low?rocking(local,i,g.w,g.l,Math.max(home?.update?2:1.55,g.h+.44)):undefined,lean=k===1&&!low?rockWings(local,i,g.w,g.l):undefined
@@ -197,26 +197,33 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   pool?.draw(s[0])
   wind?.(s[0])
   cloth?.(s[0]);log?.(rails,s[0])
-   rock?.(rails,s[0]);lean?.(rails,s[0])
-   home?.update?.()
-  const tick=s[64+i]
-  order.forEach(({rail,j,b,level},k)=>{
+  rock?.(rails,s[0]);lean?.(rails,s[0])
+  home?.update?.()
+  const tick=s[64+i],sideSign=i%2?-1:1
+  for(let k=0;k<order.length;k++){
+   const {rail,j,b,level}=order[k]
    // How it lies follows from its weight and from what hit it. The page draws z the other way round.
    const pose=rails?.at(i,k,s[0])
    if(pose){
     rail.position.set(pose.x,pose.y,-pose.z)
     rail.quaternion.set(-pose.q[0],-pose.q[1],pose.q[2],pose.q[3])
     rail.userData.rolling=pose.moving;rail.userData.fallen=pose.y<level-.06
-    return
+    continue
    }
-   if(rail.userData.rest){const [p,q]=rail.userData.rest as [T.Vector3,T.Quaternion];rail.position.copy(p);rail.quaternion.copy(q);rail.userData.rolling=rail.userData.fallen=false;return}
+   if(rail.userData.rest){const [rp,rq]=rail.userData.rest as [T.Vector3,T.Quaternion];rail.position.copy(rp);rail.quaternion.copy(rq);rail.userData.rolling=rail.userData.fallen=false;continue}
    // A standalone course inspection can supply a state without a ride history. Then
    // only the top pole falls. Restore all three axes on every rewind.
    const t=!b&&!rails?.history&&tick&&(j===0?tick<0:tick>0)?Math.max(0,(s[0]-Math.abs(tick))/120):0
-   const {y,slide,tilt}=b?{y:level,slide:0,tilt:0}:polePose(drops[j],t)
-   rail.position.set(0,y,-g.l*j+.045*b-slide)
-   rail.rotation.set(0,0,tilt*(i%2?-1:1),'YZX')
-   rail.userData.rolling=false;rail.userData.fallen=t>0
-  })
+   if(b){
+    rail.position.set(0,level,-g.l*j+.045*b)
+    rail.rotation.set(0,0,0,'YZX')
+    rail.userData.rolling=false;rail.userData.fallen=false
+   }else{
+    const {y,slide,tilt}=polePose(drops[j],t)
+    rail.position.set(0,y,-g.l*j-slide)
+    rail.rotation.set(0,0,tilt*sideSign,'YZX')
+    rail.userData.rolling=false;rail.userData.fallen=t>0
+   }
+  }
  }}
 }

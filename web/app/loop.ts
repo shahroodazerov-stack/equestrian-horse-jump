@@ -41,16 +41,18 @@ function ringMade(){
 // One picture that fails must not be the last one: the next is asked for whatever happens.
 // A beat of a fast display that gets no picture is left out as a whole, so the time that has gone by is
 // right for the next one. With a limit that somebody chose the ride goes on in between, and `owed` adds up.
-let owed=0
+let owed=0,lastAudioLoop=0
 export function loop(now:number){tick(now);try{if(app.cfg.fps||now-app.prevClock>=gaps[0]-1.5)picture(now)}catch(e){if(!mend(e))throw e}finally{requestAnimationFrame(loop)}}
 function picture(now:number){
  let dt=Math.max(.001,(now-app.prevClock)/1000);app.prevClock=now;owed=Math.min(.1,owed+dt)
- if(!screenOf(app.screen)?.rides?.())input.poll((app.screen==='riding'||!!app.lap)&&!app.photo,Math.min(dt,.09));let live=app.screen==='riding',rep=app.screen==='replay'
+ const polled=!screenOf(app.screen)?.rides?.()
+ if(polled)input.poll((app.screen==='riding'||!!app.lap)&&!app.photo,Math.min(dt,.09))
+ let live=app.screen==='riding',rep=app.screen==='replay'
  if(app.photo){
   const pad=input.index>=0?navigator.getGamepads()[input.index]:null
   if(pad){
-   const [x,y]=input.stick(pad.axes[2]||0,pad.axes[3]||0),near=(pad.buttons[6]?.value||0)-(pad.buttons[7]?.value||0)
-   if(x||y)app.photo.turn(x*dt*1.7,y*dt);if(near)app.photo.zoom(near*dt*1.2)
+   const stick=input.stick(pad.axes[2]||0,pad.axes[3]||0),near=(pad.buttons[6]?.value||0)-(pad.buttons[7]?.value||0)
+   if(stick[0]||stick[1])app.photo.turn(stick[0]*dt*1.7,stick[1]*dt);if(near)app.photo.zoom(near*dt*1.2)
   }
   app.photo.frame();return
  }
@@ -72,11 +74,13 @@ function picture(now:number){
   if(app.startWait){budget.skip();motion.reset();app.tickTime=performance.now();app.carry=0}
   if(app.startWait&&!ringMade())return
   const audible=live||app.play&&app.seekSpeed<=1
-  advanceRide(live,atBeat(now))
+  advanceRide(live,atBeat(now),polled)
   if(app.screen!=='riding'&&app.screen!=='replay'){return}
   if(rep&&(s[0]>=app.run.rec.ticks||app.run.finished)&&app.play)actionStop()
-  if(live&&app.run.finished){updateHud();app.view.draw(s,dt,s[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails);endRide();return}
+  if(live&&app.run.finished){updateHud();app.view.draw(s,dt,s[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookInto(),app.run.rec.version,app.run.travelAt(),app.run.shoesInto(),app.run.rails);endRide();return}
+  let drew=false
   if(app.startWait||!app.lastView||((!rep||app.play)&&dueFrame(now)&&canDraw())){
+   drew=true
    discardDraw();dt=owed;owed=0
    if(live&&app.ghost){
     app.ghostPose=app.ghost.at(s[25]<0?-1:s[26])
@@ -102,8 +106,8 @@ function picture(now:number){
    if(app.opening&&!wide&&app.openUntil){app.opening=false;entered();app.view.reset()}
    if(rep)aim(pose)
    const came=wide?entrance(dt):undefined
-   if(came)app.view.draw(came.s,dt,s[0]/120,0,false,app.cfg.dist,app.cfg.fov,came.salute??0,0,Infinity,false,false,1,came.run.leanAt(came.s),came.run.lookAt(came.s),app.run.rec.version,came.run.travelAt(came.s),came.run.shoesAt(came.s),app.run.rails)
-   else app.view.draw(pose,dt,pose[0]/120,wide?app.course.mode===0||app.course.mode===3?9:7:app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,salute,rep?app.bottomInset:0,app.run.sinceTouchdown(pose),rep&&(app.run.rec.id==='push'||app.run.rec.id==='stance'||app.run.rec.id==='extension'),rep&&app.run.rec.id==='rise-old',app.run.prepared,app.run.leanAt(pose),app.run.lookAt(pose),app.run.rec.version,app.run.travelAt(pose),app.run.shoesAt(pose),app.run.rails)
+   if(came)app.view.draw(came.s,dt,s[0]/120,0,false,app.cfg.dist,app.cfg.fov,came.salute??0,0,Infinity,false,false,1,came.run.leanAt(came.s),came.run.lookInto(came.s),app.run.rec.version,came.run.travelAt(came.s),came.run.shoesInto(came.s),app.run.rails)
+   else app.view.draw(pose,dt,pose[0]/120,wide?app.course.mode===0||app.course.mode===3?9:7:app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,salute,rep?app.bottomInset:0,app.run.sinceTouchdown(pose),rep&&(app.run.rec.id==='push'||app.run.rec.id==='stance'||app.run.rec.id==='extension'),rep&&app.run.rec.id==='rise-old',app.run.prepared,app.run.leanAt(pose),app.run.lookInto(pose),app.run.rec.version,app.run.travelAt(pose),app.run.shoesInto(pose),app.run.rails)
    if(live)drawMarks(dt);else mark()
    if(rep&&(app.run.rec.id==='rise'||app.run.rec.id==='rise-old')){
     const t=s[0],step=t<721?tr`Canter`:t<781?tr`Approach`:t===781?tr`Takeoff`:t<800?tr`Fold`:t<828?tr`Rein release`:t<849?tr`Crest`:t<875?tr`Descent`:tr`Landing`
@@ -132,6 +136,12 @@ function picture(now:number){
    }
   }
   // The ride can have paused or ended in this very frame. Sound begun now would go on behind the page.
-  if(audible&&app.screen===(live?'riding':'replay'))app.audio.loop(false,s,app.course.id==='music'&&s[25]>=0&&(live||app.seekSpeed===1),app.course)
- }else screenOf(app.screen)?.frame?.(now,dt)
+  if(audible&&app.screen===(live?'riding':'replay')){
+   const freestyle=app.course.id==='music'&&s[25]>=0&&(live||app.seekSpeed===1)
+   if(drew||freestyle||now-lastAudioLoop>=32){
+    lastAudioLoop=now
+    app.audio.loop(false,s,freestyle,app.course)
+   }
+  }
+ }else{lastAudioLoop=0;screenOf(app.screen)?.frame?.(now,dt)}
 }

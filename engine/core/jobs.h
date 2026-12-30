@@ -38,6 +38,8 @@ class Counter {
 using Fn = void (*)(void* data);
 // `data` has to live until the counter says that it is done.
 void run(Counter& c, Fn fn, void* data, Priority p = Priority::Now);
+// Pushes `count` copies of the same job and wakes sleepers once, cutting futex overhead on parallel waves.
+void runBatch(Counter& c, Fn fn, void* data, u32 count, Priority p = Priority::Now);
 void wait(Counter& c);
 
 // Work that is begun now and asked for later in the same picture, so that the
@@ -65,12 +67,15 @@ class Errand {
 
 namespace detail {
 struct Loop {
-  void (*body)(void* what, u32 begin, u32 end, u32 chunk);
-  void* what;
-  u32 count, grain, chunks;
+  void (*body)(void* what, u32 begin, u32 end, u32 chunk) = nullptr;
+  void* what = nullptr;
+  u32 count = 0, grain = 0, chunks = 0;
   std::atomic<u32> next{0};
 };
 void loop(Loop& l);
+// Schedules all chunks onto `c` without blocking; `l` must stay alive until `wait(c)`.
+// With zero workers, executes all chunks inline immediately.
+void loopAsync(Counter& c, Loop& l);
 }  // namespace detail
 
 inline u32 chunksOf(u32 count, u32 grain) { return grain ? count / grain + (count % grain != 0) : 0; }

@@ -10,7 +10,7 @@ import {engine} from './engine/engine'
 import {beams} from './engine/making'
 import type {Visibility} from './gallery-bounce'
 
-export const airSteps=24
+export const airSteps=10
 const width=160,height=36,depth=192
 export const airScale=new T.Vector3(1/width,1/height,1/depth)
 export type Airlight={

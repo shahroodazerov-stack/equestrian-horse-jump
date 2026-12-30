@@ -16,7 +16,10 @@ export type Clock={readonly ms:number|undefined,forget():void}
 export type Seen={card:number|undefined,part:number}
 const few=9 // pictures that are measured before a step: .36 s at 40 ms, .22 s at 24
 export class FrameBudget{
- private samples:number[]=[]
+ private samples=new Float64Array(few)
+ private sampleCount=0
+ private sampleHead=0
+ private sorted=new Float64Array(few)
  private missed:number[]=[]
  private prior=0
  private ready=0
@@ -47,10 +50,10 @@ export class FrameBudget{
   this.skip()
  }
  skip(){
-  this.prior=0;this.samples.length=this.missed.length=0;this.ready=0;this.good=0
+  this.prior=0;this.sampleCount=this.sampleHead=0;this.missed.length=0;this.ready=0;this.good=0
  }
  private points(at:number,ms:number){
-  this.at=at;relief.part=parts[at];this.clock?.forget();this.samples.length=this.missed.length=0;this.good=0
+  this.at=at;relief.part=parts[at];this.clock?.forget();this.sampleCount=this.sampleHead=0;this.missed.length=0;this.good=0
   // The first pictures after a step are those that were under way.
   this.ready=ms+60
  }
@@ -60,21 +63,32 @@ export class FrameBudget{
   const interval=ms-this.prior
   const warm=!this.prior
   this.prior=ms
-  if(warm||interval>750||interval<=0){this.samples.length=0;this.good=0;return}
+  if(warm||interval>750||interval<=0){this.sampleCount=this.sampleHead=0;this.good=0;return}
   if(ms<this.ready)return
   // One in twenty that comes a beat late is a judder that no mean shows. One in two seconds is not.
   while(this.missed.length&&ms-this.missed[0]>2000)this.missed.shift()
   if(interval>(capped?48:24))this.missed.push(ms)
   if(ms-this.noted>1000){this.noted=ms;this.seen.push({card,part:this.part});if(this.seen.length>90)this.seen.shift()}
-  this.samples.push(interval)
-  if(this.samples.length<few)return
-  if(this.samples.length>few)this.samples.shift()
+  this.samples[this.sampleHead]=interval
+  this.sampleHead=(this.sampleHead+1)%few
+  if(this.sampleCount<few)this.sampleCount++
+  if(this.sampleCount<few)return
   // Collect data during a jump, defer any visible change until landing.
   if(protect)return
   // Without the two slowest, which are somebody else's hiccup, and the quickest. The mean and
   // not the middle: a display of sixty shows a machine of 24 ms as 17 and 33 in turn.
-  const mid=[...this.samples].sort((a,b)=>a-b).slice(1,-2).reduce((a,b)=>a+b)/(few-3)
+  const s=this.sorted
+  for(let i=0;i<few;i++){
+   const v=this.samples[i]
+   let j=i-1
+   while(j>=0&&s[j]>v){s[j+1]=s[j];j--}
+   s[j+1]=v
+  }
+  let sum=0
+  for(let i=1;i<few-2;i++)sum+=s[i]
+  const mid=sum/(few-3)
   // Late: under fifty pictures a second, or under twenty-seven where thirty are asked for.
+  // Keep native 1.0 crisp on Cinematic unless the GPU genuinely misses its frame budget.
   const goal=capped?33.4:16.7,often=this.missed.length>4,late=mid>(capped?37:20)||often
   if(!late){
    this.doubt=0
@@ -83,7 +97,7 @@ export class FrameBudget{
    // Where the card has told how long it works, one knows what the next step would take, and mostly need not try it to
    // find out. But a card with little to do goes slower to save power, so a no is a longer wait and not for ever.
    const next=!this.level&&card?3+Math.max(0,card-3)*(parts[this.at-1]/this.part)**2:undefined
-   if(ms-this.good<this.patience*(next===undefined?1:next<goal*.7?.3:next>goal*.9?3:1)*1000)return
+   if(ms-this.good<this.patience*(next===undefined?1:next<goal*.75?.3:next>goal*.92?3:1)*1000)return
    // In time for a while. On a display of sixty nobody can see how much is left,
    // so one step is tried. If that was wrong, the next try has to wait more than twice as long.
    this.tried=ms;this.before=0
@@ -98,19 +112,19 @@ export class FrameBudget{
   // The card is done long before the picture comes: the processor is what is late, and fewer points would only blur.
   // The answers may be from before the heavy corner, so it is asked once more first.
   if(this.doubt&&card===undefined&&ms-this.doubt<600)return
-  if(card!==undefined&&card<goal*.7&&card<mid*.6){
+  if(card!==undefined&&card<goal*.78&&card<mid*.65){
    if(!this.doubt){this.doubt=ms;clock!.forget();return}
    this.idle=ms+5000
   }
   this.doubt=0
   if(!this.soft&&ms>this.idle&&this.at<parts.length-1){
    // As far as it needs in one go, if the time went into the points. A little of it never does.
-   const work=card!==undefined&&card>goal*.7?card:mid,want=parts[this.at]*Math.sqrt(Math.max(.2,(goal*.94-3)/(Math.max(work,goal)-3)))
+   const work=card!==undefined&&card>goal*.78?card:mid,want=parts[this.at]*Math.sqrt(Math.max(.2,(goal*.94-3)/(Math.max(work,goal)-3)))
    let to=this.at+1;while(to<parts.length-1&&parts[to]>want)to++
    this.before=mid;this.from=this.at;this.points(to,ms);return
   }
-  if(this.level>=2){if(mid>28&&!capped&&!this.soft)this.worn+=few/21;this.samples.length=0;return}
-  this.level++;this.samples.length=this.missed.length=0;this.ready=ms+2750
+  if(this.level>=2){if(mid>28&&!capped&&!this.soft)this.worn+=few/21;this.sampleCount=this.sampleHead=0;return}
+  this.level++;this.sampleCount=this.sampleHead=0;this.missed.length=0;this.ready=ms+2750
   return this.change()
  }
  private change(){return {level:this.level,scale:this.scale}}

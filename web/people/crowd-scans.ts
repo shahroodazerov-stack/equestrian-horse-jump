@@ -211,24 +211,30 @@ const vertex=(s:T.WebGLProgramParametersWithUniforms,stage:{value:T.DataTexture}
   #include <shadowmap_vertex>`)
 }
 export type Scanned=ReturnType<typeof scanned>
-// `present` are the scans that come, each by its number. Each book has its own mesh.
+// `present` are the scans that come, each by its number. Both books share one Company multi-draw mesh.
 export function scanned(present:number[],stage:{value:T.DataTexture},slots:number,live:Record<string,{value:unknown}>,wet:boolean){
- const own=([0,1] as const).map(b=>present.filter(i=>scans[i].book===b)),books=own.map((o,b)=>o.length?company(b as 0|1,o,stage,slots,live,wet):undefined),of=present.map(i=>{const b=scans[i].book;return {b,k:own[b].indexOf(i)}}),there=books.filter(b=>!!b)
- return {books:there,layer:(i:number)=>books[of[i].b]!.place(scans[present[i]].layer),crown:(i:number)=>scans[present[i]].crown,
-  hide(){for(const b of there)b.mesh.visible=false},
-  begin(pass:0|1){for(const b of there)b.begin(pass)},end(pass:0|1){for(const b of there)b.end(pass)},
+ const one=present.length?company(present,stage,slots,live,wet):undefined,there=one?[one]:[]
+ return {books:there,layer:(i:number)=>one!.layerOf[i],crown:(i:number)=>scans[present[i]].crown,
+  hide(){if(one)one.mesh.visible=false},
+  begin(pass:0|1){one?.begin(pass)},end(pass:0|1){one?.end(pass)},
   // `far` is how many metres it is to the eye behind the lens. A photographed body has fewer triangles to begin with. From thirty metres on one
   // of them is seventy dots high and goes with the coarse body that also makes the shadows (tools/assets/people/shade.mjs).
-  draw(row:number,i:number,far:number,has:readonly Wear[]){const {b,k}=of[i];return books[b]!.draw(0,row,k,b?far<5?0:far<14?1:far<29?2:3:far<6.5?0:far<20?1:far<33?2:3,has)},
-  // The small picture of the sun, for one book: `each` says who is in it. The public has its coarse body for it, made so that its
+  draw(row:number,i:number,far:number,has:readonly Wear[]){const b=scans[present[i]].book;return one!.draw(0,row,i,b?far<5?0:far<14?1:far<29?2:3:far<6.5?0:far<20?1:far<33?2:3,has)},
+  // The small picture of the sun, for all scanned people in one call. The public has its coarse body for it, made so that its
   // outline stays: on the ground nobody can tell one from the other. Who was scanned finely stands nearer and keeps the folds that shade him.
-  shade(book:Company_,each:(add:(row:number,i:number)=>void)=>void){book.begin(1);each((row,i)=>{const {b,k}=of[i];if(books[b]===book)book.draw(1,row,k,b?3:1,[])});book.end(1);book.use(1)},
-  fill(r:T.WebGLRenderer){for(const b of there)b.fill(r)}}
+  shade(book:Company_,each:(add:(row:number,i:number)=>void)=>void){book.begin(1);each((row,i)=>{book.draw(1,row,i,scans[present[i]].book?3:1,[])});book.end(1);book.use(1)},
+  fill(r:T.WebGLRenderer){one?.fill(r)}}
 }
 type Company_=ReturnType<typeof company>
-function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:number,live:Record<string,{value:unknown}>,wet:boolean){
+function company(present:number[],stage:{value:T.DataTexture},slots:number,live:Record<string,{value:unknown}>,wet:boolean){
  // Two books are 125 MB, and a ring shows a part of them: only those who came are on the card.
- const [tiles,worn]=pictures[book],[place]=pictures[book].map(t=>only(t,present.map(i=>scans[i].layer))),team=present.map(i=>scans[i]),things=team.map(piecesOf),corners=team.reduce((n,s,i)=>n+s.corners+wearable.reduce((m,w)=>m+things[i][w].limb.length,0),0)
+ const own0=present.filter(i=>scans[i].book===0),own1=present.filter(i=>scans[i].book===1)
+ const has0=own0.length>0,has1=own1.length>0,both=has0&&has1
+ const place0=has0?pictures[0].map(t=>only(t,own0.map(i=>scans[i].layer)))[0]:undefined
+ const place1=has1?pictures[1].map(t=>only(t,own1.map(i=>scans[i].layer)))[0]:undefined
+ const L0=has0?scans.reduce((n,s)=>n+ +(s.book===0),0):0,L1=has1?scans.reduce((n,s)=>n+ +(s.book===1),0):0,totalLayers=Math.max(1,L0+L1)
+ const team=present.map(i=>scans[i]),layerOf=team.map(s=>s.book===0?place0!(s.layer):L0+place1!(s.layer))
+ const things=team.map(piecesOf),corners=team.reduce((n,s,i)=>n+s.corners+wearable.reduce((m,w)=>m+things[i][w].limb.length,0),0)
  const position=new Int16Array(corners*4),slope=new Int8Array(corners*4),uv=new Uint16Array(corners*2),limb=new Uint8Array(corners*4),pull=new Uint8Array(corners*4),tone=new Uint8Array(corners*4),index:number[]=[],runs:{levels:[number,number][],things:Partial<Record<Wear,[number,number]>>}[]=[];let v=0
  for(const [i,s] of team.entries()){
   position.set(s.position,v*4);slope.set(s.slope,v*4);uv.set(s.uv,v*2);limb.set(s.limb,v*4);pull.set(s.pull,v*4)
@@ -241,13 +247,34 @@ function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:num
  const g=new T.BufferGeometry(),one=(a:T.TypedArray,step:number,items:number,normal:boolean)=>new T.InterleavedBufferAttribute(new T.InterleavedBuffer(a,step),items,0,normal)
  g.setAttribute('position',one(position,4,3,true));g.setAttribute('normal',one(slope,4,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));g.setAttribute('limb',new T.BufferAttribute(limb,4));g.setAttribute('pull',new T.BufferAttribute(pull,4,true));g.setAttribute('tone',new T.BufferAttribute(tone,4,true));g.setIndex(new T.BufferAttribute(new Uint32Array(index),1))
  g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
- const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.85,side:T.DoubleSide}),means=team.map(s=>s.light.map(l=>{const y=(l+16)/116;return max(.012,l>8?y**3:l/903.3)}))
- const layers=scans.reduce((n,s)=>n+ +(s.book===book),0),mean=Array.from({length:layers},()=>new T.Vector4(.2,.2,.2,-1)),brims=Array.from({length:layers},()=>new T.Vector4()),looks=Array.from({length:layers},()=>new T.Vector4());team.forEach((s,i)=>{let sole=0;for(let k=1;k<s.position.length;k+=4)sole=min(sole,s.position[k]);const l=place(s.layer);mean[l].set(means[i][0],means[i][1],means[i][2],sole/unit);brims[l].set(s.joints[15],s.joints[16],s.nod,(s.crown[1]+.0835*s.crown[3])*(throat.has(s.name)?-1:1));looks[l].set(...s.eyes)})
+ // Pack per-layer mean/brim/look into a 3 x totalLayers float DataTexture so shaders stay compact and share one program across venues.
+ const metaData=new Float32Array(3*totalLayers*4)
+ for(let l=0;l<totalLayers;l++){metaData[l*12]=.2;metaData[l*12+1]=.2;metaData[l*12+2]=.2;metaData[l*12+3]=-1}
+ const means=team.map(s=>s.light.map(l=>{const y=(l+16)/116;return max(.012,l>8?y**3:l/903.3)}))
+ team.forEach((s,i)=>{
+  let sole=0;for(let k=1;k<s.position.length;k+=4)sole=min(sole,s.position[k])
+  const o=layerOf[i]*12
+  metaData[o]=means[i][0];metaData[o+1]=means[i][1];metaData[o+2]=means[i][2];metaData[o+3]=sole/unit
+  metaData[o+4]=s.joints[15];metaData[o+5]=s.joints[16];metaData[o+6]=s.nod;metaData[o+7]=(s.crown[1]+.0835*s.crown[3])*(throat.has(s.name)?-1:1)
+  metaData[o+8]=s.eyes[0];metaData[o+9]=s.eyes[1];metaData[o+10]=s.eyes[2];metaData[o+11]=s.eyes[3]
+ })
+ const scanMeta=new T.DataTexture(metaData,3,totalLayers,T.RGBAFormat,T.FloatType);scanMeta.needsUpdate=true
+ const mode=(has0?1:0)|(has1?2:0),book1Start={value:L0}
+ const [tilesA,wornA]=has0?pictures[0]:pictures[1],[tilesB,wornB]=both?pictures[1]:[null,null]
+ const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.85,side:T.DoubleSide})
  m.onBeforeCompile=s=>{
-  vertex(s,stage);Object.assign(s.uniforms,live,{tiles:{value:tiles},worn:{value:worn},mean:{value:mean},brim:{value:brims},look:{value:looks}})
+  vertex(s,stage)
+  Object.assign(s.uniforms,live,{scanMeta:{value:scanMeta},book1Start,tiles0:{value:tilesA},worn0:{value:wornA}},both?{tiles1:{value:tilesB},worn1:{value:wornB}}:{})
+  const sampleDecl=both
+   ?'uniform mediump sampler2DArray tiles0,worn0,tiles1,worn1;\n vec4 tileLod_(vec2 u,float l,float lod,bool b1){return b1?textureLod(tiles1,vec3(u,l),lod):textureLod(tiles0,vec3(u,l),lod);}\n vec4 tileGrad_(vec2 u,float l,vec2 du,vec2 dv,bool b1){return b1?textureGrad(tiles1,vec3(u,l),du,dv):textureGrad(tiles0,vec3(u,l),du,dv);}\n vec3 wornGrad_(vec2 u,float l,vec2 du,vec2 dv,bool b1){return (b1?textureGrad(worn1,vec3(u,l),du,dv):textureGrad(worn0,vec3(u,l),du,dv)).rgb;}'
+   :'uniform mediump sampler2DArray tiles0,worn0;\n vec4 tileLod_(vec2 u,float l,float lod,bool b1){return textureLod(tiles0,vec3(u,l),lod);}\n vec4 tileGrad_(vec2 u,float l,vec2 du,vec2 dv,bool b1){return textureGrad(tiles0,vec3(u,l),du,dv);}\n vec3 wornGrad_(vec2 u,float l,vec2 du,vec2 dv,bool b1){return textureGrad(worn0,vec3(u,l),du,dv).rgb;}'
   s.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
- uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain;uniform vec4 mean[${layers}];uniform vec4 brim[${layers}];uniform vec4 look[${layers}];
+ #define MEAN(i) texelFetch(scanMeta,ivec2(0,i),0)
+ #define BRIM(i) texelFetch(scanMeta,ivec2(1,i),0)
+ #define LOOK(i) texelFetch(scanMeta,ivec2(2,i),0)
+ uniform highp sampler2D stage,scanMeta;uniform float grain,book1Start;
+ ${sampleDecl}
  varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_,lines_,hair_,cap_,within_;
  float hash_(float n){return fract(sin(n*12.9898)*43758.5453);}float lane_(float x){float i=floor(x),f=x-i;return mix(hash_(i),hash_(i+1.),f*f*(3.-2.*f));}
  vec2 sprig_(vec2 q,float who,float e){vec2 i=floor(q),f=q-i-.5;float h=hash_(i.x*1.7+i.y*57.3+who),g=hash_(i.x*37.1+i.y*9.7+who*3.);f-=(vec2(h,g)-.5)*.30;float a=h*41.,c=cos(a),d=sin(a),r=length(f);f=mat2(c,d,-d,c)*f;
@@ -274,24 +301,28 @@ ${crowdLight}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+s.fragmentShader.replace('#include <map_fragment>',`
   vec4 how=SLOT(55),own=SLOT(64);if(how.x<1.&&grit(gl_FragCoord.xy)>=how.x)discard;
-  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_),-.5);vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;lines_=0.;hair_=0.;cap_=0.;within_=0.;
+  int me=int(layer_+.5);vec2 dU_=dFdx(on_),dV_=dFdy(on_);
+  bool isB1=${both?'layer_>=book1Start-.5':has1?'true':'false'};float lay_=isB1?layer_-book1Start:layer_;
+  vec4 seen_=tileGrad_(on_,lay_,dU_*.7071068,dV_*.7071068,isB1),meanMe=MEAN(me),brimMe=BRIM(me);
+  vec3 c_=seen_.rgb,cloth=wornGrad_(on_,lay_,dU_,dV_,isB1);float code=tone_.w;skin_=0.;gloss_=0.;lines_=0.;hair_=0.;cap_=0.;within_=0.;
   if(code<.5){
-   ${book?'// The tips of their hair are painted on thin sheets.\n   if(seen_.a<.42)discard;':''}
+   // The tips of their hair are painted on thin sheets (book 1).
+   if(isB1&&seen_.a<.42)discard;
    // Under a cap there is no hair, or it would come through.
-   if(SLOT(66).w>.5){vec4 o=brim[me];vec2 h=rest_.xy-o.xy;float c=cos(o.z),d=sin(o.z);if(o.y+h.x*d+h.y*c+(cloth.b>.25&&h.x<-.01?.026:0.)>abs(o.w))discard;}
-   {vec4 o=brim[me];if(o.w<0.)cloth.b*=1.-smoothstep(-.045,-.03,rest_.x-o.x)*smoothstep(.0,-.02,rest_.y-o.y);}
+   if(SLOT(66).w>.5){vec4 o=brimMe;vec2 h=rest_.xy-o.xy;float c=cos(o.z),d=sin(o.z);if(o.y+h.x*d+h.y*c+(cloth.b>.25&&h.x<-.01?.026:0.)>abs(o.w))discard;}
+   {vec4 o=brimMe;if(o.w<0.)cloth.b*=1.-smoothstep(-.045,-.03,rest_.x-o.x)*smoothstep(.0,-.02,rest_.y-o.y);}
    // Half a point of a pale hem that is not dyed shines on a navy shirt like chalk: the dye goes up to the very edge.
    cloth.rg=smoothstep(.10,.46,cloth.rg);
    float l=dot(c_,vec3(.2126,.7152,.0722)),top_=mod(floor(own.w/2.),2.),low_=mod(own.w,2.);
    // Another colour of the same cloth. The folds and the wear of the picture stay, a dark cloth shows them less.
    // The light of the studio is in the picture, and ours comes on top of it: taken as it was, cotton shone like satin.
-   float fold=max(.02,l/mean[me].x),crease=max(.02,l/mean[me].y);
+   float fold=max(.02,l/meanMe.x),crease=max(.02,l/meanMe.y);
    // A grey sweater under a light dye: its flecks and the wear of years came out as clouds. The lighter the dye is than the cloth, the less of them is kept.
-   float lift=0.;if(top_>.5&&cloth.r>.05){lift=smoothstep(1.,2.8,dot(SLOT(53).rgb,vec3(.2126,.7152,.0722))/mean[me].x);if(lift>0.){float s_=max(.004,dot(textureLod(tiles,vec3(on_,layer_),4.5).rgb,vec3(.2126,.7152,.0722)));fold=mix(fold,max(.02,s_*pow(max(.05,l/s_),.35)/mean[me].x),lift);}}
+   float lift=0.;if(top_>.5&&cloth.r>.05){lift=smoothstep(1.,2.8,dot(SLOT(53).rgb,vec3(.2126,.7152,.0722))/meanMe.x);if(lift>0.){float s_=max(.004,dot(tileLod_(on_,lay_,4.5,isB1).rgb,vec3(.2126,.7152,.0722)));fold=mix(fold,max(.02,s_*pow(max(.05,l/s_),.35)/meanMe.x),lift);}}
    c_=mix(c_*mix(1.,pow(fold,-.18),cloth.r),SLOT(53).rgb*clamp(pow(fold,mix(.80,.46,lift)),.2,1.9),cloth.r*top_);c_=mix(c_*mix(1.,pow(crease,-.36),cloth.g*(1.-low_)),own.rgb*clamp(pow(crease,.60),.3,1.6),cloth.g*low_);
    // Everybody in the library wore the same pale jeans, and under lamps that blue turned to turquoise. They are dark indigo, stone washed, black,
    // bleached or grey, by the one who has them on. The seams and the worn knees stay (posed.ts does the same).
-   if(low_<.5&&cloth.g>.01){float o_=fract(SLOT(58).w*31.7+.37),j_;/* Asked of the cloth round about and not of the single point, or the worn knees keep their pale blue in patches with hard edges. */{vec3 d_=textureLod(tiles,vec3(on_,layer_),4.).rgb;j_=cloth.g*max(smoothstep(1.35,1.9,c_.b/max(c_.r,.004)),smoothstep(1.20,1.50,d_.b/max(d_.r,.004)));}
+   if(low_<.5&&cloth.g>.01){float o_=fract(SLOT(58).w*31.7+.37),j_;/* Asked of the cloth round about and not of the single point, or the worn knees keep their pale blue in patches with hard edges. */{vec3 d_=tileLod_(on_,lay_,4.,isB1).rgb;j_=cloth.g*max(smoothstep(1.35,1.9,c_.b/max(c_.r,.004)),smoothstep(1.20,1.50,d_.b/max(d_.r,.004)));}
     vec3 t_=o_<.36?vec3(.034,.047,.088):o_<.62?vec3(.078,.112,.190):o_<.78?vec3(.030,.031,.036):o_<.90?vec3(.150,.195,.270):vec3(.120,.116,.106);c_=mix(c_,t_*clamp(pow(crease,o_>.62&&o_<.78||o_>=.90?.42:.62),.35,1.6),j_);
     // What is left of a washed blue lies between red and blue, or shorts of old denim are turquoise in the sun.
     c_.g=mix(c_.g,min(c_.g,mix(c_.r,max(c_.b,.94*c_.g),.36)),cloth.g*smoothstep(1.04,1.18,max(c_.g,c_.b)/max(c_.r,.004))*smoothstep(1.30,1.12,c_.g/max(c_.b,.004)));}
@@ -304,11 +335,11 @@ ${crowdLight}
    if(cloth.r>.05&&around.w<14.){float w1_=lane_(dot(rest_,vec3(6.,17.,9.))+2.6*lane_(rest_.z*7.+own.x*11.)+own.x*5.),w2_=lane_(dot(rest_,vec3(-8.,26.,-14.))+2.1*lane_(rest_.y*6.+own.x*3.));
     c_*=1.+cloth.r*smoothstep(14.,5.,around.w)*(.42*(w1_*.6+w2_*.4-.5)+.10*(hash_(dot(floor(on_*1500.),vec2(1.,57.)))-.5)*smoothstep(3.2,1.6,around.w));}
    // On a hot day half of them are in shorts. Nobody in the library is, so below the hem the leg gets the skin of the face, with what is left of the folds as its shape.
-   if(mod(own.w,16.)>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=textureLod(tiles,vec3(.82,.176,layer_),5.).rgb;c_=mix(c_,f_*vec3(.90,.89,.88)*clamp(pow(crease,.10),.93,1.06)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
+   if(mod(own.w,16.)>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=tileLod_(vec2(.82,.176),lay_,5.,isB1).rgb;c_=mix(c_,f_*vec3(.90,.89,.88)*clamp(pow(crease,.10),.93,1.06)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
    // And another colour of hair, for whoever has a double farther along the row.
    // Black curls that are dyed fair keep the shape of their locks and not the depth of the black between them.
    // The sheets have a white seam where a strand ends, and no hair is three times as light as the rest of the head.
-   vec4 mane=SLOT(65);float lock_=l/mean[me].z;c_=mix(c_*mix(1.,min(1.,1.7/max(lock_,.01)),cloth.b),mane.rgb*clamp(pow(max(lock_,.02),mix(.62,.34,smoothstep(.06,.26,dot(mane.rgb,vec3(.2126,.7152,.0722))))),.55,1.4),cloth.b*mane.a);
+   vec4 mane=SLOT(65);float lock_=l/meanMe.z;c_=mix(c_*mix(1.,min(1.,1.7/max(lock_,.01)),cloth.b),mane.rgb*clamp(pow(max(lock_,.02),mix(.62,.34,smoothstep(.06,.26,dot(mane.rgb,vec3(.2126,.7152,.0722))))),.55,1.4),cloth.b*mane.a);
    // Hair mirrors the sky. In photographs of a stand in the sun a brown head has 1.1 to 1.2 parts of red to one of green; the film pulls that apart,
    // and every third head was ginger. One in thirty is.
    c_=mix(c_,dot(c_,vec3(.2126,.7152,.0722))*vec3(1.02,1.,.95),cloth.b*(fract(SLOT(58).w*91.7)<.035?.30:.55));
@@ -317,7 +348,7 @@ ${crowdLight}
     // Nor is it brass. In the sun it has a sixth more red than green and two thirds as much blue.
     y_=dot(c_,vec3(.2126,.7152,.0722));c_=mix(c_,y_*vec3(1.17,.99,.60),cloth.b*smoothstep(.35,.75,1.-c_.b/max(c_.r,1e-3))*smoothstep(.05,.14,y_)*.75);}
    // Single strands, from the whorl down. The library has a smooth bowl under the sheets, and that was a helmet.
-   if(cloth.b>.02&&around.w<16.){vec4 o=brim[me];float a_=atan(rest_.z,o.x-.012-rest_.x),y_=rest_.y-o.y,w_=fwidth(rest_.z)+fwidth(rest_.x)+fwidth(rest_.y),s1=a_*21.+2.2*lane_(y_*17.+a_*3.),s2=a_*67.+2.*lane_(y_*31.+a_*5.);
+   if(cloth.b>.02&&around.w<16.){vec4 o=brimMe;float a_=atan(rest_.z,o.x-.012-rest_.x),y_=rest_.y-o.y,w_=fwidth(rest_.z)+fwidth(rest_.x)+fwidth(rest_.y),s1=a_*21.+2.2*lane_(y_*17.+a_*3.),s2=a_*67.+2.*lane_(y_*31.+a_*5.);
     lines_=.62*(lane_(s1)-.5)*smoothstep(.014,.004,w_)+.55*(lane_(s2)-.5)*smoothstep(.0045,.0012,w_)
      // The broad locks lie at no even distance, or a head is a pumpkin. On fair hair every shade shows twice as much, and
      // the picture has strands of its own that run back to the ponytail: both at full strength crossed each other like a tartan.
@@ -329,10 +360,10 @@ ${crowdLight}
    float covered=max(cloth.r,max(cloth.g,cloth.b));
    skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));
    // Through the gap over the strap of a cap one looks into a hollow head, at the inner side of a brow with the sun on it. There is hair in there. Only there: some of them were scanned with the arms held out as high as the neck, and those are no heads.
-   if(SLOT(66).w>.5&&rest_.y>brim[me].y-.06&&abs(rest_.z)<.13&&dot((viewMatrix*vec4(slope_,0.)).xyz,normalize(vViewPosition))<-.10*length(slope_)){within_=1.;covered=1.;skin_=0.;cloth=vec3(0.,0.,.04);c_=mix(vec3(1.25,.95,.70)*max(mean[me].z,.012),mane.rgb,mane.a)*(.45+.35*lane_(rest_.z*140.+3.*lane_(rest_.y*60.)));}
+   if(SLOT(66).w>.5&&rest_.y>brimMe.y-.06&&abs(rest_.z)<.13&&dot((viewMatrix*vec4(slope_,0.)).xyz,normalize(vViewPosition))<-.10*length(slope_)){within_=1.;covered=1.;skin_=0.;cloth=vec3(0.,0.,.04);c_=mix(vec3(1.25,.95,.70)*max(meanMe.z,.012),mane.rgb,mane.a)*(.45+.35*lane_(rest_.z*140.+3.*lane_(rest_.y*60.)));}
    // Skin gives back a third of the light and no more. In a studio it was lit until it was as light as paper, and under our sun arms were chalk.
    // How light it is there says the skin round about and not the point itself, or brows, lids and lips fade with the forehead and a face has no features at five metres.
-   {const vec3 L=vec3(.2126,.7152,.0722);float y_=max(dot(c_,L),1e-3),b_=y_;if(skin_>.2&&around.w<18.)b_=mix(clamp(dot(texture(tiles,vec3(on_,layer_),3.).rgb,L),y_*.5,y_*2.),y_,smoothstep(10.,18.,around.w));
+   {const vec3 L=vec3(.2126,.7152,.0722);float y_=max(dot(c_,L),1e-3),b_=y_;if(skin_>.2&&around.w<18.)b_=mix(clamp(dot(tileGrad_(on_,lay_,dU_*8.,dV_*8.,isB1).rgb,L),y_*.5,y_*2.),y_,smoothstep(10.,18.,around.w));
     // Seventy cheeks in the sun on photographs of these rings have 201, 148 and 126, ours had 242, 173 and 135, in the shade 134, 86 and 54. What a studio
     // lamp and the curve of the film add to the red and take from the blue comes off here.
     float t_=b_<.20?1.:.30+.14/b_;vec3 k_=max(c_,vec3(1e-3)),q_=k_;float gb_=k_.g/k_.b,rg_=k_.r/k_.g,fair_=smoothstep(.03,.18,b_);
@@ -340,13 +371,13 @@ ${crowdLight}
    // Arms of the library are pink as if they had been scalded: three and a half times as much red as green, where skin in the sun has twice as much, and dark skin a little more.
    if(skin_>.1){float y_=max(dot(c_,vec3(.2126,.7152,.0722)),1e-3),most_=mix(2.75,2.05,smoothstep(.05,.22,y_)),red_=c_.r/max(c_.g,1e-3);if(red_>most_){float g_=c_.r/(most_+.22*(red_-most_));vec3 k_=vec3(c_.r,g_,min(c_.b*g_/max(c_.g,1e-3),g_/1.32));k_*=y_/max(dot(k_,vec3(.2126,.7152,.0722)),1e-3);c_=mix(c_,k_,skin_);}}
    // Lashes and the shade of the brow: from three metres on an eye is a dark mark in a face. The pictures of the library have it as light as the cheek.
-   if(cloth.b<.5&&around.w<16.){vec4 o=brim[me],e=look[me];vec2 h=rest_.xy-o.xy;float c=cos(o.z),d=sin(o.z);vec2 at_eye=vec2(abs(rest_.z-e.z)-e.w,o.y+h.x*d+h.y*c-e.y),lid=(at_eye-vec2(0.,.004))/vec2(.0165,.0052),ball=at_eye/vec2(.0175,.0085);
+   if(cloth.b<.5&&around.w<16.){vec4 o=brimMe,e=LOOK(me);vec2 h=rest_.xy-o.xy;float c=cos(o.z),d=sin(o.z);vec2 at_eye=vec2(abs(rest_.z-e.z)-e.w,o.y+h.x*d+h.y*c-e.y),lid=(at_eye-vec2(0.,.004))/vec2(.0165,.0052),ball=at_eye/vec2(.0175,.0085);
     c_*=mix(vec3(1.),vec3(.40,.36,.35),step(e.x-.05,o.x+h.x*c-h.y*d)*max(.62*exp(-dot(lid,lid)),.42*exp(-dot(ball,ball)))*smoothstep(1.7,3.2,around.w));}
-  hair_=cloth.b;gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85)*mix(.15,1.,smoothstep(2.,7.,around.w)));
+   hair_=cloth.b;gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85)*mix(.15,1.,smoothstep(2.,7.,around.w)));
    // Nobody has white shoes who has stood in a ring for a day: the sand sits in them, most of it along the sole.
-   c_*=mix(vec3(1.),vec3(.66,.59,.50),(1.-covered)*(1.-smoothstep(.02,.125,rest_.y-mean[me].w)));
+   c_*=mix(vec3(1.),vec3(.66,.59,.50),(1.-covered)*(1.-smoothstep(.02,.125,rest_.y-meanMe.w)));
    // Pale trainers of one plain white looked like socks. The upper is grey cloth, and its rubber sole stays paler and is worn at the toe.
-   {float up_=rest_.y-mean[me].w,pale_=(1.-covered)*smoothstep(.34,.52,l)*(1.-smoothstep(.100,.112,up_));c_*=mix(vec3(1.),mix(vec3(.80,.77,.71),vec3(.36,.37,.40)*(.82+.36*fract(own.x*37.+.3)),smoothstep(.021,.025,up_)),pale_);c_*=1.-.45*pale_*exp(-pow((up_-.023)/.0035,2.));}
+   {float up_=rest_.y-meanMe.w,pale_=(1.-covered)*smoothstep(.34,.52,l)*(1.-smoothstep(.100,.112,up_));c_*=mix(vec3(1.),mix(vec3(.80,.77,.71),vec3(.36,.37,.40)*(.82+.36*fract(own.x*37.+.3)),smoothstep(.021,.025,up_)),pale_);c_*=1.-.45*pale_*exp(-pow((up_-.023)/.0035,2.));}
   }else if(code<1.5)c_=tone_.rgb*tone_.rgb;
   else if(code<2.5){c_=tone_.rgb*tone_.rgb;gloss_=1.;}
   else{c_=code<3.5?SLOT(66).rgb:SLOT(67).rgb;
@@ -387,19 +418,26 @@ ${crowdLight}
   #endif
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
  }
- m.customProgramCacheKey=()=>'crowd-scan3'+wet+book+layers
- const most=slots*(1+wearable.length),mesh=new Company(g,m,most);mesh.name=book?'The public, near':'Scanned people';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=mesh.userData.ownShade=true;mesh.visible=false
- const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=s=>{vertex(s,stage);if(!book)return;s.uniforms.tiles={value:tiles};s.fragmentShader='uniform mediump sampler2DArray tiles;varying vec2 on_;varying vec4 tone_;flat varying float layer_;\n'+s.fragmentShader.replace('#include <map_fragment>','if(tone_.w<.5&&texture(tiles,vec3(on_,layer_)).a<.42)discard;')};depth.customProgramCacheKey=()=>'crowd-scan-shadow'+book;mesh.customDepthMaterial=depth
- const ids=[mesh._indirectTexture,order(most)],starts=[mesh._multiDrawStarts,new Int32Array(most)],counts=[mesh._multiDrawCounts,new Int32Array(most)],shown=[0,0]
+ m.customProgramCacheKey=()=>'crowd-scan4'+wet+mode
+ const most=slots*(1+wearable.length),mesh=new Company(g,m,most);mesh.name=has0?'Scanned people':'The public, near';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=mesh.userData.ownShade=true;mesh.visible=false
+ const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
+ depth.onBeforeCompile=s=>{
+  vertex(s,stage);if(!has1)return
+  s.uniforms.tiles1={value:pictures[1][0]};s.uniforms.book1Start=book1Start
+  s.fragmentShader='uniform mediump sampler2DArray tiles1;uniform float book1Start;varying vec2 on_;varying vec4 tone_;flat varying float layer_;\n'+s.fragmentShader.replace('#include <map_fragment>','vec2 dU_=dFdx(on_),dV_=dFdy(on_);if(tone_.w<.5&&layer_>=book1Start-.5&&textureGrad(tiles1,vec3(on_,layer_-book1Start),dU_,dV_).a<.42)discard;')
+ }
+ depth.customProgramCacheKey=()=>'crowd-scan-shadow2'+(has1?1:0);mesh.customDepthMaterial=depth
+ const ids=[mesh._indirectTexture,order(most)],starts=[mesh._multiDrawStarts,new Int32Array(most)],counts=[mesh._multiDrawCounts,new Int32Array(most)],shown=[0,0],prevShown=[-1,-1],dirty=[true,true]
  const use=(pass:0|1)=>{mesh._multiDrawStarts=starts[pass];mesh._multiDrawCounts=counts[pass];mesh._multiDrawCount=shown[pass];mesh._indirectTexture=ids[pass]}
- mesh.onBeforeRender=()=>use(0);g.addEventListener('dispose',()=>{for(const t of [...ids,mesh._matricesTexture])t.dispose();depth.dispose()})
- return {mesh,use,place,
-  begin(pass:0|1){shown[pass]=0},
+ mesh.onBeforeRender=()=>use(0);g.addEventListener('dispose',()=>{scanMeta.dispose();for(const t of [...ids,mesh._matricesTexture])t.dispose();depth.dispose()})
+ return {mesh,use,layerOf,
+  begin(pass:0|1){shown[pass]=0;dirty[pass]=false},
   // Whoever is beside the lens has every triangle. The things are small and go with the first two levels.
   draw(pass:0|1,row:number,i:number,level:0|1|2|3,has:readonly Wear[]){
-   let tri=0;const r=runs[i],one=([from,n]:[number,number])=>{const k=shown[pass];if(k>=most)return;(ids[pass].image.data as unknown as Uint32Array)[k]=row;starts[pass][k]=from;counts[pass][k]=n;shown[pass]++;tri+=n/3}
-   one(r.levels[Math.min(level,r.levels.length-1)]);for(const w of has)if(level<2||w==='cap')one(r.things[w]!);return tri
+   let tri=0;const r=runs[i],arr=ids[pass].image.data as unknown as Uint32Array
+   const one=([from,n]:[number,number])=>{const k=shown[pass];if(k>=most)return;if(arr[k]!==row){arr[k]=row;dirty[pass]=true}starts[pass][k]=from;counts[pass][k]=n;shown[pass]++;tri+=n/3}
+   one(r.levels[Math.min(level,r.levels.length-1)]);for(let j=0;j<has.length;j++){const w=has[j];if(level<2||w==='cap')one(r.things[w]!)}return tri
   },
-  end(pass:0|1){ids[pass].needsUpdate=true;if(!pass)mesh.visible=shown[0]>0;return shown[pass]},
-  fill(r:T.WebGLRenderer){for(const t of pictures[book])r.initTexture(t)}}
+  end(pass:0|1){if(dirty[pass]||shown[pass]!==prevShown[pass]){ids[pass].needsUpdate=true;prevShown[pass]=shown[pass]}if(!pass)mesh.visible=shown[0]>0;return shown[pass]},
+  fill(r:T.WebGLRenderer){if(has0)for(const t of pictures[0])r.initTexture(t);if(has1)for(const t of pictures[1])r.initTexture(t)}}
 }

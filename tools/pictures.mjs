@@ -5,7 +5,7 @@
 import {createHash} from 'node:crypto'
 import {execFile} from 'node:child_process'
 import {createRequire} from 'node:module'
-import {copyFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,renameSync,rmSync,writeFileSync} from 'node:fs'
+import {copyFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,renameSync,rmSync,statSync,writeFileSync} from 'node:fs'
 import {availableParallelism,tmpdir} from 'node:os'
 import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -22,7 +22,7 @@ if(!part){
  mkdirSync(to,{recursive:true});writeFileSync(list,JSON.stringify(now))
  const many=Math.min(8,availableParallelism()),self=fileURLToPath(import.meta.url)
  await Promise.all(Array.from({length:many},(_,i)=>new Promise((go,no)=>execFile(process.execPath,['--import','tsx',self,game,to,i+'/'+many],{cwd:root,maxBuffer:1e8},(e,said,wrong)=>e?no(Error(wrong||e.message)):go()))))
- const size=(d)=>names.reduce((n,f)=>n+readFileSync(join(d,f)).length,0)/1e6
+ const size=(d)=>names.reduce((n,f)=>n+statSync(join(d,f)).size,0)/1e6
  console.log(names.length+' pictures in the form of the card, '+size(game).toFixed(0)+' MB became '+size(to).toFixed(0))
 }else{
  // The translator is a script for a page. As .cjs Node takes it for what it is.
@@ -38,7 +38,7 @@ if(!part){
   const width=f.getWidth(),height=f.getHeight(),layers=f.getLayers(),levels=[]
   for(let l=0;l<f.getLevels();l++){
    const each=Array.from({length:Math.max(1,layers)},(_,y)=>{const d=new Uint8Array(f.getImageTranscodedSizeInBytes(l,y,0,7));if(!f.transcodeImage(d,l,y,0,7,0,-1,-1))throw Error(name+' cannot be translated');return d})
-   levels.push({data:new Uint8Array(Buffer.concat(each)),width:Math.max(1,width>>l),height:Math.max(1,height>>l)})
+   levels.push({data:each.length===1?each[0]:new Uint8Array(Buffer.concat(each)),width:Math.max(1,width>>l),height:Math.max(1,height>>l)})
   }
   f.close();f.delete()
   const file=fold(e,{width,height,layers,srgb:b[told+14]===2,levels},16),back=unfold(e,file)

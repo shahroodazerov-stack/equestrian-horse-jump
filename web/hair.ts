@@ -3,7 +3,7 @@
 // that has crossed it, both stretched across the direction of the hair.
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {withLite} from './lite'
+import {economy,withLite} from './lite'
 import {coat} from '../content/coats'
 import type {Horse} from '../content/wardrobe'
 import {filmOf,patchwork,patchesOf} from './hide'
@@ -359,6 +359,8 @@ const from_=new T.Vector3(),eye_=new T.Vector3()
 export function unsent(m:T.Mesh,at:readonly [number,number,number],reach:number,by?:T.Object3D){
  const count=m.geometry.drawRange.count
  m.onBeforeRender=(_gl,_scene,camera)=>{
+  const brief=economy(false);economy(brief)
+  if(brief){m.geometry.drawRange.count=-1;return}
   from_.set(...at);if(by)from_.applyMatrix4(by.matrix)
   const off=from_.applyMatrix4(m.matrixWorld).distanceTo(eye_.setFromMatrixPosition(camera.matrixWorld))-reach
   if(off>.0016*900*camera.projectionMatrix.elements[5])m.geometry.drawRange.count=-1

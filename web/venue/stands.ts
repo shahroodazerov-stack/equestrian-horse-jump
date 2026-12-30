@@ -41,7 +41,7 @@ import {Bay,Patron,terraces} from '../terrace'
 import type {Parts} from '../view/parts'
 import {cabinet,scoreOffset,timingEnd} from '../timing'
 import {illumination} from './illumination'
-import {cells,cos,gold,instances,metal,navy,pi,plane,sin,stone,stripe,white} from './kit'
+import {cos,gold,instances,metal,navy,pi,plane,sin,stone,stripe,white} from './kit'
 // A large building gives way between its pieces (view/parts.ts).
 const inPieces=(work:unknown):work is Parts<unknown>=>typeof (work as Parts<unknown>|undefined)?.next==='function'
 export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean,crowns?:Plant[]){
@@ -52,7 +52,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
  const athensDay=!dress&&!c.night&&stop.scene==='athens'
  const broadcasts:((s:Float32Array)=>void)[]=[]
  const guests:Patron[]=[],bays:Bay[]=[],seats:number[][]=[],backs:number[][]=[]
- const fabric=dress?stripe():undefined,structure=group(sc)
+ const fabric=dress?stripe():undefined,structure=group(sc),allSigns=fabric?group(sc):undefined
  const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
  const posts:T.Vector3[]=[]
  const chairs:number[][]=[],boundary=dress?undefined:perimeter(sc,c,performanceMode,sun,guests,chairs,bays)
@@ -63,7 +63,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
  for(let side=0;side<4;side++){
   const long=side%2>0,ang=side*pi/2,edge=sideOf(ring,side),w=dress?long?L:W:edge.half,d=dress?long?W:L:edge.d
   // local Z points inwards
-  let st=group(structure,-sin(ang)*d,0,z0-cos(ang)*d),signs=group(sc,st.position.x,0,st.position.z);st.rotation.y=signs.rotation.y=ang
+  let st=group(structure,-sin(ang)*d,0,z0-cos(ang)*d),signs=allSigns?group(allSigns,st.position.x,0,st.position.z):undefined;st.rotation.y=ang;if(signs)signs.rotation.y=ang
   if(!dress&&side===2){
    // Where a forecourt stands (web/arena/forecourt.ts) there is no room for the tents of before.
    if(c.circuit?.site&&stop.scene!=='glass'&&stop.scene!=='hall'&&!courted(c.circuit.site)){
@@ -75,7 +75,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
   if(relay&&side===0)continue
   if(!dress&&(stop.sides?.[side].open||whole(stop,side)))continue
   let sections=Math.round(w*2/11)
-  if(fabric)for(let j=0;j<sections;j++){
+  if(fabric&&signs)for(let j=0;j<sections;j++){
    let x=(2*j+1)*w/sections-w
    box(st,navy,x,.609,-.18,w*2/sections,1.218,.24);box(st,white,x,1.247,-.15,w*2/sections,.064,.26)
    plane(signs,fabric,w*2/sections-.05,1.16,x,.616,-.049)
@@ -293,6 +293,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
    }
   }
  }
+ if(allSigns)bake(allSigns)
  const outdoor=!['hall','glass'].includes(stop.scene)
  const mastX=W+5,mastZ=L-3
  const weather=dress?courtFlags(sc,c,performanceMode,posts):boundary
@@ -338,10 +339,9 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
  if(!dress)photographers(undefined,c.circuit?.site,ring)
  hoist(bays,c);const flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array)=>{flags?.(s);for(const track of broadcasts)track(s)}
- // One moulded shell per place, standing on the tread.
+ // One moulded shell per place, standing on the tread; onlySeen() frustum-culls per-instance.
  const shells=seats.map(([x,y,z,,,,paint,angle])=>[x,y-.211,z,1,1,1,paint,angle]).concat(chairs)
- if(performanceMode&&!dress&&shells.length){const m=instances(sc,chair(true),shells);m.computeBoundingSphere();m.userData.cell=true}
- else cells(sc,chair(performanceMode),shells,dress?34:68)
+ if(shells.length){const m=instances(sc,chair(performanceMode),shells);m.computeBoundingSphere();m.userData.cell=true}
  const tower=group(sc)
  const optics=outdoor&&dress&&!c.night?{
   root:group(sc),dish:coldDish(performanceMode),

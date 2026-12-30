@@ -1,3 +1,4 @@
+import {lazyList} from './courses'
 import {masters,type Plan} from './masters'
 
 // Each row of fence stations lies on a separate tangent in riding order.
@@ -36,4 +37,4 @@ const tracks:[string,...Plan][]=[
 ]
 
 export const marathon=(site:number,asDrawn=false)=>{const [name,turns,rows]=tracks[site];return masters([turns,rows],site,name,true,asDrawn)}
-export const challenges=tracks.map((_,i)=>marathon(i))
+export const challenges=lazyList(tracks.length,i=>marathon(i))

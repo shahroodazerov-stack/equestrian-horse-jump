@@ -14,6 +14,7 @@ import {heaveOf,puffOf} from '../../horse/reactions'
 import {rider,timeOf} from '../../interface/names'
 import {fetching} from '../../show/honour/company'
 import {firstView} from '../../present'
+import {ensureCore,hasCore} from '../../riding-core'
 import {announce,btn,ui} from '../../ui'
 import {Dismount} from './dismount'
 import type {Stays} from './feels'
@@ -32,6 +33,7 @@ function both({o,d}:Stays){
 }
 export function show(q:Stays,done:()=>void){
  if(now_||!comes(q)){done();return}
+ if(app.run&&!hasCore(app.run.rec.version))void ensureCore(app.run.rec.version).catch(()=>{})
  const title=career.after().title??''
  page('guest','results');app.audio.enter(app.course)
  now_={q,done,since:performance.now(),pad:padDown(),painted:0,seen:false,said:false}
@@ -64,7 +66,7 @@ onScreen('guest',{open:go,back(){end();return true},frame(_,dt){
  w.pad=pad
  // The letters are there with the press. Then the pair is made, which takes as long as a few pictures.
  if(w.painted++<2)return
- if(!w.stage){try{w.stage=new Dismount(app.view,app.course,w.q,app.run.rec.version)}catch(e){console.error(e);end();return}
+ if(!w.stage){if(!hasCore(app.run.rec.version)){void ensureCore(app.run.rec.version).catch(()=>end());return}try{w.stage=new Dismount(app.view,app.course,w.q,app.run.rec.version)}catch(e){console.error(e);end();return}
   app.view.showGhost(undefined);draw(w,0);w.first=firstView(app.view.r);return}
  if(!w.seen){
   const got=w.first!.poll();if(got==='pending'){if(performance.now()-w.since>3000&&!held)end();return}

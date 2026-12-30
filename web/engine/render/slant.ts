@@ -13,10 +13,12 @@ export function watchSlant(r:T.WebGLRenderer){
  const gl=r.getContext() as WebGL2RenderingContext,ext=gl.getExtension('EXT_texture_filter_anisotropic')
  if(!ext||cards.has(r))return
  const name=ext.TEXTURE_MAX_ANISOTROPY_EXT,set=gl.texParameterf.bind(gl),of=new WeakMap<WebGLTexture,Kept>(),all:Kept[]=[]
- const bound=new Map<number,number>([[gl.TEXTURE_2D,gl.TEXTURE_BINDING_2D],[gl.TEXTURE_2D_ARRAY,gl.TEXTURE_BINDING_2D_ARRAY],[gl.TEXTURE_CUBE_MAP,gl.TEXTURE_BINDING_CUBE_MAP],[gl.TEXTURE_3D,gl.TEXTURE_BINDING_3D]])
+ const t2d=gl.TEXTURE_2D,t2da=gl.TEXTURE_2D_ARRAY,tcube=gl.TEXTURE_CUBE_MAP,t3d=gl.TEXTURE_3D
+ const b2d=gl.TEXTURE_BINDING_2D,b2da=gl.TEXTURE_BINDING_2D_ARRAY,bcube=gl.TEXTURE_BINDING_CUBE_MAP,b3d=gl.TEXTURE_BINDING_3D
  gl.texParameterf=(type:number,what:number,value:number)=>{
   if(what!==name)return set(type,what,value)
-  const t=gl.getParameter(bound.get(type)!) as WebGLTexture|null
+  const bind=type===t2d?b2d:type===t2da?b2da:type===tcube?bcube:type===t3d?b3d:0
+  const t=bind?gl.getParameter(bind) as WebGLTexture|null:null
   if(t){const k=of.get(t);if(k)k.wants=value;else{const k={ref:new WeakRef(t),type,wants:value};of.set(t,k);all.push(k)}}
   set(type,name,Math.min(value,most))
  }

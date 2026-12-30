@@ -1,5 +1,6 @@
 #include "anim/crowd.h"
 #include "core/simd.h"
+#include <cstring>
 
 namespace eq::anim {
 namespace {
@@ -213,5 +214,86 @@ void lay(const Bystander& of, f32* laid, f32* where) {
     if (b != kNeck) write(b);
   }
   for (int b = 0; b < n; b++) where[3 * b] = at[b][0], where[3 * b + 1] = at[b][1], where[3 * b + 2] = at[b][2];
+}
+
+namespace {
+EQ_INLINE void putDual(f32* dst, F4 q, F4 j, F4 a) {
+  const F4 way = a - turned(q, j);
+  const F4 dual = (lane<3>(q) * way + cross3(way, q)) * .5f;
+  q.store(dst);
+  dual.store(dst + 4);
+  dst[7] = -.5f * dot3(way, q);
+}
+
+EQ_INLINE f32 part01(f32 x) { return x - floor(x); }
+EQ_INLINE f32 die01(f32 x) { return part01(sin(x * 127.1f + 11.7f) * 43758.547f); }
+}  // namespace
+
+void settleOne(const f32* laid, const f32* where, const CrowdSettleItem& item, f32* stage, f32* thenStage, u32 wideFloats, f32 now) {
+  f32* const row = stage + usize(item.slot) * wideFloats;
+  if (item.fit && item.bind) {
+    // Scanned figure: remap all 26 bones into scan bind frame + 2 forearm twist half-angles in SIMD.
+    F4 whole[Bystander::kBones];
+    for (int b = 0; b < Bystander::kBones; b++) {
+      const F4 q = times(F4::load(laid + 8 * b), F4::load(item.fit + 4 * b));
+      whole[b] = q;
+      putDual(row + 8 * b, q, read3(item.bind + 3 * b), read3(where + 3 * b));
+    }
+    for (int e = 0; e < 2; e++) {
+      const int m = 10 + e, h = 12 + e;
+      const F4 jM = read3(item.bind + 3 * m), jH = read3(item.bind + 3 * h);
+      const F4 l = jH - jM;
+      const f32 lenRaw = sqrt(dot3(l, l)), len = lenRaw > 0.f ? lenRaw : 1.f;
+      // conj(whole[m]) * whole[h]
+      const F4 r = times(whole[m] * signs<-1, -1, -1, 1>(), whole[h]);
+      const f32 half = atan2(dot3(r, l) / len, r[3]);
+      const f32 g = (half > kHalfPi ? half - kPi : half < -kHalfPi ? half + kPi : half) * .5f;
+      const SinCos sc = sincos(g);
+      const f32 s = sc.sin / len;
+      const F4 t(l[0] * s, l[1] * s, l[2] * s, sc.cos);
+      const F4 qOut = times(whole[m], t);
+      putDual(row + (68 + 2 * e) * 4, qOut, jM, read3(where + 3 * m));
+    }
+  } else {
+    std::memcpy(row, laid, sizeof(f32) * 8 * Bystander::kBones);
+  }
+
+  // Shadow-caster joint positions: elbows (10,11), wrists (12,13), head (5).
+  static constexpr int kShadowJoints[5] = {10, 12, 11, 13, 5};
+  for (int t = 0; t < 5; t++) {
+    f32* dst = row + (58 + t) * 4;
+    const f32* src = where + 3 * kShadowJoints[t];
+    dst[0] = src[0];
+    dst[1] = src[1] + (t == 4 ? .09f : 0.f);
+    dst[2] = src[2];
+  }
+
+  // Eye gaze tracking (matching sight() in web/people/crowd-heads.ts).
+  if (item.flags & 2u) {
+    const f32 x = item.eyeX, z = item.eyeZ;
+    const f32 up = 1.45f - item.py - where[16] * item.size;
+    const F4 qHead(-laid[40], -laid[41], -laid[42], laid[43]);
+    const F4 local = turned(qHead, F4(x, up, z, 0.f));
+    const f32 ahead = local[0], upL = local[1], side = local[2];
+    const f32 rest = .45f + 1.5f * part01(item.phase * 5.3f);
+    const f32 k = floor(now / rest + item.phase * 13.f);
+    const f32 a = die01(k + item.phase * 31.f), b = die01(k * 1.7f + item.phase * 17.f);
+    const bool stray = die01(k * 2.3f + item.phase * 7.f) < .05f + .22f * (1.f - item.keen);
+    const f32 yaw = ahead > .05f ? atan2(side, ahead) : (side > 0.f ? 1.4f : -1.4f);
+    const f32 pitch = atan2(upL, max(.05f, sqrt(ahead * ahead + side * side)));
+    const f32 each = 2.6f + 3.6f * part01(item.phase * 3.1f);
+    const f32 tt = part01(now / each + item.phase * 7.7f) * each;
+    f32 lid = tt < .17f ? 1.f - abs(tt - .075f) / .095f : 0.f;
+    if (lid < 0.f) lid = 0.f;
+    f32* dst = row + 67 * 4;
+    dst[0] = clamp(yaw * item.keen + (stray ? .75f : .07f) * (a - .5f), -.36f, .36f);
+    dst[1] = clamp(pitch * item.keen - item.busy + (stray ? .22f : .05f) * (b - .5f), -.42f, .26f);
+    dst[2] = item.eyeM3;
+    dst[3] = lid;
+  }
+
+  if ((item.flags & 1u) && thenStage) {
+    std::memcpy(thenStage + usize(item.slot) * wideFloats, row, usize(wideFloats) * sizeof(f32));
+  }
 }
 } // namespace eq::anim

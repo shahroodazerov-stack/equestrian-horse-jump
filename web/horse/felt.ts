@@ -2,7 +2,7 @@
 // leg he stands on and with how much, his push at a fence, and how much there is in each rein. It follows the movement that is drawn, so camera,
 // controller, sound and the rider on the screen that ask here all have the same moment. The ride does not hang on it.
 import {St} from '../../content/ride-events'
-import type {Engine} from '../engine/engine'
+import type {Engine,Exports} from '../engine/engine'
 import type {Landed} from './landed'
 import type {Footed} from '../ride/footing'
 declare module '../engine/engine'{interface Exports{
@@ -14,8 +14,23 @@ declare module '../engine/engine'{interface Exports{
 const asks=22,says=14
 export class Felt{
  private readonly f:number
- constructor(private readonly e:Engine){this.f=e.run(x=>x.eq_felt_make())}
- private get a(){return this.e.f32(this.f,asks+says)}
+ private buf?:ArrayBuffer
+ private view?:Float32Array
+ private readonly runStep:(x:Exports)=>void
+ private readonly runClear:(x:Exports)=>void
+ private readonly runFree:(x:Exports)=>void
+ constructor(private readonly e:Engine){
+  this.f=e.run(x=>x.eq_felt_make())
+  const f=this.f
+  this.runStep=x=>x.eq_felt_step(f)
+  this.runClear=x=>x.eq_felt_clear(f)
+  this.runFree=x=>x.eq_felt_free(f)
+ }
+ private get a():Float32Array{
+  const b=this.e.x.memory.buffer
+  if(this.buf!==b){this.buf=b;this.view=new Float32Array(b,this.f,asks+says)}
+  return this.view!
+ }
  // How much higher his own body stood than the riding had him, as he began to look for his feet.
  private higher=0
  private looks=false
@@ -36,7 +51,7 @@ export class Felt{
   // He is over the fence as soon as he leaves for it: his hind feet stand a moment longer.
   a[12]=s[19]>=0?1:0;a[13]=s[St.Forehand];a[14]=s[St.PullL];a[15]=s[St.PullR];a[16]=own?.seen??0
   if(own)for(let k=0;k<4;k++)a[17+k]=own.legs[k]
-  this.e.run(x=>x.eq_felt_step(this.f))
+  this.e.run(this.runStep)
  }
  // How much of his weight is on each leg: left hind, left fore, right hind, right fore. 1 is all of him.
  leg(k:number){return this.a[asks+k]}
@@ -57,6 +72,6 @@ export class Felt{
  // N in the left rein and in the right one.
  get left(){return this.a[asks+12]}
  get right(){return this.a[asks+13]}
- back(){this.looks=false;this.e.run(x=>x.eq_felt_clear(this.f))}
- free(){this.e.run(x=>x.eq_felt_free(this.f))}
+ back(){this.looks=false;this.e.run(this.runClear)}
+ free(){this.e.run(this.runFree)}
 }

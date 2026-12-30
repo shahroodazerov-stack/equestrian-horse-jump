@@ -28,8 +28,16 @@ const wish=asked()
 export const proof=wish==='xx'
 export const language=proof?'xx':tables[wish]?wish:'en'
 // `mend` is for what only shows once a sentence is whole: in German '4 Tage', but 'in 4 Tagen'.
-const {default:table,mend=(s:string)=>s}:{default:Table,mend?:(s:string)=>string}=proof?{default:{}}:await tables[language].load()
-const show=proof?(s:string)=>/\p{L}{2}/u.test(s)&&!s.startsWith('⟦')?'⟦'+s+'⟧':s:mend
+let table:Table={}
+let mend=(s:string)=>s
+const show=(s:string)=>proof?/\p{L}{2}/u.test(s)&&!s.startsWith('⟦')?'⟦'+s+'⟧':s:mend(s)
+// Default English and proof mode need no external table and never gate the ESM module graph with top-level await.
+export const needsLanguage=!proof&&language!=='en'
+let loading:Promise<void>|undefined
+export function loadLanguage():Promise<void>{
+ if(!needsLanguage)return Promise.resolve()
+ return loading??=tables[language].load().then(mod=>{table=mod.default;if(mod.mend)mend=mod.mend})
+}
 // What stands behind the bar tells the table which of the two is meant. Nobody reads it.
 const own_=(own:string)=>table[own]??own.replace(/\|[\w ]+$/,'')
 // Two kinds of names in the data are put together from parts: a class that is called after its

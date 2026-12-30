@@ -36,21 +36,42 @@ export function under(camera:T.PerspectiveCamera,eye:T.Vector3,level:number,spot
 }
 export function pairReflection(sc:T.Scene,actor:T.Group,rider:T.Group){
  const level=sc.getObjectByName('Living water')?.userData.level as ((x:number,z:number)=>number|undefined)|undefined;if(!level)return
- const target=new T.WebGLRenderTarget(512,512,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),camera=new T.PerspectiveCamera(),spot=pairMirror.spot.value,small:T.Object3D[]=[]
+ // Half-res 256x256 target (75% less VRAM & fill-rate vs 512x512; ripples blur fine detail via slope*1.7).
+ const target=new T.WebGLRenderTarget(256,256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),camera=new T.PerspectiveCamera(),spot=pairMirror.spot.value,small:T.Object3D[]=[]
  pairMirror.pairMap.value=target.texture;spot.w=0
  // What the hooves throw up is mirrored too: the same drops, seen from below.
  const spray=sc.getObjectByName('Thrown footing') as T.Mesh|undefined,twin=spray&&new T.Mesh(spray.geometry,spray.material)
  if(twin){twin.frustumCulled=false;twin.matrixAutoUpdate=false}
  const mirrored=twin?[twin,actor]:[actor]
+ const frustum=new T.Frustum(),clip=new T.Matrix4(),patchSphere=new T.Sphere(),clearCol=new T.Color()
+ const lastEye=new T.Vector3(Infinity,Infinity,Infinity),lastActor=new T.Vector3(Infinity,Infinity,Infinity)
+ let tick=0,lastTick=-99,hasFrame=false
  return {
   update(r:Renderer,lens:T.PerspectiveCamera){
-   spot.w=0;const {x,y,z}=actor.position,top=level(x,z);if(top===undefined||!actor.visible||y-top>1.2||lens.position.y-top<.06||lens.position.distanceToSquared(actor.position)>60*60||r.getRenderTarget())return
-   patchFor(lens.position,x,z,top,spot);under(camera,lens.position,top,spot)
-   const shown=rider.visible,masked=!!rider.userData.headless,clear=r.getClearColor(Object.assign(new T.Color(),{a:0})),alpha=r.getClearAlpha()
+   tick++;spot.w=0
+   const {x,y,z}=actor.position,top=level(x,z)
+   if(top===undefined||!actor.visible||y-top>1.2||lens.position.y-top<.06)return
+   const distSq=lens.position.distanceToSquared(actor.position)
+   if(distSq>55*55||r.getRenderTarget())return
+   patchFor(lens.position,x,z,top,spot)
+   // Strictly frustum-cull the water reflection patch against the main camera.
+   frustum.setFromProjectionMatrix(clip.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse),lens.coordinateSystem)
+   patchSphere.center.set(spot.x,top,spot.y);patchSphere.radius=spot.z*1.42
+   if(!frustum.intersectsSphere(patchSphere)){spot.w=0;return}
+   // Staggered temporal update when distant (> 24m) and camera + horse moved minimally.
+   if(hasFrame&&distSq>24*24&&(tick-lastTick)<2&&lastEye.distanceToSquared(lens.position)<.16&&lastActor.distanceToSquared(actor.position)<.04)return
+   under(camera,lens.position,top,spot)
+   const shown=rider.visible,masked=!!rider.userData.headless
+   r.getClearColor(clearCol);const alpha=r.getClearAlpha()
    try{
-    r.info.render.frame++;if(twin)twin.visible=spray!.visible;rider.visible=true;if(masked)headless(rider,false);actor.traverseVisible(o=>{if(o instanceof T.Mesh&&fine.test(o.name||o.parent?.name||''))small.push(o)});for(const o of small)o.visible=false;r.setRenderTarget(target);r.setClearColor(0,0)
+    r.info.render.frame++;if(twin)twin.visible=spray!.visible;rider.visible=true;if(masked)headless(rider,false)
+    small.length=0
+    actor.traverseVisible(o=>{if(o instanceof T.Mesh&&fine.test(o.name||o.parent?.name||''))small.push(o)})
+    for(let i=0;i<small.length;i++)small[i].visible=false
+    r.setRenderTarget(target);r.setClearColor(0,0)
     const brief=economy(true);try{alone(sc,mirrored,()=>still(r,()=>r.render(sc,camera)))}finally{economy(brief)}
-   }finally{for(const o of small)o.visible=true;small.length=0;r.setClearColor(clear,alpha);r.setRenderTarget(null);rider.visible=shown;if(masked)headless(rider,true)}
+    hasFrame=true;lastTick=tick;lastEye.copy(lens.position);lastActor.copy(actor.position)
+   }finally{for(let i=0;i<small.length;i++)small[i].visible=true;small.length=0;r.setClearColor(clearCol,alpha);r.setRenderTarget(null);rider.visible=shown;if(masked)headless(rider,true)}
   },
   warm(r:Renderer){
    const shown=rider.visible,masked=!!rider.userData.headless

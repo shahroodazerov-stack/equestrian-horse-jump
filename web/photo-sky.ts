@@ -9,7 +9,7 @@ import {stops} from '../content/circuit'
 import {floorOf} from '../content/small'
 import {surveyed} from '../content/grounds'
 import {clip} from './mesh'
-import {decoded} from './view/textures'
+import {decoded,onEvict,smaller} from './view/textures'
 import {coming,squeeze,squeezes} from './view/squeeze'
 import skies from '../content/skies.json'
 import {biomes} from './wild-lands'
@@ -146,24 +146,44 @@ function clearRig(c:Course):Rig{
  return stops[c.circuit?.site??0].murk&&c.mode!==1&&c.mode!==2?{...rig,haze:.00022*murk,polar:c.night||c.circuit?.hour==='evening'?0:[1,2,12,14,25,26].includes(plateFor({...c,conditions:undefined}))?.08:1}:rig
 }
 
-const plates=new Map<number,HTMLImageElement>()
+const plates=new Map<number,HTMLImageElement>(),loadingPlates=new Map<number,Promise<void>>()
+const skyTextures=new Set<T.Texture>()
+const maxVenuePlates=3,maxFines=2,maxSunless=2
 let pending:Promise<void>|undefined
 // A hall travels nowhere (web/travel.ts), so nobody fetches the grey skies for it later.
 const grey=[30,31]
 export const atStart=(id:number)=>id<13||grey.includes(id)
+function dropImage(img:Plate['image']){
+ const t=shown.get(img)
+ if(t){skyTextures.delete(t);shown.delete(img);t.dispose()}
+ if(sampler?.image===img)sampler=undefined
+}
+function prunePlates(keepId?:number){
+ let extra=0;for(const id of plates.keys())if(!atStart(id))extra++
+ if(extra<=maxVenuePlates)return
+ for(const [id,img] of [...plates]){
+  if(extra<=maxVenuePlates)break
+  if(atStart(id)||id===keepId)continue
+  plates.delete(id);dropImage(img);extra--
+ }
+}
 export function loadPlates(){
  if(typeof Image==='undefined')return Promise.resolve()
  return pending??=Promise.all(Object.keys(photographed).filter(id=>atStart(+id)).map(id=>loadPlate(+id))).then(()=>{})
 }
 export const plateReady=(id:number)=>plates.has(id)||typeof Image==='undefined'
 export function loadPlate(id:number){
- if(plates.has(id)||typeof Image==='undefined')return Promise.resolve()
- return new Promise<void>(done=>{
+ if(typeof Image==='undefined')return Promise.resolve()
+ const had=plates.get(id)
+ if(had){plates.delete(id);plates.set(id,had);return Promise.resolve()}
+ const inFlight=loadingPlates.get(id);if(inFlight)return inFlight
+ const p=new Promise<void>(done=>{
   const img=new Image()
-  img.onload=()=>{if(img.naturalWidth===plateWidth&&img.naturalHeight===plateHeight)plates.set(+id,img);done()}
+  img.onload=()=>{if(img.naturalWidth===plateWidth&&img.naturalHeight===plateHeight){plates.delete(+id);plates.set(+id,img);prunePlates(+id)}done()}
   img.onerror=()=>done()
   img.src='./sky/'+id+'.webp'
- })
+ }).finally(()=>{loadingPlates.delete(id)})
+ loadingPlates.set(id,p);return p
 }
 
 // The lowest third of some skies once more, twice as sharp (tools/assets/places/fine.py). A plate has eleven columns to a
@@ -173,8 +193,11 @@ const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofen
 const fineTop=33.75/90,fines=new Map<string,Promise<HTMLImageElement|undefined>>()
 export function loadFine(id:number){
  const name=fineOf[id]?.replace(/^-/,'');if(!name||typeof Image==='undefined')return Promise.resolve(undefined)
- if(!fines.has(name))fines.set(name,new Promise(done=>{const img=new Image();img.onload=()=>void img.decode().then(()=>done(img),()=>done(undefined));img.onerror=()=>done(undefined);img.src='./sky/fine/'+name+'.webp'}))
- return fines.get(name)!
+ const had=fines.get(name)
+ if(had){fines.delete(name);fines.set(name,had);return had}
+ while(fines.size>=maxFines)fines.delete(fines.keys().next().value!)
+ const p=new Promise<HTMLImageElement|undefined>(done=>{const img=new Image();img.onload=()=>void img.decode().then(()=>done(img),()=>done(undefined));img.onerror=()=>done(undefined);img.src='./sky/fine/'+name+'.webp'})
+ fines.set(name,p);return p
 }
 // High thin cloud is as soft as open air. Taken for air it was wiped away in one place and left standing in the next, and the sky over Rio was
 // painted with a wide brush: here only one step of the packed picture counts as nothing.
@@ -185,14 +208,28 @@ export function sharpen(mat:T.ShaderMaterial,p:Plate){
  if(!fineOf[p.id])return
  const blank=new T.DataTexture(new Uint8Array(4),1,1);blank.needsUpdate=true
  mat.defines={...mat.defines,FINE:''};const u=Object.assign(mat.uniforms,{fine:{value:blank as T.Texture},fineOn:{value:0},fineTurn:{value:fineOf[p.id][0]==='-'?-1:1}});let gone=false
- mat.addEventListener('dispose',()=>{gone=true;u.fine.value.dispose()})
- void loadFine(p.id).then(img=>{
-  if(!img||gone)return
+ mat.addEventListener('dispose',()=>{gone=true;skyTextures.delete(u.fine.value);u.fine.value.dispose()})
+ const fineName=fineOf[p.id].replace(/^-/,'')
+ const mount=(map:T.Texture)=>{
+  if(gone){map.dispose();return}
+  map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping;map.minFilter=map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
+  skyTextures.add(map);blank.dispose();u.fine.value=map;u.fineOn.value=1
+ }
+ void (async()=>{
+  // Prefer pre-encoded KTX2 directly when no per-venue sun-removal canvas is required (avoids 25 MB WebP decode + runtime BC7 encode).
+  if(p.alone===undefined){
+   const packedFine=await smaller('sky/fine/'+fineName,{up:true})
+   if(packedFine){
+    if(packedFine.mipmaps.length>1)packedFine.mipmaps=packedFine.mipmaps.slice(0,1)
+    mount(packedFine);return
+   }
+  }
+  const img=await loadFine(p.id);if(!img||gone)return
   // A mirrored picture runs the other way round.
-  if(p.alone===undefined)coming(img,'./sky/fine/'+fineOf[p.id].replace(/^-/,'')+'.webp',{levels:false})
-  const map=new T.Texture(p.alone===undefined?img:withoutSun(img,'fine '+fineOf[p.id],fineOf[p.id][0]==='-'?1-p.alone:p.alone));map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping;map.minFilter=map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
-  squeeze(map);blank.dispose();u.fine.value=map;u.fineOn.value=1
- })
+  if(p.alone===undefined)coming(img,'./sky/fine/'+fineName+'.webp',{levels:false})
+  const map=new T.Texture(p.alone===undefined?img:withoutSun(img,'fine '+fineOf[p.id],fineOf[p.id][0]==='-'?1-p.alone:p.alone))
+  mount(squeeze(map))
+ })()
 }
 
 // Slide the clouds vertically so the bright part of the sky surrounds
@@ -217,18 +254,25 @@ export type Plate={id:number,image:HTMLImageElement|HTMLCanvasElement,azimuth:nu
 // rider in Stockholm saw two suns. Over it goes the sky from `from` further round, a share of the whole circle, with soft sides.
 const sunless=new Map<string,HTMLCanvasElement>()
 function withoutSun(image:HTMLImageElement,id:string,from:number){
- const key=id+' '+from,was=sunless.get(key);if(was)return was
+ const key=id+' '+from,was=sunless.get(key)
+ if(was){sunless.delete(key);sunless.set(key,was);return was}
+ while(sunless.size>=maxSunless){
+  const oldKey=sunless.keys().next().value!,old=sunless.get(oldKey)!
+  sunless.delete(oldKey);dropImage(old);old.width=old.height=0
+ }
  const W=image.naturalWidth,H=image.naturalHeight,wide=Math.round(W*.36),all=document.createElement('canvas'),part=document.createElement('canvas')
  all.width=W;all.height=part.height=H;part.width=wide
  const a=all.getContext('2d')!,b=part.getContext('2d')!,x=Math.round(W*from-wide/2),fade=b.createLinearGradient(0,0,wide,0)
  b.drawImage(image,-x,0);for(const [t,v] of [[0,0],[.10,.10],[.20,.5],[.30,.9],[.38,1],[.62,1],[.70,.9],[.80,.5],[.90,.10],[1,0]])fade.addColorStop(t,`rgba(0,0,0,${v})`)
  b.globalCompositeOperation='destination-in';b.fillStyle=fade;b.fillRect(0,0,wide,H)
  a.drawImage(image,0,0);a.drawImage(part,-wide/2,0);a.drawImage(part,W-wide/2,0)
+ part.width=part.height=0
  sunless.set(key,all);return all
 }
 export function plate(c:Course,sun:T.Vector3):Plate|undefined{
  const id=plateFor(c),taken=plates.get(id),other=spotFor(c)?.alone
  if(!taken)return
+ plates.delete(id);plates.set(id,taken)
  const image=other===undefined?taken:withoutSun(taken,id+'',other)
  // Under lamps the light comes from the masts. A row that says where the sun went down has the bright part of its sky there.
  const down=spotFor(c)?.glow?.map(v=>v*PI/180);if(down)sun=new T.Vector3(sin(down[0])*cos(down[1]),sin(down[1]),-cos(down[0])*cos(down[1]))
@@ -237,6 +281,27 @@ export function plate(c:Course,sun:T.Vector3):Plate|undefined{
  const ahead=skyKind(c)==='grey'&&stops[c.circuit?.site??0].scene!=='glass'?-PI/2-2*PI*(.50+.035*((c.circuit?.site??0)%5)):undefined
  return {id,image,alone:other,azimuth:ahead??atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:c.land?min(drawn,elevationBias(id,sun)):elevationBias(id,sun,spotFor(c)?.pull)}
 }
+// Immediately release previous-venue sky GPU textures, sunless canvases, fine bitmaps, and non-startup sky plates.
+export function evictSkyPlates(keep?:ReadonlySet<T.Texture>){
+ if(keep){
+  for(const t of [...skyTextures])if(!keep.has(t)){skyTextures.delete(t);t.dispose()}
+  for(const [k,canvas] of [...sunless]){
+   const t=shown.get(canvas)
+   if(!t||!keep.has(t)){sunless.delete(k);dropImage(canvas);canvas.width=canvas.height=0}
+  }
+  for(const [id,img] of [...plates]){
+   const t=shown.get(img)
+   if(t&&!keep.has(t)){skyTextures.delete(t);shown.delete(img);t.dispose()}
+   if(!atStart(id)&&(!t||!keep.has(t))){plates.delete(id);if(sampler?.image===img)sampler=undefined}
+  }
+  fines.clear()
+ }else{
+  prunePlates()
+  while(fines.size>1)fines.delete(fines.keys().next().value!)
+  while(sunless.size>1){const k=sunless.keys().next().value!,c=sunless.get(k)!;sunless.delete(k);dropImage(c);c.width=c.height=0}
+ }
+}
+onEvict(evictSkyPlates)
 
 let sampler:{image:Plate['image'],data:Uint8ClampedArray,width:number,height:number}|undefined
 const linear=Float32Array.from({length:256},(_,i)=>{const x=Math.min(.9975,(i/255)**2.2);return x/(1-x)})
@@ -492,7 +557,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  mat.name='Photographed sky'
  // Mist hides the sky as well, from the horizon upwards.
  if(rig.mist){mat.defines={MISTY:''};Object.assign(mat.uniforms,{mist:{value:rig.mist},murky:{value:horizonColour(p,rig.sky)}})}
- mat.addEventListener('dispose',()=>map.dispose())
+ mat.addEventListener('dispose',()=>{skyTextures.delete(map);map.dispose();veil?.dispose()})
  return mat
 }
 
@@ -502,7 +567,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
 // and more, all 44 of them), and takes a quarter of the 17 MB.
 const shown=new WeakMap<Plate['image'],T.Texture>()
 export const plateMap=(p:Plate)=>{
- const was=shown.get(p.image),url='./sky/'+p.id+'.webp',ready=(t:T.Texture)=>squeezes()?squeeze(t):decoded(t,url);if(was)return ready(was)
+ const was=shown.get(p.image),url='./sky/'+p.id+'.webp',ready=(t:T.Texture)=>{skyTextures.add(t);return squeezes()?squeeze(t):decoded(t,url)};if(was)return ready(was)
  const map=new T.Texture(p.image);shown.set(p.image,map);// One with its sun painted out is pressed from what was painted, for the file still has it.
  if(!('getContext' in p.image))coming(p.image,url,{levels:false})
  map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping
@@ -516,7 +581,7 @@ export function skyTurns(mat:T.ShaderMaterial,p:Plate,rig:Rig){
  mat.defines={...mat.defines,TURNS:''}
  Object.assign(mat.uniforms,{nextPlate:{value:map},nextAzimuth:{value:p.azimuth},nextBias:{value:p.bias},nextGain:{value:rig.sky*1.25*(rig.filter??1)},nextRelief:{value:rig.relief??1},turned:{value:0},upwind:{value:new T.Vector2(0,-1)}})
  if(rig.mist&&!mat.uniforms.mist){mat.defines.MISTY='';Object.assign(mat.uniforms,{mist:{value:0},murky:{value:horizonColour(p,rig.sky)}})}
- mat.addEventListener('dispose',()=>map.dispose());mat.needsUpdate=true
+ mat.addEventListener('dispose',()=>{skyTextures.delete(map);map.dispose()});mat.needsUpdate=true
  return mat.uniforms
 }
 

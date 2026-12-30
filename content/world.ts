@@ -3,7 +3,7 @@
 import plans from './world-plans.json'
 import {masters,type Plan} from './masters'
 import {build,type TourPlan} from './tour'
-import {len,type Course} from './courses'
+import {lazyList,len,type Course} from './courses'
 
 // Masters, Challenge, Classic and jump-off at each show, in atlas order.
 const names:[string,string,string,string][]=[
@@ -41,4 +41,12 @@ export function worldCourses(i:number,asDrawn=false):Course[]{
  const all=[masters(p.masters as unknown as Plan,site,grand,false,asDrawn),build([short,...p.sprint,0] as unknown as TourPlan,site,true,asDrawn),build([classic,south,north,ends,rows(`gp${site}m`,lines),0] as unknown as TourPlan,site,false,asDrawn),masters([turns,rows('challenge'+site,stations as number[][])],site,long,true,asDrawn)]
  return all
 }
-export const world=plans.map((p,i)=>({site:p.site,gold:p.gold,courses:worldCourses(i)}))
+export const world=lazyList(plans.length,i=>{
+ const p=plans[i]
+ let built:Course[]|undefined
+ const entry={site:p.site,gold:p.gold,get courses():Course[]{
+  if(!built){built=worldCourses(i);Object.defineProperty(entry,'courses',{value:built,writable:true,enumerable:true,configurable:true})}
+  return built
+ }}
+ return entry
+})

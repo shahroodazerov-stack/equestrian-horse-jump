@@ -22,6 +22,10 @@ export class Shelf{
  private clips=new Map<string,Clip>()
  private packs:string[]=[]
  private files=new Map<number,Promise<Blob|undefined>>()
+ // Whether the server honored HTTP 206 Range requests; once false, fall back to cached per-pack fetch.
+ private ranged?:boolean
+ // Bounded cache of recently decoded clips so repeated calls ("Clear.", "Four faults.") decode once.
+ private decoded=new Map<string,AudioBuffer>()
  private opened?:Promise<void>
  constructor(private base='./sound/voice/'){}
  get size(){return this.clips.size}
@@ -47,12 +51,37 @@ export class Shelf{
   if(!f){f=fetch(this.base+this.packs[n]).then(r=>r.ok?r.blob():undefined).catch(()=>undefined);this.files.set(n,f);void f.then(b=>{if(!b)this.files.delete(n)})}
   return f
  }
- // All packs, one after the other, what is most urgent first: the browser keeps
- // them on disk, and a word at a rail cannot wait for a download. In a lesson only one
- // person speaks, and hers is small.
- async warm(only?:string){await this.open();for(const [i,p] of this.packs.entries())if(!only||p===only+'.bin')await this.file(i)}
+ // Opens the compact voice index only; individual clips stream strictly on demand via read()
+ // instead of sequentially downloading all 50.9 MB of voice/*.bin at ride start.
+ async warm(_only?:string){await this.open()}
+ private async bytes(c:Clip):Promise<ArrayBuffer|undefined>{
+  const pack=this.packs[c.pack];if(!pack)return
+  if(this.files.has(c.pack)||this.ranged===false){
+   const b=await this.file(c.pack)
+   return b?b.slice(c.at,c.at+c.size).arrayBuffer():undefined
+  }
+  try{
+   const res=await fetch(this.base+pack,{headers:{Range:`bytes=${c.at}-${c.at+c.size-1}`}})
+   if(res.status===206){this.ranged=true;return res.arrayBuffer()}
+   if(res.ok){
+    // Server ignored Range and sent the full pack: keep it cached so it is never fetched twice.
+    this.ranged=false
+    const blob=await res.blob()
+    this.files.set(c.pack,Promise.resolve(blob))
+    return blob.slice(c.at,c.at+c.size).arrayBuffer()
+   }
+  }catch{}
+  return undefined
+ }
  async read(c:Clip):Promise<AudioBuffer|undefined>{
-  const b=await this.file(c.pack);if(!b)return
-  try{return await new OfflineAudioContext(1,1,24000).decodeAudioData(await b.slice(c.at,c.at+c.size).arrayBuffer())}catch{return}
+  const id=c.pack+':'+c.at+':'+c.size,had=this.decoded.get(id)
+  if(had){this.decoded.delete(id);this.decoded.set(id,had);return had}
+  const raw=await this.bytes(c);if(!raw)return
+  try{
+   const buf=await new OfflineAudioContext(1,1,24000).decodeAudioData(raw)
+   this.decoded.set(id,buf)
+   if(this.decoded.size>64){const first=this.decoded.keys().next().value;if(first!==undefined)this.decoded.delete(first)}
+   return buf
+  }catch{return}
  }
 }

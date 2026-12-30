@@ -1,4 +1,6 @@
 #include "render/pieces.h"
+#include "core/jobs.h"
+#include "eq/render/hiz.h"
 #include <algorithm>
 
 namespace eq::render {
@@ -224,5 +226,101 @@ Cut choose(Span<const Four> pieces, const Look& l, u32 bytes, i32* starts, i32* 
     }
   }
   return cut;
+}
+
+namespace {
+Cut chooseOne(Span<const Four> pieces, const Look& l, u32 bytes, i32* starts, i32* counts, const Mat4* world, const HiZBuffer* hiz) {
+  if (!hiz || !hiz->ready() || l.parallel) return choose(pieces, l, bytes, starts, counts);
+  Cut cut;
+  const F4 ex(l.eye.x), ey(l.eye.y), ez(l.eye.z), fine(l.fine), near(l.near), never(kInfinity);
+  F4 px[6], py[6], pz[6], pw[6];
+  for (u32 i = 0; i < l.planeCount; i++) px[i] = F4(l.planes[i].x), py[i] = F4(l.planes[i].y), pz[i] = F4(l.planes[i].z), pw[i] = F4(l.planes[i].w);
+  f32 worldScale = 1.f;
+  if (world) {
+    const f32 a = length(world->c[0].xyz()), b = length(world->c[1].xyz()), c = length(world->c[2].xyz());
+    worldScale = max(a, max(b, c));
+  }
+  i32 end = -1;
+  for (const Four& f : pieces) {
+    const F4 own = F4::load(f.own), up = F4::load(f.up);
+    auto small = [&](const f32* x, const f32* y, const f32* z, const f32* r, F4 e) {
+      const F4 dx = F4::load(x) - ex, dy = F4::load(y) - ey, dz = F4::load(z) - ez;
+      return e <= fine * max(near, sqrt(dx * dx + dy * dy + dz * dz) - F4::load(r));
+    };
+    B4 yes = small(f.ownX, f.ownY, f.ownZ, f.ownR, own) & ~(small(f.upX, f.upY, f.upZ, f.upR, up) & (up < never));
+    if (!any(yes)) continue;
+    const F4 x = F4::load(f.x), y = F4::load(f.y), z = F4::load(f.z), r = -F4::load(f.r);
+    for (u32 i = 0; i < l.planeCount; i++) yes = yes & (px[i] * x + py[i] * y + pz[i] * z + pw[i] >= r);
+    if (!l.backs) {
+      const F4 wx = F4::load(f.wayX), wy = F4::load(f.wayY), wz = F4::load(f.wayZ), cone = F4::load(f.cone);
+      const F4 dx = x - ex, dy = y - ey, dz = z - ez;
+      yes = yes & ~((dx * wx + dy * wy + dz * wz >= cone * sqrt(dx * dx + dy * dy + dz * dz) - r) & (cone < F4(1.f)));
+    }
+    for (u32 m = mask(yes); m; m &= m - 1u) {
+      const u32 k = u32(__builtin_ctz(m));
+      Vec3 wc{f.x[k], f.y[k], f.z[k]};
+      f32 wr = f.r[k];
+      if (world) wc = mulPoint(*world, wc), wr *= worldScale;
+      if (hiz->isSphereOccluded(wc, wr)) continue;
+      const i32 first = i32(f.first[k]), n = i32(f.count[k]);
+      if (first == end) counts[cut.ranges - 1] += n;
+      else starts[cut.ranges] = first * i32(bytes), counts[cut.ranges++] = n;
+      end = first + n, cut.triangles += u32(n) / 3, cut.seen++;
+    }
+  }
+  return cut;
+}
+}  // namespace
+
+void chooseBatch(Span<PieceBatchJob> list, const Mat4& view, const Mat4& projection, f32 height, f32 pixels, const HiZBuffer* hiz) {
+  if (list.empty()) return;
+  const Mat4 both = mul(projection, view);
+  const Mat4 back = inverseAffine(view);
+  const bool parallel = projection.c[3].w == 1.f;
+  const Vec3 eye = parallel ? -back.c[2].xyz() : back.c[3].xyz();
+  const bool flipped = dot(cross(view.c[0].xyz(), view.c[1].xyz()), view.c[2].xyz()) < 0.f;
+  const f32 baseFine = pixels * 2.f / (projection.c[1].y * height);
+
+  jobs::parallelFor(u32(list.count), 1u, [&](u32 b, u32 e, u32) {
+    for (u32 idx = b; idx < e; idx++) {
+      PieceBatchJob& job = list[idx];
+      if (!job.pieces || !job.fours || !job.starts || !job.counts) {
+        job.result = Cut{};
+        continue;
+      }
+      Look l;
+      Mat4 clip = both;
+      l.eye = eye;
+      l.parallel = parallel;
+      f32 stretch = 1.f;
+      if (job.world) {
+        clip = mul(clip, *job.world);
+        const Mat4 in = inverseAffine(*job.world);
+        l.eye = parallel ? normalize(mulDirection(in, l.eye)) : mulPoint(in, l.eye);
+        const f32 ca = length(job.world->c[0].xyz()), cb = length(job.world->c[1].xyz()), cc = length(job.world->c[2].xyz());
+        stretch = parallel ? max(ca, max(cb, cc)) : max(ca, max(cb, cc)) / max(1e-6f, min(ca, min(cb, cc)));
+      }
+      const auto row = [&](u32 i) {
+        return Vec4((&clip.c[0].x)[i], (&clip.c[1].x)[i], (&clip.c[2].x)[i], (&clip.c[3].x)[i]);
+      };
+      const Vec4 rx = row(0), ry = row(1), rz = row(2), rw = row(3);
+      l.planes[0] = rw + rx;
+      l.planes[1] = rw + rx * -1.f;
+      l.planes[2] = rw + ry;
+      l.planes[3] = rw + ry * -1.f;
+      l.planes[4] = rw + rz * -1.f;
+      l.planes[5] = rw + rz;
+      for (Vec4& p : l.planes) {
+        const f32 n = length(p.xyz());
+        p = p * (1.f / max(n, 1e-20f));
+        p.w += job.margin;
+      }
+      l.fine = baseFine / stretch;
+      l.near = 1e-3f;
+      l.backs = (job.backs != 0u) || flipped;
+      const HiZBuffer* jobHiZ = (hiz && (job.flags & 1u)) ? hiz : nullptr;
+      job.result = chooseOne({job.pieces, job.fours}, l, job.bytes, job.starts, job.counts, job.world, jobHiZ);
+    }
+  });
 }
 } // namespace eq::render

@@ -12,7 +12,18 @@ EQ_EXPORT void* eq_coat_part(Coat* c, int i) {
   void* const p[] = {c->at, c->up, c->in};
   return p[i];
 }
+EQ_EXPORT void eq_coat_bind(Coat* c, const Skeleton* skel) {
+  if (c) c->skel = skel;
+}
 EQ_EXPORT void eq_coat_bones(Coat* c) {
+  if (c->skel) {
+    const int n = min(c->bones, c->skel->bones);
+    for (int i = 0; i < n; i++) {
+      const Mat4& m = c->skel->local[i];
+      c->bone[i] = {m.c[0].xyz(), m.c[1].xyz(), m.c[2].xyz(), m.c[3].xyz()};
+    }
+    return;
+  }
   for (int i = 0; i < c->bones; i++) c->bone[i] = read16(c->in + 16 * i);
 }
 // 0 to, 1 loose, 2 cloth, 3 leg, 4 corners

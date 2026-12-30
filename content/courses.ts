@@ -104,26 +104,47 @@ function arena(id:string,name:string,X:number[],V:number[],ys:number[][],seed:nu
  const l=length(shaped)
  return {id,name,question:'',mode:off?3:0,night,route:shaped,g,spawn:[X[0]+offset(V[0]-6),V[0]-6],yaw:turn(V[0]),len:l,limit:Math.ceil(l/(off?6.2:5.5))}
 }
-export const ring=[
- arena('a','First qualifier',[-33,-11,11,33],[-47,32,-31,32,-46],[[-31,-15,1,17],[17,-2,-13],[-16,4,21],[17,-3,-24]],1),
- arena('b','Second qualifier',[34,12,-12,-34],[-47,36,-35,31,-44],[[-31,-10,12,23],[21,0,-19],[-18,6,21],[15,-5,-25]],2),
- arena('c','Third qualifier',[-34,-10,13,34],[-47,30,-33,33,-45],[[-29,-8,13],[14,-3,-14,-25],[-18,-3,12,25],[16,-4,-24]],3,true),
- arena('d','Final A',[33,10,-11,-33],[-48,35,-32,36,-44],[[-32,-15,2,19],[21,1,-19],[-16,1,12,23],[20,-1,-22]],4,true),
- arena('e','Final B',[-32,-12,10,32],[-47,38,-33,32,-46],[[-30,-10,13,24],[9,-7,-22],[-17,2,19],[17,-1,-12,-29]],5,true),
- arena('off','Against the clock',[-28,0,28],[-43,21,-24,42],[[-24,1],[2,-13],[-6,18]],2,true,true)
+// Memoized lazy array backed by a real Array target so indexing, iteration, Array.isArray,
+// slice/map/find/some/filter, and element structuredClone behave identically while building each entry on first access.
+export function lazyList<T>(count:number,make:(i:number)=>T):T[]{
+ const items:(T|undefined)[]=new Array(count)
+ const get=(i:number):T=>{let v=items[i];if(v===undefined)items[i]=v=make(i);return v}
+ const idx=(p:string|symbol)=>{if(typeof p!=='string')return -1;const i=Number(p);return Number.isInteger(i)&&i>=0&&i<count&&String(i)===p?i:-1}
+ return new Proxy(items as T[],{
+  get(target,prop,receiver){
+   if(prop==='length')return count
+   if(prop===Symbol.iterator)return function*(){for(let i=0;i<count;i++)yield get(i)}
+   const i=idx(prop);if(i>=0)return get(i)
+   return Reflect.get(target,prop,receiver)
+  },
+  has(target,prop){return idx(prop)>=0||Reflect.has(target,prop)},
+  ownKeys(){const keys=Array.from({length:count},(_,i)=>String(i));keys.push('length');return keys},
+  getOwnPropertyDescriptor(target,prop){const i=idx(prop);if(i>=0)get(i);return Reflect.getOwnPropertyDescriptor(target,prop)}
+ })
+}
+const ringMakers:(()=>Course)[]=[
+ ()=>arena('a','First qualifier',[-33,-11,11,33],[-47,32,-31,32,-46],[[-31,-15,1,17],[17,-2,-13],[-16,4,21],[17,-3,-24]],1),
+ ()=>arena('b','Second qualifier',[34,12,-12,-34],[-47,36,-35,31,-44],[[-31,-10,12,23],[21,0,-19],[-18,6,21],[15,-5,-25]],2),
+ ()=>arena('c','Third qualifier',[-34,-10,13,34],[-47,30,-33,33,-45],[[-29,-8,13],[14,-3,-14,-25],[-18,-3,12,25],[16,-4,-24]],3,true),
+ ()=>arena('d','Final A',[33,10,-11,-33],[-48,35,-32,36,-44],[[-32,-15,2,19],[21,1,-19],[-16,1,12,23],[20,-1,-22]],4,true),
+ ()=>arena('e','Final B',[-32,-12,10,32],[-47,38,-33,32,-46],[[-30,-10,13,24],[9,-7,-22],[-17,2,19],[17,-1,-12,-29]],5,true),
+ ()=>arena('off','Against the clock',[-28,0,28],[-43,21,-24,42],[[-24,1],[2,-13],[-6,18]],2,true,true)
 ]
+export const ring:Course[]=lazyList(ringMakers.length,i=>ringMakers[i]())
 export function dressage(id:string,name:string):Course{
  return {id,name,mode:1,night:false,question:'',g:[gate([0,0],[0,1],0,0,0,0,0,0,4),gate([0,30],[0,1],1)],spawn:[0,-5],yaw:0,route:[[0,0],[0,60]],len:0,limit:0}
 }
 // A closed, C1 Catmull–Rom field loop with a short gap for the finish. Rescale horizontal axes against 3D length.
 function country(){
  const pts:P[]=[[0,0],[0,200],[150,380],[410,425],[555,640],[407,852],[176,750],[9,563],[-161,675],[-287,932],[-582,854],[-581,610],[-322,475],[-200,268],[-420,166],[-666,330],[-810,128],[-575,-84],[-276,-148],[-55,-115]]
- function spline(i:number):P{let n=pts.length,l=Math.floor(i),t=i-l;return [0,1].map(j=>{
- let [a,b,c,d]=[-1,0,1,2].map(k=>pts[(l+n+k)%n][j]);return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*b-a-3*c+d)))
- }) as P}
- let p:P[]=Array.from({length:10000},(_,i)=>spline(i*.00198))
- for(let j=0;j<5;j++){const r=5570/length(p,true);p=p.map(([a,b])=>[a*r,b*r])}
- const long=p.slice(1).map((q,i)=>len(p[i],q))
+ const n=pts.length,p:P[]=new Array(10000)
+ for(let i=0;i<10000;i++){
+  const v=i*.00198,l=Math.floor(v),t=v-l
+  const A=pts[(l+n-1)%n],B=pts[(l+n)%n],C=pts[(l+n+1)%n],D=pts[(l+n+2)%n]
+  p[i]=[B[0]+.5*t*(C[0]-A[0]+t*(2*A[0]-5*B[0]+4*C[0]-D[0]+t*(3*B[0]-A[0]-3*C[0]+D[0]))),B[1]+.5*t*(C[1]-A[1]+t*(2*A[1]-5*B[1]+4*C[1]-D[1]+t*(3*B[1]-A[1]-3*C[1]+D[1])))]
+ }
+ for(let j=0;j<5;j++){const r=5570/length(p,true);for(let i=0;i<10000;i++){p[i][0]*=r;p[i][1]*=r}}
+ const long=new Float64Array(p.length-1);for(let i=0;i<long.length;i++)long[i]=len(p[i],p[i+1])
  function station(d:number){
   let i=0;while(i<p.length-2&&d>long[i])d-=long[i++]
   const a=p[i],b=p[i+1],l=len(a,b),f:P=[(b[0]-a[0])/l,(b[1]-a[1])/l]
@@ -141,7 +162,29 @@ function country(){
  let [dx,dv]=g[0].d
  return {id:'xc',name:'Attica cross-country',mode:2,night:false,question:'',g,route:p,spawn:[-12*dx,-12*dv] as P,yaw:Math.atan2(dx,dv),len:length(p,true),limit:586}
 }
-export const xc=country()
+// Build Attica cross-country lazily on first access to geometry, then replace getters with plain properties.
+let xcBuilt:Course|undefined
+function fillXc(){
+ if(!xcBuilt){
+  xcBuilt=country()
+  Object.defineProperties(xc,{
+   g:{value:xcBuilt.g,writable:true,enumerable:true,configurable:true},
+   route:{value:xcBuilt.route,writable:true,enumerable:true,configurable:true},
+   spawn:{value:xcBuilt.spawn,writable:true,enumerable:true,configurable:true},
+   yaw:{value:xcBuilt.yaw,writable:true,enumerable:true,configurable:true},
+   len:{value:xcBuilt.len,writable:true,enumerable:true,configurable:true}
+  })
+ }
+ return xcBuilt
+}
+export const xc:Course={
+ id:'xc',name:'Attica cross-country',mode:2,night:false,question:'',limit:586,
+ get g(){return fillXc().g},
+ get route(){return fillXc().route},
+ get spawn(){return fillXc().spawn},
+ get yaw(){return fillXc().yaw},
+ get len(){return fillXc().len}
+}
 export function sector(a:number,b:number,name:string):Course{
  const fences=xc.g.filter(g=>g.k&&g.num>=a&&g.num<=b)
  const along=(g:Gate,l:number):P=>[g.p[0]+l*g.d[0],g.p[1]+l*g.d[1]]

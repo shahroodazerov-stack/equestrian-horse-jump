@@ -50,4 +50,24 @@ struct Cut { u32 ranges = 0, triangles = 0, seen = 0; };
 // Which pieces are drawn: `starts` in bytes and `counts` in indices, as WEBGL_multi_draw wants them, with
 // neighbours joined. There is room for one range for each piece.
 Cut choose(Span<const Four> pieces, const Look& look, u32 bytesPerIndex, i32* starts, i32* counts);
+
+class HiZBuffer;
+
+// One mesh entry in a Wave-2 parallel Pieces LOD batch (48 bytes = 12 words in WASM memory).
+struct PieceBatchJob {
+  const Four* pieces = nullptr;
+  u32 fours = 0;
+  const Mat4* world = nullptr; // nullptr when mesh is already in world space
+  u32 backs = 0;
+  f32 margin = 0;
+  u32 bytes = 4;               // 2 (Uint16) or 4 (Uint32)
+  i32* starts = nullptr;
+  i32* counts = nullptr;
+  u32 flags = 0;               // bit 0: allow conservative Hi-Z occlusion per piece cluster
+  Cut result;                  // out: ranges, triangles, seen
+};
+
+// Runs Pieces cluster LOD + frustum + cone (+ optional conservative Hi-Z) selection across
+// `jobs` concurrently via jobs::parallelFor for one camera view/projection.
+void chooseBatch(Span<PieceBatchJob> jobs, const Mat4& view, const Mat4& projection, f32 height, f32 pixels, const HiZBuffer* hiz = nullptr);
 } // namespace eq::render

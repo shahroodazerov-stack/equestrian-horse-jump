@@ -1,5 +1,5 @@
 import {rideable} from './distances'
-import {arc,gate,length,type Course,type Gate,type P} from './courses'
+import {arc,gate,lazyList,length,type Course,type Gate,type P} from './courses'
 
 // Each line has a south and north abscissa. Paired turns meet the
 // longitudinal lines at a vertical tangent. The middle of a line can
@@ -69,4 +69,4 @@ export function build([name,south,north,ends,stations,water]:Plan,site:number,of
  return {id:'gp'+site+(off?'s':'m'),name,question:'',mode:off?3:0,night:false,route,g,spawn:[start[0],-54],yaw:0,len,limit:Math.ceil(len/(off?6.12:5.52))}
 }
 export const rounds=(site:number,asDrawn=false)=>[build(plans[site],site,false,asDrawn),build(sprints[site],site,true,asDrawn)]
-export const tour=plans.map((_,i)=>rounds(i))
+export const tour=lazyList(plans.length,i=>rounds(i))

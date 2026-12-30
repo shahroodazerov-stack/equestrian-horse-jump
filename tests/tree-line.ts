@@ -40,7 +40,7 @@ for(const low of [true,false]){
  const shade=(sc.getObjectByName('Attica tree line shade') as T.Mesh).geometry,cast=shade.attributes.position
  const crowns:T.Mesh[]=[]
  sc.traverse(o=>{if(o instanceof T.Mesh&&o.userData.species)crowns.push(o)})
- assert(crowns.length>=16)
+ assert(crowns.length>0&&crowns.reduce((n,m)=>n+String(m.userData.species).split(',').length,0)>=16)
  const state=new Float32Array(160)
  let most=0,least=Infinity,worst=0
  const visit=(num:number)=>{

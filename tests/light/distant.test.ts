@@ -40,4 +40,7 @@ assert.deepEqual(said.shadow.sort(),['crowd','far fence','stand'],'everything th
 assert.equal(before(),was,'the scene is as it was');assert.equal(r.shadowMap.render,fill);assert.equal(r.renderBufferDirect,draw,'the next picture is drawn as always');assert.equal(r.target,null)
 far.render(r as unknown as T.WebGLRenderer,[horse]);assert.equal(said.renders,1,'and only once')
 near.shadow.needsUpdate=true;far.stale();far.render(r as unknown as T.WebGLRenderer,[horse]);assert(said.renders===2&&near.shadow.needsUpdate,'a map that waits to be drawn still waits')
+// Trees that come to hand after the first map get their shadow at once and not 25 metres further on.
+{const land=distantSun(new T.Scene(),new T.Vector3(.5,.8,.2),1024,{x:86,z:86,mid:0,moving:true}),other={...r,initRenderTarget(){},clear(){}} as unknown as T.WebGLRenderer,go=()=>{const n=said.renders;land.render(other,[],0,0);return said.renders-n}
+ assert.equal(go(),1);assert.equal(go(),0);land.arrived();assert.equal(go(),1,'the trees that came late are drawn into the map');assert.equal(go(),0)}
 console.log('distant shadow: ok')

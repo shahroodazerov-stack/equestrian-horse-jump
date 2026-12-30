@@ -36,21 +36,32 @@ export function lowMist(sc:T.Scene,c:Course){
   m.low.x=Math.max(row?.[0]??0,(row?0:.0014)*steam);m.air.copy(fog.color)
  },dispose:()=>{delete sc.userData.lowMist}}
 }
-// Twelve steps along the look, closer together near the lens. The banks are
-// fifty and fifteen metres wide and go with a light air.
-export const mistShader=`
+// Eight steps along the look, closer together near the lens, temporally jittered
+// at half resolution and upsampled with depth awareness. The banks are fifty and
+// fifteen metres wide and go with a light air.
+export const mistSteps=8
+export const mistVolumeShader=`
  uniform vec4 lowMist;uniform vec3 mistAir,mistKey,mistSun;uniform mat4 mistEye;
  float mistHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float mistNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mistHash(i),mistHash(i+vec2(1.,0.)),f.x),mix(mistHash(i+vec2(0.,1.)),mistHash(i+1.),f.x),f.y);}
- vec3 mistOver(vec2 uv,vec3 c,float raw){
-  if(lowMist.x<=0.)return c;
+ vec4 mistVolume(vec2 uv,float raw,float shake){
+  if(lowMist.x<=0.)return vec4(0.,0.,0.,1.);
   vec3 way=mat3(mistEye)*(raw<1.?positionAt(uv):vec3((uv*2.-1.+projection[2].xy)/vec2(projection[0][0],projection[1][1]),-1.)*900.);
-  float far=length(way),reach=min(far,520.),thick=0.,last=0.,shake=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec3 ray=way/max(far,1e-3);
-  for(int i=0;i<12;i++){
-   float t=(float(i)+shake)/12.,d=reach*t*t,step_=reach*(float(i)*2.+1.)/144.;vec3 p=mistEye[3].xyz+ray*d;
+  float far=length(way),reach=min(far,520.),thick=0.;vec3 ray=way/max(far,1e-3);
+  for(int i=0;i<${mistSteps};i++){
+   float t=(float(i)+shake)/${mistSteps}.,d=reach*t*t,step_=reach*(float(i)*2.+1.)/${mistSteps*mistSteps}.;vec3 p=mistEye[3].xyz+ray*d;
    float bank=mistNoise(p.xz*.019+vec2(lowMist.w*.012,3.))*.66+mistNoise(p.xz*.067-vec2(lowMist.w*.03,p.y*.05))*.34;
    thick+=lowMist.x*exp(-max(p.y-lowMist.z,0.)/(lowMist.y*(.45+1.2*bank)))*smoothstep(.22,.66,bank)*2.*step_*smoothstep(3.,22.,d);
   }
   float toSun=max(0.,dot(ray,mistSun)),glow=.22+.7*pow(toSun,3.)+.5*pow(toSun,18.);
-  return mix(c,mistAir+mistKey*glow,1.-exp(-thick));
+  float trans=exp(-thick);
+  return vec4((mistAir+mistKey*glow)*(1.-trans),trans);
+ }`
+export const mistShader=`
+ ${mistVolumeShader}
+ vec3 mistOver(vec2 uv,vec3 c,float raw){
+  if(lowMist.x<=0.)return c;
+  float shake=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  vec4 m=mistVolume(uv,raw,shake);
+  return c*m.a+m.rgb;
  }`

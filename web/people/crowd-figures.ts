@@ -36,6 +36,13 @@ import {Gear,type Rain} from './crowd-rain'
 import {arrive,isStar,moodIn,play,type Star} from './cast'
 import {body,loadCast,packOf,packs,type Body} from './cast-body'
 import type {Frame} from './cast-pack'
+import {engine,type Block,type Exports} from '../engine/engine'
+
+interface CrowdSettleExports{
+ eq_crowd_settle(laid:number,where:number,items:number,n:number,stage:number,thenStage:number,wideFloats:number,now:number):void
+}
+const SETTLE_WORDS=12
+const soft01=(w:number)=>{const x=Math.min(1,Math.max(0,(w-.3)/.35));return x*x*(3-2*x)}
 
 // The switch. Off, everybody stays a card.
 export const nearFigures={on:true}
@@ -207,7 +214,14 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  g.setAttribute('position',new T.InterleavedBufferAttribute(p4,3,0));g.setAttribute('tilt',new T.InterleavedBufferAttribute(p4,1,3));g.setAttribute('uv',new T.BufferAttribute(uv,2))
  g.setAttribute('limb',new T.InterleavedBufferAttribute(s,4,0));g.setAttribute('pull',new T.InterleavedBufferAttribute(s,4,4,true));g.setAttribute('faceA',new T.InterleavedBufferAttribute(f,4,0));g.setAttribute('faceB',new T.InterleavedBufferAttribute(f,4,4))
  g.setIndex(new T.BufferAttribute(index,1));g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
- const data=new Float32Array(wide*lines_all*4),stage={value:new T.DataTexture(data,wide,lines_all,T.RGBAFormat,T.FloatType)};stage.value.needsUpdate=true
+ const e_=engine(),ex_=e_?.x as (Exports&Partial<CrowdSettleExports>)|undefined
+ const useSettle=!!(e_&&ex_&&typeof ex_.eq_crowd_settle==='function')
+ const stageBytes=wide*lines_all*4*4
+ const stageBlock=useSettle?e_!.alloc(stageBytes,'anim'):undefined
+ const thenBlock=useSettle?e_!.alloc(stageBytes,'anim'):undefined
+ const itemsBlock=useSettle?e_!.alloc(Math.max(1,slots)*SETTLE_WORDS*4,'anim'):undefined
+ let data:Float32Array<ArrayBuffer>=stageBlock?stageBlock.f32 as Float32Array<ArrayBuffer>:new Float32Array(wide*lines_all*4)
+ const stage={value:new T.DataTexture(data,wide,lines_all,T.RGBAFormat,T.FloatType)};stage.value.needsUpdate=true
  const [tiles,slopes,smalls,faces,faceSlopes]=pictures;let filled=false;const crease=creases()
  // Of a hundred and eleven people a ring shows ten or thirty. Only their pictures go to the card.
  const [place]=pictures.map(t=>only(t,team.map(m=>m.layer))),lies=team.map(m=>place(m.layer))
@@ -369,7 +383,27 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const mesh=new Company(g,m,slots*2);mesh.name='Near public';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=mesh.userData.ownShade=true
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=dressing(depth,stage);depth.customProgramCacheKey=()=>'crowd-figure-shadow';mesh.customDepthMaterial=depth
  // The same people once more for the field of movement, with this pose and the last.
- const then_=new Float32Array(data.length),thenStage={value:new T.DataTexture(then_,wide,lines_all,T.RGBAFormat,T.FloatType)},clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()};let still=0,since_=-1
+ let then_:Float32Array<ArrayBuffer>=thenBlock?thenBlock.f32 as Float32Array<ArrayBuffer>:new Float32Array(data.length)
+ const thenStage={value:new T.DataTexture(then_,wide,lines_all,T.RGBAFormat,T.FloatType)},clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()};let still=0,since_=-1
+ const syncStageViews=()=>{
+  if(stageBlock&&stageBlock.live){
+   const d=stageBlock.f32 as Float32Array<ArrayBuffer>,th=thenBlock!.f32 as Float32Array<ArrayBuffer>
+   if(data!==d){data=d;(stage.value.image as {data:Float32Array}).data=d}
+   if(then_!==th){then_=th;(thenStage.value.image as {data:Float32Array}).data=th}
+  }
+ }
+ // Upload each ScanFrame's fit+bind tables ONCE into WASM memory for parallel SIMD settle.
+ const scanBlocks=new Map<ScanFrame,{fit:Block,bind:Block}>()
+ const scanPtrs=(scan:ScanFrame|undefined)=>{
+  if(!scan?.fit||!useSettle)return undefined
+  let b=scanBlocks.get(scan)
+  if(!b){
+   const fb=e_!.alloc(scan.fit.byteLength,'anim'),bb=e_!.alloc(scan.bind.byteLength,'anim')
+   fb.f32.set(scan.fit);bb.f32.set(scan.bind)
+   b={fit:fb,bind:bb};scanBlocks.set(scan,b)
+  }
+  return b
+ }
  // Of both only the lines that somebody in the picture has.
  const sendStage=byRows(stage.value),sendThen=byRows(thenStage.value)
  const stir=new Company(g,new T.ShaderMaterial({side:T.DoubleSide,uniforms:{stage,stageThen:thenStage,clipNow,clipThen},
@@ -381,7 +415,13 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  movers.push({mesh:stir,clipNow,clipThen})
  const faces_=[...new Set(taken.map(f=>f.scan))],folk=taken.length?scanned(faces_,stage,min(slots,crew.length),live,!!rain):undefined,scanAt=(i:number)=>{const k=own[i]-team.length;return k>=0&&k<taken.length?faces_.indexOf(taken[k].scan):-1}
  const picked=mesh._indirectTexture,cast=order(slots*2),starts=[mesh._multiDrawStarts,new Int32Array(slots)],counts=[mesh._multiDrawCounts,new Int32Array(slots)],shown=[0,0]
- mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [crease,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
+ mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{
+  for(const t of [crease,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose()
+  stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()
+  stageBlock?.free();thenBlock?.free();itemsBlock?.free()
+  for(const sb of scanBlocks.values()){sb.fit.free();sb.bind.free()}
+  scanBlocks.clear()
+ })
  // Who they are.
  const bodies=stars.map(g=>body(g.job as Star,stage,live,most<=0,g));for(const b of bodies)sc.add(b.mesh)
  const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),wrapped=crew.map(g=>scarves.has(keyOf(g))),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),eyes_:Sight={yaw:0,pitch:0,lid:0},hair_=crew.map((g,i)=>hairOf(team[own[i]]?.eye?.[4]??0,g.phase,g.job?0:live.browns.value)),goes_=goer(poses),part=play(poses)
@@ -398,6 +438,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  // How far to the right of him the horse is, as one with a lens follows it. Once it is behind his back he lets it go.
  const follows=(p:Guest)=>{const a=atan2(sin(p.yaw)*(state.z-p.z)-cos(p.yaw)*(state.x-p.x),(state.x-p.x)*sin(p.yaw)+(state.z-p.z)*cos(p.yaw)),k=min(1,max(0,(PI-abs(a))/.9));return a*k*k*(3-2*k)}
  const busy_=(i:number,now:number,mirror:boolean)=>does(crew[i].does!,now,crew[i].phase,builds[own[i]],task,follows(crew[i]),mirror,crew[i].doing,crew[i].high,crew[i].lies)
+ const putRow=(D:Float32Array,row:number,t:number,a:number,b:number,c_:number,d:number)=>{const r=row+t*4;D[r]=a;D[r+1]=b;D[r+2]=c_;D[r+3]=d}
  const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
   const n=nature[i],p=crew[i],q=frames[own[i]],scan_=(q as ScanFrame).fit?q as ScanFrame:undefined,rises=(q as Frame).rises,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
   o.forth=o.parted=o.shout=o.dip=o.air=o.heel=o.shift=o.rock=0;const goes=p.walk?p.going??0:0;const L_=q.joints,long=goes>0?(hypot(L_[66]-L_[60],L_[67]-L_[61],L_[68]-L_[62])+hypot(L_[72]-L_[66],L_[73]-L_[67],L_[74]-L_[68]))/legsOf:1;if(goes>0){if(p.climb)climb(gait,p.step!,p.phase,p.climb.rise,p.climb.row/long/p.size);else if(p.two){
@@ -412,7 +453,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   else if(isStar(p.job))part(n,now,m_,o);else if(p.job)work(n,now,m_,o);else act(n,now,m_,free*free*(3-2*free),o)
   // Who only stands about takes the hands out of the pockets when something falls, and to walk.
   let alert=0;const about_=p.does==='behind'||p.does==='pockets'||p.does==='pocket'||p.does==='hips';if(about_&&!p.walk)for(let j=0;j<o.count;j++)if(o.pose[j]===ready_)alert+=o.weight[j]
-  const hands=p.does&&p.sits===undefined&&goes<1&&alert<.7?busy_(i,now,p.mirror):undefined,calm_=hands?hands.ease:1,own__=hands?hands.own:0;if(hands&&about_)for(const h of hands.hands)h.with*=(1-goes)*(1-alert/.7)
+  const hands=p.does&&p.sits===undefined&&goes<1&&alert<.7?busy_(i,now,p.mirror):undefined,calm_=hands?hands.ease:1,own__=hands?hands.own:0;if(hands&&about_)for(let h=0;h<hands.hands.length;h++)hands.hands[h].with*=(1-goes)*(1-alert/.7)
   if(hands&&(alert>.05||goes>0&&about_)){o.lean+=hands.lean}
   else if(hands){o.count=0;o.pose[o.count]=standing;o.weight[o.count++]=1;o.lean+=hands.lean;o.sway+=hands.sway;o.bounce-=hands.sinks;o.forth+=hands.forth;o.lift=o.dip=o.air=o.heel=0;o.twist=o.twist*(1-own__)+hands.twist*flip;o.look=o.look*(1-own__)+own__;o.yaw=o.yaw*(1-own__)+hands.yaw*flip;o.pitch=o.pitch*(1-own__)+hands.pitch;o.tied*=1-own__}
   // Whoever works beside the ring does not stand like a soldier either.
@@ -427,13 +468,15 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    const id=o.pose[j];if(applause.has(id))beats+=w;else if(aloft.has(id))reaches+=w;W[count]=w;// The arm goes round the one who stands there, and not always round whoever is on the right.
    if(id===stool){
     // Nobody waits an hour in one bearing, and the one beside him never has the same. Only a chair has a back to lean on.
-    const chair=p.has==='seat',mine=i%2?[1,2]:chair?[0,3]:[0],u=now/(24+19*(p.phase*3.3%1))+p.phase*5,turns=Math.floor(u),t=min(1,(u-turns)*14),e=t*t*(3-2*t),two=e<.998&&mine.length>1&&o.count<MOST,is=(k:number)=>seated_(q.turns,a*104,q.joints,chair,mine[(turns+k)%mine.length])
-    if(two){W[count]=w*(1-e);S[count]=is(1);R[count++]=0}W[count]=two?w*e:w;S[count]=is(0);R[count++]=0;sum+=w;ry+=w*(chair?chairHip:stoolHip);continue
+    const chair=p.has==='seat',mine=i%2?[1,2]:chair?[0,3]:[0],u=now/(24+19*(p.phase*3.3%1))+p.phase*5,turns=Math.floor(u),t=min(1,(u-turns)*14),e=t*t*(3-2*t),two=e<.998&&mine.length>1&&o.count<MOST
+    if(two){W[count]=w*(1-e);S[count]=seated_(q.turns,a*104,q.joints,chair,mine[(turns+1)%mine.length]);R[count++]=0}
+    W[count]=two?w*e:w;S[count]=seated_(q.turns,a*104,q.joints,chair,mine[turns%mine.length]);R[count++]=0;sum+=w;ry+=w*(chair?chairHip:stoolHip);continue
    }
    if(p.lawn!==undefined&&n.seated&&!upright.has(id)&&id!==risen&&id!==kneel){
     // Whoever has nothing in the hands changes the way they sit now and then.
-    const laid=id===0?idle_.has(n.act)&&!p.has:resting.has(id),{is,was,e}=wayAt(p.phase,now),two=e<.998&&o.count<MOST,f=(way:number)=>lawn_(q.turns,a*104,q.joints,way,p.lawn!,laid)
-    if(two){W[count]=w*(1-e);S[count]=f(was);R[count++]=0}W[count]=two?w*e:w;S[count]=f(is);R[count++]=0;sum+=w;ry+=w*.53;continue}
+    const laid=id===0?idle_.has(n.act)&&!p.has:resting.has(id),{is,was,e}=wayAt(p.phase,now),two=e<.998&&o.count<MOST
+    if(two){W[count]=w*(1-e);S[count]=lawn_(q.turns,a*104,q.joints,was,p.lawn!,laid);R[count++]=0}
+    W[count]=two?w*e:w;S[count]=lawn_(q.turns,a*104,q.joints,is,p.lawn!,laid);R[count++]=0;sum+=w;ry+=w*.53;continue}
    if(p.lawn!==undefined&&n.seated)ry+=w*seatHigh
    const own_=id===0?turnsOf[i]:id===hugs&&n.side*flip<0?otherArm(q.turns,a*104):undefined;S[count]=own_??q.turns;R[count++]=own_?0:a*104;sum+=w
    const stands=!n.seated||upright.has(id);if(stands&&id!==kneel)tall+=w;if(id===kneel){ry+=w*(hypot(q.joints[66]-q.joints[60],q.joints[67]-q.joints[61],q.joints[68]-q.joints[62])+.055);continue}rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?(rises?rises[a]:0)-q.floor:id===risen?.72:.53)
@@ -447,25 +490,31 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   rx=rx/sum+o.forth;ry=ry/sum+o.bounce
   // The legs. The feet stay where they are, whatever the hips do, and the knees take it up. Nobody stands with them quite
   // straight to begin with, about .08 of a turn, and whoever is up on the toes has the hips over them.
-  const legs=tall/sum*(goes>0||p.sits!==undefined||turnsOf[i]?0:1),L=q.joints,leg=legs>0?hypot(L[66]-L[60],L[67]-L[61],L[68]-L[62])+hypot(L[72]-L[66],L[73]-L[67],L[74]-L[68]):1,bend=o.dip*legs>0?sqrt(.0064+2*o.dip*legs/leg)-.08:0,heel=o.heel*legs,over=.030*o.shift*legs*(n.act==='rail'?.4:1)+(hands?hands.over:0),rock=o.rock*legs,idles=.26*abs(o.shift)*legs*max(0,1-4*bend)
+  const legs=tall/sum*(goes>0||p.sits!==undefined||turnsOf[i]?0:1),L=q.joints,leg=legs>0?hypot(L[66]-L[60],L[67]-L_[61],L[68]-L[62])+hypot(L[72]-L[66],L[73]-L[67],L[74]-L[68]):1,bend=o.dip*legs>0?sqrt(.0064+2*o.dip*legs/leg)-.08:0,heel=o.heel*legs,over=.030*o.shift*legs*(n.act==='rail'?.4:1)+(hands?hands.over:0),rock=o.rock*legs,idles=.26*abs(o.shift)*legs*max(0,1-4*bend)
   if(legs>0){rx+=rock+.085*sin(heel);ry+=o.air*legs+.13*sin(heel)-o.dip*legs}
   // Where the horse is, as on the cards: shoulders give way a little, the head does the rest.
-  const s=sin(p.yaw),c=cos(p.yaw),dx=state.x-p.x,dz=state.z-p.z,gap=hypot(dx,dz)||1,to_=(x:number,z:number)=>atan2(-x*c+z*s,x*s+z*c)
-  let seen=to_(dx,dz)*flip;const reads=toBoard(m_,p);if(reads>0){const x=m_.board.x-p.x,z=m_.board.z-p.z,there=to_(x,z);if(abs(there)<1.9&&hypot(x,z)>6)seen+=(there*flip-seen)*reads}
+  const s=sin(p.yaw),c=cos(p.yaw),dx=state.x-p.x,dz=state.z-p.z,gap=hypot(dx,dz)||1
+  let seen=atan2(-dx*c+dz*s,dx*s+dz*c)*flip;const reads=toBoard(m_,p);if(reads>0){const x=m_.board.x-p.x,z=m_.board.z-p.z,there=atan2(-x*c+z*s,x*s+z*c);if(abs(there)<1.9&&hypot(x,z)>6)seen+=(there*flip-seen)*reads}
   const swing=live.turns.value&&!n.seated&&!p.job?comesRound(seen,gap,p.phase)*notices(m_,p):0;seen-=swing
   const e4=p.phase*4.7-Math.floor(p.phase*4.7),keen=(.30+.55*e4)*(1-m_.hush)+(.94+.12*e4)*m_.hush,heed=min(1,max(0,(150-gap)/115)),reach=(p.follow??1)*keen*heed*heed*(3-2*heed)*(1-.78*o.away)*(p.job?1:notices(m_,p)),aim=min(1.3,max(-1.3,seen))
-  const tied=min(1,o.tied),idle=-held(.8*real[3],.22)*at_ease*flip,turned=(aim*(.24+((n.seated?.66:.80)-.24)*tied)*reach+idle)*(1-own__),lift=o.lift,t0=S[0]
+  const tied=min(1,o.tied),idle=-held(.8*real[3],.22)*at_ease*flip,turned=(aim*(.24+((n.seated?.66:.80)-.24)*tied)*reach+idle)*(1-own__),lift=o.lift
   const breath=sin(now*(1.1+.5*(p.phase*2-Math.floor(p.phase*2)))+p.phase*7)*(1-.75*m_.breath)
-  const D=data,J=q.joints,row=slot*wide*4,n_=asked++,e=n_*ASKS,near_=(wide_:number)=>reaches>.01&&beats+reaches>.01&&wide_<.95?min(1,(.95-wide_)/.35)*reaches/sum:0
-  // One claps in front of the belt, the next before the face, and with arms in the air no two reach alike. The hands still meet: both arms go the same way.
-  const arm=(k:number)=>{if(beats+reaches<=.01)return 0;const v=(p.phase*7.31+k*.37*reaches)%1;return (beats*(.62*v-.24)+reaches*(.46*v-.30))/sum},slack=1-.45*tied
+  const J=q.joints,row=slot*wide*4,n_=asked++,e=n_*ASKS,slack=1-.45*tied
   // The rows only now: in the call before them the memory of the engine may have grown, and then the older ones are gone.
-  slotOf[n_]=slot;bodies_.poses(n_,J,S,R,count);const f=bodies_.rows
+  slotOf[n_]=slot;bodies_.poses(n_,J,S,R,count);syncStageViews();const D=data,f=bodies_.rows
   for(let j=0;j<count;j++)f[e+ask.weight+j]=W[j]
   f[e+ask.forth]=rx;f[e+ask.up]=ry;f[e+ask.over]=over;f[e+ask.swing]=swing;f[e+ask.lean]=o.lean;f[e+ask.sway]=o.sway
   f[e+ask.legs]=legs;f[e+ask.bend]=bend;f[e+ask.heel]=heel;f[e+ask.rock]=rock;f[e+ask.idles]=idles;f[e+ask.leg]=leg
   f[e+ask.shoulders]=turned+o.twist*flip;f[e+ask.turned]=turned;f[e+ask.breath]=breath;f[e+ask.lift]=lift
-  f[e+ask.arm]=arm(0);f[e+ask.arm+1]=arm(1);f[e+ask.close]=near_(-flip>0?n.room[1]:n.room[0]);f[e+ask.close+1]=near_(flip>0?n.room[1]:n.room[0])
+  const activeArms=beats+reaches>.01
+  if(activeArms){
+   const v0=(p.phase*7.31)%1,v1=(p.phase*7.31+.37*reaches)%1
+   f[e+ask.arm]=(beats*(.62*v0-.24)+reaches*(.46*v0-.30))/sum
+   f[e+ask.arm+1]=(beats*(.62*v1-.24)+reaches*(.46*v1-.30))/sum
+  }else{f[e+ask.arm]=0;f[e+ask.arm+1]=0}
+  const r0=-flip>0?n.room[1]:n.room[0],r1=flip>0?n.room[1]:n.room[0]
+  f[e+ask.close]=reaches>.01&&activeArms&&r0<.95?min(1,(.95-r0)/.35)*reaches/sum:0
+  f[e+ask.close+1]=reaches>.01&&activeArms&&r1<.95?min(1,(.95-r1)/.35)*reaches/sum:0
   f[e+ask.aim]=aim-held(.75*real[4],.65)*at_ease*flip;f[e+ask.pull]=min(1,reach)*(1-own__);f[e+ask.eager]=min(1,1.7*reach)*(1-own__);f[e+ask.look]=o.look;f[e+ask.looks]=o.yaw*flip+turned
   f[e+ask.tied]=tied;f[e+ask.still]=1-.85*max(tied,min(1,paper));f[e+ask.gap]=gap;f[e+ask.y]=p.y;f[e+ask.size]=p.size;f[e+ask.free]=free;f[e+ask.pitch]=o.pitch+held(.55*real[5],.24)*at_ease;f[e+ask.tip]=held(.6*real[6],.16)*at_ease*flip+(hands?hands.tip:0)
   if(hands)f[e+ask.swing]+=hands.swing
@@ -482,16 +531,15 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    }
   }else f.fill(0,e+ask.hold,e+ASKS)
   const moves=!!stir.parent&&!scan_&&(o.count>1||o.bounce>0)
-  const put=(t:number,a:number,b:number,c_:number,d:number)=>{const r=row+t*4;D[r]=a;D[r+1]=b;D[r+2]=c_;D[r+3]=d},soft=(w:number)=>{const x=min(1,max(0,(w-.3)/.35));return x*x*(3-2*x)}
-  put(52,p.x,p.y,p.z,p.yaw);put(54,team[own[i]]&&lies[own[i]]!==undefined?lies[own[i]]:(scan_?folk!.layer(scanAt(i)):0),p.shade*(rain?1-.34*rain.shaded(p,now):1),p.sky,p.packed);put(55,k,max(o.cheer,(.05+.42*(p.phase*3.9%1)**2)*(1-.5*m_.hush)*(1-min(1,1.6*o.dismay))),o.dismay,(moves?2:0)+min(1.4,max(o.shout,.7*o.parted)));put(56,soft(phone),n.holds?0:soft(cup),soft(paper),rain?rain.wet(p,now):0);D[row+57*4+3]=o.held
+  putRow(D,row,52,p.x,p.y,p.z,p.yaw);putRow(D,row,54,team[own[i]]&&lies[own[i]]!==undefined?lies[own[i]]:(scan_?folk!.layer(scanAt(i)):0),p.shade*(rain?1-.34*rain.shaded(p,now):1),p.sky,p.packed);putRow(D,row,55,k,max(o.cheer,(.05+.42*(p.phase*3.9%1)**2)*(1-.5*m_.hush)*(1-min(1,1.6*o.dismay))),o.dismay,(moves?2:0)+min(1.4,max(o.shout,.7*o.parted)));putRow(D,row,56,soft01(phone),n.holds?0:soft01(cup),soft01(paper),rain?rain.wet(p,now):0);D[row+57*4+3]=o.held
   // What somebody wears and how they are built is written once, when they get the line.
   if(dressed[slot]!==i){
-   dressed[slot]=i;const v_=toneOf(p.phase),wear=(t:number,w:number)=>{D[row+t*4+3]=w},m=team[own[i]]?.eye
-   const worn_=scan_&&p.dressed,top_=worn_?worn_.top:p.cloth===0xcfccc3&&scan_?undefined:p.cloth,low_=worn_?worn_.legs:p.alt;tone.setHex(top_??0xcfccc3);put(53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);tone.setHex(low_??0);put(64,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],scan_?(low_===undefined?0:1)+(top_===undefined?0:2)+4*(worn_?worn_.bare??0:0)+16*(worn_&&top_!==undefined?worn_.print??0:0):p.weave??0)
-   put(57,J[39],J[40],J[41],o.held);const crown=scan_&&folk!.crown(scanAt(i));put(63,crown?crown[0]:J[15],crown?crown[1]:J[16],crown?crown[2]:J[17],0);if(!scan_)put(65,J[25],abs(J[26]),p.phase*3.31%1,(.75+.5*(p.phase*5.77%1))*(p.job==='hand'||p.job==='crew'?.6:p.job==='lane'?.4:1));if(m)put(66,m[0],m[1],m[2],hair_[i])
-   wear(58,girth(p.phase));wear(59,p.job?0:bared(p.phase,live.bared.value,p.scan?0:legs_[p.sheet]?.[p.who??0]??0)||trousers(p.phase));wear(60,p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0);wear(61,buttons(p));wear(62,0)
+   dressed[slot]=i;const v_=toneOf(p.phase),m=team[own[i]]?.eye
+   const worn_=scan_&&p.dressed,top_=worn_?worn_.top:p.cloth===0xcfccc3&&scan_?undefined:p.cloth,low_=worn_?worn_.legs:p.alt;tone.setHex(top_??0xcfccc3);putRow(D,row,53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);tone.setHex(low_??0);putRow(D,row,64,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],scan_?(low_===undefined?0:1)+(top_===undefined?0:2)+4*(worn_?worn_.bare??0:0)+16*(worn_&&top_!==undefined?worn_.print??0:0):p.weave??0)
+   putRow(D,row,57,J[39],J[40],J[41],o.held);const crown=scan_&&folk!.crown(scanAt(i));putRow(D,row,63,crown?crown[0]:J[15],crown?crown[1]:J[16],crown?crown[2]:J[17],0);if(!scan_)putRow(D,row,65,J[25],abs(J[26]),p.phase*3.31%1,(.75+.5*(p.phase*5.77%1))*(p.job==='hand'||p.job==='crew'?.6:p.job==='lane'?.4:1));if(m)putRow(D,row,66,m[0],m[1],m[2],hair_[i])
+   D[row+58*4+3]=girth(p.phase);D[row+59*4+3]=p.job?0:bared(p.phase,live.bared.value,p.scan?0:legs_[p.sheet]?.[p.who??0]??0)||trousers(p.phase);D[row+60*4+3]=p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0;D[row+61*4+3]=buttons(p);D[row+62*4+3]=0
     // The hair of a scan, and the two colours of the cap.
-    if(scan_){tone.setHex(p.mane??0);put(65,tone.r,tone.g,tone.b,p.mane===undefined?0:1);tone.setHex(p.hat?.[0]??0);put(66,tone.r,tone.g,tone.b,p.hatted||p.wears?.includes('cap')?1:0);tone.setHex(p.hat?.[1]??0x1b1d21);put(67,tone.r,tone.g,tone.b,/* How wide the hat is, a cap with a minus. Not beside the crown: there stands how far somebody has turned into a card, and from forty metres every face wore a black band. */crown&&p.brimmed?crown[3]:crown&&(p.hatted||p.wears?.includes('cap'))?-crown[3]:0)}
+    if(scan_){tone.setHex(p.mane??0);putRow(D,row,65,tone.r,tone.g,tone.b,p.mane===undefined?0:1);tone.setHex(p.hat?.[0]??0);putRow(D,row,66,tone.r,tone.g,tone.b,p.hatted||p.wears?.includes('cap')?1:0);tone.setHex(p.hat?.[1]??0x1b1d21);putRow(D,row,67,tone.r,tone.g,tone.b,/* How wide the hat is, a cap with a minus. Not beside the crown: there stands how far somebody has turned into a card, and from forty metres every face wore a black band. */crown&&p.brimmed?crown[3]:crown&&(p.hatted||p.wears?.includes('cap'))?-crown[3]:0)}
   }
   // The eyes wait for the head.
   const busy=min(1,max(paper,phone*(n.act==='phone'?0:.8))),h=5*n_;after[h]=dx*s+dz*c;after[h+1]=(dz*s-dx*c)*flip;after[h+2]=(1-o.look)*(1-busy)*min(1,.25+2*reach);after[h+3]=.36*busy;after[h+4]=i
@@ -499,7 +547,22 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  // The bones of everybody who was asked for, and what goes by them: where the joints are that throw a small shadow, and the eyes. The horse is
  // in sight of the body, the head has turned some of the way, they do the rest.
  const settle=()=>{
-  bodies_.lay(asked);const D=data,{laid,where}=bodies_
+  if(!asked)return
+  bodies_.lay(asked);syncStageViews();const {laid,where}=bodies_
+  if(useSettle&&stageBlock&&stageBlock.live&&itemsBlock&&laid.buffer===e_!.x.memory.buffer){
+   // Pre-upload any new scan tables before taking typed-array views so memory growth cannot detach them.
+   for(let k=0;k<asked;k++)scanPtrs(frames[own[after[5*k+4]]] as ScanFrame)
+   syncStageViews()
+   const u=itemsBlock.u32,f=itemsBlock.f32
+   for(let k=0;k<asked;k++){
+    const i=after[5*k+4],p=crew[i],m=team[own[i]]?.eye,scan=frames[own[i]] as ScanFrame,sb=scanBlocks.get(scan),o=k*SETTLE_WORDS
+    u[o]=slotOf[k];u[o+1]=sb?sb.fit.at:0;u[o+2]=sb?sb.bind.at:0;u[o+3]=(copies[k]?1:0)|(m?2:0)
+    if(m){f[o+4]=after[5*k];f[o+5]=after[5*k+1];f[o+6]=p.y;f[o+7]=p.size;f[o+8]=after[5*k+2];f[o+9]=after[5*k+3];f[o+10]=m[3];f[o+11]=p.phase}
+   }
+   ex_!.eq_crowd_settle!(bodies_.laid.byteOffset,bodies_.where.byteOffset,itemsBlock.at,asked,stageBlock.at,thenBlock!.at,wide*4,state.now)
+   asked=0;return
+  }
+  const D=data
   for(let k=0;k<asked;k++){
    const row=slotOf[k]*wide*4,l=k*LAID,a=k*WHERE,i=after[5*k+4],p=crew[i],m=team[own[i]]?.eye,scan=frames[own[i]] as ScanFrame
    if(scan.fit)own_(scan,row,l,a);else for(let j=0;j<LAID;j++)D[row+j]=laid[l+j]
@@ -519,7 +582,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    const i=l+b*8,f=b*4,x=laid[i],y=laid[i+1],z=laid[i+2],w=laid[i+3],p=fit[f],q_=fit[f+1],r=fit[f+2],s_=fit[f+3],k=whole_,X=w*p+x*s_+y*r-z*q_,Y=w*q_-x*r+y*s_+z*p,Z=w*r+x*q_-y*p+z*s_,W=w*s_-x*p-y*q_-z*r
    k[f]=X;k[f+1]=Y;k[f+2]=Z;k[f+3]=W;put_(D,row+b*8,X,Y,Z,W,bind,b*3,where,a+b*3)
   }
-  for(const e of [0,1]){
+  for(let e=0;e<2;e++){
    // Halfway between elbow and wrist the arm has turned half as far as the hand: what the hand does against the arm, about the line of the arm alone.
    const m=(10+e)*4,h=(12+e)*4,k=whole_,J=bind,i3=(10+e)*3,lx=J[i3+6]-J[i3],ly=J[i3+7]-J[i3+1],lz=J[i3+8]-J[i3+2],n=hypot(lx,ly,lz)||1
    const rx=k[m+3]*k[h]-k[m]*k[h+3]-k[m+1]*k[h+2]+k[m+2]*k[h+1],ry=k[m+3]*k[h+1]+k[m]*k[h+2]-k[m+1]*k[h+3]-k[m+2]*k[h],rz=k[m+3]*k[h+2]-k[m]*k[h+1]+k[m+1]*k[h]-k[m+2]*k[h+3],rw=k[m+3]*k[h+3]+k[m]*k[h]+k[m+1]*k[h+1]+k[m+2]*k[h+2]
@@ -544,12 +607,14 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const leaves=(on:boolean)=>{left=on;leftAt=state.now;const sun=sc.getObjectByName('Distant shadow') as T.DirectionalLight|undefined;if(sun)sun.shadow.needsUpdate=true}
  const stand=()=>{
   if(!posts.length)return
+  syncStageViews()
   posts.forEach((i,k)=>{
    if(left&&crew[i].walk)return
    const w=slots+k,at=w*wide*4;copies[asked]=0;pose(w,i,30,1,1e6,1);data[at+55*4]=1;data[at+55*4+3]%=2;if(scanAt(i)<0)data[at+63*4+3]=1
   });settle();sendStage();still_=mesh.visible=true;if(folk)for(const b of folk.books)b.mesh.visible=true
  }
  eachPicture(sc,(r,eye)=>{
+  syncStageViews()
   if(first)first.frustumCulled=true
   shown[0]=shown[1]=cost.moving=0;folk?.begin(0);folk?.hide();stir.visible=false;live.nearEdge.value.set(0,1);mesh.visible=false;for(const b of bodies)b.mesh.visible=false
   still_=false

@@ -16,10 +16,11 @@ const mark=[0xab,0x4b,0x54,0x58,0x20,0x32,0x30,0xbb,0x0d,0x0a,0x1a,0x0a],way=0x1
 const view=(b:Uint8Array)=>new DataView(b.buffer,b.byteOffset,b.byteLength)
 export const ours=(b:Uint8Array)=>b.length>head&&mark.every((n,i)=>b[i]===n)&&view(b).getUint32(44,true)===way
 const size=(w:number,h:number,layers:number)=>Math.ceil(w/4)*Math.ceil(h/4)*16*Math.max(1,layers)
-export function unfold(e:Engine,file:Uint8Array):Blocks{
+export function unfoldRange(e:Engine,file:Uint8Array,fromLevel=0,toLevel?:number):Blocks{
  if(!ours(file))throw Error('No picture of the packaged game')
- const v=view(file),width=v.getUint32(20,true),height=v.getUint32(24,true),layers=v.getUint32(32,true),x=e.x as X,levels:Level[]=[]
- for(let i=0;i<v.getUint32(40,true);i++){
+ const v=view(file),width=v.getUint32(20,true),height=v.getUint32(24,true),layers=v.getUint32(32,true),count=v.getUint32(40,true),x=e.x as X,levels:Level[]=[]
+ const start=Math.max(0,Math.min(count,fromLevel)),end=Math.max(start,Math.min(count,toLevel??count))
+ for(let i=start;i<end;i++){
   const at=head+i*24,from=Number(v.getBigUint64(at,true)),bytes=Number(v.getBigUint64(at+8,true)),whole=Number(v.getBigUint64(at+16,true)),w=Math.max(1,width>>i),h=Math.max(1,height>>i)
   if(from+bytes>file.length||whole!==size(w,h,layers))throw Error('The picture is damaged')
   // What could not be made smaller lies there as it is.
@@ -31,8 +32,9 @@ export function unfold(e:Engine,file:Uint8Array):Blocks{
    levels.push({data:b.u8.slice() as Uint8Array<ArrayBuffer>,width:w,height:h})
   }finally{b.free();a.free()}
  }
- return {width,height,layers,srgb:v.getUint32(12,true)===colour,levels}
+ return {width:levels[0]?.width??width,height:levels[0]?.height??height,layers,srgb:v.getUint32(12,true)===colour,levels}
 }
+export function unfold(e:Engine,file:Uint8Array):Blocks{return unfoldRange(e,file,0)}
 export function fold(e:Engine,{width,height,layers,srgb,levels}:Blocks,effort=96){
  const x=e.x as X,parts=levels.map(({data})=>{
   const a=e.alloc(data.length,'stream'),b=e.alloc(x.eq_lz_room(data.length),'stream')

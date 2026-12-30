@@ -13,6 +13,11 @@ struct { const Four* pieces; u32 fours; const u32* indices; u32 count; PieceRepo
 struct Lens { Mat4 view, projection; f32 height = 1, pixels = .7f; Mat4 both; Vec3 eye; bool parallel = false, flipped = false; } lens;
 Cut last;
 }  // namespace
+namespace eq::render {
+void renderLensSnapshot(Mat4& view, Mat4& projection, f32& height, f32& pixels) {
+  view = lens.view, projection = lens.projection, height = lens.height, pixels = lens.pixels;
+}
+}  // namespace eq::render
 EQ_EXPORT const void* render_pieces_build(const f32* positions, const f32* normals, const f32* uvs, const f32* more, const f32* weight, u32 extras, u32 vertices, const u32* index, u32 count, u32 prune) {
   EQ_CHECK(extras <= MeshView::mostExtras, "too many numbers for each corner");
   MeshView m;

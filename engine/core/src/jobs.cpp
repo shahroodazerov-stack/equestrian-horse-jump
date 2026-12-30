@@ -197,6 +197,22 @@ void run(Counter& c, Fn fn, void* data, Priority p) {
   if (!there) return execute(j); // the list is full, so there is enough to do for everybody
   tell(1);
 }
+void runBatch(Counter& c, Fn fn, void* data, u32 count, Priority p) {
+  if (!count) return;
+  c.left.fetch_add(count, std::memory_order_relaxed);
+  const Job j{fn, data, &c};
+  if (!sys || !sys->workers) {
+    for (u32 i = 0; i < count; i++) execute(j);
+    return;
+  }
+  u32 queued = 0;
+  for (u32 i = 0; i < count; i++) {
+    const bool there = p == Priority::Background ? sys->background.push(j) : self >= 0 ? sys->own[self].push(j) : sys->now.push(j);
+    if (there) queued++;
+    else execute(j);
+  }
+  if (queued) tell(queued);
+}
 void wait(Counter& c) {
   Job j;
   u64 since = 0;
@@ -224,12 +240,19 @@ static void share(void* p) {
   }
 }
 void loop(Loop& l) {
+  if (!l.chunks) return;
   const u32 helpers = sys ? min(sys->workers, l.chunks - 1) : 0;
   if (!helpers) return share(&l);
   Counter c;
-  for (u32 i = 0; i < helpers; i++) run(c, share, &l);
+  runBatch(c, share, &l, helpers);
   share(&l);
   wait(c);
+}
+void loopAsync(Counter& c, Loop& l) {
+  if (!l.chunks) return;
+  if (!sys || !sys->workers) return share(&l);
+  const u32 total = min(sys->workers + 1, l.chunks);
+  runBatch(c, share, &l, total);
 }
 }  // namespace detail
 }  // namespace eq::jobs

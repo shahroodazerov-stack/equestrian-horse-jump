@@ -17,6 +17,7 @@ import {hair,offTheHair} from './coat'
 import {footed,footIn,noFeet,soles,treadAt} from './footed'
 import {inDaylight,type Mood} from './moods'
 import {spotFor} from './places'
+import {attachUber,registerContactSource,syncContactUbo,syncUberUbo,UBER_CONTACT,UBER_CONTACT_OPEN,UBER_THINGS} from '../view/shader-uber'
 
 // One pair is ridden at a time, so all materials share these numbers.
 export const most=22
@@ -28,6 +29,7 @@ export const shade={
  openSky:{value:null as T.Texture|null},
  openBox:{value:new T.Vector4(0,0,0,0)}                                // corner and size of the picture from above, in metres
 }
+registerContactSource({...shade,...soles})
 const {PI,sqrt,atan,max,min,hypot}=Math
 // The part of the light that one capsule hides from a point of level ground. A
 // ribbon as wide as the capsule, turned to the point, in closed form: exact for
@@ -129,19 +131,23 @@ export function lastLight(m:T.Material,name:string,declare:string,line:string,un
 }
 // Across the country nothing hangs low over the ground, no picture of it was ever made, and its shader has better use for the place.
 // On a slow machine the ground reads the picture from above alone. He has his soft dark from web/venue/shade.ts there.
-const thingsShader='uniform vec4 openBox;uniform float overLamps;uniform sampler2D openSky;\n'+shadeShader.slice(shadeShader.indexOf('float underThings'),shadeShader.indexOf('// The seam right at a hoof'))
 export function groundedThings(m:T.Material){
  if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  worked.add(m)
- lastLight(m,'-things',thingsShader,`{float t_=underThings(cameraPosition-vViewPosition*mat3(viewMatrix)),d_=(1.-overLamps*(1.-t_))*(1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_));
-  reflectedLight.indirectDiffuse*=t_;reflectedLight.directDiffuse*=d_;reflectedLight.directSpecular*=d_;}`,{openBox:shade.openBox,openSky:shade.openSky,overLamps:shade.overLamps})
+ const state=attachUber(m)
+ const had=state.hasThings||state.hasContact||state.hasNook||state.hasWood
+ state.hasThings=true
+ state.flags.value|=UBER_THINGS
+ if(!had)m.needsUpdate=true
 }
-const openShader=shadeShader.replace('uniform sampler2D openSky;','').replace('texture2D(openSky,at).r','1.')
 export function grounded(m:T.Material,open=false){
  if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  worked.add(m)
- lastLight(m,'-contact2'+(open?' open':''),open?openShader:shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),b_=underBody(p_),o_=mix(b_,.78,h_.z)*t_*h_.x;h_.y*=1.-overLamps*(1.-b_*t_);h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
-  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,...soles})
+ const state=attachUber(m)
+ state.hasContact=true
+ state.contactOpen=open
+ state.flags.value|=UBER_CONTACT|(open?UBER_CONTACT_OPEN:0)
+ m.needsUpdate=true
 }
 
 // ---- The capsules ----------------------------------------------------------
@@ -369,6 +375,7 @@ onVenue('contact',({scene,course,low,sun})=>{
    follow(list,zenith);leaning(under)
    const p=sun.position,t=sun.target.position,x=t.x-p.x,z=t.z-p.z,l=Math.hypot(x,z),much=roof||course.night||l<.2*Math.abs(p.y-t.y)?0:1/l;soles.soleSun.value.set(x*much,z*much)
   }
+  syncUberUbo(r);syncContactUbo(r)
  }
  return {update:s=>{if(!low)treadAt(course,s)},change(){stale=!!box},dispose(){scene.onBeforeRender=before;if(over)shade.overLamps.value=0;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
 })

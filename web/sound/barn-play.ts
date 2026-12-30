@@ -2,7 +2,7 @@
 // yet is left out.
 import {bedsOf,soundsOf,type Bed,type Day,type Where} from './barn'
 import {release} from './sounding'
-import {lasts,play,type Take} from './pack'
+import {lasts,play,type PackName,type Take} from './pack'
 // The yard goes on without whoever goes out for a moment and comes back.
 const since=new WeakMap<AudioContext,Map<string,number>>()
 const amp=(v:number)=>10**(v/20)
@@ -15,9 +15,12 @@ export class Yard{
  private loops=new Map<Bed['bed'],Loop>()
  private calls=new Map<AudioBufferSourceNode,[GainNode,...AudioNode[]]>()
  private stamps:[number,number,number][]=[]
- constructor(private a:AudioContext,private out:AudioNode,private packs:{take(g:string,n:number):Take|undefined,count(g:string):number},private own:Own){}
+ private activeBeds=new Set<Bed['bed']>()
+ private queued=false
+ constructor(private a:AudioContext,private out:AudioNode,private packs:{take(g:string,n:number):Take|undefined,count(g:string):number,queue?(names:readonly PackName[],base?:string,priority?:'now'|'idle'):void},private own:Own){}
  // As often as the picture is drawn.
  be(where:Where,day:Day){
+  if(!this.queued){this.queued=true;this.packs.queue?.(['horse','moments','nature','stand'],undefined,'idle')}
   const now=this.a.currentTime,key=[where,day.week,Math.floor(day.at),day.wet>.3].join()
   // Out of one door and in at another: what one hears changes, and the visit begins again.
   if(this.key!==key){this.key=key;this.hush(.4);let all=since.get(this.a);if(!all)since.set(this.a,all=new Map());this.began=all.get(key)??now;all.set(key,this.began);this.given=now-this.began}
@@ -25,7 +28,7 @@ export class Yard{
   // Whoever looks away for a while does not hear all of it at once when he comes back.
   if(this.given<to){for(const q of soundsOf(where,day,Math.max(this.given,t-.05),to)){const at=now+Math.max(0,q.at-t);if(q.sound==='stamp')this.stamps.push([at,amp(q.db+20),q.pan]);else this.call(q.sound,q.take,q.db,q.pan,q.cut,q.rate,at)}this.given=to}
   while(this.stamps[0]&&this.stamps[0][0]<=now+.02){const [,level,pan]=this.stamps.shift()!;this.own.stamp(level,pan);this.own.told?.('stamp')}
-  const on=new Set<Bed['bed']>();for(const b of bedsOf(where,day))if(this.hold(b,now))on.add(b.bed)
+  const on=this.activeBeds;on.clear();for(const b of bedsOf(where,day))if(this.hold(b,now))on.add(b.bed)
   for(const [k,l] of this.loops)if(!on.has(k)){this.loops.delete(k);this.end(l,.8)}
  }
  private call(sound:string,take:number,db:number,pan:number,cut:number,rate:number,at:number){

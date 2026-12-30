@@ -156,3 +156,201 @@ export function gatherPlaces(root:T.Object3D){
  }
  return ()=>{for(const r of rows)if(r.o.visible!==r.on)r.batch.setVisibleAt(r.id,r.on=r.o.visible)}
 }
+
+const isF16=(a:unknown):boolean=>a instanceof T.Float16BufferAttribute||!!(a as {isFloat16BufferAttribute?:boolean}).isFloat16BufferAttribute
+const attrSig=(g:T.BufferGeometry)=>Object.entries(g.attributes).map(([k,a])=>k+':'+a.itemSize+':'+(a instanceof T.BufferAttribute?a.array.constructor.name:'I')+':'+(+a.normalized)+':'+(+isF16(a))).sort().join(',')+'|'+(g.index?1:0)
+const isIdentityM=(m:T.Matrix4)=>{const e=m.elements;return e[0]===1&&e[5]===1&&e[10]===1&&e[15]===1&&!e[1]&&!e[2]&&!e[3]&&!e[4]&&!e[6]&&!e[7]&&!e[8]&&!e[9]&&!e[11]&&!e[12]&&!e[13]&&!e[14]}
+const isUnitRigid=(m:T.Matrix4)=>{
+ const e=m.elements
+ const sx=e[0]*e[0]+e[1]*e[1]+e[2]*e[2],sy=e[4]*e[4]+e[5]*e[5]+e[6]*e[6],sz=e[8]*e[8]+e[9]*e[9]+e[10]*e[10]
+ return Math.abs(sx-1)<1e-3&&Math.abs(sy-1)<1e-3&&Math.abs(sz-1)<1e-3&&m.determinant()>0
+}
+const showMatSig=(m:T.Material)=>m.onBeforeCompile===T.Material.prototype.onBeforeCompile&&m instanceof T.MeshStandardMaterial&&m.map&&!m.alphaMap
+ ?`SM:${m.map.uuid}:${m.roughness}:${m.metalness}:${m.color.getHex()}:${m.side}:${+m.vertexColors}`:m.uuid
+const followMaterial=(o:T.Mesh,rep:T.Mesh)=>Object.defineProperty(o,'material',{get:()=>rep.material,set(){},configurable:true,enumerable:true})
+const worldMatId=new T.Matrix4(),worldTurn=new T.Matrix3(),worldVec=new T.Vector3()
+function inWorld(g:T.BufferGeometry,m:T.Matrix4){
+ const out=g.clone();out.setDrawRange(0,Infinity)
+ if(!isIdentityM(m)){
+  const pos=out.getAttribute('position') as T.BufferAttribute
+  if(!(pos.array instanceof Float32Array)){
+   const f=new Float32Array(pos.count*3)
+   for(let i=0;i<pos.count;i++){worldVec.fromBufferAttribute(pos,i);f[i*3]=worldVec.x;f[i*3+1]=worldVec.y;f[i*3+2]=worldVec.z}
+   out.setAttribute('position',new T.BufferAttribute(f,3))
+  }
+  out.applyMatrix4(m);worldTurn.setFromMatrix4(m)
+  for(const name of ['along','lay']){
+   const a=out.getAttribute(name) as T.BufferAttribute|undefined;if(!a)continue
+   for(let i=0;i<a.count;i++){worldVec.fromBufferAttribute(a,i).applyMatrix3(worldTurn);if(name==='lay')worldVec.normalize();a.setXYZ(i,worldVec.x,worldVec.y,worldVec.z)}
+  }
+ }
+ out.computeBoundingBox();out.computeBoundingSphere()
+ return out
+}
+
+// Build a compact geometry containing only the indices before the trailing socket relief.
+function stripSockets(g:T.BufferGeometry,sockets:number):T.BufferGeometry|undefined{
+ const idx=g.index;if(!idx||sockets<=0||sockets>=idx.count)return undefined
+ const keep=idx.count-sockets,src=idx.array
+ let maxV=0;for(let i=0;i<keep;i++)if(src[i]>maxV)maxV=src[i]
+ const verts=maxV+1,out=new T.BufferGeometry()
+ for(const [name,a] of Object.entries(g.attributes)){
+  if(!(a instanceof T.BufferAttribute))return undefined
+  const Ctor=a.array.constructor as new(n:number)=>T.TypedArray
+  const copy=new Ctor(verts*a.itemSize);copy.set(a.array.subarray(0,verts*a.itemSize) as never)
+  out.setAttribute(name,isF16(a)?new T.Float16BufferAttribute(copy as Uint16Array,a.itemSize):new T.BufferAttribute(copy,a.itemSize,a.normalized))
+ }
+ const ICtor=src.constructor as new(n:number)=>T.TypedArray
+ const idxCopy=new ICtor(keep);idxCopy.set(src.subarray(0,keep) as never)
+ out.setIndex(new T.BufferAttribute(idxCopy,1))
+ out.boundingBox=g.boundingBox?.clone()??null
+ out.boundingSphere=g.boundingSphere?.clone()??null
+ return out
+}
+
+export type ShowBatch={meshes:T.BatchedMesh[],sync(eye:T.Vector3,focal:number):void,dispose():void}
+// Batch all static show-jumping fence parts (standards, cups, time posts, home fences, start/finish boards)
+// into per-material frustum-culled BatchedMeshes while keeping originals retired for shadow/flank/cover/rocking/carry.
+export function gatherShow(sc:T.Object3D,jumps:readonly Held[]):ShowBatch{
+ type Item={o:T.Mesh,local:T.Object3D,world?:T.BufferGeometry,plain?:T.BufferGeometry}
+ const sets=new Map<string,Item[]>()
+ const walk=(o:T.Object3D,local:T.Object3D)=>{
+  if(o.userData.jumpingPole||!o.visible)return
+  if(o instanceof T.Mesh&&!(o instanceof T.InstancedMesh)&&!(o instanceof T.BatchedMesh)&&!(o instanceof T.SkinnedMesh)){
+   const m=o.material,g=o.geometry as T.BufferGeometry,pos=g.attributes.position as T.BufferAttribute|undefined
+   if(o.layers.mask&&!Array.isArray(m)&&!m.transparent&&!o.customDepthMaterial&&!o.userData.crossing&&o.name!=='Open water'&&o.name!=='Height'
+    &&pos instanceof T.BufferAttribute&&pos.array instanceof Float32Array&&pos.usage===T.StaticDrawUsage&&!(g as T.InstancedBufferGeometry).isInstancedBufferGeometry
+    &&!Object.keys(g.morphAttributes).length&&o.onBeforeRender===T.Object3D.prototype.onBeforeRender&&o.onBeforeShadow===T.Object3D.prototype.onBeforeShadow){
+    o.updateWorldMatrix(true,false)
+    if(isUnitRigid(o.matrixWorld)){
+     const k=[showMatSig(m),attrSig(g),+o.castShadow,+o.receiveShadow,o.renderOrder].join('|')
+     let list=sets.get(k);if(!list)sets.set(k,list=[]);list.push({o,local})
+    }
+   }
+  }
+  for(const c of o.children)walk(c,local)
+ }
+ for(const {local} of jumps){local.updateWorldMatrix(true,true);walk(local,local)}
+ type Row={o:T.Mesh,local:T.Object3D,origGeo:T.BufferGeometry,batch:T.BatchedMesh,id:number,fullId:number,plainId:number,cx:number,cy:number,cz:number,radius:number,visible:boolean,rocked:boolean,near:boolean}
+ const meshes:T.BatchedMesh[]=[],rows:Row[]=[]
+ for(const list of sets.values()){
+  if(list.length<2)continue
+  let totalVerts=0,totalIdx=0
+  for(const item of list){
+   const wg=inWorld(item.o.geometry as T.BufferGeometry,item.o.matrixWorld)
+   item.world=wg
+   totalVerts+=wg.attributes.position.count;totalIdx+=wg.index?.count??0
+   const sock=item.o.userData.sockets as number|undefined
+   if(sock){
+    const pl=stripSockets(wg,sock)
+    if(pl){item.plain=pl;totalVerts+=pl.attributes.position.count;totalIdx+=pl.index!.count}
+   }
+  }
+  const rep=list[0].o
+  const b=new T.BatchedMesh(list.length,totalVerts,totalIdx,rep.material as T.Material)
+  b.sortObjects=false
+  b.name=rep.name?'Show '+rep.name:'Show fences'
+  b.castShadow=rep.castShadow;b.receiveShadow=rep.receiveShadow;b.renderOrder=rep.renderOrder
+  b.matrixAutoUpdate=false
+  followMaterial(b,rep)
+  for(const item of list){
+   const origG=item.o.geometry as T.BufferGeometry,wg=item.world!
+   const bs=wg.boundingSphere!,radius=bs.radius
+   const fullId=b.addGeometry(wg);wg.dispose();item.world=undefined
+   let plainId=-1
+   if(item.plain){plainId=b.addGeometry(item.plain);item.plain.dispose();item.plain=undefined}
+   const id=b.addInstance(fullId)
+   b.setMatrixAt(id,worldMatId)
+   const on=item.local.visible&&item.o.visible&&item.local.scale.x>.5
+   b.setVisibleAt(id,on)
+   item.o.layers.mask=0
+   rows.push({o:item.o,local:item.local,origGeo:origG,batch:b,id,fullId,plainId,cx:bs.center.x,cy:bs.center.y,cz:bs.center.z,radius,visible:on,rocked:false,near:true})
+  }
+  b.computeBoundingSphere()
+  sc.add(b)
+  meshes.push(b)
+ }
+ return {
+  meshes,
+  sync(eye:T.Vector3,focal:number){
+   const cut=Math.max(9,.023*focal),ex=eye.x,ey=eye.y,ez=eye.z
+   for(let i=0;i<rows.length;i++){
+    const r=rows[i]
+    if(r.rocked)continue
+    if(r.o.geometry!==r.origGeo){
+     r.rocked=true;r.visible=false;r.batch.setVisibleAt(r.id,false);r.o.layers.set(0);continue
+    }
+    const on=r.local.visible&&r.o.visible&&r.local.scale.x>.5
+    if(on!==r.visible){r.visible=on;r.batch.setVisibleAt(r.id,on)}
+    if(on&&r.plainId>=0){
+     const dx=r.cx-ex,dy=r.cy-ey,dz=r.cz-ez
+     const near=Math.sqrt(dx*dx+dy*dy+dz*dz)-r.radius<=cut
+     if(near!==r.near){r.near=near;r.batch.setGeometryIdAt(r.id,near?r.fullId:r.plainId)}
+    }
+   }
+  },
+  dispose(){
+   for(const b of meshes){b.removeFromParent();b.dispose()}
+   meshes.length=0;rows.length=0
+  }
+ }
+}
+
+const ARENA_SUBTREE_SKIP=/gate|sky|horizon|bird|ground|terrain|hill|sea|water|flower border/i
+const ARENA_SKIP=/^(Planters|Greens|Fences|Loose poles|Competition surface|Countryside|Dial of the great clock|Height|Jump flags|Sun|Moon|Stars|Clouds|Mirror|Pool|Pools of lamplight|Lamps of the stands|Show lamps|Paper lanterns|Light in the salons|Wet sand|Wind screens|Broadcast windows|Gallery glazing|Vault glazing|Glass of the walks|Cars that pass|Under the cars that pass|Broadcast camera|Prize floor, packed)$/i
+
+// Batch small static arena meshes (< 4000 tris, untouched by Pieces cluster LOD) sharing exact material and
+// vertex layout into frustum-culled BatchedMeshes in world space while keeping heavy meshes intact for Pieces.
+export function gatherArena(sc:T.Object3D):T.BatchedMesh[]{
+ const sets=new Map<string,T.Mesh[]>()
+ const walk=(o:T.Object3D)=>{
+  if(!o.visible||o.userData.fence||o.userData.moves||ARENA_SUBTREE_SKIP.test(o.name))return
+  if(o instanceof T.Mesh&&!(o instanceof T.InstancedMesh)&&!(o instanceof T.BatchedMesh)&&!(o instanceof T.SkinnedMesh)){
+   const m=o.material,g=o.geometry as T.BufferGeometry,pos=g.attributes.position as T.BufferAttribute|undefined
+   if(o.layers.mask&&!Array.isArray(m)&&!m.transparent&&!o.customDepthMaterial&&!ARENA_SKIP.test(o.name)
+    &&!o.userData.groundGrid&&!o.userData.horizon&&!o.userData.wings&&!o.userData.lift&&!o.userData.noBatch&&!o.userData.crossing&&!o.userData.whole
+    &&pos instanceof T.BufferAttribute&&pos.array instanceof Float32Array&&pos.usage===T.StaticDrawUsage&&!(g as T.InstancedBufferGeometry).isInstancedBufferGeometry
+    &&!Object.keys(g.morphAttributes).length&&o.onBeforeRender===T.Object3D.prototype.onBeforeRender&&o.onBeforeShadow===T.Object3D.prototype.onBeforeShadow){
+    const count=g.index?g.index.count:pos.count
+    const tris=count/3
+    const fullRange=g.drawRange.start===0&&(g.drawRange.count===Infinity||g.drawRange.count>=count)
+    if(tris>0&&tris<4000&&fullRange){
+     o.updateWorldMatrix(true,false)
+     if(isUnitRigid(o.matrixWorld)){
+      const k=[m.uuid,attrSig(g),+o.castShadow,+o.receiveShadow,o.renderOrder].join('|')
+      let list=sets.get(k);if(!list)sets.set(k,list=[]);list.push(o)
+     }
+    }
+   }
+  }
+  for(const c of o.children)walk(c)
+ }
+ sc.updateMatrixWorld(true)
+ for(const c of sc.children)walk(c)
+ const made:T.BatchedMesh[]=[]
+ for(const list of sets.values()){
+  if(list.length<2)continue
+  let verts=0,idx=0
+  for(const o of list){verts+=o.geometry.attributes.position.count;idx+=o.geometry.index?.count??0}
+  const rep=list[0]
+  const b=new T.BatchedMesh(list.length,verts,idx,rep.material as T.Material)
+  b.sortObjects=false
+  b.name=rep.name?rep.name:'Arena batch'
+  b.castShadow=rep.castShadow;b.receiveShadow=rep.receiveShadow;b.renderOrder=rep.renderOrder
+  b.matrixAutoUpdate=false
+  followMaterial(b,rep)
+  for(const o of list){
+   const identity=isIdentityM(o.matrixWorld)
+   const wg=identity?o.geometry:inWorld(o.geometry,o.matrixWorld)
+   const gId=b.addGeometry(wg),id=b.addInstance(gId)
+   b.setMatrixAt(id,worldMatId)
+   if(identity&&!o.userData.points)share(b,gId,o.geometry)
+   else if(!identity)wg.dispose()
+   o.layers.mask=0
+  }
+  b.computeBoundingSphere()
+  sc.add(b)
+  made.push(b)
+ }
+ return made
+}

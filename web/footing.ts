@@ -54,6 +54,7 @@ export function relief(dx:number,dv:number,fore:boolean,load:number){
 export function sandGrid(jumping=false,ring=floorAt()){
  const {w,l,offset,ix,iv,id,nx,nv}=dimensions(jumping,ring)
  const tiles=new Map<number,Stamp[]>()
+ const keys:number[]=[]
  const impressions:Stamp[]=[]
  let last=-Infinity,revision=0
  function advance(tick:number){
@@ -71,7 +72,10 @@ export function sandGrid(jumping=false,ring=floorAt()){
     if(!jumping)break
     if(off===undefined||off<=from)continue
    }
-   const {weight,travel}=pressure(tick-m.tick-120*(m.contact.late??0),!!m.landing,clip((m.speed-1)/5))
+   const age=tick-m.tick-120*(m.contact.late??0),land=!!m.landing,pace=clip((m.speed-1)/5)
+   const take=smooth((age+.75)/(land?5:8)),settle=smooth((age-2)/10)
+   const weight=(.16+.84*take)*(1+(land?.33:.068)*take*(1-settle))
+   const travel=settle*pace*(land?.017:.005)
    const kick=jumping&&off!==undefined?smooth((tick-off)/9)*clip((m.speed-1.05)/6.6):0
    const scuff=kick*(m.limb%2?.52:1)
    const turn=scuff?clip(sin((releaseDir??m.dir)-m.dir)*1.7,-.45,.45):0
@@ -92,7 +96,7 @@ export function sandGrid(jumping=false,ring=floorAt()){
    for(let i=max(0,ix(m.x-extent));i<=min(nx-1,ix(m.x+extent));i++){
     const key=id(i,j)
     let bin=tiles.get(key)
-    if(!bin)tiles.set(key,bin=[])
+    if(!bin){tiles.set(key,bin=[]);keys.push(key)}
     bin.push(stamp)
    }
  }
@@ -122,7 +126,7 @@ export function sandGrid(jumping=false,ring=floorAt()){
   }
   return clip(h,-.018,.0105)
  }
- return {add,depth,advance,tiles,impressions,get revision(){return revision},clear(){last=-Infinity;tiles.clear();impressions.length=0}}
+ return {add,depth,advance,tiles,keys,impressions,get revision(){return revision},clear(){last=-Infinity;tiles.clear();keys.length=0;impressions.length=0}}
 }
 // Passes parallel to the long side, overlapping on the return. The
 // compacted perimeter follows the dressage track inside the boards.
@@ -210,31 +214,59 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
 
  // Every picture asks again which tiles are near. What it needs for that is kept, so that nothing has to be thrown away.
  type Near={key:number,d:number}
+ const byNear=(a:Near,b:Near)=>a.d-b.d||a.key-b.key
+ const fadeAt=(u:number,w:number,cx:number,cv:number,r:number)=>{const du=u-cx,dw=w-cv;return smooth((r-sqrt(du*du+dw*dw))/1.18)}
+ const rangePools=attributes.map(()=>[] as {start:number,count:number}[])
+ const markRange=(ai:number,attr:T.BufferAttribute,start:number,len:number)=>{
+  const ranges=attr.updateRanges,n=ranges.length
+  if(n>0){
+   const last=ranges[n-1]
+   if(last.start+last.count===start){last.count+=len;return}
+   if(start>=last.start&&start+len<=last.start+last.count)return
+  }
+  const pool=rangePools[ai],r=pool[n]??(pool[n]={start:0,count:0})
+  r.start=start;r.count=len;ranges.push(r)
+ }
  const newer=(bin:readonly {revision:number}[],than:number)=>{for(let k=0;k<bin.length;k++)if(bin[k].revision>than)return true;return false}
- const pool:Near[]=[],near:Near[]=[],adding:Near[]=[],old=new Set<number>(),active=new Map<number,number>(),held=new Set<number>()
+ const pool:Near[]=[],near:Near[]=[],adding:Near[]=[]
+ const tileTotal=nx*nv
+ const oldGen=new Uint16Array(tileTotal),activeGen=new Uint16Array(tileTotal),heldGen=new Uint16Array(tileTotal)
+ const activeDist=new Float64Array(tileTotal)
+ let gen=0
  function update(x:number,v:number,tick=Infinity){
   if(jumping&&grid.advance(tick))dirty=true
   x=Math.round(x*12.5)*.08;v=Math.round(v*12.5)*.08
   if(!dirty&&x===px&&v===pv)return
   dirty=false;px=x;pv=v
-  const radius=low?3.45:5.8
+  const radius=low?3.45:5.8,maxFar=(radius+.33)**2
   near.length=0
-  for(const key of grid.tiles.keys()){
+  const tileKeys=grid.keys
+  for(let idx=0;idx<tileKeys.length;idx++){
+   const key=tileKeys[idx]
    const u=(key%nx+.5)*size-x0-x,w=(Math.floor(key/nx)+.5)*size-v0-v,far=u*u+w*w
-   if(far<(radius+.33)**2){const d=sqrt(far),q=pool[near.length]??={key,d};q.key=key;q.d=d;near.push(q)}
+   if(far<maxFar){const d=sqrt(far),q=pool[near.length]??={key,d};q.key=key;q.d=d;near.push(q)}
   }
-  if(near.length>capacity)near.sort((a,b)=>a.d-b.d||a.key-b.key)
+  if(near.length>capacity)near.sort(byNear)
   reach=min(radius,(near[capacity]?.d??Infinity)-.32)
-  const fade=(u:number,w:number)=>smooth((reach-sqrt((u-x)**2+(w-v)**2))/1.18)
-  let chosen=0;for(const q of near)if(q.d<=reach+.30)near[chosen++]=q
-  old.clear();for(const key of previous)old.add(key)
-  active.clear();held.clear();adding.length=0
-  for(let k=0;k<chosen;k++){active.set(near[k].key,near[k].d);held.add(cache[k].key)}
-  for(let k=0;k<chosen;k++)if(!held.has(near[k].key))adding.push(near[k])
+  let chosen=0;const limit=reach+.30
+  for(let k=0;k<near.length;k++){const q=near[k];if(q.d<=limit)near[chosen++]=q}
+  if(++gen===0xffff){oldGen.fill(0);activeGen.fill(0);heldGen.fill(0);gen=1}
+  for(let k=0;k<previous.length;k++)oldGen[previous[k]]=gen
+  adding.length=0
+  for(let k=0;k<chosen;k++){
+   const q=near[k];activeGen[q.key]=gen;activeDist[q.key]=q.d
+   const ck=cache[k].key;if(ck>=0)heldGen[ck]=gen
+  }
+  for(let k=0;k<chosen;k++){const q=near[k];if(heldGen[q.key]!==gen)adding.push(q)}
   let changes=false
-  for(const key of previous)if(!active.has(key)){
-   const cell=base(key)
-   index.array.set(original.subarray(cell*6,cell*6+6),cell*6);changes=true
+  const ia=index.array
+  for(let k=0;k<previous.length;k++){
+   const key=previous[k]
+   if(activeGen[key]!==gen){
+    const base6=base(key)*6
+    for(let c=0;c<6;c++)ia[base6+c]=original[base6+c]
+    changes=true
+   }
   }
   let uploads=false
   // The renderer consumes pending ranges after upload. A second
@@ -242,17 +274,18 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
   for(let slot=chosen;slot<previous.length;slot++)cache[slot].key=-1
   previous.length=chosen
   for(let slot=0;slot<chosen;slot++){
-   const info=cache[slot],key=active.has(info.key)?info.key:adding.pop()!.key,d=active.get(key)!
+   const info=cache[slot],infoKey=info.key,key=infoKey>=0&&activeGen[infoKey]===gen?infoKey:adding.pop()!.key,d=activeDist[key]
    previous[slot]=key
-   if(!old.has(key)){
-    const cell=base(key)
-    index.array.fill(0,cell*6,cell*6+6);changes=true
+   if(oldGen[key]!==gen){
+    const base6=base(key)*6
+    for(let c=0;c<6;c++)ia[base6+c]=0
+    changes=true
    }
    const bin=grid.tiles.get(key)!
    const full=d<=reach-1.53
    // Refresh on the final release sample too, including skipped
    // ticks and reverse seeks. Adjacent tiles share stamp revisions.
-   const moved=info.key!==key,refresh=moved||info.stampCount!==bin.length||(jumping&&newer(bin,info.revision))
+   const moved=infoKey!==key,refresh=moved||info.stampCount!==bin.length||(jumping&&newer(bin,info.revision))
    info.revision=grid.revision
    if(!refresh&&full&&info.complete)continue
    const a=key%nx,b=Math.floor(key/nx),left=a*segments,top=b*segments
@@ -277,7 +310,7 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
    else if(full)h.set(source)
    else for(let j=-1;j<=width;j++)for(let i=-1;i<=width;i++){
     const q=(j+1)*stride+i+1
-    h[q]=source[q]?source[q]*fade((left+i)*step-x0,(top+j)*step-v0):0
+    h[q]=source[q]?source[q]*fadeAt((left+i)*step-x0,(top+j)*step-v0,x,v,reach):0
    }
    info.complete=full
    if(!tiles)for(let j=0;j<width;j++)for(let i=0;i<width;i++){
@@ -290,21 +323,27 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
     color.setXYZ(n,l,l,l)
    }
    uploads=true
-   for(const attr of attributes)if(attr!==uv||moved)attr.addUpdateRange(slot*samples*attr.itemSize,samples*attr.itemSize)
+   for(let ai=0;ai<attributes.length;ai++){
+    const attr=attributes[ai]
+    if(attr!==uv||moved)markRange(ai,attr,slot*samples*attr.itemSize,samples*attr.itemSize)
+   }
   }
   if(changes)index.needsUpdate=true
-  g.setDrawRange(0,previous.length*segments*segments*6)
-  if(uploads)for(const attr of attributes){
+  const drawCount=previous.length*segments*segments*6
+  if(g.drawRange.count!==drawCount)g.setDrawRange(0,drawCount)
+  if(uploads)for(let ai=0;ai<attributes.length;ai++){
+   const attr=attributes[ai]
    if(attr.updateRanges.length>capacity*2){
     attr.clearUpdateRanges();attr.addUpdateRange(0,attr.count*attr.itemSize)
    }
    if(attr.updateRanges.length)attr.needsUpdate=true
   }
   far.count=0;let fresh=false;const lie=far.instanceMatrix.array as Float32Array,{fround}=Math
-  const sheet=sandOf(mat)?.area
-  for(const m of grid.impressions){
+  const sheet=sandOf(mat)?.area,imps=grid.impressions
+  for(let i=0;i<imps.length;i++){
+   const m=imps[i]
    if(sheet?.w&&max(abs(m.x-sheet.x),abs(-m.v-sheet.y))<sheet.z-1.2)continue
-   if(fade(m.x,m.v)>=1||far.count>=8192)continue
+   if(fadeAt(m.x,m.v,x,v,reach)>=1||far.count>=8192)continue
    // Turned the way of the hoof. Written out, because a long round leaves thousands of them.
    const at=16*far.count++,c=fround(m.c),s=fround(m.s),px=fround(m.x),pz=fround(-m.v)
    if(lie[at]!==c||lie[at+2]!==s||lie[at+12]!==px||lie[at+14]!==pz){
@@ -312,7 +351,12 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
    }
   }
   // There is room for eight thousand, and mostly a hundred lie there. Only those go to the card, and only when one is new.
-  if(fresh){const a=far.instanceMatrix,to=Math.max(16*far.count,a.updateRanges[0]?.count??0);a.clearUpdateRanges();a.addUpdateRange(0,to);a.needsUpdate=true}
+  if(fresh){
+   const a=far.instanceMatrix,ranges=a.updateRanges,to=Math.max(16*far.count,ranges[0]?.count??0)
+   if(ranges.length===1){ranges[0].start=0;ranges[0].count=to}
+   else{a.clearUpdateRanges();a.addUpdateRange(0,to)}
+   a.needsUpdate=true
+  }
  }
  return {grid,update,stepAt,clear,geo,g,far,get radius(){return reach},get active(){return previous.length},capacity}
 }

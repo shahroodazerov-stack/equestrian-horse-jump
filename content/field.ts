@@ -1,4 +1,4 @@
-import {fordsOf,Course,Gate,xc,sector,len,gate,length,P} from './courses'
+import {fordsOf,Course,Gate,xc,sector,lazyList,len,gate,length,P} from './courses'
 
 // One ground plan, reused in connected schools and the full event. Callsigns
 // and question groupings are original to this route.
@@ -26,9 +26,9 @@ function one(g:Gate):Course{
  const l=length(route,true)
  return {...xc,id:'field'+g.num,name:'Fence '+g.num+' · '+profile(g),route,g:[gate(route[0],g.d),...fences,gate(route.at(-1)!,g.d,36)],spawn:point(-61),yaw:Math.atan2(...g.d),len:l,limit:Math.ceil(l/8),question:fences.length>1?'One pair of flags is enough.':''}
 }
-export const singles=xc.g.filter(g=>g.k&&!g.alt).map(one)
-export const linked=sectors.map(({a,b,name})=>{
- const c=sector(a,b,name)
+export const singles:Course[]=lazyList(35,i=>one(fieldIndex(i+1)))
+export const linked:Course[]=lazyList(sectors.length,i=>{
+ const {a,b,name}=sectors[i],c=sector(a,b,name)
  // Preserve the existing practice recordings. For the new loops, put
  // timing flags across the local trail tangent, including at sharp turns.
  if(a!==10&&a!==22){

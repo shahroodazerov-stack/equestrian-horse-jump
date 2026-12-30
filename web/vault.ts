@@ -2,11 +2,11 @@ import {homeCourse} from '../content/exercises'
 import {challenge} from '../content/pace'
 import {courseAt,hourOf,visit} from '../content/circuit'
 import {courseBefore} from '../content/before'
-import {trails} from '../content/country'
+import {lands,trails} from '../content/country'
 import {trailsBefore} from '../content/country-before'
 import {Course,intro,sector,xc} from '../content/courses'
-import {linked,singles} from '../content/field'
-import {parts} from '../content/stretch'
+import {linked,sectors,singles} from '../content/field'
+import {parts,stretches} from '../content/stretch'
 import {checkedMount,type Mount} from '../content/horse'
 import {checkedDays,type Days} from '../content/today'
 import {formerly,lessons,walkBefore} from '../content/lessons'
@@ -39,7 +39,21 @@ export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,sess
  // He has steered himself while the line was lent to him, web/interface/lent-line.ts.
  reins?:1}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
-const known=[...formerly,walkBefore,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails,xc,sector(10,12,'Water complex'),sector(22,24,'Narrow or wide'),...parts]
+let knownFallback:Course[]|undefined
+function findKnown(id:string):Course|undefined{
+ if(id==='xc')return xc
+ if(id==='walk')return walkBefore
+ if(id.startsWith('brave-')){const i=lands.findIndex(l=>l.id===id.slice(6));if(i>=0)return trails[i]}
+ if(id.startsWith('stretch-')){const i=stretches.findIndex(q=>`stretch-${q.land}-${q.from}-${q.to}`===id);if(i>=0)return parts[i]}
+ if(id.startsWith('field')){const n=Number(id.slice(5));if(Number.isInteger(n)&&n>=1&&n<=singles.length)return singles[n-1]}
+ if(id.startsWith('sector')){const a=Number(id.slice(6));const i=sectors.findIndex(s=>s.a===a);if(i>=0)return linked[i]}
+ for(const c of formerly)if(c.id===id)return c
+ for(const c of lessons)if(c.id===id)return c
+ for(const d of disciplines)for(const c of d.courses)if(c.id===id)return c
+ for(const p of programs)for(const c of p.stages)if(c.id===id)return c
+ knownFallback??=[sector(10,12,'Water complex'),sector(22,24,'Narrow or wide')]
+ return knownFallback.find(q=>q.id===id)
+}
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
 const int=(n:number,a=0,b=1e7)=>Number.isInteger(n)&&finite(n,a,b)
 const text=(s:string,max=180)=>typeof s==='string'&&s.length<=max&&!/[<>&\0]/.test(s)
@@ -84,7 +98,7 @@ const validTack=(t:Tack)=>!!t&&finite(t.bit,-1,1)&&finite(t.leathers,-1,1)&&int(
 // there. What cannot be read is left out, and he has the standard.
 const checkedTack=(x:unknown)=>x&&typeof x==='object'?Object.entries(x as Record<string,Tack>).filter(([k,t])=>/^(\d{1,10}-)?\d{1,3}$/.test(k)&&validTack(t)).map(([k,{bit,leathers,spurs,studs}])=>[k,{bit,leathers,spurs,studs}] as const):[]
 function validateRide(r:Ride){
- const found=r.c.circuit?courseAt(r.c.circuit.site,r.c.id):known.find(q=>q.id===r.c.id)??homeCourse(r.c.id)??trailsBefore().find(q=>q.id===r.c.id)
+ const found=r.c.circuit?courseAt(r.c.circuit.site,r.c.id):findKnown(r.c.id)??homeCourse(r.c.id)??trailsBefore().find(q=>q.id===r.c.id)
  // A ride from before the fences stood to the stride has them where they were.
  const old=found&&r.c.circuit&&!sameGates(found,r.c)?courseBefore(r.c.circuit.site,r.c.id):undefined
  assert(found&&(r.version===4||supported(r.version))&&r.hash===hash(r.c)&&sameGates(old??found,r.c),'Ride version or course mismatch')

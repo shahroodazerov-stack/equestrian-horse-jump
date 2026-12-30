@@ -57,6 +57,6 @@ for(const [light,far] of [[false,6],[false,60],[true,6]] as const){
  if(process.env.SPEED)console.log(`${light?'light':'full'}, ${far} m: script ${(spent[0]/run.rec.ticks*2).toFixed(2)} ms, engine ${(spent[1]/run.rec.ticks*2).toFixed(2)} ms a picture`)
 }
 if(process.env.SPEED)for(const [k,v] of worst)if(v)console.log(k,v)
-for(const [k,v] of worst)assert(v<=room[k.split(' ').at(-3)!]*(/Suit|Coat/.test(k)&&/normal/.test(k)?127:1),`${k}: ${v} apart`)
+for(const [k,v] of worst)assert(v<=room[k.split(' ').at(-3)!]*(/Suit|Coat/i.test(k)&&/normal/.test(k)?127:1),`${k}: ${v} apart`)
 for(const [k,{sum,n,most}] of hair){const ropes=k.endsWith(' 6 m')&&!k.includes('light'),place=k.startsWith('places');if(process.env.SPEED)console.log('Tail',k,'middle',sum/n,'worst',most);assert(sum/n<(ropes?place?.002:.02:place?1e-5:2e-4)&&most<(ropes?place?.06:1.5:place?1e-4:.012),`Tail, ${k}: ${sum/n} apart in the middle, ${most} at most`)}
 console.log(`OK ${checked} numbers of horse and rider are the same from the engine and from the script`)

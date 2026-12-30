@@ -10,42 +10,76 @@
 // Whoever paints on a canvas again and sets needsUpdate gets the plain picture back, for good.
 import * as T from 'three'
 import {setBetween} from './between'
-import type {Parts} from './parts'
+import {pressed,type Parts} from './parts'
 import coarse from './coarse.json'
-import {later,second,type Later} from './second'
+import {later,second} from './second'
 import type {Squeezed} from './squeeze-there'
+import {packed} from './packed'
+import {fromFile} from './blocks-read'
+import {awaited} from './awaited'
+import {compare,pictureReader} from './textures'
 
 type Source={width:number,height:number}
 type Asked={wide:number,high:number,layers:number,light:boolean,turn:boolean,levels:boolean}
-type Work={name:string,ask:()=>Later<Squeezed|undefined>|undefined,going?:Later<Squeezed|undefined>|null,got?:Squeezed|null}
+type Packed=Squeezed&{format?:T.AnyPixelFormat}
+type Pending={there():boolean,or(none:()=>Parts<undefined>):Parts<Packed|undefined>}
+type Work={name:string,fast?:boolean,ask:()=>Pending|undefined,going?:Pending|null,got?:Packed|null}
 type Row={t:T.Texture,version:number,work:Work}
 const files=new WeakMap<object,string>(),works=new WeakMap<object,Map<string,Work>>()
-let fresh:T.Texture[]=[],open:Row[]=[],waiting:Work[]=[],going:Work[]=[],can=false
+let fresh:T.Texture[]=[],open:Row[]=[],waiting:Work[]=[],going:Work[]=[],can=false,canPacked=false
 // For the measurement and the comparison by eye.
-export const squeezed={on:true,pictures:0,refused:[] as string[],late:0,saved:0,waited:0}
+export const squeezed={on:true,pictures:0,prebaked:0,refused:[] as string[],late:0,saved:0,waited:0}
 export const squeezeFor=(r:T.WebGLRenderer)=>{
  can=!!r.extensions.get('EXT_texture_compression_bptc')
+ canPacked=can||!!(r.extensions.get('WEBGL_compressed_texture_astc')||r.extensions.get('WEBGL_compressed_texture_etc')||r.extensions.get('WEBGL_compressed_texture_s3tc'))
  // tools/keep.mjs --card asks how much it was, and --plain goes without.
  const tool=globalThis as {pictures?:object,plainPictures?:boolean};tool.pictures=squeezed;if(tool.plainPictures)squeezed.on=false
 }
 const sizeOf=(i:unknown):Source=>{const q=i as HTMLImageElement;return {width:q.naturalWidth||q.width,height:q.naturalHeight||q.height}}
 const least=256*256
-const off=()=>!can||!squeezed.on||typeof OffscreenCanvas==='undefined'
+const offPacked=()=>!canPacked||!squeezed.on
+const offRuntime=()=>!can||!squeezed.on||typeof OffscreenCanvas==='undefined'
+const off=()=>offPacked()&&offRuntime()
+function packedKey(url:string|undefined,a:Asked){
+ if(!url||compare.off||offPacked()||a.layers)return
+ const clean=url.replace(/^\.\//,'')
+ if(!clean.endsWith('.webp'))return
+ const name=clean.slice(0,-5),entry=packed[name]
+ if(!entry)return
+ const [w,h,layers,up,srgb]=entry
+ if(layers!==0||w!==a.wide||h!==a.high||!!up!==a.turn||!!srgb!==a.light)return
+ return name
+}
+function loadPacked(name:string,levels:boolean):Pending{
+ let done=false,got:Packed|undefined
+ const p=fromFile(name,pictureReader).then(t=>{
+  const mips=(t.mipmaps as unknown as Squeezed['levels'])
+  got={levels:levels?mips:mips.slice(0,1),format:t.format,colour:50,cover:50}
+  squeezed.prebaked++
+ },()=>{}).finally(()=>{done=true})
+ awaited(p)
+ return {there:()=>done,or:function*(own){while(!done&&!pressed())yield;return done?got:yield* own()}}
+}
 function workFor(source:object,a:Asked){
  const all=works.get(source)??new Map<string,Work>(),key=JSON.stringify(a);works.set(source,all)
  let w=all.get(key);if(w)return w
- const url=files.get(source)
- w={name:(url??source.constructor.name)+' '+a.wide+' '+a.high,ask:()=>{
-  if(url)return later('squeeze',{...a,url:new URL(url,location.href).href})
-  if(ArrayBuffer.isView(source))return later('squeeze',{...a,data:source as Uint8Array})
+ const url=files.get(source),pre=packedKey(url,a)
+ w={name:(url??source.constructor.name)+' '+a.wide+' '+a.high,fast:!!pre,ask:()=>{
+  if(pre)return loadPacked(pre,a.levels)
+  if(offRuntime())return
+  if(url)return later('squeeze',{...a,url:new URL(url,location.href).href}) as Pending
+  if(ArrayBuffer.isView(source))return later('squeeze',{...a,data:source as Uint8Array}) as Pending
   // Its numbers and no picture: another core can only look into a picture of this one while this one has a pause, and a page
   // that builds without any let the others wait for six seconds.
   const x=new OffscreenCanvas(a.wide,a.high).getContext('2d',{willReadFrequently:true})!;x.drawImage(source as CanvasImageSource,0,0)
-  const data=x.getImageData(0,0,a.wide,a.high).data;return later('squeeze',{...a,data,painted:true},[data.buffer])
+  const data=x.getImageData(0,0,a.wide,a.high).data;return later('squeeze',{...a,data,painted:true},[data.buffer]) as Pending
  }}
  all.set(key,w)
+ // Pre-encoded KTX2 files start immediately without competing for CPU BC7 worker slots.
+ if(pre){w.going=w.ask()??null}
  // Known to lose too much (tools/assets/coarse.ts): nobody has to press it to find that out.
- if(url&&url.replace('./','') in coarse){w.got=null;squeezed.refused.push(w.name)}else waiting.push(w)
+ else if(url&&url.replace('./','') in coarse||offRuntime()){w.got=null;if(url&&url.replace('./','') in coarse)squeezed.refused.push(w.name)}
+ else waiting.push(w)
  return w
 }
 // Nobody gets more than he can do soon, or what the builder waits for would stand behind it.
@@ -82,18 +116,18 @@ export const blocksLost=()=>{for(const t of gone)t.dispose()}
 export function letGoOfBlocks(there:(t:T.Texture)=>boolean){
  here=here.filter(({t,back})=>{
   if(!there(t))return true
-  const empty=new Uint8Array(0);t.mipmaps=(t.mipmaps as unknown as {width:number,height:number}[]).map(l=>({...l,data:empty})) as never
+  const empty=new Uint8Array(0);t.source.dataReady=false;t.mipmaps=(t.mipmaps as unknown as {width:number,height:number}[]).map(l=>({...l,data:empty})) as never
   Object.defineProperty(t,'dispose',{configurable:true,value(){gone.delete(t);delete (t as {dispose?:unknown}).dispose;back();proto.set!.call(t,true)}});gone.add(t);return false
  })
 }
 const isRows=(t:T.Texture)=>!!(t as T.DataArrayTexture).isDataArrayTexture
 const proto=Object.getOwnPropertyDescriptor(T.Texture.prototype,'needsUpdate')!
-function put(t:T.Texture,a:Squeezed){
+function put(t:T.Texture,a:Packed){
  const q=t as unknown as Squeezable,was={format:t.format,mipmaps:t.mipmaps,flipY:t.flipY,generateMipmaps:t.generateMipmaps},rows=(t as T.DataArrayTexture).isDataArrayTexture
  t.dispose()
- Object.assign(t,{format:T.RGBA_BPTC_Format,mipmaps:a.levels,flipY:false,generateMipmaps:false,isCompressedTexture:true});if(rows)q.isCompressedArrayTexture=true
- t.needsUpdate=true
- const back=()=>{delete (t as {needsUpdate?:unknown}).needsUpdate;delete (t as {clone?:unknown}).clone;t.dispose();Object.assign(t,was,{isCompressedTexture:false});if(rows)q.isCompressedArrayTexture=false}
+ Object.assign(t,{format:a.format??T.RGBA_BPTC_Format,mipmaps:a.levels,flipY:false,generateMipmaps:false,isCompressedTexture:true});if(rows)q.isCompressedArrayTexture=true
+ t.source.dataReady=true;t.needsUpdate=true
+ const back=()=>{delete (t as {needsUpdate?:unknown}).needsUpdate;delete (t as {clone?:unknown}).clone;t.dispose();Object.assign(t,was,{isCompressedTexture:false});if(rows)q.isCompressedArrayTexture=false;t.source.dataReady=true}
  Object.defineProperty(t,'needsUpdate',{configurable:true,enumerable:false,set(v:boolean){if(v){back();proto.set!.call(t,v)}}})
  Object.defineProperty(t,'clone',{configurable:true,enumerable:false,value:()=>{const c=T.Texture.prototype.clone.call(t) as unknown as Squeezable;c.isCompressedTexture=true;if(rows)c.isCompressedArrayTexture=true;return c}})
  here.push({t,back})

@@ -60,7 +60,14 @@ export async function open(){
  }
  const listen=(go:()=>void)=>{
   rows=new Map();passes={calls:0,triangles:0,screens:0}
-  try{go();return {rows:[...rows.values()],passes}}finally{rows=undefined}
+  const dp0=(r as unknown as {__directPasses?:{calls:number,triangles:number}}).__directPasses
+  const dc0=dp0?.calls??0,dt0=dp0?.triangles??0
+  try{
+   go()
+   const dp1=(r as unknown as {__directPasses?:{calls:number,triangles:number}}).__directPasses
+   if(dp1){passes.calls+=dp1.calls-dc0;passes.triangles+=dp1.triangles-dt0}
+   return {rows:[...rows.values()],passes}
+  }finally{rows=undefined}
  }
  const total=(list:Row[],stage:'scene'|'shadow'|'mirror',part?:Part)=>list.filter(q=>!part||q.part===part).reduce((n,q)=>({calls:n.calls+q[stage].calls,triangles:n.triangles+q[stage].triangles}),none())
  return async(ask:Ask,way:Way)=>{

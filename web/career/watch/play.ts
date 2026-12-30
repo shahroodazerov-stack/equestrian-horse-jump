@@ -17,7 +17,7 @@ import {app,motion} from '../../app/state'
 import {cutAt,cuts,plain,shows,undone,type Cut} from '../../director'
 import {restart,strap,strapHtml} from '../../interface/strap'
 import {firstView} from '../../present'
-import {coreOf} from '../../riding-core'
+import {coreOf,ensureCore,hasCore} from '../../riding-core'
 import {Run} from '../../run'
 import {Verdict} from '../../show/finish/verdict'
 import {Winner} from '../../show/finish/winner'
@@ -69,6 +69,7 @@ function pairOf(r:Round):{course:Course,yard:unknown,l:ReturnType<typeof looksOf
 export function show(r:Round,f:Found,done:()=>void,mine?:Mine,won?:Round){
  const {course,yard,l}=pairOf(r)
  if(!arrived(course)){arrive(course,()=>show(r,f,done,mine,won));return}
+ if(!hasCore(f.ride.version)){const from=app.screen;void ensureCore(f.ride.version).then(()=>{if(app.screen===from)show(r,f,done,mine,won)},()=>done());return}
  // A rival with a body of his own is fetched first. Whoever has gone on in that moment is left alone.
  const winner:Leader|undefined=won&&!app.view.software?{name:won.name,team:won.team,horse:won.horse,time:won.job.want.time,faults:mine?.first?.faults??won.job.want.faults}:undefined;invite(winner)
  const on_=()=>fetching({place:1,name:r.name,horse:r.horse,team:r.team},app.course.entry?.rider);if(on_()){const from=app.screen,wait=()=>{if(app.screen!==from)return;if(on_())setTimeout(wait,50);else show(r,f,done,mine,won)};wait();return}

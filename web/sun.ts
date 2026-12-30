@@ -21,6 +21,57 @@ export function followSun(light:T.DirectionalLight,rise:number,offset=new T.Vect
  }
 }
 
+// Split static scenery from the moving near shadow map into the once-baked distant shadow map.
+// Moving casters (horse, rider, movable rails/fences, flags, near-crowd) stay in the near map;
+// static trees, grandstands, buildings and walls render once into Distant shadow instead of every frame.
+const staticScenery=/^(Trees · |Grove|Forest|Palms|Grandstand|Stand|Tribune|Vault|Wall|Building|House|Estate|Tower|Hall|Barn|Stable|Stall|Tent|Marquee|Loge|Media|Landmark|Great|Park · |Places|Bridge|Dry stone|Stones|Rock|Village|Boundary|Gate leaf|Prams|What they work with|Longer way|Monuments|Pergola|Aqueduct|Walkway|Fountain|Clubhouse|Pavilion|Gallery|Wild houses)/i
+const dynamicKeep=/^(Fences|Jump flags|Rail of the ring|Gear at the ring|Loose |Thrown |Placed |Planting|Undergrowth|Wild grass)/i
+const splitBox=new T.Box3(),splitSize=new T.Vector3()
+function inDynamicRoot(o:T.Object3D){
+ for(let p:T.Object3D|null=o;p;p=p.parent){
+  if(p.userData.dynamicShadow||p.userData.ownShade||p.userData.beside||p.name.startsWith('Placed '))return true
+  if((p as T.SkinnedMesh).isSkinnedMesh)return true
+ }
+ return false
+}
+export function splitStaticShadows(sc:T.Scene,opts:{hasFar:boolean,glass?:boolean,xc?:boolean,land?:boolean,hallRing?:readonly [number,number,number]}){
+ sc.updateMatrixWorld()
+ const {hasFar,glass,xc,land,hallRing}=opts
+ const useFar=hasFar&&!glass
+ if(!useFar&&!hallRing)return
+ const rx=hallRing?hallRing[0]+8:0,rn=hallRing?hallRing[1]+8:0,rs=hallRing?hallRing[2]+8:0
+ sc.traverse(o=>{
+  if(!(o instanceof T.Mesh)||!o.castShadow||o.userData.noShadow||o.userData.ownShade)return
+  if(o instanceof T.SkinnedMesh||o instanceof T.BatchedMesh)return
+  const name=o.name||o.parent?.name||''
+  if(dynamicKeep.test(name)||inDynamicRoot(o))return
+  if(hallRing){
+   splitBox.setFromObject(o)
+   if(splitBox.isEmpty()||splitBox.min.y>9||splitBox.max.y>14||splitBox.min.x>rx||splitBox.max.x<-rx||splitBox.min.z>rs||splitBox.max.z<-rn){
+    o.castShadow=false
+   }
+   return
+  }
+  if(staticScenery.test(name)){
+   o.castShadow=false
+   o.userData.castFar=true
+   return
+  }
+  if(xc||land){
+   // On cross-country and open landscapes, static large structures/trees are already baked in Distant shadow.
+   const inst=o.geometry as T.InstancedBufferGeometry
+   if(inst.isInstancedBufferGeometry&&!(o instanceof T.InstancedMesh)&&!o.customDepthMaterial)return
+   splitBox.setFromObject(o)
+   if(splitBox.isEmpty())return
+   splitBox.getSize(splitSize)
+   if(splitBox.max.y>4.5||splitSize.x>10||splitSize.z>10){
+    o.castShadow=false
+    o.userData.castFar=true
+   }
+  }
+ })
+}
+
 // Occlusion at the shoe is strongest within a few centimetres of the
 // surface. Release it quickly as the heel rises. The moving directional
 // shadow remains visible even when every foot is clear.

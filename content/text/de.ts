@@ -1322,6 +1322,7 @@ export default {
  "Forward lean, {0}°":"Nach vorn geneigt, {0}°",
  // web/app/offline.ts
  "Checking files":"Dateien werden geprüft",
+ "Saving the game, {0} percent":"Das Spiel wird gespeichert, {0} Prozent",
  "Update ready. Close all tabs of the game to use it.":"Update bereit. Schließ alle Fenster des Spiels, um es zu benutzen.",
  "Ready to play offline.":"Bereit zum Spielen ohne Internet.",
  "Could not be saved for offline play. Check the connection and the free space.":"Konnte nicht für das Spielen ohne Internet gespeichert werden. Prüf die Verbindung und den freien Platz.",
@@ -1345,6 +1346,7 @@ export default {
  "The wide line":"Die weite Linie",
  "Your rides":"Deine Ritte",
  "Studies":"Studien",
+ "The ride could not be loaded. Check the connection and try again.":"Der Ritt konnte nicht geladen werden. Prüf die Verbindung und versuch es noch einmal.",
  "This old replay could not be loaded.":"Dieses alte Replay konnte nicht geladen werden.",
  "Deep":"Dicht",
  "Late":"Spät",
