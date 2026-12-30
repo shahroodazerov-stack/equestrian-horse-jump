@@ -500,7 +500,7 @@ export function probeWebGL2Caps(
   indirectFirstInstance:Boolean(webgpu?.features.indirectFirstInstance),
   timestampQuery:Boolean(webgpu?.features.timestampQuery),
   preference,
-  fallbackReason:webgpuReady?'custom-glsl-materials':(webgpu?.reason??(preference==='gl'?'forced-gl':'no-navigator-gpu')),
+  fallbackReason:webgpuReady?'custom-glsl-materials':(webgpu?.reason??(preference==='gl'?'forced-gl':preference==='auto'?'not-asked':'no-navigator-gpu')),
  }
 }
 

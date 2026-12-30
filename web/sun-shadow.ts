@@ -322,6 +322,8 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
  // For whoever counts (tools/cost-ride.mjs): begin the next map now.
  light.userData.renew=()=>{if(reach.moving&&!work)soon=true};let soon=false
  return {light,stale(){light.shadow.needsUpdate=true},
+  // Trees that came to hand late stand in no map yet, and the next one would only be drawn 25 metres further on.
+  arrived(some=false){if(reach.moving)soon=true;else if(!some)light.shadow.needsUpdate=true},
   // Draw everything that stands still. The pair has the closer map.
   render(r:T.WebGLRenderer,moving:T.Object3D[],x=0,z=0){
    const gone=Math.hypot(x-cx,z-cz)

@@ -448,9 +448,9 @@ try{
  const autoMode=renderModes.find(m=>m.query==='?graphics=auto')
  assert.equal(autoMode.backend,'WebGL 2')
  assert.equal(autoMode.caps.preference,'auto')
- assert.equal(autoMode.caps.webgpu,false,'auto mode rejects software WebGPU adapter')
- assert.equal(autoMode.caps.webgpuSoftware,true)
- assert.equal(autoMode.caps.fallbackReason,'software-adapter')
+ assert.equal(autoMode.caps.webgpu,false,'auto mode asks for no WebGPU device')
+ assert.equal(autoMode.caps.webgpuSoftware,false)
+ assert.equal(autoMode.caps.fallbackReason,'not-asked')
  assert.equal(autoMode.hasCuller,false)
 
  const gpuMode=renderModes.find(m=>m.query==='?graphics=gpu')

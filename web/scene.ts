@@ -56,7 +56,7 @@ import {allThere} from './view/awaited'
 import {alike,bench,detailed,type Parts} from './view/parts'
 import {early,farewell,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
 import {clean,letGoPlace,measure,watch} from './view/let-go'
-import {evictVenue,picturesFor,pictureSize,prepareVenue} from './view/textures'
+import {arriving,evictVenue,picturesFor,pictureSize,prepareVenue} from './view/textures'
 import {squeezeFor} from './view/squeeze'
 import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
@@ -252,7 +252,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   })
  }
  // Until when the shaders wait for them. A tree that is not there then is a picture until it is.
- let grown=0
+ let grown=0,late=false,followed=0
  // Names the shaders of the new place to the driver, once.
  function shaders(){works.finish();if(performance.now()<grown&&!software)return;if(fresh&&!named&&!software){named=true;early(r,sc,camera,actor.root)}}
  // Before the first picture: true as long as there is more of it.
@@ -331,6 +331,9 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    let casters:T.Object3D[]
    if(rival.root){distantTwo[0]=actor.root;distantTwo[1]=rival.root;casters=distantTwo}
    else{distantOne[0]=actor.root;casters=distantOne}
+   // A tree whose pictures are still being read throws no shadow. Once they are all there the map is drawn anew.
+   // Across the country, where it is drawn a few things at a time, it follows them as they come.
+   {const now=performance.now();if(arriving()){late=true;if(now-followed>1500){followed=now;land.distant.arrived(true)}}else if(late){late=false;land.distant.arrived()}}
    land.distant.render(r,casters,x,z)
   }
   // The first shadow of a place takes everything that throws one to the card. Then its light is
