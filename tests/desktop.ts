@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,utimesSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {answer,inSecond,locate,second} from '../desktop/files.mjs'
+import {answer,laterParts,locate,others} from '../desktop/files.mjs'
 import {place} from '../desktop/window.mjs'
 import {saves} from '../desktop/saves.mjs'
 import {achievements} from '../desktop/achievements.mjs'
@@ -24,15 +24,18 @@ try{
  assert.match(wasm.headers.get('content-security-policy')!,/default-src 'self'/)
  // The part that unpacks compressed pictures writes functions of its own. Forbidden, it leaves every surface black, and only in the packed program.
  assert.match(wasm.headers.get('content-security-policy')!,/script-src [^;]*'unsafe-eval'/)
- // In two parts: the second is found beside the first or in a folder of its own, and what is in neither is not there.
+ // In several parts: each is found beside the first or in a folder of its own, one that is missing or of another day is not,
+ // and what is in none of them is not there.
  {
-  const program=join(box,'x/Showjumper-Windows-1/Showjumper'),rest=join(box,'x/Showjumper-Windows-2 (1)','Showjumper 2/game')
-  mkdirSync(join(program,'resources/game'),{recursive:true});assert.equal(second(program),undefined)
-  for(const n of inSecond)mkdirSync(join(rest,n),{recursive:true})
-  writeFileSync(join(program,'resources/game/part.txt'),'new');writeFileSync(join(rest,'part.txt'),'old');assert.equal(second(program),undefined)
-  writeFileSync(join(rest,'part.txt'),'new');assert.equal(second(program),rest);writeFileSync(join(rest,'sound/a.json'),'1')
-  assert.equal(await (await answer([join(program,'resources/game'),rest],new Request('stride://game/sound/a.json'))).text(),'1')
-  assert.equal((await answer([join(program,'resources/game'),rest],new Request('stride://game/sound/b.json'))).status,404)
+  const program=join(box,'x/Showjumper-Windows-1/Showjumper'),rest=laterParts.map((p,i)=>join(box,`x/Showjumper-Windows-${i+2} (1)`,p.name,'game')),none=laterParts.map(()=>undefined)
+  mkdirSync(join(program,'resources/game'),{recursive:true});assert.deepEqual(others(program),none)
+  for(const [i,p] of laterParts.entries())for(const n of p.holds)mkdirSync(join(rest[i],n),{recursive:true})
+  writeFileSync(join(program,'resources/game/part.txt'),'new');for(const at of rest)writeFileSync(join(at,'part.txt'),'old');assert.deepEqual(others(program),none)
+  writeFileSync(join(rest[0],'part.txt'),'new');assert.deepEqual(others(program),[rest[0],...none.slice(1)])
+  for(const at of rest)writeFileSync(join(at,'part.txt'),'new');assert.deepEqual(others(program),rest)
+  const last=rest.length-1,name=laterParts[last].holds[0];writeFileSync(join(rest[last],name,'a.json'),'1')
+  assert.equal(await (await answer([join(program,'resources/game'),...rest],new Request(`stride://game/${name}/a.json`))).text(),'1')
+  assert.equal((await answer([join(program,'resources/game'),...rest],new Request(`stride://game/${name}/b.json`))).status,404)
  }
  // Saves: last write wins, a damaged file falls back to the copy before it.
  const folder=join(box,'saves'),s=saves(folder,0)

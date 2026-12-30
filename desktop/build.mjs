@@ -2,12 +2,12 @@
 //   npm run build                     this system
 //   npm run build -- win32 linux      the ones named: win32, linux, darwin
 //   STEAM_APP=480 npm run build       with the achievements of that Steam app
-//   SPLIT=1 npm run build -- win32   in two parts, for places that take no file of the whole size
+//   SPLIT=1 npm run build -- win32   in three parts, for places that take no file of the whole size
 //   GAME=/path/to/build npm run build with a build from somewhere else
 //   SHADERS=/path/to/store npm run build -- win32   with the shaders compiled beforehand, see tools/windows/finished-shaders.mjs
 import {spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {inSecond,secondName} from './files.mjs'
+import {laterParts} from './files.mjs'
 import {cp,mkdir,readFile,rename,rm,writeFile} from 'node:fs/promises'
 import {existsSync,statSync} from 'node:fs'
 import {dirname,join,resolve} from 'node:path'
@@ -26,7 +26,7 @@ await rm(stage,{recursive:true,force:true});await mkdir(stage,{recursive:true})
 // They stay in desktop/pictures/, and the next package only makes what has changed.
 const cards=join(here,'pictures')
 if(spawnSync(process.execPath,['--import','tsx',join(here,'../tools/pictures.mjs'),resolve(game),cards],{cwd:join(here,'..'),stdio:'inherit'}).status)throw Error('The pictures could not be made, see above')
-const put=async(f,to)=>{await mkdir(dirname(join(to,f.id)),{recursive:true});await cp(join(f.id.endsWith('.ktx2')?cards:game,f.id),join(to,f.id))},late=f=>inSecond.includes(f.id.split('/')[0])
+const put=async(f,to)=>{await mkdir(dirname(join(to,f.id)),{recursive:true});await cp(join(f.id.endsWith('.ktx2')?cards:game,f.id),join(to,f.id))},partOf=f=>laterParts.find(p=>p.holds.includes(f.id.split('/')[0]))
 if(!split)for(const f of files)await put(f,join(stage,'game'))
 for(const f of ['main.mjs','files.mjs','saves.mjs','window.mjs','achievements.mjs','preload.cjs','icon.png'])await cp(join(here,f),join(stage,f))
 await cp(join(here,'../licenses'),join(stage,'licenses'),{recursive:true})
@@ -66,10 +66,10 @@ for(const platform of asked.length?asked:[process.platform]){
   }
  }
  if(split){
-  const other=join(out,secondName,'game');await rm(join(out,secondName),{recursive:true,force:true})
-  const one=join(folder,'resources/game'),mark=createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0,12)
-  for(const f of files)await put(f,late(f)?other:one)
-  for(const at of [one,other])await writeFile(join(at,'part.txt'),mark)
+  const one=join(folder,'resources/game'),at=p=>p?join(out,p.name,'game'):one,mark=createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0,12)
+  for(const p of laterParts)await rm(join(out,p.name),{recursive:true,force:true})
+  for(const f of files)await put(f,at(partOf(f)))
+  for(const p of [undefined,...laterParts])await writeFile(join(at(p),'part.txt'),mark)
  }
  console.log(folder)
 }
