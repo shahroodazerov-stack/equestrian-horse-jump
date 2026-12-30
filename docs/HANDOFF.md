@@ -1,5 +1,7 @@
 # Showjumper · development handoff
 
+**Newer than this page: [NEXT-ROUND.md](../NEXT-ROUND.md)**, the state of 29 December 2026 and what is open after it.
+
 Written on 23 December 2026 for version 0.12.0, when development was wound down. It is meant to be enough for somebody who has never seen the project.
 
 [Resume here](#resume-here) · [Run it](#run-it) · [State against the goal](#state-against-the-goal) · [Next steps](#next-steps-in-order) · [Known problems](#known-problems) · [What was checked](#verification-at-0120) · [Map of the code](#map-of-the-code) · [How to add things](#how-to-add-things) · [Release a version](#release-a-version) · [Traps](#traps)
