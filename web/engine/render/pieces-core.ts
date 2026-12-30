@@ -1,13 +1,15 @@
 // The second core for what a new place needs worked out: it cuts one heavy mesh after the other into pieces that are
 // drawn as fine as they have to be (engine/render/pieces.h), and finds what stands in the way of the lamps
 // (engine/render/rays.h). It has an engine of its own and knows nothing of the page.
-import {Engine} from '../engine'
-import {keyOf,open,written} from './disk'
+import {Engine,engineVersion} from '../engine'
+import {decodePiece,encodePiece,fingerprintHeavy,keyOf,open,PIECES_VERSION,writeFast} from './disk'
 import {floats} from './module'
 // One row of numbers for each corner, as three.js keeps it. `scale` turns whole numbers into those the shader sees.
-export type Row={array:Float32Array|Uint8Array|Int8Array|Uint16Array|Int16Array|Uint32Array|Int32Array,size:number,from:number,step:number,scale:number}
-export type Heavy={id:number,count:number,position:Row,normal?:Row,uv?:Row,more:Row[],index?:Uint16Array|Uint32Array,prune:boolean}
-export type Fine={id:number,pieces:ArrayBuffer,index:Uint16Array|Uint32Array,report:{pieces:number,levels:number,triangles:number,coarsest:number,ms:number},failed?:undefined}|{id:number,failed:string}
+export type Row={array:Float32Array|Uint8Array|Int8Array|Uint16Array|Int16Array|Uint32Array|Int32Array,size:number,from:number,step:number,scale:number,half?:boolean}
+export type Heavy={id:number,key?:string,count:number,position:Row,normal?:Row,uv?:Row,more:Row[],index?:Uint16Array|Uint32Array,prune:boolean}
+export type Peek={id:number,peek:true,key:string}
+export type Fine={id:number,pieces:ArrayBuffer,index:Uint16Array|Uint32Array,report:{pieces:number,levels:number,triangles:number,coarsest:number,ms:number},failed?:undefined,miss?:undefined}|{id:number,miss:true,failed?:undefined}|{id:number,failed:string}
+export type Init={wasmModule?:WebAssembly.Module,at?:string,tag?:string}
 // The lamps of a place, as web/engine/render/lamps.ts writes them, and the triangles that throw shade. Back comes their whole block.
 export type Shade={id:number,lamps:Float32Array,small:boolean,box:readonly number[],things:Float32Array}
 export type Shaded={id:number,rows:Float32Array,open:number,failed?:undefined}|{id:number,failed:string}
@@ -38,9 +40,13 @@ export function gathered(e:Engine,g:Gather):[Gathered,Transferable[]]{
   return [{id:g.id,rows:own,report:{points,traced,hidden,mean:[...r.subarray(0,3)],way:[...r.subarray(3,6)],up:[...r.subarray(6,9)],tall:[...r.subarray(9,12)],darkest:r[12],brightest:r[13],ms:performance.now()-from}},[own.buffer]]
  }finally{numbers.free();if(place)x.render_lamps_free(place)}
 }
-const page=globalThis as unknown as {onmessage:((e:MessageEvent<Heavy|Shade|Gather|string>)=>void)|null,postMessage(m:Fine|Shaded|Gathered,give?:Transferable[]):void}
-let engine:Promise<Engine>|undefined
-const put=(to:Float32Array,r:Row,count:number,size:number,at=0,width=size)=>{for(let i=0;i<count;i++)for(let k=0;k<size;k++)to[i*width+at+k]=r.array[r.from+i*r.step+k]*r.scale}
+const page=globalThis as unknown as {onmessage:((e:MessageEvent<Heavy|Peek|Shade|Gather|Init|string>)=>void)|null,postMessage(m:Fine|Shaded|Gathered,give?:Transferable[]):void}
+const fromHalf=(h:number)=>{const s=h&0x8000?-1:1,e=(h>>10)&0x1f,m=h&0x3ff;return !e?s*6.103515625e-5*(m/1024):e===31?(m?NaN:s*Infinity):s*(2**(e-15))*(1+m/1024)}
+const put=(to:Float32Array,r:Row,count:number,size:number,at=0,width=size)=>{
+ if(r.half){for(let i=0;i<count;i++)for(let k=0;k<size;k++)to[i*width+at+k]=fromHalf(r.array[r.from+i*r.step+k]);return}
+ if(r.from===0&&r.step===size&&at===0&&width===size&&r.scale===1&&r.array instanceof Float32Array){to.set(r.array.subarray(0,count*size));return}
+ for(let i=0;i<count;i++)for(let k=0;k<size;k++)to[i*width+at+k]=r.array[r.from+i*r.step+k]*r.scale
+}
 export function fine(e:Engine,h:Heavy):[Fine,Transferable[]]{
  const from=performance.now(),n=h.count,extras=h.more.reduce((s,r)=>s+r.size,0),triangles=h.index?.length??n
  const blocks=[n*12,h.normal?n*12:0,h.uv?n*8:0,extras*n*4,64,triangles*4].map(b=>b?e.alloc(b,'tools'):undefined),[position,normal,uv,more,weight,index]=blocks
@@ -59,21 +65,61 @@ export function fine(e:Engine,h:Heavy):[Fine,Transferable[]]{
   return [{id:h.id,pieces:rows,index:own,report:{pieces:a,levels,triangles:tris,coarsest,ms:performance.now()-from}},[rows,own.buffer]]
  }finally{for(const b of blocks)b?.free()}
 }
-// The page says first where the engine lies.
-let disk:Promise<Awaited<ReturnType<typeof open>>>|undefined,name=''
+// The page says first where the engine lies, or sends the single already-compiled WebAssembly.Module.
+// Deferred gates ensure jobs posted while sendEngineModule() is still resolving await bootstrap cleanly.
+type Store=Awaited<ReturnType<typeof open>>
+let readyEngine!:(p:Engine|Promise<Engine>)=>void
+let readyDisk!:(p:Store|Promise<Store>)=>void
+const engine=new Promise<Engine>(r=>{readyEngine=r})
+const disk=new Promise<Store>(r=>{readyDisk=r})
+let started=false,name=''
 const transfers=(o:object):Transferable[]=>Object.values(o).flatMap(v=>v instanceof ArrayBuffer?[v]:ArrayBuffer.isView(v)?[v.buffer as ArrayBuffer]:[])
-page.onmessage=async({data})=>{
- if(typeof data==='string'){
-  const bytes=fetch(data).then(r=>r.arrayBuffer());engine=bytes.then(async b=>new Engine(await WebAssembly.compile(b)))
-  disk=bytes.then(b=>keyOf({engine:b},'')).then(k=>open(name=k)).catch(()=>undefined);return
+const defaultTag=()=>`eq${engineVersion}_p${PIECES_VERSION}`
+function bootstrap(msg:Init|string){
+ if(started)return
+ if(typeof msg==='string'){
+  started=true
+  readyEngine(fetch(msg).then(r=>r.arrayBuffer()).then(async b=>new Engine(await WebAssembly.compile(b))))
+  readyDisk(open(name=defaultTag()).catch(()=>undefined))
+  return
  }
+ if(msg.wasmModule){
+  started=true
+  readyEngine(new Engine(msg.wasmModule))
+  readyDisk(open(name=msg.tag||defaultTag()).catch(()=>undefined))
+  return
+ }
+ if(msg.at){
+  started=true
+  const url=new URL('./engine.wasm',msg.at).href
+  readyEngine(fetch(url).then(r=>r.arrayBuffer()).then(async b=>new Engine(await WebAssembly.compile(b))))
+  readyDisk(open(name=msg.tag||defaultTag()).catch(()=>undefined))
+ }
+}
+page.onmessage=async({data})=>{
+ if(typeof data==='string'||!('id' in data)){bootstrap(data as Init|string);return}
  try{
-  const {id,...question}=data,store=await disk,key=store&&await keyOf(question,name),had=key&&await store.get(key) as Fine|Shaded|Gathered|undefined
+  const store=await disk
+  if('peek' in data){
+   const raw=store&&await store.getRaw('p_'+data.key),had=raw&&decodePiece(raw)
+   if(had){page.postMessage({id:data.id,...had},[had.pieces,had.index.buffer as ArrayBuffer]);return}
+   page.postMessage({id:data.id,miss:true});return
+  }
+  if('position' in data){
+   const pieceKey='p_'+(data.key??fingerprintHeavy(data)[2])
+   const raw=store&&await store.getRaw(pieceKey),had=raw&&decodePiece(raw)
+   if(had){page.postMessage({id:data.id,...had},[had.pieces,had.index.buffer as ArrayBuffer]);return}
+   const e=await engine,from=performance.now(),[answer,give]=fine(e,data)
+   const file=store&&answer.failed===undefined&&!('miss' in answer)&&performance.now()-from>15?encodePiece(answer):undefined
+   page.postMessage(answer,give);if(file)await store!.put(pieceKey,file)
+   return
+  }
+  const {id,...question}=data,key=store&&await keyOf(question,name),had=key&&await store.get(key) as Shaded|Gathered|undefined
   // As long as it took back then says nothing about today.
-  if(had){page.postMessage({...had,id} as Fine,transfers(had));return}
-  const e=await engine!,from=performance.now(),[answer,give]='corners' in data?gathered(e,data):'things' in data?shaded(e,data):fine(e,data)
+  if(had){page.postMessage({...had,id} as Shaded,transfers(had));return}
+  const e=await engine,from=performance.now(),[answer,give]='corners' in data?gathered(e,data):shaded(e,data)
   // What takes less than a picture is not worth a file. Written down before it is handed over, because then it is gone from here.
-  const file=key&&answer.failed===undefined&&performance.now()-from>15?await written(answer):undefined
+  const file=key&&answer.failed===undefined&&performance.now()-from>15?writeFast(answer):undefined
   page.postMessage(answer,give);if(file)await store!.put(key!,file)
  }catch(e){page.postMessage({id:data.id,failed:(e as Error).message})}
 }

@@ -9,7 +9,7 @@ import * as T from 'three'
 import type {} from '../engine/render/pieces'
 
 type Holder=(T.BufferAttribute|T.InterleavedBuffer)&{array:T.TypedArray}
-type Sent={buffer:WebGLBuffer,moves:boolean}
+type Sent={buffer:WebGLBuffer,size:number,moves:boolean}
 type Gone={who:WeakRef<Holder>,ref:WeakRef<T.TypedArray>,make:new(n:number)=>T.TypedArray,length:number,size:number}
 export const least=32768
 // How many bytes are held by the card alone, and what had to be read back since the page began.
@@ -25,19 +25,46 @@ export const onCard=(array:T.TypedArray)=>sent.has(array)
 // Before the first shape is sent.
 export function watch(r:T.WebGLRenderer){
  const g=r.getContext() as WebGL2RenderingContext;if(gl||!g.getBufferSubData)return
- gl=g;const {bufferData,bufferSubData,deleteBuffer}=g
- // Which buffer is bound the browser knows by itself: the driver is not asked.
- const bound=(target:number)=>g.getParameter(target===g.ELEMENT_ARRAY_BUFFER?g.ELEMENT_ARRAY_BUFFER_BINDING:target===g.UNIFORM_BUFFER?g.UNIFORM_BUFFER_BINDING:g.ARRAY_BUFFER_BINDING) as WebGLBuffer|null
- g.bufferData=function(this:WebGL2RenderingContext,target:number,array:ArrayBufferView,usage:number,...more:number[]){
-  if(more.length)(bufferData as (...a:unknown[])=>void).call(g,target,array,usage,...more);else (bufferData as (...a:unknown[])=>void).call(g,target,array,usage)
-  if(ArrayBuffer.isView(array)&&array.byteLength>=least){const buffer=bound(target);if(buffer)sent.set(array,{buffer,moves:sent.has(array)})}
+ gl=g;const {bindBuffer,bufferData,bufferSubData,deleteBuffer}=g
+ const ARRAY=g.ARRAY_BUFFER,ELEMENT=g.ELEMENT_ARRAY_BUFFER,UBO=g.UNIFORM_BUFFER,STATIC=g.STATIC_DRAW,DYNAMIC=g.DYNAMIC_DRAW
+ // Track global ARRAY_BUFFER binding directly (0 getParameter queries); ELEMENT_ARRAY_BUFFER is VAO state so query on demand.
+ let boundArray:WebGLBuffer|null=null
+ g.bindBuffer=function(this:WebGL2RenderingContext,target:number,buffer:WebGLBuffer|null){
+  if(target===ARRAY)boundArray=buffer
+  bindBuffer.call(g,target,buffer)
+ }
+ const bound=(target:number)=>(target===ARRAY&&boundArray)||g.getParameter(target===ELEMENT?g.ELEMENT_ARRAY_BUFFER_BINDING:target===UBO?g.UNIFORM_BUFFER_BINDING:g.ARRAY_BUFFER_BINDING) as WebGLBuffer|null
+ const sendData=bufferData as (...a:unknown[])=>void,sendSub=bufferSubData as (...a:unknown[])=>void
+ g.bufferData=function(this:WebGL2RenderingContext,target:number,array:ArrayBufferView|number|null,usage:number,srcOffset?:number,length?:number){
+  if(srcOffset===undefined)sendData.call(g,target,array,usage)
+  else if(length===undefined)sendData.call(g,target,array,usage,srcOffset)
+  else sendData.call(g,target,array,usage,srcOffset,length)
+  // Only static non-UBO buffers >= least can ever be released by letGo(); skip tracking dynamic/streaming/UBO buffers entirely.
+  if(target!==UBO&&(STATIC===undefined||usage===STATIC)&&ArrayBuffer.isView(array)&&array.byteLength>=least){
+   const buffer=bound(target)
+   if(buffer)sent.set(array,{buffer,size:array.byteLength,moves:sent.has(array)})
+  }
  } as typeof g.bufferData
  g.bufferSubData=function(this:WebGL2RenderingContext,target:number,at:number,array:ArrayBufferView,from?:number,n?:number){
-  const s=sent.get(array);if(s)s.moves=true
-  const send=bufferSubData as (...a:unknown[])=>void;if(from===undefined)send.call(g,target,at,array);else send.call(g,target,at,array,from,n)
+  // Zero WeakMap overhead on UBOs and small (<32 KB) streaming updates.
+  if(target!==UBO&&ArrayBuffer.isView(array)&&array.byteLength>=least){
+   const s=sent.get(array)
+   if(s&&!s.moves){
+    s.moves=true
+    // A buffer created as STATIC_DRAW that receives a full-buffer update is actually dynamic: promote once to DYNAMIC_DRAW.
+    if(DYNAMIC!==undefined&&at===0&&from===undefined&&array.byteLength===s.size){sendData.call(g,target,array,DYNAMIC);return}
+   }
+  }
+  if(from===undefined)sendSub.call(g,target,at,array)
+  else if(n===undefined)sendSub.call(g,target,at,array,from)
+  else sendSub.call(g,target,at,array,from,n)
  } as typeof g.bufferSubData
- g.deleteBuffer=b=>{if(b&&gone.has(b))limbo.push({buffer:b,since:performance.now()});else{if(b)left.add(b);deleteBuffer.call(g,b)}}
- bury=b=>{left.add(b);deleteBuffer.call(g,b)}
+ g.deleteBuffer=b=>{
+  if(b&&b===boundArray)boundArray=null
+  if(b&&gone.has(b))limbo.push({buffer:b,since:performance.now()})
+  else{if(b)left.add(b);deleteBuffer.call(g,b)}
+ }
+ bury=b=>{if(b===boundArray)boundArray=null;left.add(b);deleteBuffer.call(g,b)}
 }
 let bury=(_:WebGLBuffer)=>{}
 
@@ -55,7 +82,7 @@ export function letGo(h:Holder,name=''){
  // No function in here: it would remember this shape for as long as its buffer is there, and the shape would never be gone.
  const q:Gone={who:new WeakRef(h),ref:new WeakRef(array),make:array.constructor as Gone['make'],length:array.length,size}
  gone.set(buffer,q);count.bytes+=size
- const over=(a:T.TypedArray)=>{asked.add(h);gone.delete(buffer);count.bytes-=size;give(h,a);sent.set(a,{buffer,moves:false})}
+ const over=(a:T.TypedArray)=>{asked.add(h);gone.delete(buffer);count.bytes-=size;give(h,a);sent.set(a,{buffer,size:a.byteLength,moves:false})}
  Object.defineProperty(h,'array',{enumerable:true,configurable:true,
   get(){
    const there=q.ref.deref();if(there)return there

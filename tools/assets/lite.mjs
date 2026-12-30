@@ -3,13 +3,22 @@
 // vertices. Shadows, reflections, motion and distant shots draw that one.
 // The surface moves by about two millimetres at most.
 import {readFileSync,writeFileSync} from 'node:fs'
-import {MeshoptSimplifier} from 'meshoptimizer'
-await MeshoptSimplifier.ready
+import {resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer'
+await Promise.all([MeshoptSimplifier.ready,MeshoptEncoder.ready])
 MeshoptSimplifier.useExperimentalFeatures=true
 const ERROR=Number(process.env.ERROR||.0022),SHARE=Number(process.env.SHARE||.2)
 const kinds={5120:[Int8Array,127],5121:[Uint8Array,255],5122:[Int16Array,32767],5123:[Uint16Array,65535],5125:[Uint32Array,1],5126:[Float32Array,1]},width={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}
-for(const file of process.argv.slice(2)){
- const data=readFileSync(file),n=data.readUInt32LE(12),doc=JSON.parse(data.toString('utf8',20,20+n))
+
+// Reorder a triangle index run in-place for GPU post-transform vertex cache locality without altering vertex indices.
+export function reorderTriangles(list){
+ if(list.length>=6)MeshoptEncoder.reorderMesh(list,true,false)
+ return list
+}
+
+export function addLiteToGlb(data,{error=ERROR,share=SHARE,say=!!process.env.SAY}={}){
+ const n=data.readUInt32LE(12),doc=JSON.parse(data.toString('utf8',20,20+n))
  let bin=data.subarray(28+n,28+n+doc.buffers[0].byteLength)
  // Start again from the full lists if the file already has short ones.
  if(doc.extras?.full){
@@ -45,7 +54,7 @@ for(const file of process.argv.slice(2)){
   // Parts left off in some disciplines sit at the end of the list. They
   // stay at the end of the short one.
   const cut=p.extras?.base>0&&p.extras.base<index.length?p.extras.base:index.length
-  const shrink=list=>list.length?MeshoptSimplifier.simplifyWithAttributes(list,position.out,3,all,stride,weights,null,Math.floor(list.length*SHARE/3)*3,ERROR,['ErrorAbsolute'])[0]:list
+  const shrink=list=>list.length?reorderTriangles(MeshoptSimplifier.simplifyWithAttributes(list,position.out,3,all,stride,weights,null,Math.floor(list.length*share/3)*3,error,['ErrorAbsolute'])[0]):list
   // Pieces that can be worn one by one are shortened one by one.
   const runs=p.extras?.pieces?.map(([name,from,count])=>[name,shrink(index.slice(from,from+count))])??[['',shrink(index.slice(0,cut))],['',shrink(index.slice(cut))]]
   const short=new Uint32Array(runs.reduce((n,[,list])=>n+list.length,0)),litePieces=[]
@@ -58,12 +67,19 @@ for(const file of process.argv.slice(2)){
   doc.bufferViews.push({buffer:0,byteOffset:at,byteLength:list.byteLength,target:34963})
   doc.accessors.push({bufferView:doc.bufferViews.length-1,componentType:wide?5125:5123,count:list.length,type:'SCALAR'})
   p.extras={...p.extras,lite:doc.accessors.length-1,liteBase:base,...(p.extras?.pieces?{litePieces}:{})}
-  if(process.env.SAY)console.log(' ',p.extras.part??mesh.name??'',index.length/3,'to',short.length/3)
+  if(say)console.log(' ',p.extras.part??mesh.name??'',index.length/3,'to',short.length/3)
  }
  push(Buffer.alloc(0));doc.buffers[0].byteLength=length
  let text=Buffer.from(JSON.stringify(doc));text=Buffer.concat([text,Buffer.alloc(-text.length&3,32)])
  const head=Buffer.alloc(20);head.write('glTF');[2,28+text.length+length,text.length,0x4e4f534a].forEach((v,i)=>head.writeUInt32LE(v,4+4*i))
  const mid=Buffer.alloc(8);mid.writeUInt32LE(length,0);mid.writeUInt32LE(0x004e4942,4)
- writeFileSync(file,Buffer.concat([head,text,mid,...chunks]))
- console.log(file,before,'to',after,'triangles,',Math.round((length-doc.extras.full.bytes)/1024),'KB more')
+ return {glb:Buffer.concat([head,text,mid,...chunks]),before,after,addedBytes:length-doc.extras.full.bytes}
+}
+
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ for(const file of process.argv.slice(2)){
+  const {glb,before,after,addedBytes}=addLiteToGlb(readFileSync(file))
+  writeFileSync(file,glb)
+  console.log(file,before,'to',after,'triangles,',Math.round(addedBytes/1024),'KB more')
+ }
 }

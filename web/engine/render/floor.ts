@@ -4,7 +4,6 @@
 // behind the lens left out.
 import * as T from 'three'
 import {engine} from '../engine'
-import {floats,words} from './module'
 declare module '../engine'{interface Exports{
  render_floor_make(across:number,down:number,place:number,shade:number,wrong:number):number
  render_floor_free(floor:number):void
@@ -33,10 +32,14 @@ export function floorOf(source:T.BufferGeometry):View|undefined{
  geometry.boundingSphere=source.boundingSphere;geometry.boundingBox=source.boundingBox
  let floor=0,shade=-1,holes=-1
  const planes=e.alloc(6*16,'render'),free=()=>{if(floor)e.x.render_floor_free(floor);floor=0}
+ // Reuse one heap view (refreshed only when WASM memory grows) and one update-range record so each frame allocates zero bytes.
+ let heapBuf:ArrayBufferLike|undefined,heapU32:Uint32Array|undefined
+ const u32=()=>{const b=e.x.memory.buffer;if(b!==heapBuf){heapBuf=b;heapU32=new Uint32Array(b)}return heapU32!}
+ const range={start:0,count:0}
  function make(){
   free()
-  const room=e!.alloc(4*(9+p.count),'render'),n=floats(e!.x,room.at,9+p.count)
-  n.set([at.x,at.y,at.z,right.x,right.y,right.z,ahead.x,ahead.y,ahead.z])
+  const room=e!.alloc(4*(9+p.count),'render'),n=room.f32
+  n[0]=at.x;n[1]=at.y;n[2]=at.z;n[3]=right.x;n[4]=right.y;n[5]=right.z;n[6]=ahead.x;n[7]=ahead.y;n[8]=ahead.z
   // Its three colours carry the same number as a rule. Light through coloured glass would not, so the brightness counts.
   for(let i=0;i<p.count;i++)n[9+i]=.2126*colour!.getX(i)+.7152*colour!.getY(i)+.0722*colour!.getZ(i)
   floor=e!.run(x=>x.render_floor_make(nx,nz,room.at,room.at+36,floorView.wrong));room.free()
@@ -50,12 +53,15 @@ export function floorOf(source:T.BufferGeometry):View|undefined{
    // A square that was taken out has the same corner three times.
    const a=order.array;for(let q=0,k=0;q<open.length;q++,k+=6){const now=a[k]===a[k+1]?1:0;if(open[q]!==now){open[q]=now;e.x.render_floor_hole(floor,q,now)}}
   }
-  const to=floats(e.x,planes.at,24);plane.setFromMatrixPosition(matrix)
-  for(let i=0;i<6;i++){const f=frustum.planes[i];to[4*i]=f.normal.x;to[4*i+1]=f.normal.y;to[4*i+2]=f.normal.z;to[4*i+3]=f.constant+f.normal.dot(plane)}
-  const [from,count,,,fresh]=words(e.x,e.run(x=>x.render_floor_choose(floor,planes.at,6,floorView.more)),5)
+  const to=planes.f32;plane.setFromMatrixPosition(matrix)
+  for(let i=0;i<6;i++){const f=frustum.planes[i],fn=f.normal,o=4*i;to[o]=fn.x;to[o+1]=fn.y;to[o+2]=fn.z;to[o+3]=f.constant+fn.x*plane.x+fn.y*plane.y+fn.z*plane.z}
+  const ptr=e.x.render_floor_choose(floor,planes.at,6,floorView.more)
+  const w=u32(),o=ptr>>>2,from=w[o],count=w[o+1],fresh=w[o+4]
   if(fresh&255){
-   list.set(words(e.x,from,count));geometry.setDrawRange(0,count)
-   if(count){index.clearUpdateRanges();index.addUpdateRange(0,count);index.needsUpdate=true}
+   const src=from>>>2
+   for(let i=0;i<count;i++)list[i]=w[src+i]
+   geometry.setDrawRange(0,count)
+   if(count){range.count=count;index.updateRanges.length=1;index.updateRanges[0]=range;index.needsUpdate=true}
   }
   return count?geometry:null
  }

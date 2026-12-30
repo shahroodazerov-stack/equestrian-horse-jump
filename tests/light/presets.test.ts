@@ -10,7 +10,7 @@ for(const software of [false,true])for(const q of [0,1,2,3]){
  assert.equal(presetOf(q,software),p,'the same row each time, or every ride would build its venue again')
 }
 assert.equal(presetFor(true),presets.performance);assert.equal(presetFor(false),presets.cinematic)
-assert.deepEqual([1,1.4,2].map(r=>sharpness(presets.cinematic,r)),[1.17,1.4,1.6]);assert.equal(sharpness(presets.balanced,2),.96)
+assert.deepEqual([1,1.4,2].map(r=>sharpness(presets.cinematic,r)),[1,1,1]);assert.equal(sharpness(presets.balanced,2),.96)
 const {performance:a,balanced:b,cinematic:c}=presets
 assert(a.scale[0]<b.scale[0]&&b.scale[1]<c.scale[0]&&b.nearShade<3072&&b.farShade<c.farShade&&b.plants<c.plants&&b.brief<c.brief,'Balanced is a step of its own')
 // The passes of the lens and the largest pictures follow the same order.

@@ -45,8 +45,12 @@ export type Press=(x:number,z:number,fx:number,fz:number,depth:number,shear:numb
 
 // `steps` says how many texels a centimetre is, for all that looks as far as a hand is wide.
 type Pane={texels:number,texel:number,span:number,live:number,half:number,steps:number,brim:number}
-const paneOf=(texels:number,texel:number):Pane=>({texels,texel,span:texels*texel,live:texels-128,half:(texels-128)*texel/2,steps:.01/texel,brim:Math.ceil(.16/texel)})
-const block=64,wide_=paneOf(2048,.01),fine_=paneOf(2048,.004)
+const block=32
+const paneOf=(texels:number,texel:number):Pane=>{
+ const brim=Math.ceil(.16/texel),margin=Math.max(64,Math.ceil((brim*2+4)/block)*block),live=texels-margin
+ return {texels,texel,span:texels*texel,live,half:live*texel/2,steps:.01/texel,brim}
+}
+const wide_=paneOf(1024,.018),fine_=paneOf(1024,.005)
 // What the sheets hold, black to white, in metres up and down.
 const tall_='.03/127.'
 
@@ -350,10 +354,14 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture,{prints:shapes,rows}:Sheets,floo
  const lie=stage[0];lie.add(prints)
  const grow=([a,b,c0,d]:Rect,n:number):Rect=>[a-n,b-n,c0+n,d+n]
  let drawn=0
+ // Both panes run sequentially and overwrite every dirty texel+brim before settling into `done`,
+ // so they share one scratch height target instead of holding two resident RG16F buffers.
+ const scratchTexels=Math.max(wide_.texels,fine_.texels)
+ const tall=new T.WebGLRenderTarget(scratchTexels,scratchTexels,{depthBuffer:false,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,type:T.HalfFloatType,format:T.RGFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
+ tall.texture.name='Height of the sand';tall.scissorTest=true
  // One sheet around the lens. `where` says how far ahead its middle lies.
  function sheetOf({texels,texel,live,half,brim,...pane}:Pane,name:string,where:(l:Look)=>number){
   const target=(o:T.RenderTargetOptions,name:string)=>{const t=new T.WebGLRenderTarget(texels,texels,{depthBuffer:false,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,...o});t.texture.name=name;t.scissorTest=true;return t}
-  const tall=target({type:T.HalfFloatType,format:T.RGFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter},'Height of the '+name)
   const done=target({generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8},'Relief of the '+name)
   const area=new T.Vector4(0,0,0,0) // centre, half size, 1 when it is there
   const hand=Math.round(.56/texel)
@@ -394,7 +402,7 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture,{prints:shapes,rows}:Sheets,floo
     for(const w of work)piece(r,grow(w,brim))
     work.forEach((w,i)=>finish(r,w,i===work.length-1))
    },
-   dispose(){tall.dispose();done.dispose()}
+   dispose(){done.dispose()}
   }
  }
  // The wide one lies where the lens looks. The fine one begins at the lower edge of the picture, where a grain is largest.
@@ -472,7 +480,7 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture,{prints:shapes,rows}:Sheets,floo
    touch(a[0],a[1])
   },
   clear(){own.clear();trough([]);if(ploughed.length){for(let i=0;i<ploughed.length;i++)lane(lanes+i,0,0,0,0,0);ploughed.length=0;turn=0;spoil()};if(count!==before){count=before;geo.instanceCount=count;spoil()}},
-  dispose(){known?.domElement.removeEventListener?.('webglcontextrestored',again);for(const m of parts){m.geometry.dispose();(m.material as T.Material).dispose()}for(const s of sheets)s.dispose()}
+  dispose(){known?.domElement.removeEventListener?.('webglcontextrestored',again);tall.dispose();for(const m of parts){m.geometry.dispose();(m.material as T.Material).dispose()}for(const s of sheets)s.dispose()}
  }
 }
 // A hoof that slides: from where and when, which way, how fast, how much slower every second, and for how long.
@@ -513,7 +521,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  const standard=mat instanceof T.MeshStandardMaterial
  if(standard){mat.roughness=1;mat.metalness=0}
  // Many lamps from all sides light a hollow a little, one sun not at all.
- const site=course.circuit?.site??0,court=course.mode===1,lay=layout(course,g),rake=harrow(site),box=railBox(course),many=g.lamps||!g.sun||stops[site].hall||lateUnderGlass(course)?1:0,tile=treadOf(g,height,standard?2048:1024,many),near=standard?closeUp(course,g,lay,sheets,tile,many):undefined
+ const site=course.circuit?.site??0,court=course.mode===1,lay=layout(course,g),rake=harrow(site),box=railBox(course),many=g.lamps||!g.sun||stops[site].hall||lateUnderGlass(course)?1:0,tile=treadOf(g,height,1024,many),near=standard?closeUp(course,g,lay,sheets,tile,many):undefined
  if(rake.low&&g.sun&&g.sun.y<.4*g.sun.length()&&rake.comb&&!court)rake.grit*=rake.low;else rake.low=0
  const ring_=[-box.half,box.half,box.mid-box.long,box.mid+box.long]
  const drag=sheets.rows&&rake.comb&&!court?rowsOf(sheets.rows,standard):undefined,upright=!!rake.upright&&standard,before=rake.rides&&!court?rides(course,g,rounds):undefined,trod=rake.marks&&standard&&!court?marks(course,g,earlier,ring_):undefined
@@ -558,7 +566,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    vec2 off=abs(q-sandArea.xy);sandWin=sandArea.w*(1.-smoothstep(sandArea.z-2.,sandArea.z-.4,max(off.x,off.y)));
    if(sandWin>0.){
     // Beside the lens lie the prints themselves, and the lines of the drag. What a sole has pressed is flat.
-    off=abs(q-sandFineArea.xy);float fine=sandFineArea.w*(1.-smoothstep(sandFineArea.z-1.5,sandFineArea.z-.7,max(off.x,off.y)));
+    off=abs(q-sandFineArea.xy);float fine=sandFineArea.w*(1.-smoothstep(sandFineArea.z-.85,sandFineArea.z-.25,max(off.x,off.y)));
     vec2 rag_=.004*vec2(groundNoise(q*90.)-.5,groundNoise(q*90.+17.)-.5);
     if(fine<1.)d_=texture2D(sandNear,(q+rag_)*${n(1/wide_.span,7)});
     if(fine>0.)d_=mix(d_,texture2D(sandFine,(q+rag_)*${n(1/fine_.span,7)}),fine);
@@ -695,6 +703,9 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    // Light goes from grain to grain before it comes out, so a hollow is never black, and warmer than its rim.
    reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(groundCavity)*mix(vec3(1.10,1.02,.90),vec3(1.),groundCavity),.92);
    ${g.sun&&!g.lamps&&!many?`reflectedLight.indirectDiffuse*=vec3(${rake.shade.map(v=>n(v,2)).join(',')});`:''}
+   ${!standard&&g.sun&&!g.lamps&&!many?`// Performance skips SSGI/nooks bounce: fold a cheap warm sand-bounce tint into sky indirect so shade stays warm grey-beige rather than blue.
+   {vec3 bounce_=sandBase*groundTint;float bl_=max(dot(bounce_,vec3(.2126,.7152,.0722)),1e-4),il_=dot(reflectedLight.indirectDiffuse,vec3(.2126,.7152,.0722));
+    reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,(bounce_/bl_)*il_*vec3(1.06,1.00,.86),.38);}`:''}
    #ifdef STANDARD
    reflectedLight.indirectSpecular*=groundCavity*groundCavity;
    #endif
