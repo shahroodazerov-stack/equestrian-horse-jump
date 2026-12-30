@@ -66,6 +66,7 @@ The game was drawn by a software renderer during development. How fast it runs o
 | [Stable](docs/stable.md#wardrobe) | Coats, tack, clothes and how to add more |
 | [Desktop build and Steam](docs/steam.md) | Packing, saves, achievements, store page, open rights |
 | [Building and testing](docs/building.md) | Commands, the simulation, the tests |
+| [Next round](NEXT-ROUND.md) | What was done until 29 December 2026 and what is open, the most important first |
 | [Handoff](docs/HANDOFF.md) | How the code is laid out and what comes next |
 | [Models, pictures and sounds](docs/assets.md) | Author, source and licence of everything |
 | [History](docs/release.md) | Every version |
