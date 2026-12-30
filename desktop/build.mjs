@@ -2,7 +2,7 @@
 //   npm run build                     this system
 //   npm run build -- win32 linux      the ones named: win32, linux, darwin
 //   STEAM_APP=480 npm run build       with the achievements of that Steam app
-//   SPLIT=1 npm run build -- win32   in three parts, for places that take no file of the whole size
+//   SPLIT=1 npm run build -- win32   in four parts, for places that take no file of the whole size
 //   GAME=/path/to/build npm run build with a build from somewhere else
 //   SHADERS=/path/to/store npm run build -- win32   with the shaders compiled beforehand, see tools/windows/finished-shaders.mjs
 import {spawnSync} from 'node:child_process'

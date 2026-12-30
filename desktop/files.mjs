@@ -37,7 +37,7 @@ export function locate(root,address){
 }
 // Where a file may not be as large as the whole game, it comes in several (SPLIT in build.mjs).
 // Whoever unpacks them has the folders beside each other, or each in a folder of its own.
-export const laterParts=[{name:'Showjumper 2',holds:['trees','rider']},{name:'Showjumper 3',holds:['crowd','sound','country','footing','places','wild']}]
+export const laterParts=[{name:'Showjumper 2',holds:['trees','rider']},{name:'Showjumper 3',holds:['crowd','sound','country','footing','wild']},{name:'Showjumper 4',holds:['sky','land','places']}]
 // All carry the same mark, so that a part of another day is never taken for the new one.
 const mark=at=>{try{return readFileSync(join(at,'part.txt'),'utf8')}catch{return ''}}
 // Where each of the later parts lies, or nothing where it is missing.
