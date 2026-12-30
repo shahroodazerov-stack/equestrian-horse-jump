@@ -13,13 +13,30 @@ const corner=new T.Vector3(),sum=new T.Vector3(),part=new T.Vector3(),turns:T.Ma
 export const beforeSphere=T.SkinnedMesh.prototype.computeBoundingSphere
 T.SkinnedMesh.prototype.computeBoundingSphere=function(){
  const g=this.geometry,{skinIndex:J,skinWeight:W,position:p}=g.attributes,{bones,boneInverses}=this.skeleton,ball=this.boundingSphere??=new T.Sphere()
- while(turns.length<bones.length)turns.push(new T.Matrix4())
- bones.forEach((b,i)=>turns[i].multiplyMatrices(b.matrixWorld,boneInverses[i]))
+ const nb=bones.length
+ while(turns.length<nb)turns.push(new T.Matrix4())
+ for(let i=0;i<nb;i++)turns[i].multiplyMatrices(bones[i].matrixWorld,boneInverses[i])
  ball.makeEmpty()
- for(let i=0;i<p.count;i++){
-  T.Mesh.prototype.getVertexPosition.call(this,i,corner).applyMatrix4(this.bindMatrix);sum.set(0,0,0)
+ const count=p.count,bind=this.bindMatrix,bindInv=this.bindMatrixInverse
+ const hasMorph=!!(g.morphAttributes.position&&this.morphTargetInfluences)
+ if(!hasMorph&&plain(p as T.BufferAttribute)&&plain(W as T.BufferAttribute)&&J&&!(J as T.InterleavedBufferAttribute).isInterleavedBufferAttribute&&!J.normalized){
+  const P=(p as T.BufferAttribute).array as Float32Array,Wa=(W as T.BufferAttribute).array as Float32Array,Ja=(J as T.BufferAttribute).array
+  const ps=p.itemSize,ws=W.itemSize,js=J.itemSize
+  for(let i=0;i<count;i++){
+   const pi=i*ps,wi=i*ws,ji=i*js
+   corner.x=P[pi];corner.y=P[pi+1];corner.z=P[pi+2]
+   corner.applyMatrix4(bind);sum.set(0,0,0)
+   for(let k=0;k<4;k++){const w=Wa[wi+k];if(w!==0)sum.addScaledVector(part.copy(corner).applyMatrix4(turns[Ja[ji+k]]),w)}
+   ball.expandByPoint(sum.applyMatrix4(bindInv))
+  }
+  return
+ }
+ for(let i=0;i<count;i++){
+  if(hasMorph)T.Mesh.prototype.getVertexPosition.call(this,i,corner)
+  else corner.fromBufferAttribute(p,i)
+  corner.applyMatrix4(bind);sum.set(0,0,0)
   for(let k=0;k<4;k++){const w=W.getComponent(i,k);if(w!==0)sum.addScaledVector(part.copy(corner).applyMatrix4(turns[J.getComponent(i,k)]),w)}
-  ball.expandByPoint(sum.applyMatrix4(this.bindMatrixInverse))
+  ball.expandByPoint(sum.applyMatrix4(bindInv))
  }
 }
 export const before={read:T.Vector3.prototype.fromBufferAttribute,normals:T.BufferGeometry.prototype.computeVertexNormals}

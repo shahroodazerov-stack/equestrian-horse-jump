@@ -4,14 +4,36 @@
 // copy lies on a layer that no lens sees. Only while the maps are drawn is it on the usual one.
 import * as T from 'three'
 export const SHADE=1<<30
-let all:WeakRef<T.Object3D>[]=[]
+const all:WeakRef<T.Object3D>[]=[]
+const watched=new WeakSet<object>()
 export function shadowOnly<K extends T.Object3D>(o:K){o.layers.mask=SHADE;all.push(new WeakRef(o));return o}
 export function watchShadows(r:T.WebGLRenderer){
- const map=r.shadowMap as unknown as {render(...of:unknown[]):void,enabled:boolean},was=map.render
- map.render=function(...of){
-  if(!all.length)return was.apply(this,of)
-  let gone=false;for(const w of all){const o=w.deref();if(!o)gone=true;else if(o.layers.mask===SHADE)o.layers.mask=1}
+ const map=r.shadowMap as unknown as {render(...of:unknown[]):void,enabled:boolean}
+ if(watched.has(map))return
+ watched.add(map)
+ const was=map.render
+ map.render=function(){
+  const n=all.length
+  if(!n)return was.apply(this,arguments as unknown as unknown[])
+  let gone=false
+  for(let i=0;i<n;i++){
+   const o=all[i].deref()
+   if(!o)gone=true
+   else if(o.layers.mask===SHADE)o.layers.mask=1
+  }
   // Whoever was put on another layer by somebody else in the meantime stays there.
-  try{was.apply(this,of)}finally{for(const w of all){const o=w.deref();if(o&&o.layers.mask===1)o.layers.mask=SHADE}if(gone)all=all.filter(w=>w.deref())}
+  try{return was.apply(this,arguments as unknown as unknown[])}finally{
+   const cur=all.length
+   if(gone){
+    let write=0
+    for(let i=0;i<cur;i++){
+     const w=all[i],o=w.deref()
+     if(o){if(o.layers.mask===1)o.layers.mask=SHADE;all[write++]=w}
+    }
+    all.length=write
+   }else{
+    for(let i=0;i<cur;i++){const o=all[i].deref();if(o&&o.layers.mask===1)o.layers.mask=SHADE}
+   }
+  }
  }
 }
