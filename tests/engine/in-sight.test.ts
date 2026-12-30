@@ -20,3 +20,14 @@ for(let f=0;f<900;f++){
  for(const c of [lens,sun]){c.updateMatrixWorld();const m=f%3?n:25,seen=anySeen(c,place,shape,m);assert.equal(seen,plain(c,m),'look '+f);seen?yes++:no++}
 }
 console.log('trees in sight:',yes,'looks with a tree and',no,'without, all as three.js says');assert.ok(yes>200&&no>200)
+// A plant with places for many of which a few are in use, after the memory of the engine has moved: the few are still seen.
+{const {onlySeen}=await import('../../web/in-sight'),sc=new T.Scene(),key=new T.DirectionalLight(),eye=new T.PerspectiveCamera(47,16/9,.04,1800)
+ sc.add(key,key.target);key.position.set(20,31,12)
+ const bed=new T.InstancedMesh(new T.ConeGeometry(.6,1.4,5),new T.MeshBasicMaterial(),40);bed.name='Planting · bed0';bed.castShadow=true;bed.frustumCulled=false;bed.count=0;bed.visible=false;sc.add(bed)
+ const seen=onlySeen(sc,key);seen.arrange(eye)
+ const before=e.x.memory.buffer;e.x.memory.grow(1);assert.notEqual(e.x.memory.buffer,before)
+ for(let i=0;i<5;i++)bed.setMatrixAt(i,new T.Matrix4().makeTranslation(12,0,498+i))
+ bed.count=5;bed.visible=true;bed.instanceMatrix.needsUpdate=true
+ eye.position.set(0,2,500);eye.lookAt(12,1,500);eye.updateMatrixWorld();seen.arrange(eye)
+ assert.equal(seen.plants[0].own.front,5,'five beds before the lens are drawn')
+ console.log('a few of many places, after the memory moved: drawn')}

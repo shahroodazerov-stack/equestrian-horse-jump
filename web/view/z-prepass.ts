@@ -284,9 +284,13 @@ export function runZPrepass(
  r.shadowMap.needsUpdate=false
  r.autoClear=false
  r.info.autoReset=false
+ // With several samples three.js would now copy the empty colours and drop them. Only the depth is wanted, and only in the next draw.
+ const samples=target?.samples??0
+ if(target)target.samples=0
  try{
   r.render(stage,eye)
  }finally{
+  if(target)target.samples=samples
   stage.children=emptyChildren
   r.shadowMap.autoUpdate=prevShadowAuto
   r.shadowMap.needsUpdate=prevShadowNeeds

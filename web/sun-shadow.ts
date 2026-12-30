@@ -289,10 +289,8 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
  type Work={x:number,z:number,k:number,parts:number,part:Map<T.Object3D,number>}
  let spare:T.WebGLRenderTarget|undefined,work:Work|undefined
  // Both sheets are there before the ride. A sheet is only its depth, see tools/three/patch.ts.
- // Cap moving XC far shadow maps at 2048x2048 (16.8 MB total instead of 67.1 MB at 4096x4096).
  const sheets=(r:T.WebGLRenderer)=>{
-  const dim=Math.min(2048,light.shadow.mapSize.x);light.shadow.mapSize.setScalar(dim)
-  light.shadow.map=depthSheet(dim);spare=depthSheet(dim)
+  light.shadow.map=depthSheet(light.shadow.mapSize.x);spare=depthSheet(light.shadow.mapSize.x)
   for(const t of [light.shadow.map,spare]){t.texture.name='Distant shadow.shadowMap';r.initRenderTarget(t)}
  }
  const end=light.shadow.dispose.bind(light.shadow);light.shadow.dispose=()=>{end();spare?.dispose();light.shadow.map=null;spare=work=undefined}

@@ -64,13 +64,13 @@ export const rings=(low:boolean,g:Growth):Ring[]=>{
   {name:'Standing blades',kind:'blade',reach:9,full:4.8,cell:1.5,tufts:48,blades:6,rows:[two,one,one,one,one,one],least:1.15,wide:2.15},
   {name:'Distant blades',kind:'blade',reach:32,full:9,cell:4,tufts:7.5,blades:4,rows:[one],least:1.28,wide:2.35},
   {name:'Far tufts',kind:'blade',reach:96,full:22,cell:16,tufts:.70,blades:3,rows:[one],least:1.45,wide:2.95}]:[
-  {name:'Standing blades',kind:'blade',reach:14.5,full:6,cell:1.45,tufts:76,blades:6,rows:[two,one,one,one,one,one],least:.96,wide:2.42},
-  {name:'Distant blades',kind:'blade',reach:36,full:12,cell:3.5,tufts:11,blades:4,rows:[one],least:1.16,wide:2.65},
-  {name:'Far tufts',kind:'blade',reach:150,full:32,cell:12,tufts:.60,blades:3,rows:[one],least:1.28,wide:3.35}]
+  {name:'Standing blades',kind:'blade',reach:14.5,full:6,cell:1.45,tufts:122,blades:12,rows:[two,one,one,one,one,one],least:.84,wide:1.76},
+  {name:'Distant blades',kind:'blade',reach:36,full:12,cell:3.5,tufts:17,blades:7,rows:[one],least:1.0,wide:1.9},
+  {name:'Far tufts',kind:'blade',reach:150,full:32,cell:12,tufts:.85,blades:5,rows:[one],least:1.1,wide:2.5}]
  if(g.sparse)for(const i of [0,1])l[i]={...l[i],full:l[i].full*g.sparse}
  // On the dunes the far tufts are all there is to see, and they stand on every crest.
  if(g.own)for(const [i,more,far] of [...low?[[0,1.0,1.08] as const]:[],[1,low?1.08:1.05,1.1],[2,1.45,1.25]] as const)l[i]={...l[i],tufts:l[i].tufts*more,full:l[i].full*far}
- if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?12:34,full:low?5:9.5,cell:4,tufts:low?1.2:1.8,blades:low?2:3,rows:[[0,.77,.89,1]],least:.60,wide:1.1})
+ if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?12:34,full:low?5:9.5,cell:4,tufts:low?1.2:2.0,blades:low?2:4,rows:[low?[0,.77,.89,1]:[0,.42,.77,.88,1]],least:low?.60:.55,wide:low?1.1:1})
  if(g.fall+g.herbs>.01)l.push({name:'Leaves in the grass',kind:'leaf',reach:g.petals?low?10:14:low?9:10.5,full:g.petals?low?3.4:4.9:low?3.4:4.8,cell:2,tufts:low?5:g.petals?20:11.5,blades:4,rows:[],least:0,wide:1})
  if(g.finds)l.push({name:'Small things',kind:'thing',reach:low?9:15,full:low?4:7,cell:2,tufts:low?1.5:2.3,blades:1,rows:[],least:0,wide:1})
  return l

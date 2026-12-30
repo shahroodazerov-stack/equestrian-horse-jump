@@ -30,12 +30,13 @@ export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'m
  for(let j=0;j<mh;j++)for(let i=0;i<mw;i++)cover[j*mw+i]=Math.round(255*Math.min(1,Math.max(0,grows(i*.25-g.width/2,j*.25-g.length/2+g.mid))))
  const map=new T.DataTexture(cover,mw,mh,T.RedFormat)
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
- // Coverage-matched blade counts: ~80k total tris on Cinematic (down from 402k, 5x cut)
- // and ~8.7k on Performance, with optical width compensation so density matches visually.
+ // Not more than this: every blade near him has 14 triangles. With 165 a square metre Calgary was built of 2.09 million, and
+ // one picture of St. Gallen drew 2.25. Half as many and twice as wide was tried: up close the lawn went flat and pale.
+ // Performance has fewer and wider ones. The roots outside the picture end early in the shader below.
  return blades(sc,{height:.056,key:'ring',dispose:[map],short:true,
   layers:low
    ?[{span:9,density:18,wide:.17,solid:6,widthScale:1.38,pixScale:1.38}]
-   :[{span:10.6,density:72,wide:.126,solid:6,widthScale:1.42,pixScale:1.12},{span:23,density:20,wide:.125,solid:3,widthScale:1.48,pixScale:1.18}],
+   :[{span:11,density:130,wide:.126,solid:14},{span:27,density:50,wide:.125,solid:5}],
   uniforms:{ring:{value:ring},cover:{value:map},extent:{value:new T.Vector3(g.width,g.length,g.mid)},lawnTint:{value:new T.Vector3(...g.base.map(v=>1/v))},...turfUniforms(g.sward!,g.mower!,sun)},
   declare:`#define STANDS_
    uniform sampler2D ring,cover;uniform vec3 extent;uniform vec3 lawnTint;
@@ -78,7 +79,7 @@ export function meadow(sc:T.Scene,c:Course,room:(x:number,v:number)=>number,reco
  const map=new T.DataTexture(data,w,h,T.RedFormat);map.unpackAlignment=1
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
  return blades(sc,{height:.17,key:'field',dispose:[map],
-  layers:low?[{span:13,density:34,wide:.20},{span:32,density:7,wide:.30}]:[{span:16,density:34,wide:.31},{span:48,density:8.5,wide:.46}],
+  layers:low?[{span:13,density:34,wide:.20},{span:32,density:7,wide:.30}]:[{span:17,density:58,wide:.24},{span:52,density:14,wide:.36}],
   uniforms:{lane:{value:map},laneBox:{value:new T.Vector4(x0,z0,w*cell,h*cell)}},
   declare:`uniform sampler2D lane;uniform vec4 laneBox;
    float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -135,7 +136,7 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades,widthScale=1,pixS
      float A_=min(length(B_),1.36);B_/=max(length(B_),.001);
      float an=A_*(.45+.55*t_);vec3 T_=vec3(B_.x*sin(an),cos(an),B_.y*sin(an)),stem=vec3(at.x,ground-.003,at.y)+T_*len*t_;
      vec3 look_e=cameraPosition-stem;float far_=length(look_e);look_e/=far_;vec3 W_=normalize(cross(look_e,T_)+vec3(1e-4,0.,0.));
-     float w_=max(uBlade1.x*(.75+.6*h_.w)*mix(1.,1.28,smoothstep(2.2,9.,far_)),.5*pix*far_*uBlade1.y);
+     float w_=max(uBlade1.x*(.75+.6*h_.w)${low?'*mix(1.,1.28,smoothstep(2.2,9.,far_))':''},.5*pix*far_*uBlade1.y);
      made=stem+W_*position.x*w_;
      // Seven metres off a pale tip is one dot among dark ones, and a lawn full of them glitters like confetti. So with the distance every blade takes the colour of its ground.
      bladeFar=smoothstep(3.5,10.,far_);
@@ -165,7 +166,7 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades,widthScale=1,pixS
    reflectedLight.indirectDiffuse*=mix(.58+.66*bladeUp,.45+.6*bladeUp,uBlade1.z);
   `)
  }
- mat.customProgramCacheKey=()=>'show-blades-uber-'+site.key
+ mat.customProgramCacheKey=()=>'show-blades-uber-'+site.key+low
  const m=new T.Mesh(geo,mat);m.name=mid?'Distant blades':'Standing blades';m.frustumCulled=false;m.renderOrder=3;m.receiveShadow=true;m.castShadow=false;m.userData.noShadow=true
  dots(m,pix)
  sc.add(m);meshes.push(m)
@@ -304,7 +305,7 @@ export function wildMeadow(sc:T.Scene,chart:T.Texture,ground:T.Texture,box:T.Vec
  const v3=(v:readonly number[])=>`vec3(${v.map(n=>n.toFixed(4)).join(',')})`
  return blades(sc,{height:.225*look.tall,key:'wild'+look.base.join()+look.tall+(look.above??''),dispose:[],
   wild:look.ripe.map(v=>(v*1.12).toFixed(4)),
-  layers:low?[{span:13,density:38,wide:.19},{span:34,density:7.5,wide:.31}]:[{span:16,density:44,wide:.24},{span:50,density:11,wide:.38},{span:168,density:2.0,wide:.86}],
+  layers:low?[{span:13,density:38,wide:.19},{span:34,density:7.5,wide:.31}]:[{span:17,density:84,wide:.17},{span:54,density:21,wide:.27},{span:176,density:4.2,wide:.60}],
   uniforms:{wake,chart_:{value:chart},relief_:{value:ground},box_:{value:box},cells_:{value:cells}},
   declare:`${wakeShader}uniform sampler2D chart_,relief_;uniform vec4 box_;uniform vec2 cells_;
    float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}

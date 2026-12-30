@@ -1160,11 +1160,13 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const post=new DirectPost(renderer)
  const gl=post.gl
  const {colorBufferFloat,colorBufferHalfFloat:float,r11f,rg16f}=post.caps
- // Drop 4x MSAA on stage: motion-vector YCoCg-clamped TAA + CAS + FXAA handles AA cleanly,
- // immediately saving 48 B/px (> 150 MB at 1080p) and MSAA resolve bandwidth.
+ // Several samples along an edge, as the row asks. Without them everything that leaves its own past had steps while he rides:
+ // the gloves, the crest, rails and firs. The gathering has nothing to smooth there.
+ const wanted=light?0:passes.samples||4
+ const samples=wanted&&gl.getInternalformatParameter(gl.RENDERBUFFER,float?gl.RGBA16F:gl.RGBA8,gl.SAMPLES)?.includes(wanted)?wanted:0
  const stageType=float?T.HalfFloatType:T.UnsignedByteType
  const depth=new T.DepthTexture(1,1,T.UnsignedIntType)
- const stage=new T.WebGLRenderTarget(1,1,{depthBuffer:true,depthTexture:depth,samples:0,type:stageType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
+ const stage=new T.WebGLRenderTarget(1,1,{depthBuffer:true,depthTexture:depth,samples,type:stageType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
  // Pooled Three.js targets ONLY for interfaces Three.js reads/renders directly:
  // - workRT: full-res R11F_G11F_B10F transient buffer (Combine / Shutter / Rain)
  // - bloom0RT: half-res R11F_G11F_B10F feed for venue big screens (world.userData.feed)

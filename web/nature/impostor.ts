@@ -252,11 +252,13 @@ export function createFarImpostorAtlas(
  speciesTex:T.DataTexture
 ):FarImpostorAtlas{
  const count=species.length
- // Compact atlas dimensions: 1024x512 for <= 8 species (~5.3 MB total), 1024x1024 for <= 16 (~10.6 MB).
+ // A birch of thirteen metres is 180 points high at the distance where these begin, on a display of 1080 lines, and 360 on
+ // one of 2160. The six looks of a kind share its field, so each has 170 x 256 points here. With half of that
+ // the edge of the wood was visibly softer than the trees before it. 21 MB up to eight kinds, 43 MB above.
  const cols=count<=4?2:4
  const rows=Math.max(1,Math.ceil(count/cols))
- const atlasW=count<=4?1024:1024
- const atlasH=rows<=2?512:1024
+ const atlasW=count<=4?1024:2048
+ const atlasH=rows<=2?1024:2048
  const slotW=Math.floor(atlasW/cols),slotH=Math.floor(atlasH/rows)
 
  const rtOpts:T.RenderTargetOptions={

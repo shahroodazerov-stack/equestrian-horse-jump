@@ -45,7 +45,8 @@ function loadJob(job:keyof Jobs):Promise<Fn>{
    case 'sand':p=ensureShapes().then(()=>import('../nature/arena-sand')).then(m=>m.layoutOf as Fn);break
    case 'flank':p=ensureShapes().then(()=>import('./flank')).then(m=>m.walkThere as Fn);break
    case 'fences':p=ensureShapes().then(()=>import('../nature/landmarks')).then(m=>m.fencesThere as Fn);break
-   case 'banks':p=ensureShapes().then(()=>import('../nature/bank')).then(m=>m.banksThere as Fn);break
+   // The wings and the banks ask for each other. Whoever begins with the banks finds a list that is not there yet.
+   case 'banks':p=ensureShapes().then(()=>import('../nature/landmarks')).then(()=>import('../nature/bank')).then(m=>m.banksThere as Fn);break
   }
   loaded[job]=p
  }

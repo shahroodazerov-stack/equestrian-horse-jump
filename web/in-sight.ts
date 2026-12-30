@@ -203,7 +203,8 @@ export function onlySeen(sc:T.Scene,key:T.DirectionalLight,light=false,wanted=wo
       whole[0]=q.center.x;whole[1]=q.center.y;whole[2]=q.center.z;whole[3]=q.radius
       ballsOfRows(e!,a.array as Float32Array,n,world.elements,whole,bend,own.balls)
      }else{
-      const b=own.balls
+      // A short list of a plant with many places: its block stays in use, and the memory below it may have moved since.
+      const b=liveBalls(own,e)
       for(let i=0;i<n;i++){ball.copy(q).applyMatrix4(grid.fromArray(a.array,16*i).premultiply(world));b[4*i]=ball.center.x;b[4*i+1]=ball.center.y;b[4*i+2]=ball.center.z;b[4*i+3]=ball.radius+bend}
      }
      // Send only the rows that are in use.
