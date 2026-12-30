@@ -741,8 +741,9 @@ export function attachUber(m: T.Material): UberState {
    }
   }
   if (soakOn && soakSrc) {
+   // Hide and hair ask for the wet in their vertex shader as well, where the block does not reach.
+   shader.uniforms.soakNow = soakSrc.now
    if (!useUberUbo) {
-    shader.uniforms.soakNow = soakSrc.now
     shader.uniforms.soakSun = soakSrc.sun
     shader.uniforms.uSoakLow = uberGlobals.soakLow
    }
