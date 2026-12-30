@@ -32,7 +32,7 @@ import {canterKey,helpNow,helpOn,steer} from '../../interface/aids'
 import {aidsName} from '../../interface/aids-page'
 import {layoutName} from '../../interface/controls-page'
 import {forRide} from '../../interface/tack'
-import {coreOf} from '../../riding-core'
+import {coreOf,ensureCore,ensureCores,hasCore} from '../../riding-core'
 import {Run,again as takeUp} from '../../run'
 import {judgeJump,toBeat,twoRounds} from '../../show'
 import {RideEvent,empty} from '../../sim'
@@ -60,7 +60,8 @@ import {app,motion} from '../state'
 import {helpOf} from '../../interface/lesson'
 import {finish,televised,verdict} from '../../interface/finish'
 import {counting,todayDone} from '../../interface/today-page'
-import {aids,caption,hudView,markOf,notify} from './hud'
+import {aids,caption,clearHudDom,hudView,markOf,notify} from './hud'
+import {pulseStrapBeat} from '../../interface/strap'
 import {tell} from './listen'
 import {atLiberty} from './free'
 import {matchOf} from '../match'
@@ -76,13 +77,24 @@ import {curtain} from '../../interface/curtain'
 import {knownOf} from '../../career/recall/rules'
 import {tidyLater,tidyNow} from '../tidy'
 import {lineLent,lineSaid} from '../../interface/lent-line'
+const EMPTY_CMD=empty()
+let rideLoadSeq=0
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
 export function begin(again=false){
+ const seq=++rideLoadSeq
  app.grace=breath=0
- if(!arrived(app.course)){arrive(app.course,()=>begin(again));return}
+ const day=dayOf(app.course),version=ridingOn(app.course,day)
+ if(!arrived(app.course)){if(!hasCore(version))void ensureCore(version);arrive(app.course,()=>begin(again));return}
+ const mine=clocked()?bestOf(app.disk,app.course.id):undefined,best=mine??(app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined)
+ const guest=guestIn(app.course),his=guest?.ride
+ const missing:number[]=[]
+ if(!hasCore(version))missing.push(version)
+ if(his&&!hasCore(his.version))missing.push(his.version)
+ else if(!his&&best&&!hasCore(best.version))missing.push(best.version)
+ if(missing.length){void ensureCores(missing).then(()=>{if(seq===rideLoadSeq)begin(again)});return}
  const from=app.screen;input.fresh()
- const day=dayOf(app.course),version=ridingOn(app.course,day);if(day)app.tiredFrom=day.fatigue
+ if(day)app.tiredFrom=day.fatigue
  const mount=day?.mount??app.course.lent?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
  // Once more the same: the ride before, or the one that is still going on.
  const once=again||from==='riding'||from==='pause',last=once&&app.lessonAt<0&&!dueling()?from==='riding'||from==='pause'?app.run.rec:lastOver(app.course.id)??(clocked()?bestOf(app.disk,app.course.id):undefined):undefined
@@ -106,11 +118,9 @@ export function begin(again=false){
  app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();app.cam=0;app.hud=true;app.view.reset()
  app.target=clocked()?aim()?.time:app.course.entry?career.target():app.course.circuit&&(!twoRounds(app.course)||app.grandPrix)?toBeat(rivals())?.time:undefined
  hudView()
- const mine=clocked()?bestOf(app.disk,app.course.id):undefined,best=mine??(app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined)
-  const guest=guestIn(app.course),his=guest?.ride
-  app.ghost=his?new Visitor(coreOf(his.version),his,app.course):best?new Ghost(coreOf(best.version),best,!!mine):undefined;app.ghostPose=undefined
-  if(app.ghost)app.view.prepareGhost(his&&guest.who,his&&guest.taken)
-  again=app.again=once
+ app.ghost=his?new Visitor(coreOf(his.version),his,app.course):best?new Ghost(coreOf(best.version),best,!!mine):undefined;app.ghostPose=undefined
+ if(app.ghost)app.view.prepareGhost(his&&guest.who,his&&guest.taken)
+ again=app.again=once
  // In a landscape the seats of that shot can stand behind a dune.
  app.opening=!app.cfg.reduced&&app.course.mode!==1&&!app.course.land&&!again&&app.lessonAt<0
  pulse.clear(app.run.version);tell.begin(app.run,app.course)
@@ -136,12 +146,15 @@ function aidsNow(at:number){
 // A finished round from one moment on, with the rider in the saddle again. The
 // horse canters on after a short count. It is practice and counts for nothing.
 export function fromHere(ride:Ride,tick:number){
+ const seq=++rideLoadSeq
+ if(!hasCore(ride.version)){void ensureCore(ride.version).then(()=>{if(seq===rideLoadSeq)fromHere(ride,tick)});return}
  practise(()=>takeUp(coreOf(ride.version),ride,tick,app.view.things),ride.c,ride.horse)
  notify(tr`Practice. Does not count.`,3)
 }
 // Puts the rider into the saddle of a ride that is under way. A new ride is made
 // once the ring stands, because the horse goes round what is in it.
 export function practise(ridden:Run|(()=>Run),course:Course,horse:number){
+ rideLoadSeq++
  page('riding');app.pausedSteps=[];app.course=course;app.horse=horse
  quality();prepareRide(app.course,app.horse);app.run=typeof ridden==='function'?ridden():ridden
  app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();app.cam=0;app.hud=true;app.view.reset()
@@ -150,6 +163,7 @@ export function practise(ridden:Run|(()=>Run),course:Course,horse:number){
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0;breath=0;app.grace=1500
 }
 export function pause(reason=''){
+ rideLoadSeq++;clearHudDom();countEl=null
  if(app.screen==='riding')app.pausedSteps=input.steps.slice()
  tidyLater()
  page('pause','riding')
@@ -163,16 +177,17 @@ export function resume(){
  breath=0;app.grace=app.run.s[4]>1&&!app.run.s[29]?1500:0
 }
 // The picture dips and holds for a breath, so that nobody takes the reins in a fright.
-let breath=0
+let breath=0,countEl:HTMLElement|null=null
 function breathe(ms:number){
  app.grace=breath=ms
  const dip=document.createElement('div');dip.id='dip';dip.onanimationend=()=>dip.remove();document.getElementById('hud')?.append(dip)
 }
 function countIn(ms:number){
  app.grace=Math.max(0,app.grace-ms)
- let e=document.getElementById('count')
- if(!app.grace){e?.remove();return}
+ let e=countEl?.isConnected?countEl:document.getElementById('count')
+ if(!app.grace){e?.remove();countEl=null;return}
  if(!e){e=document.createElement('div');e.id='count';e.setAttribute('role','status');ui.append(e)}
+ countEl=e
  // A lesson waits longer, so that a sentence can be read. Only the last three count.
  const n=app.grace>1500||app.grace<=Math.max(quick(),breath)?'':String(Math.ceil(app.grace/500))
  if(e.textContent!==n)e.textContent=n
@@ -185,35 +200,35 @@ let pressed=0
 const mayGiveUp=()=>!app.course.entry&&!app.round&&!app.run.judge&&!app.run.from&&app.lessonAt<0&&!counting()&&!dueling()&&!fencing()&&!atLiberty(app.run)
 function offerAgain(){if(pressed<2&&mayGiveUp())notify(tr`${hint('retry')} Ride again`,3.4)}
 function record(e:RideEvent){
- const s=app.run.s
+ const s=app.run.s,t=e.type
  groundEvent(e)
  const own=feet.silent(e,app.run.landed?.felt)
  tell.event(e,app.run)
- if(e.type===6||e.type===5||e.type===14)app.view.jolt(e.type===5?.35:e.type===6?.8:1)
+ if(t===6||t===5||t===14)app.view.jolt(t===5?.35:t===6?.8:1)
  if(!app.run.replaying){
   // At home no bell rings, and where he has saluted it has rung already.
-  const bell=e.type===Happens.Start||e.type===Happens.Finish,rings=bell&&!atHome(app.course)&&!(e.type===Happens.Start&&app.audio.rung)
+  const bell=t===Happens.Start||t===Happens.Finish,rings=bell&&!atHome(app.course)&&!(t===Happens.Start&&app.audio.rung)
   if((!bell||rings)&&!own)play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
-  if(e.type===Happens.Step&&s[6]>=3&&e.limb===(s[8]>0?3:1))beat()
-  if(rings)caption(e.type===Happens.Start?tr`Bell`:tr`Bell and applause`)
-  if(e.type===3&&app.course.mode!==1)app.streak=wellMet(e)?app.streak+1:0
-  if([6,7,8].includes(e.type)||e.type===Happens.WrongWay&&e.value){
+  if(t===Happens.Step&&s[6]>=3&&e.limb===(s[8]>0?3:1))beat()
+  if(rings)caption(t===Happens.Start?tr`Bell`:tr`Bell and applause`)
+  if(t===3&&app.course.mode!==1)app.streak=wellMet(e)?app.streak+1:0
+  if(t===6||t===7||t===8||t===Happens.WrongWay&&e.value){
    app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
-   if(e.type===6&&s[27]===e.value)offerAgain()
-   if(e.type!==Happens.WrongWay)caption(e.type===6?e.value===logCosts?tr`Log falls`:tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
-   if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${hint(canterKey(app.run,input.device==='pad'))} Come round again`:tr`Hold ${backHint()} to step back`,3.4)
+   if(t===6&&s[27]===e.value)offerAgain()
+   if(t!==Happens.WrongWay)caption(t===6?e.value===logCosts?tr`Log falls`:tr`Rail falls`:t===7?tr`Horse stops`:tr`Splash`)
+   if(t===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${hint(canterKey(app.run,input.device==='pad'))} Come round again`:tr`Hold ${backHint()} to step back`,3.4)
   }
-  if(e.type===4&&app.course.mode===2&&app.course.id==='xc'&&segment(app.course.g[e.index].num).b===app.course.g[e.index].num){
+  if(t===4&&app.course.mode===2&&app.course.id==='xc'&&segment(app.course.g[e.index].num).b===app.course.g[e.index].num){
    const name=segment(app.course.g[e.index].num).name
    const split=splitSheet(app.run.rec).at(-1)
    if(split)notify(tr`${name}, ${minutes(split.duration)}, ${Math.round(split.pace)} m/min`,3)
   }
-  if(e.type===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt)){
+  if(t===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt)){
    const seconds=e.value?0:won(app.course,e.index),{num}=app.course.g[e.index]
    notify(seconds?tr`Fence ${num}, Direct, ${seconds} s won`:tr`Fence ${num}, ${(e.value?tr`Wide`:tr`Direct`)}, ${minutes(s[26])}`)
   }
-  if(e.type===Happens.WrongWay&&e.value){const g=app.course.g[s[24]];notify(tr`${eventLabel(e)}, ${e.value} faults.`+(g?.k?' '+tr`Ride back to ${label(g)}.`:''),4)}
-  else if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)
+  if(t===Happens.WrongWay&&e.value){const g=app.course.g[s[24]];notify(tr`${eventLabel(e)}, ${e.value} faults.`+(g?.k?' '+tr`Ride back to ${label(g)}.`:''),4)}
+  else if(t===14||t===15||t===16||t===Happens.StirrupLost||t===Happens.StirrupFound||t===Happens.RiderFall)notify(eventLabel(e),2)
  }
  if(!own&&(!app.run.replaying||app.seekSpeed<=1))app.audio.play(e,app.course,s,app.horse)
 }
@@ -225,11 +240,11 @@ const play=(f:Felt|undefined)=>{if(f)rumble(input.motor,f.kind,app.cfg.rumble,f.
 // A blink beside the strap for every stride, for riders who cannot hear them.
 function beat(){
  if(!app.cfg.captions)return
- const strap=ui.querySelector('.strap')
- strap?.classList.remove('beat');void (strap as HTMLElement)?.offsetWidth;strap?.classList.add('beat')
+ pulseStrapBeat()
 }
 const earn=(id:Award)=>{if(award(id))app.earned.push(id)}
 export function endRide(retired=false){
+ rideLoadSeq++;clearHudDom();countEl=null
  if(fenceEnds())return
  const own=atLiberty(app.run);if(own){own.over();return}
  app.lastResult=app.run.finish(retired?6:0)
@@ -304,45 +319,48 @@ function honours(r:{status:number,score:number,time:number}){
 // The display and the timer consume one elapsed-time accumulator on the
 // same thread. Neither predicts hoof events or advances a paused ride.
 // until: the moment that the picture shows. Without one it goes on in between.
-export function advanceRide(live:boolean,until=between(performance.now())){
-  const rep=!live
-  const s=app.run.s
-  const now=Math.max(until,app.tickTime),delta=(now-app.tickTime)*.001;app.tickTime=now
-  // A long first picture before the clock runs takes nothing from anybody: he just goes on.
-  if(live&&!app.startWait&&s[25]<0&&(delta>3||now-app.lastDisplay>3000)){app.lastDisplay=now;app.carry=0;return}
-  if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The clock is stopped.`);return}
-  if(live&&app.grace&&!app.startWait){countIn(delta*1000);app.carry=0;return}
-  if(live||app.play)app.carry+=delta*120*(live?1:app.seekSpeed)
-  // A controller is read as often as the ride goes on, and not only once a picture.
-  if(live&&!app.photo){input.poll(true,0);if(app.screen!=='riding')return}
-  const audible=live||app.play&&app.seekSpeed<=1,pace=live?1:app.seekSpeed
-  if(audible){app.audio.impacts.listen(app.view.listener());app.audio.from(app.cam===2?'saddle':live?'mounted':'stand')}
-  while(app.carry>=1&&!app.run.finished&&(!rep||s[0]<app.run.rec.ticks)){
-   if(app.carry<2)motion.previous.set(s)
-   const prev=app.run.judge?.index
-   app.run.step(rep?empty():aidsNow(now-(app.carry-1)*1000/120),record);if(!rep&&app.run.version>=realAids)play(pulse.step(s))
-   const own=feet.step(s,app.run.landed?.felt);if(own){if(!rep&&app.run.version>=realAids&&!app.run.judge)play(pulse.takes(own.own));if(audible)app.audio.play(own,app.course,s,app.horse)}
-   tell.step(app.run)
-   if(audible)app.audio.impacts.step(app.course,s,app.run.rails)
-   if(live&&app.run.judge&&app.run.judge.index!==prev){const a=app.run.judge.marks.at(-1)!;markOf(a.name,a.mark)}
-   app.carry--
-  }
-  if(live&&app.run.version>=realAids){pulse.heave=heaveOf(app.view.actor);play(pulse.palm(palmOf(app.view.actor)))}
-  if(live&&app.run.version>=realAids)reins(input.motor,pulse.reins(s),app.cfg.rumble)
-  if(audible){app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.impacts.pats(s,palmOf(app.view.actor));app.audio.flush(s[0],app.course,pace);if(pace===1)app.ghost?.flush(app.audio,s,s[0])}
+export function advanceRide(live:boolean,until=between(performance.now()),polled=false){
+ const rep=!live
+ const s=app.run.s
+ const now=Math.max(until,app.tickTime),delta=(now-app.tickTime)*.001;app.tickTime=now
+ // A long first picture before the clock runs takes nothing from anybody: he just goes on.
+ if(live&&!app.startWait&&s[25]<0&&(delta>3||now-app.lastDisplay>3000)){app.lastDisplay=now;app.carry=0;return}
+ if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The clock is stopped.`);return}
+ if(live&&app.grace&&!app.startWait){countIn(delta*1000);app.carry=0;return}
+ if(live||app.play)app.carry+=delta*120*(live?1:app.seekSpeed)
+ // A controller is read as often as the ride goes on, and not only once a picture.
+ if(live&&!app.photo&&!polled){input.poll(true,0);if(app.screen!=='riding')return}
+ const audible=live||app.play&&app.seekSpeed<=1,pace=live?1:app.seekSpeed
+ const willStep=app.carry>=1&&!app.run.finished&&(!rep||s[0]<app.run.rec.ticks)
+ if(!willStep&&!polled)return
+ if(audible){app.audio.impacts.listen(app.view.listener());app.audio.from(app.cam===2?'saddle':live?'mounted':'stand')}
+ while(app.carry>=1&&!app.run.finished&&(!rep||s[0]<app.run.rec.ticks)){
+  if(app.carry<2)motion.previous.set(s)
+  const prev=app.run.judge?.index
+  app.run.step(rep?EMPTY_CMD:aidsNow(now-(app.carry-1)*1000/120),record);if(!rep&&app.run.version>=realAids)play(pulse.step(s))
+  const own=feet.step(s,app.run.landed?.felt);if(own){if(!rep&&app.run.version>=realAids&&!app.run.judge)play(pulse.takes(own.own));if(audible)app.audio.play(own,app.course,s,app.horse)}
+  tell.step(app.run)
+  if(audible)app.audio.impacts.step(app.course,s,app.run.rails)
+  if(live&&app.run.judge&&app.run.judge.index!==prev){const a=app.run.judge.marks.at(-1)!;markOf(a.name,a.mark)}
+  app.carry--
+ }
+ if(live&&app.run.version>=realAids){pulse.heave=heaveOf(app.view.actor);play(pulse.palm(palmOf(app.view.actor)))}
+ if(live&&app.run.version>=realAids)reins(input.motor,pulse.reins(s),app.cfg.rumble)
+ if(audible){app.audio.impacts.blows(s,puffOf(app.view.actor),heaveOf(app.view.actor));app.audio.impacts.pats(s,palmOf(app.view.actor));app.audio.flush(s[0],app.course,pace);if(pace===1)app.ghost?.flush(app.audio,s,s[0])}
 }
 let rideTimer:number|undefined
 export function stopPulse(){
  if(rideTimer!==undefined){clearInterval(rideTimer);rideTimer=undefined}
 }
+const pulseTick=()=>{
+ if(document.hidden||app.presentation||app.startWait||app.run.finished)return
+ const live=app.screen==='riding'
+ if(!live&&!(app.screen==='replay'&&app.play))return
+ advanceRide(live)
+}
 export function startPulse(){
  stopPulse()
- rideTimer=window.setInterval(()=>{
-  if(document.hidden||app.presentation||app.startWait||app.run.finished)return
-  const live=app.screen==='riding'
-  if(!live&&!(app.screen==='replay'&&app.play))return
-  advanceRide(live)
- },1000/120)
+ rideTimer=window.setInterval(pulseTick,1000/120)
 }
 // What the buttons do.
 on('start warm',(_,a)=>{const again=app.screen==='results'||app.screen==='restart';app.rideStart=a==='warm'?1:again?app.rideStart:0;begin(again)})
@@ -389,7 +407,7 @@ onScreen('bow',{frame(now,dt){
  if(elapsed>=(fell?watched:1.65)||upSince&&now-upSince>1400)results()
  else if(!app.lastView||now-app.lastView>(app.view.software?110:16)){
   const t=app.run.s[0]
-  app.view.draw(app.run.s,dt,t/120+elapsed,app.cam,true,app.cfg.dist,app.cfg.fov,fell?0:saluteAt(t+elapsed*120,t),0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails)
+  app.view.draw(app.run.s,dt,t/120+elapsed,app.cam,true,app.cfg.dist,app.cfg.fov,fell?0:saluteAt(t+elapsed*120,t),0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookInto(),app.run.rec.version,app.run.travelAt(),app.run.shoesInto(),app.run.rails)
   app.lastView=now
   // He comes down after the ride is over: what the picture has just shown is heard now.
   const lies=app.view.actor.way.falling

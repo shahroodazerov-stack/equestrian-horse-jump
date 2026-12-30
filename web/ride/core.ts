@@ -78,6 +78,8 @@ const wordsPerEvent=12
 // its foot has slid, and how it is turned from standing. The pots beside the fence follow the four wings.
 export type Shown={gate:number,ticks:number,moves:boolean,frames:Float32Array,wings:Float32Array,knocks:Knock[]}
 const shownRails=12,shownWings=4,places=2
+const EMPTY_F32=new Float32Array(0)
+const EMPTY_KNOCKS:Knock[]=[]
 const reader=new TextDecoder()
 // The part of a long list of things that he has before him, in the memory of the ride. Which ones these are hangs on nothing
 // but the square of ground that he is on and the way he looks. So it is the same after a jump in time, and the same in a
@@ -123,9 +125,18 @@ export class Core{
  private words:number // of a report
  private mark:number  // of the course as it stood when he rode in
  private a:any;private mem:ArrayBuffer
+ private memF32:Float32Array;private memI32:Int32Array;private memU8:Uint8Array
+ private snapSrc?:Uint8Array;private snapSrcPtr=-1;private snapSrcLen=-1
+ private readonly shownOut:Shown[]=[]
+ private readonly shownSlots:Shown[]=Array.from({length:places},()=>({gate:-1,ticks:0,moves:false,frames:EMPTY_F32,wings:EMPTY_F32,knocks:EMPTY_KNOCKS}))
+ private readonly lastWings:(Float32Array|null)[]=Array.from({length:places},()=>null)
+ private readonly footingA:Footing={seen:0,fell:false,yaw:0,floor:0,state:new Float32Array(stateWords)}
+ private readonly footingB:Footing={seen:0,fell:false,yaw:0,floor:0,state:new Float32Array(stateWords)}
+ private footingFlip=0
  private input:Float32Array;private buttons:Uint32Array;private events:Float32Array;private reports:Float32Array;private values:Float32Array
  constructor(private wasm:WebAssembly.Module,public course:Course,public setup:Setup={}){
   const a:any=this.a=new WebAssembly.Instance(wasm,{}).exports;a._initialize();this.mem=a.memory.buffer
+  this.memF32=new Float32Array(this.mem);this.memI32=new Int32Array(this.mem);this.memU8=new Uint8Array(this.mem)
   this.mark=hash(course);this.version=a.sim_create()
   if(!(this.version>=coreVersion))throw Error('Incompatible riding module')
   this.state=new Float32Array(this.mem,a.sim_get_state(),stateSize)
@@ -135,13 +146,22 @@ export class Core{
   this.words=this.version>=25?20:18
   this.reports=new Float32Array(this.mem,a.sim_reports(),2*this.words)
   this.values=new Float32Array(this.mem,a.sim_knobs(),a.sim_knob_count())
-  const bytes=new Uint8Array(this.mem),from=a.sim_knob_text()
+  const bytes=this.memU8,from=a.sim_knob_text()
   const text=reader.decode(bytes.slice(from,bytes.indexOf(0,from)))
   this.knobs=text.trim().split('\n').map((l,i)=>{const [name,unit,feel]=l.split('|');return {name,unit,feel,value:this.values[i]}})
   this.load()
  }
+ private syncMem(){
+  const b=this.a.memory.buffer
+  if(this.mem!==b){
+   this.mem=b
+   this.memF32=new Float32Array(b);this.memI32=new Int32Array(b);this.memU8=new Uint8Array(b)
+   this.snapSrc=undefined
+  }
+ }
  // Back to the start. The knobs keep what tune() gave them.
  load(){
+  this.syncMem();this.lastWings.fill(null)
   const {course:c,setup:o}=this,t=o.traits??neutral,g=o.ground??{grip:1,deep:0}
   const settings=new Float32Array(this.mem,this.a.sim_config(),this.version>=26?48:32)
   settings.fill(0)
@@ -186,7 +206,7 @@ export class Core{
    if(steps.length>this.a.sim_rises_room())throw Error('Too many steps in the ground')
    new Float32Array(this.mem,this.a.sim_rises(),steps.length*9).set(steps.flatMap(q=>[...q.p,...q.d,q.w,q.h,q.l,q.flat,q.back]));settings[6]=steps.length
   }
-  if(this.version>=ownBody)new Uint8Array(this.mem).set(new Uint8Array(this.version>=solidGround?gatesOf(c,o.built,o.floor??floorsOf(c),gateWords):gatesOf(c,o.built)),this.a.sim_posts())
+  if(this.version>=ownBody)this.memU8.set(new Uint8Array(this.version>=solidGround?gatesOf(c,o.built,o.floor??floorsOf(c),gateWords):gatesOf(c,o.built)),this.a.sim_posts())
   if(!this.a.sim_load_course(c.g.length,this.version))throw Error('Invalid course data')
   // The pots and boxes of the florist: what falls comes to lie on them.
   if(this.version>=engineFences&&c.mode!==1)(o.pots??potsOf(c)).forEach((row,i)=>{
@@ -215,12 +235,38 @@ export class Core{
  // The fences that he is at after this tick. Undefined for a riding whose fences the page works out itself.
  shown():Shown[]|undefined{
   if(this.version<engineFences)return
-  const all:Shown[]=[],f=new Float32Array(this.mem),n=new Int32Array(this.mem)
+  this.syncMem()
+  const all=this.shownOut,f=this.memF32,n=this.memI32
+  all.length=0
   for(let k=0;k<places;k++){
-   const a=this.a.sim_shown(k)/4,[gate,ticks,rails,moves,knocks,pots]=n.subarray(a,a+6);if(gate<0)continue
+   const a=this.a.sim_shown(k)>>>2,gate=n[a];if(gate<0)continue
+   const ticks=n[a+1],rails=n[a+2],moves=n[a+3]!==0,knocks=n[a+4],pots=n[a+5]
+   const slot=this.shownSlots[k]
+   slot.gate=gate;slot.ticks=ticks;slot.moves=moves
+   if(!moves){
+    slot.frames=EMPTY_F32;slot.wings=EMPTY_F32;slot.knocks=EMPTY_KNOCKS
+    all.push(slot);continue
+   }
    const w=a+6+7*shownRails,m=w+7*(shownWings+potMost)
-   all.push({gate,ticks,moves:!!moves,frames:f.slice(a+6,a+6+7*rails),wings:f.slice(w,w+7*(shownWings+pots)),
-    knocks:Array.from({length:knocks},(_,i)=>{const b=m+6*i;return {x:f[b],z:f[b+1],speed:f[b+2],mass:f[b+3],what:n[b+4],with:n[b+5]}})})
+   slot.frames=f.slice(a+6,a+6+7*rails)
+   const wLen=7*(shownWings+pots)
+   let wings=this.lastWings[k]
+   if(!wings||wings.length!==wLen){
+    wings=this.lastWings[k]=f.slice(w,w+wLen)
+   }else{
+    let same=true
+    for(let i=0;i<wLen;i++)if(wings[i]!==f[w+i]){same=false;break}
+    if(!same)wings=this.lastWings[k]=f.slice(w,w+wLen)
+   }
+   slot.wings=wings
+   if(knocks===0){
+    slot.knocks=EMPTY_KNOCKS
+   }else{
+    const ks:Knock[]=new Array(knocks)
+    for(let i=0;i<knocks;i++){const b=m+6*i;ks[i]={x:f[b],z:f[b+1],speed:f[b+2],mass:f[b+3],what:n[b+4],with:n[b+5]}}
+    slot.knocks=ks
+   }
+   all.push(slot)
   }
   return all
  }
@@ -228,14 +274,22 @@ export class Core{
  footing():Footing|undefined{
   if(this.version<ownFeet)return
   const a=this.a.sim_footing();if(!a)return
-  const f=new Float32Array(this.mem,a,4+stateWords);return {seen:f[0],fell:f[1]>0,yaw:f[2],floor:f[3],state:f.slice(4)}
+  this.syncMem()
+  const o=a>>>2,f=this.memF32
+  this.footingFlip^=1
+  const out=this.footingFlip?this.footingA:this.footingB
+  out.seen=f[o];out.fell=f[o+1]>0;out.yaw=f[o+2];out.floor=f[o+3]
+  const dst=out.state
+  for(let i=0;i<stateWords;i++)dst[i]=f[o+4+i]
+  return out
  }
  // Another one in the same instant, for its fences alone: ride/crash.ts.
  twin(){const t=new Core(this.wasm,this.course,this.setup);t.restore(this.snapshot());return t}
  alone(){this.a.sim_alone()}
  // Nineteen numbers for each piece of a fence, `Piece` in engine/physics/fence/course.h. The first one is made a number of the others.
  pieces(gate:number):number[][]{
-  const at=this.a.sim_pieces(gate)/4,f=new Float32Array(this.mem),n=new Int32Array(this.mem)
+  this.syncMem()
+  const at=this.a.sim_pieces(gate)>>>2,f=this.memF32,n=this.memI32
   return Array.from({length:this.a.sim_found()},(_,i)=>{const a=at+19*i;return [n[a],...f.subarray(a+1,a+19)]})
  }
  shove(gate:number,what:number,at:{toArray():number[]},push:{toArray():number[]}){new Float32Array(this.mem,this.a.sim_shoved(),6).set([...at.toArray(),...push.toArray()]);this.a.sim_shove(gate,what)}
@@ -254,11 +308,22 @@ export class Core{
   if(this.around)return this.around.all()
   const f=new Float32Array(this.mem,this.a.sim_things(),all.length*4);return all.filter((_,i)=>f[i*4+3])
  }
- snapshot(){const n=this.a.sim_snapshot();return new Uint8Array(this.mem,this.a.sim_buffer(),n).slice()}
+ snapshotSize():number{return this.a.sim_snapshot()}
+ snapshotCopy(dst:Uint8Array,n:number){
+  this.syncMem()
+  const ptr=this.a.sim_buffer()
+  if(!this.snapSrc||this.snapSrcPtr!==ptr||this.snapSrcLen!==n){
+   this.snapSrcPtr=ptr;this.snapSrcLen=n
+   this.snapSrc=this.memU8.subarray(ptr,ptr+n)
+  }
+  dst.set(this.snapSrc)
+ }
+ snapshot(){this.syncMem();const n=this.a.sim_snapshot(),ptr=this.a.sim_buffer();return this.memU8.slice(ptr,ptr+n)}
  restore(b:Uint8Array){
+  this.syncMem();this.lastWings.fill(null)
   // With the engine's fences a snapshot is as long as what lies about just then.
   if(this.version<engineFences&&b.length!==this.a.sim_snapshot())throw Error('Incompatible ride (Snapshot length)')
-  new Uint8Array(this.mem,this.a.sim_buffer(),b.length).set(b)
+  this.memU8.set(b,this.a.sim_buffer())
   if(!this.a.sim_restore(b.length))throw Error('Incompatible ride')
  }
  // For the test scripts only. Holds for this Core until it is changed again.

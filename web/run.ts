@@ -4,12 +4,12 @@ import {Ground as Footing} from './physics/ground'
 import {Water} from './physics/water'
 import {Brush} from './physics/brush'
 import {belongs} from './nature/run-of'
-import {newPlant,plantStep,plantAt,type Plant} from './plant'
+import {newPlant,plantStep,type Plant,type Shoes,type Touch} from './plant'
 import {aim,newSight,trackSight,type Sight} from './sight'
 import {newRegard,regard,regardOf,type Regard} from './people/ride-look'
 import type {Impression} from './footing'
 import {Course,suggested,type P,terrain} from '../content/courses'
-import {Happens,packAssists,unpackAssists,St} from '../content/ride-events'
+import {Happens,unpackAssists,St} from '../content/ride-events'
 import {neutral,type Mount} from '../content/horse'
 import {asLaid,drawnFor} from '../content/small'
 import {builtOf,floorsOf} from './physics/over'
@@ -17,7 +17,7 @@ import {potsOf} from './arena/fence-pots'
 import {hangsOf} from './nature/fence-names'
 import {Crash} from './ride/crash'
 import type {Footed} from './ride/footing'
-import type {Landed} from './horse/landed'
+import type {Landed,LandedKept} from './horse/landed'
 import type {Felt} from './horse/felt'
 import {Core,coreVersion,ownBody,plainTack,solidGround,engineFences,type Tack,type Things} from './ride/core'
 import {court,followTest} from './ride/court'
@@ -39,7 +39,115 @@ import {eventKey,reduceSheet} from './judging'
 // What a ride of revision 22 and up needs beside the course. All of it is saved
 // with the ride, so a replay does not ask how the horse is today.
 export type Day={version?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:0|1,taught?:number[],known?:number[],pots?:number[][],hangs?:number[][]}
-export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number,number],sight:Sight,regard:Regard,landed?:ReturnType<Landed['keep']>}
+type JudgeSnap={
+ marks:Judge['marks'],id:string,revision:number,j:number,index:number,hold:number,start:number,errors:number,lastStep:number,
+ beat:number,changes:number,progress:number,sum:[number,number,number,number],n:number,coverage:number,prev:number,total:number,
+ lastAngle:number,travel:number,samples:number,own:number,saluteTick:number,close:boolean,astray:number,last:number,round:number,turned:number,clean:number
+}
+export type Snapshot={
+ state:Uint8Array,move:number,flat:Float64Array,judge?:JudgeSnap,landed?:LandedKept,
+ _buf?:Uint8Array,_landed?:LandedKept
+}
+const REGARD_LEN=newRegard().length,TURN_CAP=10,PLANT_F64=16*4+5+4*(1+TURN_CAP)+13+29+4,SLOT_F64=PLANT_F64+7+5+REGARD_LEN
+const SHOE_LEFT=6
+function packFlat(dst:Float64Array,p:Plant,travel:number,advance:number,prepared:number,demand:number,tilt:number,prevTilt:number,stands:number,sight:Sight,reg:Regard){
+ let o=0
+ for(let i=0;i<4;i++)dst[o++]=p.angle[i]
+ for(let i=0;i<4;i++)dst[o++]=p.before[i]
+ for(let i=0;i<4;i++)dst[o++]=p.release[i]
+ for(let i=0;i<4;i++)dst[o++]=p.stood[i]
+ const xl=p.x.length;dst[o++]=xl
+ for(let i=0;i<4;i++)dst[o++]=i<xl?p.x[i]:0
+ for(let i=0;i<4;i++)dst[o++]=p.v[i]
+ for(let i=0;i<4;i++){
+  const t=p.turns[i],tl=Math.min(TURN_CAP,t.length);dst[o++]=tl
+  for(let k=0;k<TURN_CAP;k++)dst[o++]=k<tl?t[k]:0
+ }
+ for(let i=0;i<4;i++)dst[o++]=p.on[i]
+ for(let i=0;i<4;i++)dst[o++]=p.last[i]
+ dst[o++]=p.down
+ for(let i=0;i<4;i++)dst[o++]=p.high[i]
+ for(let i=0;i<4;i++)dst[o++]=p.way[i]
+ const pl=p.past.length;dst[o++]=pl
+ for(let i=0;i<4;i++){
+  const q=i<pl?p.past[i]:undefined
+  if(q){dst[o++]=1;dst[o++]=q.x;dst[o++]=q.high}else{dst[o++]=0;dst[o++]=0;dst[o++]=0}
+ }
+ const tl=p.touch.length;dst[o++]=tl
+ for(let i=0;i<4;i++){
+  const q=i<tl?p.touch[i]:undefined
+  if(q){dst[o++]=1;dst[o++]=q.gone;dst[o++]=q.before;dst[o++]=q.near.x;dst[o++]=q.near.high;dst[o++]=q.far.x;dst[o++]=q.far.high}
+  else{dst[o++]=0;dst[o++]=0;dst[o++]=0;dst[o++]=0;dst[o++]=0;dst[o++]=0;dst[o++]=0}
+ }
+ for(let i=0;i<4;i++)dst[o++]=p.up[i]
+ for(let i=0;i<4;i++)dst[o++]=p.upped[i]
+ for(let i=0;i<4;i++)dst[o++]=p.pace[i]
+ for(let i=0;i<4;i++)dst[o++]=p.off[i]
+ for(let i=0;i<4;i++)dst[o++]=p.left[i]
+ dst[o++]=p.gait;dst[o++]=p.since
+ let bits=0;for(let i=0;i<4;i++){if(p.stands[i])bits|=1<<i;if(p.aloft[i])bits|=1<<(i+4)}
+ dst[o++]=bits
+ for(let i=0;i<4;i++)dst[o++]=p.held[i]
+ for(let i=0;i<4;i++)dst[o++]=p.was[i]
+ dst[o++]=travel;dst[o++]=advance;dst[o++]=prepared;dst[o++]=demand;dst[o++]=tilt;dst[o++]=prevTilt;dst[o++]=stands
+ for(let i=0;i<5;i++)dst[o++]=sight[i]
+ for(let i=0;i<REGARD_LEN;i++)dst[o++]=reg[i]
+}
+function unpackPlant(src:Float64Array,p:Plant){
+ let o=0
+ for(let i=0;i<4;i++)p.angle[i]=src[o++]
+ for(let i=0;i<4;i++)p.before[i]=src[o++]
+ for(let i=0;i<4;i++)p.release[i]=src[o++]
+ for(let i=0;i<4;i++)p.stood[i]=src[o++]
+ const xl=src[o++];p.x.length=xl
+ for(let i=0;i<4;i++){const v=src[o++];if(i<xl)p.x[i]=v}
+ for(let i=0;i<4;i++)p.v[i]=src[o++]
+ for(let i=0;i<4;i++){
+  const tl=src[o++],t=p.turns[i];t.length=tl
+  for(let k=0;k<TURN_CAP;k++){const v=src[o++];if(k<tl)t[k]=v}
+ }
+ for(let i=0;i<4;i++)p.on[i]=src[o++]
+ for(let i=0;i<4;i++)p.last[i]=src[o++]
+ p.down=src[o++]
+ for(let i=0;i<4;i++)p.high[i]=src[o++]
+ for(let i=0;i<4;i++)p.way[i]=src[o++]
+ const pl=src[o++];p.past.length=pl
+ for(let i=0;i<4;i++){
+  const has=src[o++],x=src[o++],high=src[o++]
+  if(i<pl)p.past[i]=has?{x,high}:undefined!
+ }
+ const tl=src[o++];p.touch.length=tl
+ for(let i=0;i<4;i++){
+  const has=src[o++],gone=src[o++],before=src[o++],nx=src[o++],nh=src[o++],fx=src[o++],fh=src[o++]
+  if(i<tl)p.touch[i]=has?{gone,before,near:{x:nx,high:nh},far:{x:fx,high:fh}}:undefined
+ }
+ for(let i=0;i<4;i++)p.up[i]=src[o++]
+ for(let i=0;i<4;i++)p.upped[i]=src[o++]
+ for(let i=0;i<4;i++)p.pace[i]=src[o++]
+ for(let i=0;i<4;i++)p.off[i]=src[o++]
+ for(let i=0;i<4;i++)p.left[i]=src[o++]
+ p.gait=src[o++];p.since=src[o++]
+ const bits=src[o++]
+ for(let i=0;i<4;i++){p.stands[i]=!!(bits&(1<<i));p.aloft[i]=!!(bits&(1<<(i+4)))}
+ for(let i=0;i<4;i++)p.held[i]=src[o++]
+ for(let i=0;i<4;i++)p.was[i]=src[o++]
+ return o
+}
+function copyJudge(j:Judge):JudgeSnap{
+ return {
+  marks:j.marks.slice(),id:j.id,revision:j.revision,j:j.j,index:j.index,hold:j.hold,start:j.start,errors:j.errors,lastStep:j.lastStep,
+  beat:j.beat,changes:j.changes,progress:j.progress,sum:[j.sum[0],j.sum[1],j.sum[2],j.sum[3]],n:j.n,coverage:j.coverage,prev:j.prev,total:j.total,
+  lastAngle:j.lastAngle,travel:j.travel,samples:j.samples,own:j.own,saluteTick:j.saluteTick,close:j.close,astray:j.astray,last:j.last,round:j.round,turned:j.turned,clean:j.clean
+ }
+}
+function restoreJudge(j:Judge,s:JudgeSnap){
+ j.marks=s.marks.slice();j.id=s.id;j.revision=s.revision;j.j=s.j;j.index=s.index;j.hold=s.hold;j.start=s.start;j.errors=s.errors;j.lastStep=s.lastStep
+ j.beat=s.beat;j.changes=s.changes;j.progress=s.progress;j.sum=[s.sum[0],s.sum[1],s.sum[2],s.sum[3]];j.n=s.n;j.coverage=s.coverage;j.prev=s.prev;j.total=s.total
+ j.lastAngle=s.lastAngle;j.travel=s.travel;j.samples=s.samples;j.own=s.own;j.saluteTick=s.saluteTick;j.close=s.close;j.astray=s.astray;j.last=s.last;j.round=s.round;j.turned=s.turned;j.clean=s.clean
+}
+function makeShoes():Shoes{
+ return Object.assign([0,0,0,0],{stood:[0,0,0,0],on:[0,0,0,0],touch:[] as (Touch|undefined)[],up:[0,0,0,0],left:[0,0,0,0]})
+}
 // Takes a finished ride up again at one moment and hands over the reins. The
 // horse, the ground and everything before are the same. What comes after is
 // practice: `from` says so, and it counts for no record.
@@ -74,6 +182,7 @@ export class Run{
  // The turns are asked of him while the line is lent to him.
  shares?:SharedTurn
  readonly version:number;attempt=0
+ private snapPool:Snapshot[]=[]
  // The boards, where the ring is as small as the real one.
  private get hall(){const {id}=this.course;return asLaid(id)?drawnFor(id):undefined}
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
@@ -111,10 +220,19 @@ export class Run{
  crash?:Crash
  // He has stumbled or slipped and looks for his feet: horse/falls.ts draws it.
  private footed?:Footed
+ private readonly footedA:Footed={tick:-1,now:undefined!,was:undefined,x:0,y:0,v:0,yaw:0}
+ private readonly footedB:Footed={tick:-1,now:undefined!,was:undefined,x:0,y:0,v:0,yaw:0}
+ private footedFlip=0
  get footing():Footed|undefined{
   const s=this.s;if(this.footed?.tick===s[0])return this.footed
   const now=this.sim instanceof Core?this.sim.footing():undefined
-  return this.footed=now&&{tick:s[0],now,was:this.footed?.tick===s[0]-1?this.footed.now:undefined,x:s[1],y:s[33],v:s[2],yaw:s[3]}
+  if(!now)return this.footed=undefined
+  const prev=this.footed
+  this.footedFlip^=1
+  const slot=this.footedFlip?this.footedA:this.footedB
+  slot.tick=s[0];slot.now=now;slot.was=prev?.tick===s[0]-1?prev.now:undefined
+  slot.x=s[1];slot.y=s[33];slot.v=s[2];slot.yaw=s[3]
+  return this.footed=slot
  }
  // The landing by his own weight, for the picture alone. Who draws the ride puts it here: horse/feature.ts.
  landed?:Landed
@@ -127,7 +245,23 @@ export class Run{
  // What went through the green of a brush fence.
  readonly brush:Brush
  private plant=newPlant()
- shoesAt(s=this.s){return plantAt(this.plant,clip(this.s[0]-s[0]))}
+ private readonly shoesOut=makeShoes()
+ private fillShoes(s:Float32Array,o:Shoes):Shoes{
+  const p=this.plant,lag=clip(this.s[0]-s[0])
+  const stood=o.stood!,on=o.on!,touch=o.touch!,up=o.up!,left=o.left!
+  for(let i=0;i<4;i++){
+   const a=p.angle[i];o[i]=a+(p.before[i]-a)*lag
+   const st=p.stood[i];stood[i]=st>=0?st-lag:p.off[i]>0&&p.off[i]<SHOE_LEFT?99:st
+   const onV=p.on[i]+p.held[i];on[i]=onV+(p.last[i]+p.was[i]-onV)*lag
+   const u=p.up[i];up[i]=u+(p.upped[i]-u)*lag
+   const lf=p.left[i]-lag;left[i]=lf>0?lf:0
+  }
+  const tl=p.touch.length;touch.length=tl
+  for(let i=0;i<tl;i++)touch[i]=p.touch[i]
+  return o
+ }
+ shoesAt(s=this.s,out?:Shoes){return this.fillShoes(s,out??makeShoes())}
+ shoesInto(s=this.s){return this.fillShoes(s,this.shoesOut)}
  private demand=0
  private tilt=0
  private stands=30 // ticks since he came down, for the lean
@@ -145,10 +279,14 @@ export class Run{
  }
  private sight=newSight()
  private regard=newRegard() // where the rider looks and turns, see people/ride-look.ts
- lookAt(s=this.s){
+ private readonly lookOut={eye:0,head:0,rider:undefined as unknown as ReturnType<typeof regardOf>}
+ lookAt(s=this.s,out?:{eye:number,head:number,rider:ReturnType<typeof regardOf>}){
   const lag=clip(this.s[0]-s[0]),a=this.sight
-  return {eye:a[0]+lag*(a[3]-a[0]),head:a[2]+lag*(a[4]-a[2]),rider:regardOf(this.regard,lag)}
+  const eye=a[0]+lag*(a[3]-a[0]),head=a[2]+lag*(a[4]-a[2]),rider=regardOf(this.regard,lag)
+  if(out){out.eye=eye;out.head=head;out.rider=rider;return out}
+  return {eye,head,rider}
  }
+ lookInto(s=this.s){return this.lookAt(s,this.lookOut)}
  private collected=0
  private sliding?:Slide&{told?:boolean}
  private contacts:Impression[]=[]
@@ -190,7 +328,7 @@ export class Run{
  private fence=0
  private nose=0                     // for how long he has stood there after he had gone on
  private stood=0                    // the fence that he stopped at, which need not be the one he goes back to
- private get guided(){return !this.judge&&this.version>=23&&unpackAssists(this.rec.help).eye>0}
+ private get guided(){return !this.judge&&this.version>=23&&this.rec.help%3>0}
  // From the first wish to go on: a few steps back, then around.
  private comeAgain(cmd:Controls){
   const s=this.s,g=this.course.g[this.fence]
@@ -226,13 +364,13 @@ export class Run{
   if(!this.guided||this.version<30||!ring&&!(field&&this.follow)||!g?.k||s[25]<0||s[29])return
   // The fence that he jumped may stand on the same line, and then his own is right ahead.
   if(wrong){
-   const [dx,dy]=g.d,x=s[1]-g.p[0],y=s[2]-g.p[1],before=-x*dx-y*dy
+   const dx=g.d[0],dy=g.d[1],x=s[1]-g.p[0],y=s[2]-g.p[1],before=-x*dx-y*dy
    if(before>9&&before<30&&Math.abs(x*dy-y*dx)<2&&Math.sin(s[3])*dx+Math.cos(s[3])*dy>.9)return
   }
   if(!wrong){
    // A horse that keeps to the line for his rider may have found it only behind the fence, and then
    // he has to go back from farther away. Not to a fence that the line leaves out.
-   const [dx,dy]=g.d,x=s[1]-g.p[0],y=s[2]-g.p[1],past=x*dx+y*dy,[most,aside]=this.follow?[60,45]:[14,16]
+   const dx=g.d[0],dy=g.d[1],x=s[1]-g.p[0],y=s[2]-g.p[1],past=x*dx+y*dy,most=this.follow?60:14,aside=this.follow?45:16
    if(s[19]>=0||s[4]<2.5||past<5||past>most||Math.abs(x*dy-y*dx)>aside||Math.sin(s[3])*dx+Math.cos(s[3])*dy<.5||this.j<=nearest(this.path,g.p[0],g.p[1],0,this.path.length))return
    // Last, because it walks the whole line: he has hardly ever ridden past.
    if(this.follow&&!this.path.some(([u,v])=>Math.hypot(u-g.p[0],v-g.p[1])<2))return
@@ -268,11 +406,44 @@ export class Run{
   this.j=nearest(this.path,...(g?g.p:[this.s[1],this.s[2]] as P),0,this.path.length)
  }
  get path(){return this.round||this.line||this.judge?.m?.path||suggested(this.course,!!this.rec.wide)}
+ private allocSnapSlot(k:number,byteLen:number):Snapshot{
+  const pool=this.snapPool
+  if(k>=pool.length){
+   const chunk=pool.length===0&&k===0?1:Math.max(64,pool.length,k+1-pool.length)
+   const slotBytes=pool.length===0&&k===0?Math.max(4096,byteLen):Math.max(8192,byteLen)
+   const flatSlab=new Float64Array(chunk*SLOT_F64)
+   const byteSlab=new Uint8Array(chunk*slotBytes)
+   for(let i=0;i<chunk;i++){
+    const buf=byteSlab.subarray(i*slotBytes,(i+1)*slotBytes)
+    pool.push({state:buf.subarray(0,0),move:0,flat:flatSlab.subarray(i*SLOT_F64,(i+1)*SLOT_F64),_buf:buf})
+   }
+  }
+  const slot=pool[k]
+  if(slot._buf&&slot._buf.byteLength>=byteLen){
+   if(slot.state.buffer!==slot._buf.buffer||slot.state.byteOffset!==slot._buf.byteOffset||slot.state.byteLength!==byteLen)slot.state=slot._buf.subarray(0,byteLen)
+  }else{
+   const buf=slot._buf=new Uint8Array(Math.max(byteLen,8192))
+   slot.state=buf.subarray(0,byteLen)
+  }
+  return slot
+ }
  checkpoint(){
-  const state=this.sim.snapshot(),move=this.replaying?this.cursor:this.rec.steps.length
-  let judge
-  if(this.judge){let {moves,...rest}=this.judge;judge=structuredClone(rest)}
-  this.snaps[this.s[0]/240]={plant:structuredClone(this.plant),travel:this.travel,advance:this.advance,state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt,this.stands],sight:[...this.sight],regard:[...this.regard],landed:this.landed?.keep()}
+  const k=this.s[0]/240,move=this.replaying?this.cursor:this.rec.steps.length
+  let slot:Snapshot
+  if(this.sim instanceof Core){
+   const n=this.sim.snapshotSize()
+   slot=this.allocSnapSlot(k,n)
+   this.sim.snapshotCopy(slot.state,n)
+  }else{
+   const raw=this.sim.snapshot()
+   slot=this.allocSnapSlot(k,raw.length)
+   slot.state.set(raw)
+  }
+  slot.move=move
+  slot.judge=this.judge?copyJudge(this.judge):undefined
+  slot.landed=this.landed?(slot._landed=this.landed.keepInto(slot._landed)):undefined
+  packFlat(slot.flat,this.plant,this.travel,this.advance,this.prepared,this.demand,this.tilt,this.previousTilt,this.stands,this.sight,this.regard)
+  this.snaps[k]=slot
  }
  // A replay that nobody drew until now, and that stands in the middle of a landing perhaps: the last seconds once more, with it. No jump
  // and its landing together last as long as two checkpoints. What was kept for later knows nothing of a landing either.
@@ -283,15 +454,72 @@ export class Run{
  seek(tick:number){
   tick=clip(Math.round(tick),0,this.rec.ticks)
   let k=Math.floor(tick/240);while(!this.snaps[k]&&k>0)k--
-  const item=this.snaps[k]
-  this.plant=structuredClone(item.plant)
-  this.travel=item.travel;this.advance=item.advance
-  this.sim.restore(item.state);this.cursor=item.move;this.prepared=item.prepared
-  ;[this.demand,this.tilt,this.previousTilt,this.stands]=item.lean
-  this.sight=[...item.sight];this.regard=[...item.regard];this.landed?.back(item.landed);this.felt?.back()
-  if(this.judge)Object.assign(this.judge,structuredClone(item.judge))
+  const item=this.snaps[k],f=item.flat
+  let o=unpackPlant(f,this.plant)
+  this.travel=f[o++];this.advance=f[o++];this.prepared=f[o++]
+  this.demand=f[o++];this.tilt=f[o++];this.previousTilt=f[o++];this.stands=f[o++]
+  for(let i=0;i<5;i++)this.sight[i]=f[o++]
+  for(let i=0;i<REGARD_LEN;i++)this.regard[i]=f[o++]
+  this.footed=undefined
+  this.sim.restore(item.state);this.cursor=item.move
+  this.landed?.back(item.landed);this.felt?.back()
+  if(this.judge&&item.judge)restoreJudge(this.judge,item.judge)
   this.active=this.rec.steps[this.cursor-1]?.input||empty()
   while(this.s[0]<tick&&!this.finished)this.step(empty())
+ }
+ private stepOnEvent?:(e:RideEvent)=>void
+ private readonly onSimEvent=(e:RideEvent)=>{
+  const s=this.s,judge=this.judge,rec=this.rec
+  if(e.type===1){
+   judge?.onStep(e.limb,e.tick,s[10])
+   if(e.tick>this.collected){
+    const landing=!judge&&!!(e.limb%2)&&(s[19]>.69||this.landingAt()<.16)
+    // The leading forefoot of a landing is drawn a little farther on and later (web/jump/landing.ts):
+    // its print, its sound and the sand it throws belong under it.
+    const second=landing&&this.rec.version>=25&&(e.limb-2)*s[8]>0
+    if(second){e.u+=apart*Math.sin(s[3]);e.v+=apart*Math.cos(s[3])}
+    const m:Impression={x:e.u,v:e.v,dir:s[3],tick:e.tick,limb:e.limb,speed:e.value}
+    if(second)m.late=LATER
+    if(!judge){
+     m.landing=landing
+     // The hind feet come down a third of a second later, with less.
+     const after=this.landingAt();if(m.landing||after<.5)m.hard=(m.landing?1:.6)*this.weighs()
+     this.planted[e.limb]=m
+    }
+    // While he stops in front of a fence his hooves slide: jump/stop.ts.
+    const slide=this.sliding;if(slide&&e.tick>=slide.tick&&e.tick<slide.tick+90){m.furrows=[...slide.told?[]:furrows(slide),...e.limb%2?furrows(slide,m):[]];slide.told=true}
+    this.contacts.push(m);e.impression=m
+   }else{
+    for(let j=this.contacts.length-1;j>=0&&this.contacts[j].tick>=e.tick;j--){
+     const m=this.contacts[j]
+     if(m.tick===e.tick&&m.limb===e.limb){e.impression=m;e.u=m.x;e.v=m.v;break}
+    }
+   }
+  }
+  if(judge&&e.type===13)judge.onChange(e.value)
+  if(e.type===7)this.sliding=!judge&&!e.side&&this.version>=landings&&this.course.mode!==2?{tick:e.tick,x:s[1],v:s[2],dir:s[3],from:s[4],far:s[21]}:undefined
+  if(!this.replaying&&e.type!==1){
+   if(e.type===3||e.type===7)this.attempt++
+   if(e.type===7&&!e.side&&this.guided&&s[29]===0){const g=this.course.g,next=Math.round(s[24]);this.stood=e.index;this.fence=this.version<30||g[e.index].num===g[next]?.num?e.index:next;this.back=0;this.round=roundAgain([s[1],s[2]],g[this.fence],this.course.mode===2?this.course.g:undefined,false,undefined,undefined,8,false,this.hall?this.course.g:undefined,this.hall);this.j=0}
+   if(!this.round&&(e.type===15||e.type===7&&e.side&&this.course.mode===2))this.rodePast(true)
+   e.id=eventKey(e);e.attempt=this.attempt
+   if(e.type===9||e.type===11){e.elapsed=s[26];e.status=s[29]}
+   if(e.type===3||e.type===7){
+    e.approach=[s[4],s[11],s[21],s[22],s[44],s[8],s[9]]
+    // From 22 on the horse gives his own reason, in `cause`.
+    if(e.type===7&&this.version<coreVersion){
+     const g=this.course.g[e.index]
+     e.decision=s[4]<(g.k===2?5.25:4.03)?'pace':Math.abs(s[22])>g.w*.5-.17?'line':Math.cos(s[3])*g.d[1]+Math.sin(s[3])*g.d[0]<.775?'angle':'request'
+    }
+   }
+   if(e.type===4&&this.course.mode===2)e.workload=s[12]
+   // Where the horse was when the rider left it: place, heading, speed, height, stride, lead.
+   if(e.type===30)e.approach=[s[1],s[2],s[3],s[4],s[33],s[7],s[8]]
+   // He can slip or lose a stirrup in the very step in which the judge ends the round. That is
+   // seen and heard, but the sheet is closed by then.
+   if(!closed(rec.events))rec.events.push(e)
+  }
+  this.stepOnEvent?.(e)
  }
  step(cmd:Controls,onEvent?:(e:RideEvent)=>void){
   if(this.finished)return
@@ -302,16 +530,16 @@ export class Run{
   }else{
    this.hand=cmd[0] // what the rider steers himself, before any help adds to it
    // The way back to a fence crosses itself, and where he drifts wide its beginning can lie nearer than its end.
-  if(!judge)this.j=nearest(this.path,s[1],s[2],this.j,54,this.round?4:54)
+   if(!judge)this.j=nearest(this.path,s[1],s[2],this.j,54,this.round?4:54)
    if(this.round)this.comeAgain(cmd);else{this.rodePast();this.pushes()}
    if(this.follow&&this.shares&&!judge&&!this.round&&this.path.length>1&&(s[19]<0||Math.abs(cmd[0])<.05)){
     cmd[0]=Math.round((s[19]<0?this.shares.hand(cmd[0],followLine(s,this.path,this.j),this.j):followLine(s,this.path,this.j))*1000)/1000
-    const helps=unpackAssists(cmd[6]);if(!helps.turn)cmd[6]=packAssists({...helps,turn:true},this.version)
+    if(this.version>=26&&cmd[6]<24)cmd[6]+=24
    }
    else if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
     cmd[0]=Math.round((judge?.m&&this.version>=court?followTest(s,judge.m,judge.j):followLine(s,this.path,judge?judge.j:this.j))*1000)/1000
     // The line is ridden with the weight and the outer leg too: the reins alone turn him in a circle of thirty metres.
-    if(!judge&&this.version>=30){const helps=unpackAssists(cmd[6]);if(!helps.turn)cmd[6]=packAssists({...helps,turn:true},this.version)}
+    if(!judge&&this.version>=30&&cmd[6]<24)cmd[6]+=24
    }
    else if(this.steadies&&this.version>=26&&this.course.mode!==1&&!this.round&&s[19]<0&&s[6]>=3&&this.path.length>1){
     const p=this.path[this.j]
@@ -335,63 +563,16 @@ export class Run{
    // him a pole. The help gives them for him in the last strides. What he meant with it was said before.
    if(this.gives&&this.version>=30&&this.course.mode!==1&&this.course.mode!==2&&(s[19]>=0||s[St.Left]>=0&&s[St.Left]<4))cmd[3]=0
    if(this.gives&&this.version>=30&&this.course.mode!==1&&this.course.mode!==2&&s[19]<0&&s[6]>=3)this.fits(cmd)
-   const prev=rec.steps.at(-1)
-   if(!prev||cmd.some((v,j)=>v!==prev.input[j]))rec.steps.push({tick:s[0]+1,input:[...cmd]})
+   const prev=rec.steps.length?rec.steps[rec.steps.length-1]:undefined
+   let changed=!prev
+   if(prev){const pi=prev.input;for(let j=0;j<cmd.length;j++)if(cmd[j]!==pi[j]){changed=true;break}}
+   if(changed)rec.steps.push({tick:s[0]+1,input:[...cmd]})
    if(this.follow)rec.follow=true
   }
   const x=s[1],v=s[2],mask=s[15],heading=s[3]
-  this.sim.step(cmd,e=>{
-   if(e.type===1){
-    judge?.onStep(e.limb,e.tick,s[10])
-    if(e.tick>this.collected){
-     const landing=!judge&&!!(e.limb%2)&&(s[19]>.69||this.landingAt()<.16)
-     // The leading forefoot of a landing is drawn a little farther on and later (web/jump/landing.ts):
-     // its print, its sound and the sand it throws belong under it.
-     const second=landing&&this.rec.version>=25&&(e.limb-2)*s[8]>0
-     if(second){e.u+=apart*Math.sin(s[3]);e.v+=apart*Math.cos(s[3])}
-     const m:Impression={x:e.u,v:e.v,dir:s[3],tick:e.tick,limb:e.limb,speed:e.value}
-     if(second)m.late=LATER
-     if(!judge){
-      m.landing=landing
-      // The hind feet come down a third of a second later, with less.
-      const after=this.landingAt();if(m.landing||after<.5)m.hard=(m.landing?1:.6)*this.weighs()
-      this.planted[e.limb]=m
-     }
-     // While he stops in front of a fence his hooves slide: jump/stop.ts.
-     const slide=this.sliding;if(slide&&e.tick>=slide.tick&&e.tick<slide.tick+90){m.furrows=[...slide.told?[]:furrows(slide),...e.limb%2?furrows(slide,m):[]];slide.told=true}
-     this.contacts.push(m);e.impression=m
-    }else{
-     for(let j=this.contacts.length-1;j>=0&&this.contacts[j].tick>=e.tick;j--){
-      const m=this.contacts[j]
-      if(m.tick===e.tick&&m.limb===e.limb){e.impression=m;e.u=m.x;e.v=m.v;break}
-     }
-    }
-   }
-   if(judge&&e.type===13)judge.onChange(e.value)
-   if(e.type===7)this.sliding=!judge&&!e.side&&this.version>=landings&&this.course.mode!==2?{tick:e.tick,x:s[1],v:s[2],dir:s[3],from:s[4],far:s[21]}:undefined
-   if(!this.replaying&&e.type!==1){
-    if(e.type===3||e.type===7)this.attempt++
-    if(e.type===7&&!e.side&&this.guided&&s[29]===0){const g=this.course.g,next=Math.round(s[24]);this.stood=e.index;this.fence=this.version<30||g[e.index].num===g[next]?.num?e.index:next;this.back=0;this.round=roundAgain([s[1],s[2]],g[this.fence],this.course.mode===2?this.course.g:undefined,false,undefined,undefined,8,false,this.hall?this.course.g:undefined,this.hall);this.j=0}
-    if(!this.round&&(e.type===15||e.type===7&&e.side&&this.course.mode===2))this.rodePast(true)
-    e.id=eventKey(e);e.attempt=this.attempt
-    if([9,11].includes(e.type)){e.elapsed=s[26];e.status=s[29]}
-    if([3,7].includes(e.type)){
-     e.approach=[s[4],s[11],s[21],s[22],s[44],s[8],s[9]]
-     // From 22 on the horse gives his own reason, in `cause`.
-     if(e.type===7&&this.version<coreVersion){
-      const g=this.course.g[e.index]
-      e.decision=s[4]<(g.k===2?5.25:4.03)?'pace':Math.abs(s[22])>g.w*.5-.17?'line':Math.cos(s[3])*g.d[1]+Math.sin(s[3])*g.d[0]<.775?'angle':'request'
-     }
-    }
-    if(e.type===4&&this.course.mode===2)e.workload=s[12]
-    // Where the horse was when the rider left it: place, heading, speed, height, stride, lead.
-    if(e.type===30)e.approach=[s[1],s[2],s[3],s[4],s[33],s[7],s[8]]
-    // He can slip or lose a stirrup in the very step in which the judge ends the round. That is
-    // seen and heard, but the sheet is closed by then.
-    if(!closed(rec.events))rec.events.push(e)
-   }
-   onEvent?.(e)
-  })
+  this.stepOnEvent=onEvent
+  this.sim.step(cmd,this.onSimEvent)
+  this.stepOnEvent=undefined
   if(this.bare&&!judge)return
   // The poles and the ground answer to where the feet are now.
   if(s[St.Down]>0&&this.sim instanceof Core&&this.version>=engineFences){

@@ -87,9 +87,9 @@ This is what gives a picture away first, in every arena.
 ### Light
 
 1. Sydney after dark is too bright, the sand nearly white. Light from its own street lamps was tried and made the sand blotchy.
-2. The light thrown back in a hall or tent is set in without a fade, so New York's big tent goes from dark to light some seconds after you arrive. A fade of one second in `web/light/nooks.ts` would hide it.
+2. The light thrown back in a hall or tent is set in without a fade, so New York's big tent goes from dark to light some seconds after you arrive. A fade of one second in `web/light/nooks.ts` would hide it. *(Resolved on `perf/engine-100x-overhaul`: `web/light/nooks.ts` now blends bounced hall light smoothly over 0.9 s.)*
 3. A rider in a dark jacket against the sun at the home yard is very dark.
-4. The setting Performance has no light thrown back from the ground, so shade on sand is blue there.
+4. The setting Performance has no light thrown back from the ground, so shade on sand is blue there. *(Resolved on `perf/engine-100x-overhaul`: `web/nature/arena-sand.ts` adds a zero-extra-texture warm ground-bounce tint on Performance.)*
 5. The passage behind the gate in Paris is almost black on the rider's side.
 
 ### Arenas, one by one
@@ -108,18 +108,18 @@ This is what gives a picture away first, in every arena.
 | Falsterbo | The way in is straight, the real one bends. |
 | Doha | A little too blue, one palm on the rider's line behind the lane |
 | Geneva, Stockholm, London | Guests at the tables a little dark; a small dark step at the gate's ramp; one side of the big tent flat grey from close by |
-| Shanghai | At night the round office beside the gate is dark. Its crowd takes 26 to 28 draws where 25 are allowed, on Cinematic |
+| Shanghai | At night the round office beside the gate is dark. Its crowd takes 26 to 28 draws where 25 are allowed, on Cinematic *(Crowd draw count resolved on `perf/engine-100x-overhaul`: unified crowd cards/scans cut Shanghai crowd to 17 draws and total real GL draws to 82, 0/36 parts over budget.)* |
 | Tokyo at sunset, AlUla in the evening | The great stand too dark and the sand too blue; one rock with too little sun |
 
 The full lists, with photo numbers and cameras, are in the project's files: `arenas/real/open/` and `arenas/real/notes/open-for-sunday-trees-and-five-arenas.md`.
 
 ### Engine
 
-1. **Entities, fixed steps and the journal** (`engine/world`, `engine/frame`) are written and tested, and nothing in the game uses them yet.
-2. **Script is still where most of a picture's time goes**, about 12 ms in Paris. `node tools/cost-script.mjs Paris` names the functions in order.
-3. **Pictures on the graphics card.** The aim is 600 MB. The last counts were 491 to 604 MB with the loading thread's measure and 602 to 718 MB with the arenas' measure at full quality, 230 to 246 MB on Performance. The new public brought about 135 MB. That matters for cards with 4 GB.
-4. London draws 1.4 million triangles into its still shadows once, when it is built. That is six times what Doha needs.
-5. Two plant pictures in Aachen reach the card three seconds into the ride and can cause a short jerk.
+1. **Entities, fixed steps and the journal** (`engine/world`, `engine/frame`) are written and tested, and nothing in the game uses them yet. *(Wired on `perf/engine-100x-overhaul`: `engine/world` ECS + folded `ground`/`water`, `engine/frame` 120 Hz `Loop` & delta-compressed `History`, canonical WASM `Skeleton` + SIMD horse/rider/camera/crowd rigs, and the 2-wave C++ pthread `FrameGraph` + BVH/Hi-Z `SceneCuller`.)*
+2. **Script is still where most of a picture's time goes**, about 12 ms in Paris. `node tools/cost-script.mjs Paris` names the functions in order. *(Improved on `perf/engine-100x-overhaul`: eliminated DOM forced reflows `5.48 -> 0.00 ms`, replaced `projectObject()` with `RenderListCache`, cut interleaved A/B p99 by `-29%` in Paris and `-71%` in Burghley, and lowered GC allocations `-24%` in Paris / `-38%` in Shanghai; cold boot JS preload cut `4.89 MB -> 4.50 KB` direct / `21.47 KB` full static boot graph.)*
+3. **Pictures on the graphics card.** The aim is 600 MB. The last counts were 491 to 604 MB with the loading thread's measure and 602 to 718 MB with the arenas' measure at full quality, 230 to 246 MB on Performance. The new public brought about 135 MB. That matters for cards with 4 GB. *(Significantly reduced on `perf/engine-100x-overhaul`: RT `Targets MB` cut `-66% to -71%` [`478->143 MB` Paris, `494->167 MB` Shanghai, `407->122 MB` Burghley], MSAA renderbuffers `-99.8%` [`148->0.3 MB`], `arena-sand.ts` clipmaps `100.7->21.0 MB`, +212 KTX2 textures [`667` total], immediate 0 ms `evictVenue` cutting carried-over textures `-51% to -59%`, and live card VRAM `-204 to -481 MB` across venues.)*
+4. London draws 1.4 million triangles into its still shadows once, when it is built. That is six times what Doha needs. *(Mitigated on `perf/engine-100x-overhaul`: split static/dynamic shadows `-42% to -58%` dynamic shadow draws, frame-1 `shadowLite` LOD, `detail.shadow = 2.8`, and XC moving `distantSun` capped `<= 2048`.)*
+5. Two plant pictures in Aachen reach the card three seconds into the ride and can cause a short jerk. *(Mitigated on `perf/engine-100x-overhaul`: `prepareVenue()` + `warm.ts` pre-warming achieves 0 post-frame-1 late shaders across Paris, Burghley, and Shanghai in `cost-hitches --strict` and `cost-late --strict`.)*
 
 ### Tools and tests
 

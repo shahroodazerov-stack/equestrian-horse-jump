@@ -9,8 +9,15 @@ import {Happens} from '../../content/ride-events'
 import type {RideEvent} from '../sim'
 import {following,ridden} from './ahead'
 export const mapHtml=`<div id="radar" role="img" aria-label="${tr`Course map`}" hidden></div>`
-type Drawn={box:HTMLElement,route:P[],at:number[],px:(p:readonly number[])=>[number,number],been:SVGPathElement,far:number[],no:SVGTextElement,plain:[number,number][],size:[number,number],dot:SVGGElement,ghost:SVGGElement,bars:Map<number,SVGPathElement>,next:number,wrong:number}
-let now:Drawn|undefined
+type Drawn={
+ box:HTMLElement,route:P[],at:number[],l:number,b:number,k:number,H:number,px:(p:readonly number[])=>[number,number],
+ been:SVGPathElement,far:number[],no:SVGTextElement,plain:[number,number][],size:[number,number],
+ dot:SVGGElement,ghost:SVGGElement,bars:Map<number,SVGPathElement>,next:number,wrong:number,
+ dotX:number,dotY:number,ghostOn:boolean,ghostX:number,ghostY:number,been10:number
+}
+let now:Drawn|undefined,radarEl:HTMLElement|null=null
+export function resetCourseMap(){now=undefined;radarEl=null}
+export function bindCourseMap(box:HTMLElement|null){now=undefined;radarEl=box}
 const trace=(list:[number,number][])=>list.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join('')
 const {hypot,max,min}=Math
 // Where on the line each gate stands.
@@ -26,13 +33,13 @@ function draw(box:HTMLElement,c:Course,route:P[],wide:boolean):Drawn{
  const gates=c.g.map((g,i)=>({g,i})).filter(({g,i})=>g.k&&ridden(c,i,wide)),half=xc?6.5:8.5
  const bar=({g}:{g:Course['g'][number]})=>{const [x,y]=px([g.p[0]+g.d[0]*g.l/2,g.p[1]+g.d[1]*g.l/2]);return `M${(x-g.d[1]*half).toFixed(1)} ${(y-g.d[0]*half).toFixed(1)}L${(x+g.d[1]*half).toFixed(1)} ${(y+g.d[0]*half).toFixed(1)}`}
  const thin=route.filter((_,i)=>!(i%(xc?6:3))||i===route.length-1).map(px),bars=gates.map(q=>[q.i,bar(q)] as const),all=trace(thin)
- box.innerHTML=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="width:${(W/20).toFixed(2)}em;height:${(H/20).toFixed(2)}em"><path class="all" d="${all}"/><path class="been" d="${all}" stroke-dasharray="0 9999"/>${bars.map(q=>`<path class="bar" data-gate="${q[0]}" d="${q[1]}"/>`).join('')}<g class="ghost" style="display:none"><circle r="5"/></g><g class="dot"><circle r="8.4"/><circle r="5"/></g><text></text></svg>`
+ box.innerHTML=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="width:${(W/20).toFixed(2)}em;height:${(H/20).toFixed(2)}em"><path class="all" d="${all}"/><path class="been" d="${all}" stroke-dasharray="0 9999"/>${bars.map(q=>`<path class="bar" data-gate="${q[0]}" d="${q[1]}"/>`).join('')}<g class="ghost" style="display:none;will-change:transform"><circle r="5"/></g><g class="dot" style="will-change:transform"><circle r="8.4"/><circle r="5"/></g><text></text></svg>`
  const far=[0];for(let i=1;i<route.length;i++)far.push(far[i-1]+hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1])*k)
- return {box,route,at,px,been:box.querySelector('.been')!,far,no:box.querySelector('text')!,plain:thin,size:[W,H],dot:box.querySelector('.dot')!,ghost:box.querySelector('.ghost')!,bars:new Map([...box.querySelectorAll<SVGPathElement>('[data-gate]')].map(e=>[+e.dataset.gate!,e])),next:-1,wrong:-1}
+ return {box,route,at,l,b,k,H,px,been:box.querySelector('.been')!,far,no:box.querySelector('text')!,plain:thin,size:[W,H],dot:box.querySelector('.dot')!,ghost:box.querySelector('.ghost')!,bars:new Map([...box.querySelectorAll<SVGPathElement>('[data-gate]')].map(e=>[+e.dataset.gate!,e])),next:-1,wrong:-1,dotX:NaN,dotY:NaN,ghostOn:false,ghostX:NaN,ghostY:NaN,been10:0}
 }
-const bad:number[]=[Happens.Rail,Happens.Refusal,Happens.Water,14]
+const isBad=(t:number)=>t===Happens.Rail||t===Happens.Refusal||t===Happens.Water||t===14
 export function courseMap(c:Course,route:P[],s:Float32Array,events:RideEvent[],next:number,wide:boolean,ghost?:Float32Array,j=0){
- const box=document.getElementById('radar');if(!box)return
+ const box=radarEl?.isConnected?radarEl:(radarEl=document.getElementById('radar'));if(!box)return
  if(now?.box!==box||now.route!==route||!box.firstChild)now=draw(box,c,route,wide)
  const m=now
  if(m.next!==next){
@@ -47,8 +54,19 @@ export function courseMap(c:Course,route:P[],s:Float32Array,events:RideEvent[],n
   }
   for(const [i,e] of m.bars){e.classList.toggle('done',i<next);e.classList.toggle('on',i===next)}
  }
- if(m.wrong!==events.length){m.wrong=events.length;for(const e of events)if(bad.includes(e.type))m.bars.get(e.index)?.classList.add('bad')}
- const put=(e:SVGGElement,p:Float32Array)=>{const [x,y]=m.px([p[1],p[2]]);e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`)}
- put(m.dot,s);m.been.setAttribute('stroke-dasharray',`${s[25]<0?0:(m.far[min(j,m.far.length-1)]??0).toFixed(1)} 9999`);if(ghost?.length)put(m.ghost,ghost)
- m.ghost.style.display=ghost?.length?'':'none'
+ if(m.wrong!==events.length){
+  const from=events.length>m.wrong&&m.wrong>=0?m.wrong:0
+  m.wrong=events.length
+  for(let k=from;k<events.length;k++){const e=events[k];if(isBad(e.type))m.bars.get(e.index)?.classList.add('bad')}
+ }
+ const dx=14+(s[1]-m.l)*m.k,dy=m.H-14-(s[2]-m.b)*m.k,qx=Math.round(dx*10),qy=Math.round(dy*10)
+ if(qx!==m.dotX||qy!==m.dotY){m.dotX=qx;m.dotY=qy;m.dot.style.transform=`translate3d(${(qx/10).toFixed(1)}px,${(qy/10).toFixed(1)}px,0)`}
+ const farVal=s[25]<0?0:(m.far[min(j,m.far.length-1)]??0),b10=Math.round(farVal*10)
+ if(b10!==m.been10){m.been10=b10;m.been.setAttribute('stroke-dasharray',`${(b10/10).toFixed(1)} 9999`)}
+ const gOn=!!ghost?.length
+ if(gOn!==m.ghostOn){m.ghostOn=gOn;m.ghost.style.display=gOn?'':'none'}
+ if(gOn){
+  const gx=14+(ghost![1]-m.l)*m.k,gy=m.H-14-(ghost![2]-m.b)*m.k,gqx=Math.round(gx*10),gqy=Math.round(gy*10)
+  if(gqx!==m.ghostX||gqy!==m.ghostY){m.ghostX=gqx;m.ghostY=gqy;m.ghost.style.transform=`translate3d(${(gqx/10).toFixed(1)}px,${(gqy/10).toFixed(1)}px,0)`}
+ }
 }
