@@ -54,7 +54,7 @@ assert.ok(rounds>5&&led>3,`${led} of ${rounds}`);assert.ok(passed>0&&passed<led,
  let missed=0
  for(const {before,after,q} of found.filter(f=>lead(f.before))){const was=JSON.stringify([before,after])
  prepare(before,nothing,coreAt);assert.ok(busy())
- for(const end=Date.now()+90000;busy()&&Date.now()<end;)await new Promise(go=>setTimeout(go,50))
+ for(const end=Date.now()+300000;busy()&&Date.now()<end;)await new Promise(go=>setTimeout(go,50)) // The search takes 48 s on an idle machine and twice that on a busy one.
  assert.ok(!busy());assert.equal(waiting(before),undefined,'Nobody is held against a round that has not been ridden')
  const first=lead(before)!,course=K.rideOf(before,K.ticket(before)!),posts=splits(course,{name:K.nameOf(before.state!,first.id),time:first.time})!,gates=gatesOf(course)
  if(!posts){assert.ok(++missed<4,'His round is found');rest(1);drop();continue}
