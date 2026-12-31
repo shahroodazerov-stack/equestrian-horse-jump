@@ -86,7 +86,7 @@ function paramApron(code:string){
   .replace(/ivec2 i=ivec2\(floor\(\(q-vec2\([^)]+\)\)\/4\.0\)\);if\(i\.x<0\|\|i\.y<0\|\|i\.x>=\d+\|\|i\.y>=\d+\)return vec4\(0\.\);/,
    'ivec2 i=ivec2(floor((q-uApronBox.xy)/4.0));if(i.x<0||i.y<0||i.x>=int(uApronBox.z)||i.y>=int(uApronBox.w))return vec4(0.);')
   .replace(/step\(\d+\.0,k\.x\)/,'step(uApronSplit,k.x)')
-  .replace(/step\(\d+\.0,k\[j\]\)/,'step(uApronSplit,k[j])')
+  .replace(/step\(\d+\.0,k_\[j\]\)/,'step(uApronSplit,k_[j])')
 }
 function paramTrunk(code:string){
  return code

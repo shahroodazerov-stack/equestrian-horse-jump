@@ -75,10 +75,10 @@ export function aprons(c:Course,box:T.Vector4){
   vec4 apron(vec2 q,float n1,float mid){
    ivec2 i=ivec2(floor((q-vec2(${box.x.toFixed(1)},${box.y.toFixed(1)}))/${cell.toFixed(1)}));if(i.x<0||i.y<0||i.x>=${nx}||i.y>=${nz})return vec4(0.);
    vec4 k=texelFetch(apronMap,i,0)*255.+.5;if(k.x<1.)return vec4(0.);
-   vec4 m=apronOf(int(k.x),q,n1,mid);fresh_=step(${(list.length+1).toFixed(1)},k.x);
-   for(int j=1;j<4&&k[j]>=1.;j++){vec4 b=apronOf(int(k[j]),q,n1,mid);
+   float k_[4]=float[4](k.x,k.y,k.z,k.w);vec4 m=apronOf(int(k.x),q,n1,mid);fresh_=step(${(list.length+1).toFixed(1)},k.x);
+   for(int j=1;j<4&&k_[j]>=1.;j++){vec4 b=apronOf(int(k_[j]),q,n1,mid);
     // The mower that came last ends in a torn line, not where the other one's stripes begin.
-    float over=smoothstep(.15,.85,m.x+.5*(n1-.5));fresh_=mix(step(${(list.length+1).toFixed(1)},k[j]),fresh_,over);m.y=mix(b.y,m.y,over);
+    float over=smoothstep(.15,.85,m.x+.5*(n1-.5));fresh_=mix(step(${(list.length+1).toFixed(1)},k_[j]),fresh_,over);m.y=mix(b.y,m.y,over);
     // All of them spread their chips. Where they overlap the ground is as well kept as the best of them.
     m.x=max(m.x,b.x);m.z=abs(m.z)>abs(b.z)?m.z:b.z;m.w=max(m.w,b.w);}
    return m;
