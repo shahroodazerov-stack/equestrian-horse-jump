@@ -95,6 +95,8 @@ export const towered:ReadonlySet<string>=new Set(['miami'])
 //               search taps (4 avg / 8 max taps, down from 23 taps)
 //  - tallShade: 4-tap blocker search with early-out + 4 filter taps (4 avg / 8 max, down from 17)
 const turnOf='6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+dot(projectionMatrix[2].xy,vec2(1917.3,3571.7))+dot(viewMatrix[3].xyz,vec3(13.7,91.1,47.3))+dot(viewMatrix[0].xyz,vec3(437.,613.,271.)))'
+// What the four looks found lies in lists and not in a vec4. A vec4 that is asked for its i-th part makes ANGLE write a helper,
+// the row of lamps (web/engine/render/lamp-shader.ts) makes it write the same one again, and Windows then refuses the whole shader.
 const poissonDisks=`
  const vec2 pcssS_[4]=vec2[4](vec2(.125,-.140),vec2(-.460,.255),vec2(.320,.675),vec2(-.590,-.740));
  const vec2 pcss4_[4]=vec2[4](vec2(-.185,-.165),vec2(.485,.245),vec2(-.340,.695),vec2(.625,-.715));
@@ -106,7 +108,7 @@ const highShader=`
  float tallShade(sampler2D map,vec2 size,float strength,float bias,float each,vec4 at){
   vec3 p=at.xyz/at.w;float near_=getShadow(map,size,strength,bias,1.,at);
   if(any(lessThan(p,vec3(0.)))||any(greaterThan(p,vec3(1.))))return near_;
-  mat2 R_=pcssRot_();float high_=p.z-${tallOver}./${farDeep}.,far_=0.,hits=0.,lit=0.,wSum=0.,maxW=.85*each;vec4 sr_,sz_;
+  mat2 R_=pcssRot_();float high_=p.z-${tallOver}./${farDeep}.,far_=0.,hits=0.,lit=0.,wSum=0.,maxW=.85*each;float sr_[4],sz_[4];
   for(int i=0;i<4;i++){
    vec2 off=R_*pcssS_[i]*maxW;float r=length(off),z=shadowDepth(textureLod(map,p.xy+off,0.));
    sr_[i]=r;sz_[i]=z;
@@ -154,7 +156,7 @@ function softly(chunk:string){
  return chunk.slice(0,at)+`
  ${poissonDisks}
  float softShade(sampler2D map,vec2 size,float lamp,vec3 at){
-  mat2 R_=pcssRot_();float near_=0.,hits=0.,maxW=lamp*.034,lit=0.,wSum=0.;vec4 sr_,sz_;
+  mat2 R_=pcssRot_();float near_=0.,hits=0.,maxW=lamp*.034,lit=0.,wSum=0.;float sr_[4],sz_[4];
   // The ground itself rises towards the lamp by up to .45 of the way.
   for(int i=0;i<4;i++){
    vec2 off=R_*pcssS_[i]*maxW;float r=length(off),z=shadowDepth(textureLod(map,at.xy+off,0.));
@@ -367,7 +369,7 @@ export function windowShade(low:boolean,half:readonly [number,number]=[2.3,2.4])
  // reusing in-penumbra search taps (4 avg / 8 max taps, down from 52 taps/px).
  T.ShaderChunk.shadowmap_pars_fragment=chunk.slice(0,at)+`
   float paneShade(sampler2D map,vec2 size,float lamp,vec3 at){
-   mat2 R_=pcssRot_();float near_=0.,hits=0.,maxW=lamp*.055,lit=0.,wSum=0.;vec4 sr_,sz_;
+   mat2 R_=pcssRot_();float near_=0.,hits=0.,maxW=lamp*.055,lit=0.,wSum=0.;float sr_[4],sz_[4];
    // Whatever stands inside a cone round the ray is the surface itself.
    for(int i=0;i<4;i++){
     vec2 p_=pcssS_[i];float t_=length(p_);vec2 off=R_*(p_*t_)*maxW;float r=length(off);
