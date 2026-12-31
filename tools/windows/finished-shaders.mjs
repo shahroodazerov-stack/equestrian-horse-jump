@@ -36,6 +36,8 @@ const code=await ends(baker);await end(home);try{rmSync(home,{recursive:true,for
 const rows=said.split(/\r?\n/).filter(Boolean).map(l=>l.split(' ')),refused=rows.filter(r=>r[3]==='REFUSED')
 if(code)throw Error('Some shaders could not be written:\n'+rows.filter(r=>!/^ps|^vs|REFUSED/.test(r[3])).map(r=>r.join(' ')).join('\n'))
 console.log(`${rows.length} compiled now, ${(rows.reduce((n,r)=>n+ +r[1],0)/1000).toFixed(0)} s of one core that no player waits for${refused.length?`. ${refused.length} refused, as they would be on a player's machine`:''}`)
+// A few are refused for good reasons, and ANGLE asks again in another way. Many of them mean that things are missing in the picture on Windows.
+if(refused.length>20&&refused.length>rows.length*.05){console.log(refused[0].slice(3).join(' '));throw Error(`Windows refuses ${refused.length} of ${rows.length} shaders`)}
 if(rows.length)writeFileSync(join(store,`times-${new Date().toISOString().slice(0,16).replace(':','')}.txt`),said)
 execFileSync(join(bin,real?'vault.exe':'vault'),['pack',join(ready,'shaders.vault'),done],{stdio:'inherit'})
 cpSync(join(bin,'d3dcompiler_47.dll'),join(ready,'d3dcompiler_47.dll'))
